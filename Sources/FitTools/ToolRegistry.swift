@@ -1,0 +1,61 @@
+import Foundation
+import FitCore
+
+/// Every v1 tool, in sidebar order. Adding a tool = one file implementing `FileTool`, plus one line here.
+///
+/// Not yet here (see docs/TOOLS.md): Transcribe (needs WhisperKit) and Batch Rename, which renames
+/// in place with a live preview and undo, so it uses `BatchRename` directly instead of the job runner.
+public enum ToolRegistry {
+    public static let all: [AnyTool] = [
+        // Video
+        AnyTool(CompressVideoTool()),
+        AnyTool(ConvertVideoTool()),
+        AnyTool(TrimMediaTool()),
+        AnyTool(ResizeCropVideoTool()),
+        AnyTool(VideoToGIFTool()),
+        // Audio
+        AnyTool(ExtractAudioTool()),
+        AnyTool(ConvertAudioTool()),
+        // Images
+        AnyTool(CompressImagesTool()),
+        AnyTool(ConvertImagesTool()),
+        AnyTool(ResizeImagesTool()),
+        AnyTool(RemoveBackgroundTool()),
+        AnyTool(ExtractTextTool()),
+        AnyTool(RemoveMetadataTool()),
+        // PDF
+        AnyTool(CompressPDFTool()),
+        AnyTool(MergePDFsTool()),
+        AnyTool(SplitPDFTool()),
+        AnyTool(OrganizePagesTool()),
+        AnyTool(ImagesToPDFTool()),
+        AnyTool(PDFToImagesTool()),
+        AnyTool(SignPDFTool()),
+        AnyTool(PDFPasswordTool()),
+        AnyTool(MakeSearchableTool()),
+    ]
+
+    /// Sidebar and search aliases that open a tool with a preset.
+    public static let shortcuts: [ToolShortcut] = [
+        ToolShortcut(id: "heic-to-jpg", name: "HEIC to JPG", toolID: "convert-images", presetName: "JPG",
+                     keywords: ["heic", "iphone photos", "jpeg"]),
+    ]
+
+    public static var descriptors: [ToolDescriptor] { all.map(\.descriptor) }
+
+    public static func tool(id: String) -> AnyTool? {
+        let key = id.lowercased()
+        if let t = all.first(where: { $0.id == key }) { return t }
+        if let s = shortcuts.first(where: { $0.id == key }) { return all.first { $0.id == s.toolID } }
+        return nil
+    }
+
+    public static func tools(in category: ToolCategory) -> [AnyTool] {
+        all.filter { $0.descriptor.categories.contains(category) }
+    }
+
+    /// Smart picker: tools that fit the dropped files, best first.
+    public static func suggestions(for urls: [URL]) -> [AnyTool] {
+        ToolSearch.suggestions(for: urls, among: descriptors).compactMap { d in all.first { $0.id == d.id } }
+    }
+}

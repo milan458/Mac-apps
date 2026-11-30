@@ -1,0 +1,61 @@
+# Architecture
+
+## One engine, many entry points
+
+```
+ Window / Dock / Finder Services / Shortcuts / CLI / (later) MCP
+                         │
+                         ▼
+                 ToolRegistry (FitTools)        ← list of AnyTool + shortcuts ("HEIC to JPG")
+                         │
+                         ▼
+                  JobRunner (FitCore)           ← queue, parallel workers, cancel, events
+                         │  per item
+                         ▼
+        tool.run(ToolJob) → ToolProduct         ← writes into a private scratch folder
+                         │
+                         ▼
+   verify (non-empty) → never-larger check → OutputFinalizer (unique names, move into place)
+```
+
+Every entry point calls the same `JobRunner.run(tool:inputs:options:location:)`, so results are
+identical whichever way a file comes in.
+
+## Adding a tool
+
+1. Create `Sources/FitTools/<Category>/<Name>Tool.swift` with a struct conforming to `FileTool`:
+   - `descriptor`: id, name, summary, categories, accepted `FileKind`s, `mode` (`.eachFile` or
+     `.combine`), `isFree`, `outputMustBeSmaller`, search keywords, picker rank.
+   - `Options`: a `ToolOptions` struct whose `init()` holds good defaults, plus `presets` named by
+     destination ("Discord 10 MB", "Web 1600"), not codec.
+   - `run(_ job:)`: read `job.inputs`, write results to `job.output(for:suffix:ext:)`, report
+     `job.progress(0…1)`, throw `ToolFailure` (plain language + next step) or `ToolSkip`.
+2. Add one line to `ToolRegistry.all`.
+3. Add tests in `Tests/FitToolsTests` using `Fixtures` and `runTool`, including a broken-file case.
+
+Tools never decide where files end up, never overwrite, and never compare sizes themselves; the
+runner does that.
+
+## Fit under X MB
+
+`FitUnderSearch.run(limit:range:initialGuess:encode:)` is shared by video, PDF, images and GIF.
+Each attempt encodes from the original (quality loss never stacks), the search brackets the limit
+and interpolates in log-size, keeps the highest-quality result that fits, stops early within ~10%
+of the limit, and deletes every attempt it doesn't return. Limits get 2% headroom
+(`SizeTarget.budget`) so MB/MiB and container overhead never push a file over.
+
+## Options
+
+Options are `Codable` so they can be remembered per tool, passed as JSON (`--options`,
+`--set key=value`) and exposed to Shortcuts later. `AnyTool` erases the type to JSON.
+
+## Platform split
+
+`FitCore` is plain Foundation and is tested on Linux in CI. Everything touching Apple frameworks
+lives in `FitTools`, which `Package.swift` only defines on macOS.
+
+## Licences
+
+Apple frameworks only, for now. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
+dynamically linked build without x264/x265 (VideoToolbox does H.264/HEVC). No Ghostscript (AGPL):
+Compress PDF uses PDFKit's image re-encoding plus our own rasterising of scanned pages.

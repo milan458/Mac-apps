@@ -1,0 +1,160 @@
+import AVFoundation
+import Foundation
+import FitCore
+
+/// The hero tool: make a video smaller, or fit it under a destination's upload limit.
+public struct CompressVideoTool: FileTool {
+    public struct Options: ToolOptions {
+        public enum Quality: String, Codable, Sendable, CaseIterable {
+            case light, balanced, strong
+        }
+
+        public var quality: Quality = .balanced
+        /// A size target: preset id ("discord", "email", "whatsapp") or a size ("10MB", "300KB").
+        /// When set, quality is chosen automatically to fit.
+        public var fitUnder: String?
+        public var codec: VideoCodec = .h264
+        public var container: VideoContainer = .mp4
+        /// Cap the short side (1080 = 1080p). nil keeps the resolution.
+        public var maxShortSide: Int?
+        public var maxFrameRate: Double?
+        public var removeAudio: Bool = false
+        /// Off by default: people complain when location and dates disappear.
+        public var stripMetadata: Bool = false
+
+        public init() {}
+
+        public static var presets: [ToolPreset<Options>] {
+            func target(_ id: String) -> Options { var o = Options(); o.fitUnder = id; return o }
+            var light = Options(); light.quality = .light
+            var strong = Options(); strong.quality = .strong; strong.codec = .hevc
+            var screen = Options()
+            screen.quality = .balanced
+            screen.codec = .hevc
+            screen.maxShortSide = 1080
+            screen.maxFrameRate = 30
+            return [
+                ToolPreset("Discord 10 MB", detail: "Free Discord upload limit", target("discord")),
+                ToolPreset("Discord 25 MB", detail: "", target("25mb")),
+                ToolPreset("Email 25 MB", detail: "Gmail and Outlook attachments", target("email")),
+                ToolPreset("WhatsApp", detail: "16 MB video limit", target("whatsapp")),
+                ToolPreset("iMessage", detail: "100 MB", target("imessage")),
+                ToolPreset("Light", detail: "Barely visible change", light),
+                ToolPreset("Balanced", detail: "Good quality, much smaller", Options()),
+                ToolPreset("Strong", detail: "Smallest, HEVC", strong),
+                ToolPreset("Screen recording", detail: "≤1080p, ≤30 fps, HEVC", screen),
+            ]
+        }
+    }
+
+    public init() {}
+
+    public let descriptor = ToolDescriptor(
+        id: "compress-video",
+        name: "Compress Video",
+        summary: "Shrink videos, or fit them under Discord, email or WhatsApp limits.",
+        categories: [.video],
+        accepts: [.video],
+        outputMustBeSmaller: true,
+        keywords: ["shrink", "reduce", "smaller", "discord", "size", "mp4", "fit under", "screen recording"],
+        pickerRank: 10,
+        maxParallel: 2
+    )
+
+    /// Bits per pixel per frame for each quality, for H.264; HEVC needs ~30% less.
+    static func bitsPerPixel(_ q: Options.Quality, codec: VideoCodec) -> Double {
+        let base: Double
+        switch q {
+        case .light: base = 0.10
+        case .balanced: base = 0.07
+        case .strong: base = 0.045
+        }
+        return codec == .hevc ? base * 0.7 : base
+    }
+
+    public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
+        let o = job.options
+        let source = try await MediaSource.load(job.input)
+        let video = try source.requireVideo(descriptor.name)
+        try source.requireDuration()
+
+        let fps = min(video.frameRate, o.maxFrameRate ?? video.frameRate)
+        var size = VideoMath.scaled(video.displaySize, maxShortSide: o.maxShortSide)
+        var audioBitrate: Int? = (o.removeAudio || source.audioTracks.isEmpty) ? nil : 128_000
+        let metadata = o.stripMetadata ? [] : source.metadata
+        let output = job.output(for: job.input, suffix: "-compressed", ext: o.container.fileExtension)
+        var notes: [String] = []
+
+        guard let targetText = o.fitUnder, !targetText.trimmingCharacters(in: .whitespaces).isEmpty else {
+            // Quality mode: bitrate from a bits-per-pixel model, kept below the source's own bitrate.
+            var bitrate = VideoMath.bitrate(bitsPerPixel: Self.bitsPerPixel(o.quality, codec: o.codec), size: size, fps: fps)
+            if video.dataRate > 0 { bitrate = min(bitrate, video.dataRate * 0.85) }
+            let settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
+                                               frameRate: fps, audioBitrate: audioBitrate, metadata: metadata)
+            let kept = try await VideoTranscoder.transcode(source, to: output, settings: settings, progress: job.progress)
+            if !kept { notes.append("Metadata couldn't be kept in this format.") }
+            return ToolProduct(file: output, notes: notes, detail: EncoderInfo.detail(o.codec))
+        }
+
+        guard let target = SizeTargets.resolve(targetText) else {
+            throw ToolFailure("“\(targetText)” isn't a size.", suggestion: "Use a size like 10MB, or a preset like discord or email.")
+        }
+        let budget = target.budget
+        let inputBytes = ByteSize.of(job.input)
+        if inputBytes <= target.bytes {
+            throw ToolSkip("Already under \(target.label) (\(ByteSize.format(inputBytes))), so nothing needed doing.")
+        }
+
+        // Spend the budget: audio first (smaller for tight targets), the rest on video.
+        let duration = source.duration
+        let totalRate = Double(budget) * 8 / duration
+        if audioBitrate != nil {
+            if totalRate < 600_000 { audioBitrate = 64_000 } else if totalRate < 1_500_000 { audioBitrate = 96_000 }
+        }
+        let videoBits = Double(budget) * 8 * 0.97 - Double(audioBitrate ?? 0) * duration
+        guard videoBits > 0 else {
+            throw ToolFailure("\(target.label) is too small for a video this long (\(TimeCode.format(duration))).",
+                              suggestion: "Trim it first, or turn on Remove audio.")
+        }
+        var videoRate = videoBits / duration
+        if video.dataRate > 0 { videoRate = min(videoRate, video.dataRate * 0.9) }
+
+        // Too few bits per pixel looks blocky: step the resolution down until it's reasonable.
+        var frameRate = fps
+        let minBpp = o.codec == .hevc ? 0.025 : 0.035
+        if VideoMath.bitsPerPixel(videoRate, size: size, fps: frameRate) < minBpp && frameRate > 30 { frameRate = 30 }
+        for short in VideoMath.shortSides {
+            guard VideoMath.bitsPerPixel(videoRate, size: size, fps: frameRate) < minBpp else { break }
+            if Double(short) < Double(min(size.width, size.height)) {
+                size = VideoMath.scaled(video.displaySize, maxShortSide: short)
+            }
+        }
+        let original = VideoMath.scaled(video.displaySize, maxShortSide: o.maxShortSide)
+        if size != original { notes.append("Scaled to \(Int(size.width))×\(Int(size.height)) to fit \(target.label).") }
+
+        let lower = max(20_000, videoRate * 0.25)
+        let upper = max(lower + 1, video.dataRate > 0 ? min(videoRate * 1.6, video.dataRate * 0.95) : videoRate * 1.6)
+        let maxAttempts = 4
+        let passes = PassProgress(passes: maxAttempts, sink: job.progress)
+        var metadataLost = false
+        let outcome = try await FitUnderSearch.run(
+            limit: budget, range: lower...upper, initialGuess: min(max(videoRate, lower), upper),
+            maxAttempts: maxAttempts, closeEnough: 0.85
+        ) { bitrate in
+            let attempt = job.scratchFile(ext: o.container.fileExtension)
+            let settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
+                                               frameRate: frameRate, audioBitrate: audioBitrate, metadata: metadata)
+            let kept = try await VideoTranscoder.transcode(source, to: attempt, settings: settings, progress: passes.sinkForCurrentPass)
+            if !kept { metadataLost = true }
+            passes.nextPass()
+            return FitCandidate(url: attempt, parameter: bitrate)
+        }
+
+        try FileManager.default.moveItem(at: outcome.best.url, to: output)
+        if !outcome.fits {
+            notes.append("Couldn't get under \(target.label): the smallest result was \(ByteSize.format(outcome.best.bytes)). Try trimming it or removing the audio.")
+        }
+        if metadataLost { notes.append("Metadata couldn't be kept in this format.") }
+        return ToolProduct(file: output, notes: notes, detail: EncoderInfo.detail(o.codec))
+    }
+}
