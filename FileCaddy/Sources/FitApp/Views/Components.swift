@@ -74,6 +74,11 @@ enum ToolIcon {
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
         case "remove-metadata": return "location.slash"
+        // Launch batch C
+        case "watermark": return "c.circle"
+        case "crop-images": return "crop"
+        case "rotate-flip-images": return "rotate.right"
+        case "combine-images": return "rectangle.split.2x2"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
