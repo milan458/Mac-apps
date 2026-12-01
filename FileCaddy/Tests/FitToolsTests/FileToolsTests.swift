@@ -40,15 +40,13 @@ final class FileToolsTests: XCTestCase {
     }
 
     func data(bytes: Int, seed: UInt8 = 7) -> Data {
-        var d = Data(count: bytes)
-        d.withUnsafeMutableBytes { raw in
-            var x = UInt32(seed)
-            for i in 0..<bytes {
-                x = x &* 1_103_515_245 &+ 12_345
-                raw[i] = UInt8(truncatingIfNeeded: x >> 16)
-            }
+        var out = [UInt8](repeating: 0, count: bytes)
+        var x = UInt32(seed)
+        for i in 0..<bytes {
+            x = x &* 1_103_515_245 &+ 12_345
+            out[i] = UInt8(truncatingIfNeeded: x >> 16)
         }
-        return d
+        return Data(out)
     }
 
     // MARK: Batch Rename

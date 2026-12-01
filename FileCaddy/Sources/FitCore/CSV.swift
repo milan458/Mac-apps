@@ -21,6 +21,7 @@ public enum CSV {
 
     /// Text from a file's bytes: UTF-8 (byte order mark removed), UTF-16 with a byte order mark,
     /// else Windows Latin 1, which is what Excel on Windows writes. `hadBOM` lets a merge keep it.
+    /// Nil only for UTF-16 that doesn't decode.
     public static func decode(_ data: Data) -> (text: String, hadBOM: Bool)? {
         let bytes = [UInt8](data.prefix(3))
         if bytes.count >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF {
@@ -32,8 +33,23 @@ public enum CSV {
             return (text, true)
         }
         if let text = String(data: data, encoding: .utf8) { return (text, false) }
-        if let text = String(data: data, encoding: .windowsCP1252) { return (text, false) }
-        return String(data: data, encoding: .isoLatin1).map { ($0, false) }
+        return (windowsLatin1(data), false)
+    }
+
+    /// Windows Latin 1 (CP1252) by hand, so it decodes the same on every platform: Latin 1, plus
+    /// curly quotes, dashes, € and friends in 0x80…0x9F.
+    static func windowsLatin1(_ data: Data) -> String {
+        let high: [UInt32] = [
+            0x20AC, 0x81, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x8D, 0x017D, 0x8F,
+            0x90, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x9D, 0x017E, 0x0178,
+        ]
+        var out = ""
+        out.unicodeScalars.reserveCapacity(data.count)
+        for b in data {
+            let value = (0x80...0x9F).contains(b) ? high[Int(b) - 0x80] : UInt32(b)
+            if let scalar = Unicode.Scalar(value) { out.unicodeScalars.append(scalar) }
+        }
+        return out
     }
 
     /// Picks the delimiter that splits the first lines most consistently: the one that appears
