@@ -268,6 +268,123 @@ public enum ToolForms {
                             help: "Higher reads small print better but takes longer.", advanced: true),
                 OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
             ]
+
+        // MARK: PDF, launch batch D
+        case "redact-pdf":
+            return [
+                OptionField("mode", "Redact", .choice([
+                    .init("text", "Words and details"),
+                    .init("pages", "Whole pages"),
+                    .init("area", "An area"),
+                ]), help: "Redacted pages become images, so nothing under the black boxes can be recovered."),
+                OptionField("terms", "Words to remove", .text(placeholder: "e.g. Jane Smith, 4521 (commas between)", optional: false),
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("emails", "Email addresses", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("phoneNumbers", "Phone numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("cardNumbers", "Card numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
+                OptionField("areaX", "From the left", .slider(range: 0...1, step: 0.01, lowLabel: "Left", highLabel: "Right"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaY", "From the top", .slider(range: 0...1, step: 0.01, lowLabel: "Top", highLabel: "Bottom"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaWidth", "Width", .slider(range: 0.01...1, step: 0.01, lowLabel: "Narrow", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaHeight", "Height", .slider(range: 0.01...1, step: 0.01, lowLabel: "Short", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("matchCase", "Match upper and lower case", .toggle, advanced: true,
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("wholeWords", "Whole words only", .toggle, help: "So “Ann” doesn't also remove part of “Annual”.",
+                            advanced: true, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("dpi", "Resolution of redacted pages", .integer(range: 150...400, unit: "DPI", optional: false),
+                            advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "fill-flatten-forms":
+            return [
+                OptionField("values", "Answers", .text(placeholder: "e.g. Name = Jane Doe; Agree = yes", optional: false),
+                            help: "Optional. Use the field names exactly; the result lists them. Checkboxes take yes or no."),
+                OptionField("flatten", "Lock the answers in (flatten)", .toggle,
+                            help: "Burns fields and comments into the page so they can't be changed. Off keeps the form editable."),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "add-page-numbers":
+            return [
+                OptionField("position", "Position", .choice([
+                    .init("bottom-center", "Bottom centre"),
+                    .init("bottom-right", "Bottom right"),
+                    .init("bottom-left", "Bottom left"),
+                    .init("top-center", "Top centre"),
+                    .init("top-right", "Top right"),
+                    .init("top-left", "Top left"),
+                ])),
+                OptionField("format", "Style", .choice([
+                    .init("n", "1"),
+                    .init("page-n", "Page 1"),
+                    .init("page-n-of-total", "Page 1 of N"),
+                    .init("n-of-total", "1 / N"),
+                ])),
+                OptionField("startAt", "First page number", .integer(range: 0...9999, unit: nil, optional: false)),
+                OptionField("skipFirstPage", "Leave the first page unnumbered", .toggle,
+                            help: "The cover still counts. Set the first page number to 0 to number the next page 1."),
+                OptionField("fontSize", "Text size", .integer(range: 6...36, unit: "pt", optional: false), advanced: true),
+                OptionField("margin", "Distance from the edge", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false),
+                            advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "crop-pdf":
+            return [
+                OptionField("mode", "Crop", .choice([
+                    .init("auto", "Trim white margins"),
+                    .init("margins", "By a set amount"),
+                ])),
+                OptionField("padding", "Leave around the content", .integer(range: 0...72, unit: "pt", optional: false),
+                            visibleWhen: .init("mode", in: ["auto"])),
+                OptionField("unit", "Measure in", .choice([
+                    .init("points", "Points (72 = 1 inch)"),
+                    .init("percent", "Percent of the page"),
+                ]), visibleWhen: .init("mode", in: ["margins"])),
+                OptionField("top", "Top", .integer(range: 0...1000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["margins"])),
+                OptionField("bottom", "Bottom", .integer(range: 0...1000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["margins"])),
+                OptionField("left", "Left", .integer(range: 0...1000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["margins"])),
+                OptionField("right", "Right", .integer(range: 0...1000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["margins"])),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "grayscale-pdf":
+            return [
+                OptionField("method", "Method", .choice([
+                    .init("auto", "Keep text sharp"),
+                    .init("images", "Pages as images"),
+                ]), help: "Pages as images suits scans and is often smaller, but the text can't be selected."),
+                OptionField("dpi", "Image resolution", .integer(range: 100...600, unit: "DPI", optional: false), advanced: true),
+                OptionField("quality", "Image quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "web-to-pdf":
+            return [
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("single", "One long page"),
+                ]), help: "Takes .webloc and .url links and saved .html pages. Drag an address from Safari to make a link file."),
+                OptionField("margin", "Margin", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false),
+                            visibleWhen: .init("pageSize", in: ["a4", "letter"])),
+                OptionField("width", "Browser width", .integer(range: 320...1920, unit: "px", optional: false),
+                            help: "Narrow widths give the phone layout.", advanced: true),
+                OptionField("timeout", "Give up after", .integer(range: 5...300, unit: "seconds", optional: false), advanced: true),
+            ]
+        case "extract-pdf-images":
+            return [
+                OptionField("minSize", "Skip images smaller than", .integer(range: 1...4000, unit: "px", optional: false),
+                            help: "Leaves out icons, lines and spacers."),
+                OptionField("format", "Save as", .choice([
+                    .init("original", "Original (JPG stays JPG)"),
+                    .init("png", "PNG"),
+                ])),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
         default:
             return []
         }

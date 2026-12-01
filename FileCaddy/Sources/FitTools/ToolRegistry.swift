@@ -33,6 +33,14 @@ public enum ToolRegistry {
         AnyTool(SignPDFTool()),
         AnyTool(PDFPasswordTool()),
         AnyTool(MakeSearchableTool()),
+        // Launch batch D (PDF)
+        AnyTool(RedactPDFTool()),
+        AnyTool(FillFlattenFormsTool()),
+        AnyTool(AddPageNumbersTool()),
+        AnyTool(CropPDFTool()),
+        AnyTool(GrayscalePDFTool()),
+        AnyTool(WebToPDFTool()),
+        AnyTool(ExtractPDFImagesTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

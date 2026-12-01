@@ -83,6 +83,14 @@ enum ToolIcon {
         case "sign-pdf": return "signature"
         case "pdf-password": return "lock.doc"
         case "make-searchable": return "doc.text.magnifyingglass"
+        // Launch batch D (PDF)
+        case "redact-pdf": return "eye.slash"
+        case "fill-flatten-forms": return "list.bullet.rectangle.portrait"
+        case "add-page-numbers": return "number.square"
+        case "crop-pdf": return "crop"
+        case "grayscale-pdf": return "circle.lefthalf.filled"
+        case "web-to-pdf": return "globe"
+        case "extract-pdf-images": return "photo.artframe"
         default: return "wrench.and.screwdriver"
         }
     }
