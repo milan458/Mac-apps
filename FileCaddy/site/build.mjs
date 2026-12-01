@@ -26,6 +26,7 @@ const categories = readJson("categories.json", []);
 const glossary = readJson("glossary.json", []);
 const guides = readJson("guides.json", []);
 const compare = readJson("compare.json", {});
+const roadmap = readJson("roadmap.json", {});
 
 const URL_BASE = (site.url || "https://filecaddy.app").replace(/\/$/, "");
 const CAT_ORDER = ["video", "audio", "images", "pdf", "files"];
@@ -36,12 +37,19 @@ const CAT_FALLBACK = {
 };
 const CAT_LABEL = { video: "Video tools", audio: "Audio tools", images: "Image tools", pdf: "PDF tools", files: "File tools" };
 const catById = Object.fromEntries(CAT_ORDER.map((id) => [id, { id, ...CAT_FALLBACK[id], ...(categories.find((c) => c.id === id) || {}), label: CAT_LABEL[id] }]));
+const arr = (x) => (Array.isArray(x) ? x : []);
 const toolBySlug = Object.fromEntries(tools.map((t) => [t.slug, t]));
 const toolsIn = (id) => tools.filter((t) => t.category === id);
+// The pack: tools you can use today (every sidebar entry, HEIC to JPG included). Coming ones are counted apart.
+const readyTools = tools.filter((t) => t.status !== "coming");
+const TOOL_COUNT = readyTools.length;
+const planned = arr(roadmap.planned);
+const PLANNED_COUNT = planned.reduce((n, w) => n + arr(w.tools).length, 0);
+const CADENCE = roadmap.cadence || "6–7 new tools every week";
+const CADENCE_N = CADENCE.replace(/ new tools every week$/, "");
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const arr = (x) => (Array.isArray(x) ? x : []);
 const abs = (path) => `${URL_BASE}/${path}`;
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -84,7 +92,7 @@ const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-l
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
  <a class="btn main" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`}</a>
 </div></section>`;
-const tryText = () => `${site.trial}, then $${(arr(site.plans).find((p) => p.featured) || {}).price ?? 19} once. Five tools are free forever.`;
+const tryText = () => `${site.trial}, then $${(arr(site.plans).find((p) => p.featured) || {}).price ?? 19} once for the whole pack, including every tool we add. Five tools are free forever.`;
 
 const pages = []; // { path, title, summary, kind, keywords, text, index }
 const write = (path, html) => {
@@ -106,6 +114,7 @@ const header = (root, current) => `<a class="skip" href="#main">Skip to content<
   <a class="mark" href="${root}"><i aria-hidden="true"><b></b></i>${esc(site.name)}</a>
   <div class="navLinks">
    <a href="${root}tools/"${current === "tools" ? ' aria-current="page"' : ""}>Tools</a>
+   <a href="${root}new/"${current === "new" ? ' aria-current="page"' : ""}>What's new</a>
    <a href="${root}guides/"${current === "guides" ? ' aria-current="page"' : ""}>Guides</a>
    <a href="${root}pricing/"${current === "pricing" ? ' aria-current="page"' : ""}>Pricing</a>
    <a href="${root}privacy/"${current === "privacy" ? ' aria-current="page"' : ""}>Privacy</a>
@@ -134,6 +143,7 @@ const footer = (root) => {
    </ul></div>
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
+    <li><a href="${root}new/">What's new</a></li>
     <li><a href="${root}pricing/">Pricing</a></li>
     <li><a href="${go(root, "web_footer")}">Download</a></li>
     <li><a href="${root}about/">About</a></li>
@@ -236,12 +246,24 @@ const toolWindow = (t, big = false) => appWindow({
   rows: arr(t.window?.rows).length ? t.window.rows : [{ name: "example file", note: "Ready" }],
 });
 
+/** "Part of the pack" box used on tool pages. */
+const packBox = (root) => `<section class="band tight" aria-labelledby="pack-h"><div class="wrap"><div class="packBox glass">
+ <div><p class="kicker">Part of the ${esc(site.name)} pack</p><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
+ <p>One download, one price, and every tool we add is included. Next up: ${esc(arr(planned[0] && planned[0].tools).slice(0, 3).map((x) => x.name).join(", "))}${arr(planned[0] && planned[0].tools).length > 3 ? " and more" : ""}.</p></div>
+ <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a><a class="btn ghost small" href="${root}new/">What's coming</a></div>
+</div></div></section>`;
+
+/** Compact tile for the pack grid; planned tiles have no page yet. */
+const packTile = (root, t, when) => when
+  ? `<li class="tile soon" data-cat="${esc(t.category)}" data-coming><b>${esc(t.name)}</b><span>${esc(t.summary)}</span><em>${esc(when)}</em></li>`
+  : `<li class="tile" data-cat="${esc(t.category)}"><a href="${root}${esc(t.slug)}/"><b>${esc(t.name)}</b>${badges(t)}<span>${esc(t.summary)}</span></a></li>`;
+
 const toolCard = (root, t) => `<a class="card glass" href="${root}${esc(t.slug)}/"><h3>${esc(t.name)}${badges(t)}</h3><p>${esc(t.summary || t.intro || "")}</p><span class="more">Open guide →</span></a>`;
 
-const waitlist = (root, heading = `Out on ${site.launchDate}.`) => `<section class="band tight" id="waitlist" aria-labelledby="wl-h">
+const waitlist = (root, heading = `Out on ${site.launchDate}. New tools every week.`) => `<section class="band tight" id="waitlist" aria-labelledby="wl-h">
  <div class="wrap cta glass">
   <h2 id="wl-h">${esc(heading)}</h2>
-  <p class="lead" style="margin:0">Leave your email and you'll get the download link and the launch price on day one. One email, then nothing.</p>
+  <p class="lead" style="margin:0">Leave your email for the download link and launch price on day one, then one short email per weekly drop with the new tools. Unsubscribe any time.</p>
   <form class="waitlist" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
    <input type="hidden" name="form-name" value="waitlist">
    <input type="hidden" name="source" value="">
@@ -256,8 +278,8 @@ const waitlist = (root, heading = `Out on ${site.launchDate}.`) => `<section cla
 
 const pricing = (root, withHeading = true) => `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
  <div class="wrap">
-  ${withHeading ? `<h2 id="price-h">Pay once. Keep it.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
-  <p class="lead" style="font-size:17px;margin:0">No subscription. ${esc(site.updates)}. ${esc(site.refund)}.</p>
+  ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
+  <p class="lead" style="font-size:17px;margin:0">No subscription. The pack grows by ${esc(CADENCE_N)} tools a week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
   <div class="prices">
    ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${go(root, "web_pricing")}">${p.price ? `Buy for $${esc(p.price)}` : "Download"}</a></div>`).join("")}
   </div>
@@ -281,6 +303,11 @@ const promises = [
 ];
 
 const homeFaq = [
+  ["The pack", [
+    { q: "How often do new tools arrive?", a: `About ${CADENCE_N} every week after launch. Each week's drop is listed on the What's new page.` },
+    { q: "Do new tools cost extra?", a: "No. Every tool added during 1.x is included in the one-time price and arrives through the app's normal update." },
+    { q: "Can I ask for a tool?", a: `Yes. Email ${site.supportEmail || "us"} with the job you want done. Requests decide what goes in the next drops.` },
+  ]],
   ["Buying", [
     { q: "Is it a subscription?", a: "No. You pay once and keep the app. Every 1.x update is free; if there's ever a 2.0, owners get a discount." },
     { q: "What happens after the 7-day trial?", a: "The five free tools keep working forever. The rest ask you to buy, inline on the tool, never in a pop-up halfway through a job." },
@@ -310,24 +337,51 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
     { name: "bug.mp4", before: "31.5 MB", after: "8.9 MB" }, { name: "spinner.mp4", before: "6.1 MB", note: "Already fits" },
   ];
   const actionSlugs = ["compress-video-mac", "compress-pdf-mac", "heic-to-jpg-mac", "merge-pdf-mac"];
-  const description = `${site.tagline} ${site.pitch}`;
+  const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
   const body = (root) => `
 <section class="band" aria-labelledby="hero-h" style="padding-top:clamp(28px,5vw,64px)">
- <div class="wrap heroGrid">
-  <div>
-   <h1 id="hero-h">${esc(site.tagline)}</h1>
-   <p class="lead">${esc(site.pitch)} ${tools.length ? `${tools.length - 1} tools for video, audio, images, PDFs and files, in one native Mac app.` : ""}</p>
-   <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="${root}pricing/">$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)}, once</a></div>
-   <p class="note">${esc(site.trial)} · ${esc(site.requirements)} · Notarized by Apple</p>
+ <div class="wrap packHero">
+  <p class="kicker">One app · pay once · ${esc(CADENCE)}</p>
+  <h1 id="hero-h">${TOOL_COUNT} Mac tools in one app.<br>More every week.</h1>
+  <p class="lead">Compress, convert and fix videos, PDFs, images and audio, all on your Mac. The pack grows by ${esc(CADENCE_N)} tools every week, and every one is included when you pay once.</p>
+  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="${root}new/">See what's coming</a></div>
+  <p class="note">${esc(site.trial)} · ${esc(site.requirements)} · Notarized by Apple</p>
+ </div>
+</section>
+
+<section class="band tight" id="pack" aria-labelledby="pack-grid-h">
+ <div class="wrap">
+  <div class="packBar">
+   <h2 id="pack-grid-h">What's in the pack</h2>
+   <div class="packTabs" role="tablist" aria-label="Filter tools">
+    <button type="button" role="tab" aria-selected="true" data-filter="all">All ${TOOL_COUNT}</button>
+    ${CAT_ORDER.map((id) => `<button type="button" role="tab" aria-selected="false" data-filter="${id}">${esc(catById[id].name)} ${toolsIn(id).filter((t) => t.status !== "coming").length}</button>`).join("")}
+    <button type="button" role="tab" aria-selected="false" data-filter="coming">Coming next ${PLANNED_COUNT + tools.filter((t) => t.status === "coming").length}</button>
+   </div>
   </div>
-  ${appWindow({ tool: "Compress Video", preset: hero?.window?.preset || "Discord · 10 MB", rows: heroRows, big: true })}
+  <ul class="packGrid" id="packGrid">
+   ${readyTools.map((t) => packTile(root, t)).join("")}
+   ${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}
+   ${planned.flatMap((w) => arr(w.tools).map((t) => packTile(root, t, w.date))).join("")}
+  </ul>
+  <p class="note">Coming next is planned, not promised; the order changes with what people ask for. <a href="${root}new/">See the weekly drops</a>.</p>
+ </div>
+</section>
+
+<section class="band tight" aria-labelledby="drops-h">
+ <div class="wrap split">
+  <div><h2 id="drops-h">A bigger pack every week</h2><p class="lead" style="font-size:17px">${TOOL_COUNT} tools at launch, then ${esc(CADENCE_N)} more each week through the app's normal update. Nothing to buy again.</p><a class="btn ghost small" href="${root}new/">All drops and requests</a></div>
+  <ol class="drops">
+   <li class="glass"><b>Launch</b><span>${esc(roadmap.launch && roadmap.launch.date || site.launchDate)}</span><p>${TOOL_COUNT} tools across video, audio, images, PDF and files.</p></li>
+   ${planned.map((w) => `<li class="glass"><b>${esc(w.label)}</b><span>${esc(w.date)} · planned</span><p>${esc(arr(w.tools).map((x) => x.name).join(", "))}</p></li>`).join("")}
+  </ol>
  </div>
 </section>
 
 <section class="band tight" aria-labelledby="gauge-h">
  <div class="wrap split even">
   <div>
-   <h2 id="gauge-h">Pick where it's going. FileCaddy makes it fit.</h2>
+   <p class="kicker">In the pack: Compress Video, Compress PDF, Compress Images</p><h2 id="gauge-h">Fit any file under any limit.</h2>
    <p class="lead" style="font-size:17px">Choose a destination and every file lands just under its limit, at the best quality that fits. Each attempt starts from the original, so quality never stacks up losses.</p>
    <a class="btn ghost small" href="${root}compress-video-mac/">How Compress Video works</a>
   </div>
@@ -342,7 +396,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
 <section class="band tight" aria-labelledby="action-h">
  <div class="wrap">
   <h2 id="action-h">See it in action</h2>
-  <p class="lead" style="font-size:17px">Every tool opens on its own screen with only the settings it needs. Illustrations below; screenshots come with the release.</p>
+  <p class="lead" style="font-size:17px">Every tool in the pack opens on its own screen with only the settings it needs. Illustrations below; screenshots come with the release.</p>
   ${actionSlugs.map((s) => toolBySlug[s]).filter(Boolean).map((t) => `<div class="action">
    <div><p class="kicker">${esc(catById[t.category]?.name || "")}</p><h3 style="font-size:clamp(24px,2.6vw,32px);font-weight:400;letter-spacing:-.02em">${esc(t.h1)}</h3><p>${esc(t.intro || t.summary)}</p><a class="more" href="${root}${esc(t.slug)}/">${esc(t.name)} →</a></div>
    ${toolWindow(t)}
@@ -352,7 +406,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
 
 <section class="band tight" aria-labelledby="promise-h">
  <div class="wrap">
-  <h2 id="promise-h">The boring parts, done right.</h2>
+  <h2 id="promise-h">Every tool in the pack follows the same rules</h2>
   <div class="promises" style="margin-top:24px">${promises.map(([h, p]) => `<div class="glass"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
  </div>
 </section>
@@ -376,13 +430,7 @@ ${arr(compare.instead).length ? `<section class="band tight" aria-labelledby="in
  </div>
 </section>` : ""}
 
-<section class="band tight" aria-labelledby="tools-h">
- <div class="wrap">
-  <h2 id="tools-h">Every tool</h2>
-  <p class="lead" style="font-size:17px">Each with sensible defaults and presets named by where the file is going. Five are free forever.</p>
-  <div class="cats">${CAT_ORDER.map((id) => `<div class="cat glass"><h3><a href="${root}${esc(catById[id].slug)}/">${esc(catById[id].name)}</a></h3><ul>${toolsIn(id).map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a>${badges(t)}</li>`).join("")}</ul></div>`).join("")}</div>
- </div>
-</section>
+
 
 <section class="band tight" aria-labelledby="privacy-h">
  <div class="wrap split">
@@ -398,8 +446,8 @@ ${pricing(root)}
 </section>
 
 ${waitlist(root)}`;
-  addPage({ path: "", title: `${site.name}: every file tool your Mac needs`, summary: site.pitch, kind: "Page", text: description },
-    layout({ path: "", ct: "web_home", title: `${site.name} for Mac: compress, convert and fix any file`, description: description.slice(0, 155), body,
+  addPage({ path: "", title: `${site.name}: ${TOOL_COUNT} Mac tools in one app`, summary: site.pitch, kind: "Page", text: description },
+    layout({ path: "", ct: "web_home", title: `${site.name}: ${TOOL_COUNT} Mac tools in one app, more every week`, description: `${TOOL_COUNT} Mac tools for video, PDFs, images and audio in one app, ${CADENCE}. All on-device. Pay once; new tools included.`.slice(0, 155), body,
       jsonld: [appLd({ description: site.pitch }), faqLd(homeFaq.flatMap(([, f]) => f))] }));
 }
 
@@ -408,9 +456,36 @@ addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by
   layout({ path: "tools/", current: "tools", ct: "web_tools", title: `All ${site.name} tools for Mac`, description: `Every ${site.name} tool for video, audio, images, PDFs and files, all on-device.`,
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
-  <h1 class="page">All tools</h1><p class="lead">Native Mac tools that run on your Mac. Five are free forever.</p>
+  <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)} after launch. Five are free forever. <a href="${root}new/">What's coming next</a>.</p>
   ${CAT_ORDER.map((id) => `<h2 style="margin-top:36px"><a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2><div class="cards">${toolsIn(id).map((t) => toolCard(root, t)).join("")}</div>`).join("")}
  </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
+
+// What's new: weekly tool drops
+addPage({ path: "new/", title: "What's new", summary: `${TOOL_COUNT} tools at launch, ${CADENCE}. Weekly drops and what's planned next.`, kind: "Page",
+  text: planned.map((w) => `${w.label} (${w.date}): ${arr(w.tools).map((x) => x.name).join(", ")}`).join("\n") },
+  layout({ path: "new/", current: "new", ct: "web_new", title: `What's new in ${site.name}: weekly tool drops`,
+    description: `${site.name} adds ${CADENCE} to the pack. See what's in the launch and what's planned for the next weeks.`.slice(0, 155),
+    jsonld: [crumbsLd([["What's new", "new/"]])],
+    body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["What's new"]])}
+  <h1 class="page">New tools every week</h1>
+  <p class="lead">${esc(site.name)} launches with ${TOOL_COUNT} tools on ${esc(site.launchDate)}, then adds ${esc(CADENCE_N)} more every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
+  <div class="ctas"><a class="btn main" href="${go(root, "web_new")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
+ </div></section>
+<section class="band tight" aria-labelledby="launch-h"><div class="wrap">
+  <h2 id="launch-h">Launch · ${esc(roadmap.launch && roadmap.launch.date || site.launchDate)}</h2>
+  <p class="lead" style="font-size:17px">${TOOL_COUNT} tools across video, audio, images, PDF and files.</p>
+  <ul class="packGrid">${readyTools.map((t) => packTile(root, t)).join("")}${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}</ul>
+ </div></section>
+${planned.map((w, i) => `<section class="band tight" aria-labelledby="wk-${i}"><div class="wrap">
+  <h2 id="wk-${i}">${esc(w.label)} · ${esc(w.date)} <span class="badge soon">Planned</span></h2>
+  <ul class="packGrid">${arr(w.tools).map((t) => packTile(root, t, esc(catById[t.category] ? catById[t.category].name : ""))).join("")}</ul>
+ </div></section>`).join("")}
+<section class="band tight"><div class="wrap narrow"><div class="limits"><h2 style="font-size:20px;font-weight:700;margin:0">How the drops work</h2><ul>
+  <li>${esc(roadmap.note || "Planned, not promised.")}</li>
+  <li>New tools arrive through the app's update (Sparkle), so there's nothing to download from this site again.</li>
+  <li>Want a tool? Email ${esc(site.supportEmail)} with the job you need done; requests decide the next drops.</li>
+ </ul></div></div></section>
+${waitlist(root)}` }));
 
 // Tool pages
 for (const t of tools) {
@@ -440,6 +515,7 @@ ${t.builtIn ? `<section class="band tight" aria-labelledby="mac-h"><div class="w
 ${arr(t.limits).length ? `<section class="band tight" aria-labelledby="lim-h"><div class="wrap narrow"><div class="limits"><h2 id="lim-h" style="font-size:20px;font-weight:700;margin:0">Good to know</h2><ul>${arr(t.limits).map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div></div></section>` : ""}
 ${faq.length ? `<section class="band tight" aria-labelledby="faq-h"><div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml([["", faq]])}</div></section>` : ""}
 ${testBox(t)}
+${packBox(root)}
 ${related.length ? `<section class="band tight" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">Related tools</h2><div class="cards">${related.map((r) => toolCard(root, r)).join("")}</div></div></section>` : ""}
 ${sourcesHtml(t)}
 ${ctaBand(root, `web_t_${t.slug}`, `${t.name}, on your Mac`, t.free ? "Free forever, full batches, no watermark." : tryText())}

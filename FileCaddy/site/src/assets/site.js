@@ -159,4 +159,17 @@ document.querySelectorAll("form.waitlist").forEach((form) => {
     }
   });
 });
+
+// Pack grid filter tabs (home): All, each category, Coming next.
+const packTabs = document.querySelectorAll(".packTabs [data-filter]");
+const packTiles = document.querySelectorAll("#packGrid .tile");
+packTabs.forEach((tab) => tab.addEventListener("click", () => {
+  const f = tab.dataset.filter;
+  packTabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+  packTiles.forEach((tile) => {
+    const coming = tile.hasAttribute("data-coming");
+    tile.hidden = f === "all" ? coming : f === "coming" ? !coming : coming || tile.dataset.cat !== f;
+  });
+}));
+packTiles.forEach((tile) => { if (tile.hasAttribute("data-coming")) tile.hidden = true; });
 }

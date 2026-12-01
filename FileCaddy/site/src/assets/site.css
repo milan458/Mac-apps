@@ -215,3 +215,34 @@ dialog.search::backdrop{background:rgba(5,20,12,.35);-webkit-backdrop-filter:blu
 @media(prefers-reduced-motion:no-preference){.dot{transition:cx .5s ease}.seg{transition:x1 .5s ease}}
 @media(prefers-reduced-motion:reduce){a.card:hover{transform:none}}
 @media(max-width:760px){.navLinks{order:3;width:100%;justify-content:space-between;gap:10px;padding:2px 6px 4px}.siteHead nav{border-radius:22px}.iconBtn .lbl{display:none}.calls div{grid-template-columns:minmax(0,1fr)}}
+
+/* The pack: hero, filter tabs, tool grid, weekly drops */
+.kicker{font-size:14px;font-weight:600;color:var(--green);margin:0 0 10px}
+.packHero{text-align:center;max-width:980px}
+.packHero h1{font-size:clamp(40px,6.2vw,76px)}
+.packHero .lead{margin-inline:auto}
+.packHero .ctas{justify-content:center}
+.packBar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.packBar h2{margin:0}
+.packTabs{display:flex;gap:6px;flex-wrap:wrap}
+.packTabs button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:500 14px "Hanken Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
+.packTabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--onGreen);font-weight:700}
+.packTabs button:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.packGrid{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tile{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--edge);border-radius:16px}
+.tile a,.tile.soon{display:flex;flex-direction:column;gap:4px;padding:14px 16px;text-decoration:none;color:inherit;height:100%;box-sizing:border-box}
+.tile a:hover{background:color-mix(in srgb,var(--green) 7%,transparent);border-radius:16px}
+.tile b{font-size:16px;font-weight:600}
+.tile .badge{margin-left:0;align-self:flex-start}
+.tile span{font-size:14px;color:var(--soft);line-height:1.4}
+.tile.soon{border-style:dashed;background:transparent}
+.tile.soon em{font-style:normal;font-size:12px;font-weight:700;color:var(--soft);margin-top:auto;padding-top:6px}
+.tile[hidden]{display:none}
+.drops{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.drops li{padding:16px 20px;display:grid;gap:2px}
+.drops b{font-size:18px}
+.drops span{font-size:13px;color:var(--soft);font-weight:600}
+.drops p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.packBox{padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.packBox h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 6px}
+.packBox p{margin:0;color:var(--soft);max-width:46em}
