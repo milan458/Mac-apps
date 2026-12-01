@@ -71,6 +71,21 @@ const pct = (a, b) => {
   if (!x || !y || y >= x) return "";
   return `−${Math.round((1 - y / x) * 100)}%`;
 };
+// Kind icons, illustrations and the drawn Mac desktop (direction N "Stage").
+const KIND_PATH = {
+  video: "M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l5-3v10l-5-3",
+  audio: "M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4",
+  images: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4",
+  pdf: "M6 3h8l5 5v13H6zM14 3v5h5",
+  files: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+};
+const sq = (cat, size, extra = "") => `<span class="sq ${esc(cat)}"${size ? ` style="width:${size}px;height:${size}px${extra}"` : ""} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${KIND_PATH[cat] || KIND_PATH.files}"/></svg></span>`;
+const illId = (t) => (t.slug === "heic-to-jpg-mac" ? "heic-to-jpg" : t.toolId || "");
+const hasIll = (t) => !!illId(t) && existsSync(join(here, "src", "assets", "tools", `${illId(t)}.webp`));
+const ill = (root, t) => hasIll(t)
+  ? `<span class="ill" aria-hidden="true"><img class="l" src="${root}assets/tools/${esc(illId(t))}.webp" alt="" width="520" height="280" loading="lazy" decoding="async"><img class="d" src="${root}assets/tools/${esc(illId(t))}-dark.webp" alt="" width="520" height="280" loading="lazy" decoding="async"></span>`
+  : `<span class="ill" aria-hidden="true" style="display:grid;place-items:center">${sq(t.category || "files", 56)}</span>`;
+const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 const badges = (t) => `${t.free ? '<span class="badge free">Free</span>' : ""}${t.status === "coming" ? '<span class="badge soon">Coming soon</span>' : ""}`;
 
 // Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
@@ -118,8 +133,8 @@ const icon = {
 
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
 <header class="siteHead">
- <nav class="glass" aria-label="Main">
-  <a class="mark" href="${root}"><i aria-hidden="true"><b></b></i>${esc(site.name)}</a>
+ <nav aria-label="Main">
+  <a class="mark" href="${root}"><span class="logo" aria-hidden="true"><i></i></span>${esc(site.name)}</a>
   <div class="navLinks">
    <a href="${root}tools/"${current === "tools" ? ' aria-current="page"' : ""}>Tools</a>
    <a href="${root}new/"${current === "new" ? ' aria-current="page"' : ""}>What's new</a>
@@ -130,7 +145,7 @@ const header = (root, current) => `<a class="skip" href="#main">Skip to content<
   <div class="navTools">
    <button type="button" class="iconBtn" data-open-search aria-label="Search the site">${icon.search}<span class="lbl">Search</span><kbd>⌘K</kbd></button>
    <button type="button" class="iconBtn" id="themeBtn" aria-label="Theme: system (change)">${icon.theme}<span class="lbl">System</span></button>
-   <a class="btn main small" href="${go(root, "web_nav")}">${site.downloadUrl ? "Download" : "Get it"}</a>
+   <a class="btn main small" href="${go(root, "web_nav")}">${site.downloadUrl ? "Download" : `Get ${esc(site.name)}`}</a>
   </div>
  </nav>
 </header>`;
@@ -139,7 +154,7 @@ const footer = (root) => {
   const catCols = CAT_ORDER.map((id) => {
     const c = catById[id];
     const list = toolsIn(id);
-    return `<div><h2><a href="${root}${esc(c.slug)}/">${esc(c.label)}</a></h2><ul>${list.map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a></li>`).join("")}</ul></div>`;
+    return `<div><h2>${sq(id)}<a href="${root}${esc(c.slug)}/">${esc(c.label)}</a></h2><ul>${list.map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a></li>`).join("")}</ul></div>`;
   }).join("");
   return `<footer class="siteFoot band">
  <div class="wrap">
@@ -161,7 +176,7 @@ const footer = (root) => {
     <li><a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a></li>
    </ul></div>
   </div>
-  <div class="footBase"><span>© ${new Date().getFullYear()} ${MAKER} · ${esc(site.name)} · ${esc(site.domain)} · Made by ${MAKER}</span><span>${esc(site.requirements)}</span></div>
+  <div class="footBase"><span>© ${new Date().getFullYear()} ${MAKER} · ${esc(site.name)} · ${esc(site.domain)}</span><span>${esc(site.requirements)}</span></div>
  </div>
 </footer>`;
 };
@@ -201,7 +216,7 @@ const layout = ({ path, title, description, body, jsonld = [], current = "", ogT
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${abs("assets/og.png")}">
 <meta name="color-scheme" content="light dark">
-<link rel="preload" href="${root}assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${asset(root, "site.css")}">
 <script>try{var t=localStorage.getItem("fc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 ${jsonld.map(ld).join("\n")}${head(root)}
@@ -236,41 +251,90 @@ const faqLd = (faq) => ({
   mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
 });
 
-/** An illustrated FileCaddy window (not a screenshot). */
-const appWindow = ({ tool, preset, rows, big = false, sidebar }) => {
-  const side = sidebar || ["Home", tool, "Convert Video", "Compress PDF", "Merge PDFs", "HEIC to JPG"].filter((v, i, a) => a.indexOf(v) === i).slice(0, 6);
-  const rowsHtml = arr(rows).map((r) => {
-    const p = r.after ? pct(r.before, r.after) : "";
-    return `<li><span class="n">${esc(r.name)}</span><span class="s">${esc(r.before || "")}${r.after ? ` → ${esc(r.after)}` : ""}</span><span class="p">${esc(p || r.note || "")}</span></li>`;
-  }).join("");
-  const label = `Illustration of the ${site.name} ${tool} window${preset ? ` set to ${preset}` : ""}${arr(rows).length ? `, with ${plural(arr(rows).length, "file")}` : ""}`;
-  return `<div class="appwin${big ? " big" : ""}" role="img" aria-label="${esc(label)}">
- <div class="side" aria-hidden="true"><div class="lights"><i></i><i></i><i></i></div>${side.map((s) => `<span${s === tool ? ' class="on"' : ""}>${esc(s)}</span>`).join("")}</div>
- <div class="main" aria-hidden="true">
-  <div class="top"><b>${esc(tool)}</b>${preset ? `<span class="pchip">${esc(preset)}</span>` : ""}</div>
-  <ul>${rowsHtml}</ul>
-  <div class="foot"><span>Originals untouched · saved next to them</span><span class="run">Done</span></div>
+/** The drawn Mac desktop (not a screenshot): wallpaper, menu bar, files on the desktop, a FileCaddy window. */
+const wallpaper = (w, h) => `<svg class="wall" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="wSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8F8FF"/><stop offset=".55" stop-color="#CFF3EE"/><stop offset="1" stop-color="#D9F6DF"/></linearGradient>
+<linearGradient id="wA" x1="0" x2="1"><stop offset="0" stop-color="#20ACE0"/><stop offset="1" stop-color="#00D6CC"/></linearGradient>
+<linearGradient id="wB" x1="0" x2="1"><stop offset="0" stop-color="#00D6CC"/><stop offset="1" stop-color="#34C46A"/></linearGradient>
+<linearGradient id="wC" x1="0" x2="1"><stop offset="0" stop-color="#34C46A"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+<radialGradient id="wSun"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="${w}" height="${h}" fill="url(#wSky)"/><circle cx="${w * 0.78}" cy="150" r="260" fill="url(#wSun)"/>
+${[[0.5, 0.38, 0.62, 0.48, 0.36, 0.44, "wA", 0.55], [0.66, 0.56, 0.78, 0.64, 0.56, 0.62, "wB", 0.7], [0.82, 0.74, 0.9, 0.8, 0.74, 0.79, "wC", 0.85]]
+    .map(([a, b, c, d, e, f, id, o]) => `<path d="M0 ${h * a} C ${w * 0.2} ${h * b}, ${w * 0.4} ${h * c}, ${w * 0.64} ${h * d} S ${w * 0.92} ${h * e}, ${w} ${h * f} V ${h} H 0 Z" fill="url(#${id})" fill-opacity="${o}"/>`).join("")}
+</svg>`;
+const menubar = `<div class="menubar" aria-hidden="true"><b>FileCaddy</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><span class="sp"></span><span>Tue 15 Dec</span><span>9:41</span></div>`;
+const KIND_EXT = { video: "MOV", audio: "WAV", images: "HEIC", pdf: "PDF", files: "ZIP" };
+const deskFile = (cat, name, sub, x, y) => {
+  const m = String(name).match(/\.([a-z0-9]{2,4})$/i);
+  return `<div class="ficon" style="left:${x}px;top:${y}px"><span class="doc"><em class="${esc(cat)}">${esc(m ? m[1].toUpperCase() : KIND_EXT[cat] || "FILE")}</em></span><span>${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>`;
+};
+const winBar = (active) => `<div class="tb"><span class="lights"><i></i><i></i><i></i></span><span style="flex:1;display:flex;justify-content:center"><span class="seg">${["Home", "Tools", "Files"].map((x) => `<span${x === active ? ' class="on"' : ""}>${x}</span>`).join("")}</span></span><span class="gb">Open Files…</span></div>`;
+const float = (cat, size, x, y, rot, grad) => `<div class="float" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${grad ? `<span class="sq" style="width:${size}px;height:${size}px" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${KIND_PATH[cat]}"/></svg></span>` : sq(cat, size)}</div>`;
+
+/** Home: the Tools screen open on a desktop, with files waiting and two results. */
+const homeStage = (root) => {
+  const minis = ["compress-video-mac", "heic-to-jpg-mac", "compress-pdf-mac", "transcribe-audio-mac", "remove-background-mac", "batch-rename-files-mac"]
+    .map((s) => toolBySlug[s]).filter(Boolean)
+    .map((t) => `<div class="mini">${hasIll(t) ? `<img src="${root}assets/tools/${esc(illId(t))}.webp" alt="" width="520" height="280" loading="lazy" decoding="async">` : ""}<b>${sq(t.category, 15)}${esc(t.name)}</b></div>`).join("");
+  const tabs = CAT_ORDER.map((id) => `<span>${sq(id, 16)}${esc(catById[id].name)} <em>${toolsIn(id).filter((t) => t.status !== "coming").length}</em></span>`).join("");
+  return `<div class="stageBox" role="img" aria-label="Illustration: the ${esc(site.name)} Tools screen open on a Mac desktop, with a video, iPhone photos and a PDF waiting on the desktop">
+ <div class="stageIn" aria-hidden="true">
+  <div class="desk">${wallpaper(1180, 700)}${menubar}
+   ${deskFile("video", "standup.mov", "412 MB", 44, 92)}${deskFile("images", "site-visit", "18 photos", 44, 228)}${deskFile("pdf", "lease-scan.pdf", "38.6 MB", 44, 364)}
+   <div class="win" style="left:170px;top:70px;width:840px;height:500px">${winBar("Tools")}
+    <div class="wtabs"><span class="all">All ${TOOL_COUNT}</span>${tabs}</div>
+    <div class="wgrid">${minis}</div>
+   </div>
+   <div class="pillf" style="left:250px;top:600px">${sq("video", 26, ";border-radius:50%")}standup.mov<span class="m">412 MB →</span><span class="g">19.2 MB</span>${tick}</div>
+   <div class="pillf" style="left:900px;top:560px">${sq("images", 26, ";border-radius:50%")}18 photos to JPG<span class="g">Done</span></div>
+  </div>
+  ${float("video", 86, -12, 40, -10)}${float("images", 70, -4, 420, 8)}${float("audio", 62, 1210, 110, 12)}${float("pdf", 84, 1208, 350, -8)}${float("files", 60, 1160, 620, 10)}
  </div>
 </div>`;
 };
-const toolWindow = (t, big = false) => appWindow({
-  tool: t.name, preset: t.window?.preset, big,
-  rows: arr(t.window?.rows).length ? t.window.rows : [{ name: "example file", note: "Ready" }],
-});
+
+/** Tool pages: the tool's own screen on the desktop, with its example files. */
+const toolStage = (t) => {
+  const rows = (arr(t.window?.rows).length ? t.window.rows : [{ name: "example file", note: "Ready" }]).slice(0, 4);
+  const preset = t.window?.preset || "";
+  const chips = [preset, ...arr(t.presets).map((p) => p.name)].filter(Boolean)
+    .filter((v, i, a) => a.findIndex((x) => x.replace(/\W/g, "").toLowerCase() === v.replace(/\W/g, "").toLowerCase()) === i).slice(0, 4);
+  const rowsHtml = rows.map((r) => {
+    const p = r.after ? pct(r.before, r.after) : "";
+    const sz = r.after ? `${esc(r.before || "")} → <b>${esc(r.after)}</b>` : esc(r.before ? `${r.before}${r.note ? " · " + r.note : ""}` : r.note || "");
+    return `<div class="wrow">${sq(t.category, 30)}<span><b style="font-weight:600">${esc(r.name)}</b></span><span class="sz">${sz}</span><span class="pc">${esc(p)}</span></div>`;
+  }).join("");
+  const files = rows.slice(0, 2).map((r, i) => deskFile(t.category, r.name, r.before || "", 36, 96 + i * 130)).join("");
+  const done = arr(t.window?.rows).length ? (preset && /compress|fit/i.test(t.slug) ? `Fits ${preset}` : `${plural(rows.length, "file")} done`) : "Ready";
+  const label = `Illustration of the ${site.name} ${t.name} window${preset ? ` set to ${preset}` : ""}, with ${plural(rows.length, "file")}`;
+  return `<div class="stageBox tool" role="img" aria-label="${esc(label)}">
+ <div class="stageIn" aria-hidden="true">
+  <div class="desk">${wallpaper(1080, 520)}${menubar}${files}
+   <div class="win" style="left:190px;top:64px;width:700px">${winBar("Tools")}
+    <div class="whead">${sq(t.category, 28)}<b>${esc(t.name)}</b><span class="sp"></span>${chips.map((c, i) => `<span class="wchip${i === 0 ? " on" : ""}">${esc(c)}</span>`).join("")}</div>
+    ${rowsHtml}
+    <div class="wfoot">${tick}Originals untouched · saved next to them</div>
+   </div>
+   <div class="pillf" style="left:760px;top:380px">${tick}<span>${esc(done)}</span></div>
+  </div>
+  ${float(t.category, 80, 12, 300, -9)}${float(t.category, 56, 1120, 110, 10)}
+ </div>
+</div>`;
+};
 
 /** "Part of the pack" box used on tool pages. */
 const packBox = (root) => `<section class="band tight" aria-labelledby="pack-h"><div class="wrap"><div class="packBox glass">
- <div><p class="kicker">Part of the ${esc(site.name)} pack</p><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
+ <div><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
  <p>One download, one price, and every tool we add is included. Next up: ${esc(arr(planned[0] && planned[0].tools).slice(0, 3).map((x) => x.name).join(", "))}${arr(planned[0] && planned[0].tools).length > 3 ? " and more" : ""}.</p></div>
  <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a><a class="btn ghost small" href="${root}new/">What's coming</a></div>
 </div></div></section>`;
 
-/** Compact tile for the pack grid; planned tiles have no page yet. */
+/** Illustrated tile for tool grids; planned tiles have no page yet. */
 const packTile = (root, t, when) => when
-  ? `<li class="tile soon" data-cat="${esc(t.category)}" data-coming><b>${esc(t.name)}</b><span>${esc(t.summary)}</span><em>${esc(when)}</em></li>`
-  : `<li class="tile" data-cat="${esc(t.category)}"><a href="${root}${esc(t.slug)}/"><b>${esc(t.name)}</b>${badges(t)}<span>${esc(t.summary)}</span></a></li>`;
-
-const toolCard = (root, t) => `<a class="card glass" href="${root}${esc(t.slug)}/"><h3>${esc(t.name)}${badges(t)}</h3><p>${esc(t.summary || t.intro || "")}</p><span class="more">Open guide →</span></a>`;
+  ? `<li class="tile soon" data-cat="${esc(t.category)}" data-coming><div><span class="tx"><b>${sq(t.category, 20)}${esc(t.name)}</b><span class="s">${esc(t.summary)}</span><em>${esc(when)}</em></span></div></li>`
+  : `<li class="tile" data-cat="${esc(t.category)}"><a href="${root}${esc(t.slug)}/">${ill(root, t)}<span class="tx"><b>${sq(t.category, 20)}${esc(t.name)}${badges(t)}</b><span class="s">${esc(t.summary)}</span></span></a></li>`;
+const toolGrid = (root, list) => `<ul class="packGrid">${list.map((t) => packTile(root, t)).join("")}</ul>`;
+const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<li class="tile"[^>]*>|<\/li>$/g, "")}</div>`;
 
 const waitlist = (root, heading = `Out on ${site.launchDate}. New tools every week.`) => `<section class="band tight" id="waitlist" aria-labelledby="wl-h">
  <div class="wrap cta glass">
@@ -351,14 +415,47 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   ];
   const actionSlugs = ["compress-video-mac", "compress-pdf-mac", "heic-to-jpg-mac", "merge-pdf-mac"];
   const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
+  const launchShort = String(site.launchDate || "").replace(/ \d{4}$/, "");
+  const half = Math.ceil(readyTools.length / 2);
+  // Each row is drawn twice so it can loop; the copy is hidden from screen readers and the keyboard.
+  const chipRow = (root, list, hidden) => list.map((t) => `<a class="chipn" href="${root}${esc(t.slug)}/"${hidden ? ' tabindex="-1" aria-hidden="true"' : ""}>${sq(t.category)}${esc(t.name)}</a>`).join("");
+  const marquee = (root) => `<div class="mq" role="region" aria-label="Every tool in the pack">
+   <div class="track">${chipRow(root, readyTools.slice(0, half))}${chipRow(root, readyTools.slice(0, half), true)}</div>
+   <div class="track r">${chipRow(root, readyTools.slice(half))}${chipRow(root, readyTools.slice(half), true)}</div>
+  </div>`;
+  const fitRows = [...heroRows.slice(0, 2).map((r) => ["video", r.name, r.after ? `${r.before} → ${r.after}` : r.note]),
+    ...arr(toolBySlug["compress-pdf-mac"]?.window?.rows).slice(0, 1).map((r) => ["pdf", r.name, r.after ? `${r.before} → ${r.after}` : r.note])];
+  const next = arr(planned[0] && planned[0].tools);
+  const heic = toolBySlug["heic-to-jpg-mac"];
   const body = (root) => `
-<section class="band" aria-labelledby="hero-h" style="padding-top:clamp(28px,5vw,64px)">
- <div class="wrap packHero">
-  <p class="kicker">One app · pay once · ${esc(CADENCE)}</p>
-  <h1 id="hero-h">${TOOL_COUNT} Mac tools in one app.<br>More every week.</h1>
-  <p class="lead">Compress, convert and fix videos, PDFs, images and audio, all on your Mac. The pack grows by ${esc(CADENCE_N)} tools every week, and every one is included when you pay once.</p>
-  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="${root}new/">See what's coming</a></div>
-  <p class="note">${esc(site.trial)} · ${esc(site.requirements)} · Notarized by Apple</p>
+<section class="band center" aria-labelledby="hero-h" style="padding-bottom:clamp(28px,4vw,48px)">
+ <div class="wrap">
+  <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
+  <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. ${esc(CADENCE_N)} new tools every week, all included.</p>
+  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">${site.downloadUrl ? "Download free trial" : `Get it on ${esc(launchShort)}`}</a><a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
+  <p class="note">${esc(site.trial)} · then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once · ${esc(site.requirements)}</p>
+ </div>
+</section>
+
+<section class="band tight" style="padding-bottom:clamp(40px,6vw,80px)"><div class="wrap">${homeStage(root)}</div></section>
+
+<section class="band tight" style="padding-left:0;padding-right:0">${marquee(root)}</section>
+
+<section class="band" aria-labelledby="fit-h">
+ <div class="wrap">
+  <h2 id="fit-h" class="center" style="margin-bottom:32px">Say where it's going. ${esc(site.name)} does the rest.</h2>
+  <div class="bento">
+   <div class="bx w7"><h3>Fit under any limit</h3><p>Pick Discord 20 MB, Email 25 MB or WhatsApp instead of a codec. Each attempt starts from the original, and if the result wouldn't be smaller, you keep the original.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px">${["Discord 20 MB", "Email 25 MB", "WhatsApp", "Balanced", "Custom size…"].map((x, i) => `<span class="tagp${i ? "" : " on"}">${x}</span>`).join("")}</div>
+    ${fitRows.map(([c, n, z]) => `<div class="frow">${sq(c, 30)}<b>${esc(n)}</b><span class="num">${esc(z)}</span></div>`).join("")}
+    <p style="margin-top:14px"><a href="${root}compress-video-mac/" style="font-weight:600;color:var(--green);text-decoration:none">How Compress Video works →</a></p></div>
+   <div class="bx g w5"><h3>Whole folders at once</h3><p>Drop a folder of 500 iPhone photos and get JPGs with their dates kept. ${heic ? `${esc(heic.name)} is one of five tools that stay free.` : ""}</p>${heic ? `<a class="pic" href="${root}${esc(heic.slug)}/" aria-label="${esc(heic.name)}">${ill(root, heic)}</a>` : ""}</div>
+   <div class="bx g w5"><h3>Your files never leave your Mac</h3><p>Every tool runs on your Mac. No account, no analytics.</p>
+    <ul class="ticks"><li>${tick}Nothing is uploaded</li><li>${tick}Originals are never overwritten</li><li>${tick}Notarized by Apple</li></ul>
+    <p style="margin-top:14px"><a href="${root}privacy/" style="font-weight:600;color:var(--green);text-decoration:none">Every time the app goes online →</a></p></div>
+   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools at launch on ${esc(site.launchDate)}, then ${esc(CADENCE_N)} more every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
+    ${next.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">${next.slice(0, 5).map((x) => `<span class="chipn" style="height:34px;font-size:13.5px">${sq(x.category)}${esc(x.name)}</span>`).join("")}${next.length > 5 ? `<a class="chipn" style="height:34px;font-size:13.5px;padding-left:14px" href="${root}new/">+${next.length - 5} more</a>` : ""}</div>` : ""}</div>
+  </div>
  </div>
 </section>
 
@@ -367,9 +464,9 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   <div class="packBar">
    <h2 id="pack-grid-h">What's in the pack</h2>
    <div class="packTabs" role="tablist" aria-label="Filter tools">
-    <button type="button" role="tab" aria-selected="true" data-filter="all">All ${TOOL_COUNT}</button>
-    ${CAT_ORDER.map((id) => `<button type="button" role="tab" aria-selected="false" data-filter="${id}">${esc(catById[id].name)} ${toolsIn(id).filter((t) => t.status !== "coming").length}</button>`).join("")}
-    <button type="button" role="tab" aria-selected="false" data-filter="coming">Coming next ${PLANNED_COUNT + tools.filter((t) => t.status === "coming").length}</button>
+    <button type="button" role="tab" aria-selected="true" data-filter="all">All <em>${TOOL_COUNT}</em></button>
+    ${CAT_ORDER.map((id) => `<button type="button" role="tab" aria-selected="false" data-filter="${id}">${sq(id, 22)}${esc(catById[id].name)} <em>${toolsIn(id).filter((t) => t.status !== "coming").length}</em></button>`).join("")}
+    <button type="button" role="tab" aria-selected="false" data-filter="coming">Coming next <em>${PLANNED_COUNT + tools.filter((t) => t.status === "coming").length}</em></button>
    </div>
   </div>
   <ul class="packGrid" id="packGrid">
@@ -381,78 +478,25 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
  </div>
 </section>
 
-<section class="band tight" aria-labelledby="drops-h">
- <div class="wrap split">
-  <div><h2 id="drops-h">A bigger pack every week</h2><p class="lead" style="font-size:17px">${TOOL_COUNT} tools at launch, then ${esc(CADENCE_N)} more each week through the app's normal update. Nothing to buy again.</p><a class="btn ghost small" href="${root}new/">All drops and requests</a></div>
-  <ol class="drops">
-   <li class="glass"><b>Launch</b><span>${esc(roadmap.launch && roadmap.launch.date || site.launchDate)}</span><p>${TOOL_COUNT} tools across video, audio, images, PDF and files.</p></li>
-   ${planned.map((w) => `<li class="glass"><b>${esc(w.label)}</b><span>${esc(w.date)} · planned</span><p>${esc(arr(w.tools).map((x) => x.name).join(", "))}</p></li>`).join("")}
-  </ol>
- </div>
-</section>
-
-<section class="band tight" aria-labelledby="gauge-h">
- <div class="wrap split even">
-  <div>
-   <p class="kicker">In the pack: Compress Video, Compress PDF, Compress Images</p><h2 id="gauge-h">Fit any file under any limit.</h2>
-   <p class="lead" style="font-size:17px">Choose a destination and every file lands just under its limit, at the best quality that fits. Each attempt starts from the original, so quality never stacks up losses.</p>
-   <a class="btn ghost small" href="${root}compress-video-mac/">How Compress Video works</a>
-  </div>
-  <div class="gauge glass">
-   <div class="chips" role="group" aria-label="Where are the files going?" id="chips"></div>
-   <div class="fig" id="fig" role="img" aria-label="Before and after sizes of example files, compressed to fit the chosen limit"></div>
-   <div class="tally"><span>Example files, sizes rounded</span><span><strong id="saved">–</strong> saved</span></div>
-  </div>
- </div>
-</section>
-
-<section class="band tight" aria-labelledby="action-h">
+${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
  <div class="wrap">
-  <h2 id="action-h">See it in action</h2>
-  <p class="lead" style="font-size:17px">Every tool in the pack opens on its own screen with only the settings it needs. Illustrations below; screenshots come with the release.</p>
-  ${actionSlugs.map((s) => toolBySlug[s]).filter(Boolean).map((t) => `<div class="action">
-   <div><p class="kicker">${esc(catById[t.category]?.name || "")}</p><h3 style="font-size:clamp(24px,2.6vw,32px);font-weight:400;letter-spacing:-.02em">${esc(t.h1)}</h3><p>${esc(t.intro || t.summary)}</p><a class="more" href="${root}${esc(t.slug)}/">${esc(t.name)} →</a></div>
-   ${toolWindow(t)}
-  </div>`).join("")}
- </div>
-</section>
-
-<section class="band tight" aria-labelledby="promise-h">
- <div class="wrap">
-  <h2 id="promise-h">Every tool in the pack follows the same rules</h2>
-  <div class="promises" style="margin-top:24px">${promises.map(([h, p]) => `<div class="glass"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
- </div>
-</section>
-
-${arr(compare.builtIns).length ? `<section class="band tight" aria-labelledby="mac-h">
- <div class="wrap">
-  <h2 id="mac-h">Already on your Mac, and what FileCaddy adds</h2>
-  <p class="lead" style="font-size:17px">Preview, QuickTime and Finder are good at a lot. Here's where they stop.</p>
-  <div class="scroll glass" style="padding:6px 8px"><table class="compare">
+  <h2 id="mac-h">Already on your Mac, and what ${esc(site.name)} adds</h2>
+  <p class="lead">Preview, QuickTime and Finder are good at a lot. Here's where they stop.</p>
+  <div class="scroll glass"><table class="compare">
    <thead><tr><th scope="col">Job</th><th scope="col">Built into macOS</th><th scope="col">With ${esc(site.name)}</th></tr></thead>
    <tbody>${arr(compare.builtIns).map((r) => `<tr><td data-l="Job">${r.slug ? `<a href="${root}${esc(r.slug)}/">${esc(r.job)}</a>` : esc(r.job)}</td><td data-l="Built into macOS">${esc(r.macos)}</td><td data-l="With ${esc(site.name)}">${esc(r.fileCaddy)}</td></tr>`).join("")}</tbody>
   </table></div>
  </div>
 </section>` : ""}
 
-${arr(compare.instead).length ? `<section class="band tight" aria-labelledby="inst-h">
- <div class="wrap">
-  <h2 id="inst-h">One app instead of several</h2>
-  <p class="lead" style="font-size:17px">The single-purpose apps you'd otherwise buy, one job each.</p>
-  <div class="instead">${arr(compare.instead).map((i) => `<div class="glass"><span>${esc(i.kind)}</span>${i.typical ? `<b>${esc(i.typical)}</b>` : ""}${i.note ? `<p class="soft" style="margin:6px 0 0;font-size:15px">${esc(i.note)}</p>` : ""}</div>`).join("")}<div class="glass total"><span>${esc(site.name)}, all of it</span><b>$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once</b></div></div>
- </div>
-</section>` : ""}
-
-
-
-<section class="band tight" aria-labelledby="privacy-h">
+<section class="band alt" aria-labelledby="privacy-h">
  <div class="wrap split">
-  <div><h2 id="privacy-h">Your files never leave your Mac.</h2><p class="lead" style="font-size:17px">No account, no analytics, no crash reports. This is the complete list of times the app goes online.</p><a class="btn ghost small" href="${root}privacy/">Privacy details</a></div>
+  <div><h2 id="privacy-h">Your files never leave your Mac.</h2><p class="lead">No account, no analytics, no crash reports. This is the complete list of times the app goes online.</p><a class="btn ghost small" href="${root}privacy/">Privacy details</a></div>
   ${callsHtml}
  </div>
 </section>
 
-${pricing(root)}
+${pricing(root).replace('<section class="band"', '<section class="band center"')}
 
 <section class="band tight" aria-labelledby="faq-h">
  <div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml(homeFaq)}</div>
@@ -470,7 +514,7 @@ addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
   <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)} after launch. Five are free forever. <a href="${root}new/">What's coming next</a>.</p>
-  ${CAT_ORDER.map((id) => `<h2 style="margin-top:36px"><a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2><div class="cards">${toolsIn(id).map((t) => toolCard(root, t)).join("")}</div>`).join("")}
+  ${CAT_ORDER.map((id) => `<h2 style="margin-top:44px;display:flex;align-items:center;gap:12px">${sq(id, 34)}<a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2>${toolGrid(root, toolsIn(id))}`).join("")}
  </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
 
 // What's new: weekly tool drops
@@ -506,21 +550,18 @@ for (const t of tools) {
   const related = arr(t.related).map((s) => toolBySlug[s]).filter(Boolean);
   const faq = arr(t.faq);
   const crumbs = [[cat.label || `${cat.name} tools`, `${cat.slug}/`], [t.name]];
-  const body = (root) => `<section class="band" style="padding-top:clamp(24px,4vw,48px)">
+  const body = (root) => `<section class="band toolHero" style="padding-top:clamp(24px,4vw,48px);padding-bottom:clamp(32px,4vw,56px)">
  <div class="wrap">
   ${crumbsHtml(root, crumbs)}
-  <div class="heroGrid">
-   <div>
-    <h1 class="page">${esc(t.h1)}${badges(t)}</h1>
-    ${byline(root, t)}
-    <p class="lead">${esc(t.intro)}</p>
-    <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
-    <p class="note">${t.free ? "Free forever, full batches, no watermark." : `${esc(site.trial)}, then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once.`} Runs on your Mac; nothing is uploaded.</p>
-   </div>
-   ${toolWindow(t, true)}
-  </div>
+  <div class="kind">${sq(t.category)}${esc(cat.label || cat.name)} · one of ${TOOL_COUNT} tools in ${esc(site.name)}</div>
+  <h1 class="page" style="max-width:20em;margin-inline:auto">${esc(t.h1)}${badges(t)}</h1>
+  ${byline(root, t)}
+  <p class="lead">${esc(t.intro)}</p>
+  <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
+  <p class="note">${t.free ? "Free forever, full batches, no watermark." : `${esc(site.trial)}, then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once.`} Runs on your Mac; nothing is uploaded.</p>
  </div>
 </section>
+<section class="band tight"><div class="wrap">${toolStage(t)}</div></section>
 ${arr(t.presets).length ? `<section class="band tight" aria-labelledby="pre-h"><div class="wrap"><h2 id="pre-h">Presets</h2><p class="lead" style="font-size:17px">Named by where the file is going, not by codec. Advanced settings are there when you want them.</p><ul class="presets">${arr(t.presets).map((p) => `<li class="glass"><b>${esc(p.name)}</b><span>${esc(p.detail)}</span></li>`).join("")}</ul></div></section>` : ""}
 ${arr(t.steps).length ? `<section class="band tight" aria-labelledby="how-h"><div class="wrap"><h2 id="how-h">How it works</h2><ol class="steps">${arr(t.steps).map((s) => `<li class="glass"><p>${esc(s)}</p></li>`).join("")}</ol></div></section>` : ""}
 ${arr(t.features).length ? `<section class="band tight" aria-labelledby="feat-h"><div class="wrap"><h2 id="feat-h">What you get</h2><div class="cards">${arr(t.features).map((f) => `<div class="feature glass"><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></div>`).join("")}</div></div></section>` : ""}
@@ -529,7 +570,7 @@ ${arr(t.limits).length ? `<section class="band tight" aria-labelledby="lim-h"><d
 ${faq.length ? `<section class="band tight" aria-labelledby="faq-h"><div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml([["", faq]])}</div></section>` : ""}
 ${testBox(t)}
 ${packBox(root)}
-${related.length ? `<section class="band tight" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">Related tools</h2><div class="cards">${related.map((r) => toolCard(root, r)).join("")}</div></div></section>` : ""}
+${related.length ? `<section class="band tight" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">Related tools</h2>${toolGrid(root, related)}</div></section>` : ""}
 ${sourcesHtml(t)}
 ${ctaBand(root, `web_t_${t.slug}`, `${t.name}, on your Mac`, t.free ? "Free forever, full batches, no watermark." : tryText())}
 ${madeLine(t)}`;
@@ -550,10 +591,11 @@ for (const id of CAT_ORDER) {
   const crumbs = [[c.label]];
   const body = (root) => `<section class="band"><div class="wrap">
   ${crumbsHtml(root, crumbs)}
+  <div style="margin-bottom:14px">${sq(id, 44)}</div>
   <h1 class="page">${esc(c.h1 || `${c.name} tools for Mac`)}</h1>
   ${c.intro ? `<p class="lead">${esc(c.intro)}</p>` : ""}
   ${arr(c.highlights).length ? `<ul class="presets" style="margin-bottom:28px">${arr(c.highlights).map((h) => `<li class="glass"><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul>` : ""}
-  <div class="cards">${list.map((t) => toolCard(root, t)).join("")}</div>
+  ${toolGrid(root, list)}
   ${relGuides.length ? `<h2 style="margin-top:44px">Guides</h2><div class="cards">${relGuides.map((g) => `<a class="card glass" href="${root}guides/${esc(g.slug)}/"><h3>${esc(g.h1)}</h3><p>${esc(g.metaDescription || g.intro || "")}</p><span class="more">Read →</span></a>`).join("")}</div>` : ""}
  </div></section>${ctaBand(root, `web_c_${c.slug}`, `${c.label}, one app`, tryText())}`;
   addPage({ path: `${c.slug}/`, title: c.label, summary: c.intro || `${list.length} ${c.name === "PDF" ? "PDF" : c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
@@ -574,7 +616,7 @@ for (const g of glossary) {
     layout({ path: `glossary/${g.slug}/`, ogType: "article", noindex: !indexable(g), ct: `web_glossary_${g.slug}`, title: `What is ${g.term}? · ${site.name} glossary`, description: g.short,
       jsonld: [crumbsLd([["Glossary", "glossary/"], [g.term, `glossary/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "DefinedTerm", name: g.term, description: g.short, inDefinedTermSet: abs("glossary/") }, pageLd(g, `glossary/${g.slug}/`, `What is ${g.term}?`)],
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.term)}</h1>${byline(root, g)}<p class="lead">${esc(g.short)}</p>${arr(g.body).map((p) => `<p>${esc(p)}</p>`).join("")}</article>
-  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools that use this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools that use this</h2>${toolGrid(root, rel)}` : ""}</div></section>
 ${testBox(g)}${sourcesHtml(g)}${ctaBand(root, `web_glossary_${g.slug}`, "Do it on your Mac", tryText())}${madeLine(g)}` }));
 }
 
@@ -596,7 +638,7 @@ for (const g of guides) {
   <p><a class="btn main small" href="${go(root, `web_g_${g.slug}`)}">${site.downloadUrl ? "Download FileCaddy" : "Get FileCaddy"}</a></p>
   ${arr(g.sections).map((s) => `<h2>${esc(s.h2)}</h2>${arr(s.body).map((p) => `<p>${esc(p)}</p>`).join("")}${arr(s.steps).length ? `<ol class="guideSteps">${arr(s.steps).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>` : ""}`).join("")}</article>
   ${arr(g.faq).length ? `<h2>Questions</h2>${arr(g.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
-  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools for this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools for this</h2>${toolGrid(root, rel)}` : ""}</div></section>
 ${testBox(g)}${sourcesHtml(g)}${ctaBand(root, `web_g_${g.slug}`, "Do it in one drop", tryText())}${madeLine(g)}` }));
 }
 
@@ -645,7 +687,7 @@ for (const w of webtools) {
   </div>
   ${arr(w.faq).length ? `<h2>Questions</h2>${arr(w.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
   ${relGuides.length ? `<h2 style="margin-top:36px;font-size:26px">Guides</h2><ul>${relGuides.map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}</ul>` : ""}
-  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2><div class="cards">${relTools.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2>${toolGrid(root, relTools)}` : ""}</div></section>
 ${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac needs`, tryText())}${madeLine(w)}
 <script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
 }
@@ -766,7 +808,7 @@ addPage({ path: "about/", title: "About", summary: `Who builds ${site.name}.`, k
 // 404
 write("404.html", layout({ path: "404.html", noindex: true, title: `Page not found · ${site.name}`, description: "This page doesn't exist.",
   body: (root) => `<section class="band"><div class="wrap narrow"><h1 class="page">That page isn't here.</h1><p class="lead">Try the search (⌘K), or start from all tools.</p><div class="ctas"><a class="btn main" href="/tools/">All tools</a><a class="btn ghost" href="/">Home</a></div></div></section>` })
-  .replace(/data-root="[^"]*"/, 'data-root="/"').replace(/href="\.\.\/assets\//g, 'href="/assets/').replace(/src="\.\.\/assets\//g, 'src="/assets/'));
+  .replace(/data-root="[^"]*"/, 'data-root="/"').replace(/(href|src)="\.\.\//g, '$1="/'));
 
 // ---------- static assets, SEO files ----------
 cpSync(join(here, "src"), out, { recursive: true });

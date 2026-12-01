@@ -116,17 +116,17 @@
         {
           "name": "standup.mov",
           "before": "412 MB",
-          "after": "9.6 MB"
+          "after": "19.2 MB"
         },
         {
           "name": "demo.mov",
           "before": "58.2 MB",
-          "after": "9.6 MB"
+          "after": "19.4 MB"
         },
         {
           "name": "bug.mp4",
           "before": "31.5 MB",
-          "after": "9.6 MB"
+          "after": "19.1 MB"
         }
       ],
       "preset": "Discord · 20 MB"
