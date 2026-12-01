@@ -1,0 +1,260 @@
+import AppKit
+import CoreGraphics
+import Foundation
+import FitCore
+import PDFKit
+import WebKit
+
+/// Web Page to PDF: renders a web link (.webloc from Safari or Finder, .url from Windows) or a
+/// saved .html page with WebKit and saves it as a PDF, cut into A4 or Letter pages or kept as one
+/// long page. Loading the link is the only network use; nothing else leaves the Mac.
+/// The job runner needs files, so a typed address isn't an input: drag the link out of Safari's
+/// address bar to make a .webloc.
+public struct WebToPDFTool: FileTool {
+    public struct Options: ToolOptions {
+        /// "a4", "letter" or "single" (one long page, nothing cut).
+        public var pageSize: String = "a4"
+        /// White space around the content on A4 and Letter pages, in points (72 = 1 inch).
+        public var margin: Int = 28
+        /// How wide the browser window is when laying out the page, in pixels.
+        public var width: Int = 1000
+        /// Give up on a page that hasn't loaded after this many seconds.
+        public var timeout: Int = 45
+
+        public init() {}
+
+        public static var presets: [ToolPreset<WebToPDFTool.Options>] {
+            var letter = Options(); letter.pageSize = "letter"
+            var single = Options(); single.pageSize = "single"
+            var mobile = Options(); mobile.pageSize = "single"; mobile.width = 430
+            return [
+                ToolPreset("A4 pages", Options()),
+                ToolPreset("Letter pages", letter),
+                ToolPreset("One long page", detail: "Nothing cut in half", single),
+                ToolPreset("Phone layout", detail: "As on an iPhone", mobile),
+            ]
+        }
+    }
+
+    public let descriptor = ToolDescriptor(
+        id: "web-to-pdf",
+        name: "Web Page to PDF",
+        summary: "Save a web link or HTML file as a PDF; it loads only that page, and nothing else leaves your Mac.",
+        categories: [.pdf],
+        accepts: [.other],
+        keywords: ["webpage", "website", "html to pdf", "url to pdf", "webloc", "save page", "print web page"],
+        pickerRank: 30,
+        maxParallel: 2
+    )
+
+    public init() {}
+
+    static let linkExtensions: Set<String> = ["webloc", "url"]
+    static let htmlExtensions: Set<String> = ["html", "htm", "xhtml"]
+
+    public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
+        let opts = job.options
+        let ext = job.input.pathExtension.lowercased()
+        guard Self.linkExtensions.contains(ext) || Self.htmlExtensions.contains(ext) else {
+            throw ToolSkip("Web Page to PDF takes web links (.webloc, .url) and saved web pages (.html), not “\(job.input.lastPathComponent)”.")
+        }
+        let pageSize: CGSize?
+        switch opts.pageSize.lowercased() {
+        case "a4": pageSize = PDFImageHelpers.a4
+        case "letter": pageSize = PDFImageHelpers.letter
+        case "single": pageSize = nil
+        default: throw ToolFailure("“\(opts.pageSize)” isn't a page size.", suggestion: "Use a4, letter or single.")
+        }
+        guard (320...3840).contains(opts.width) else {
+            throw ToolFailure("A width of \(opts.width) pixels is out of range.", suggestion: "Use 430 to 1600.")
+        }
+        guard opts.margin >= 0 && opts.margin < 200 else { throw ToolFailure("The margin must be 0 to 199 points.") }
+
+        let source = try Self.source(for: job.input)
+        let isRemote = !source.isFileURL
+        job.progress(0.05)
+        let data = try await WebPageRenderer.renderPDF(source, width: CGFloat(opts.width), timeout: TimeInterval(max(5, opts.timeout)))
+        job.progress(0.7)
+        guard let long = PDFDocument(data: data), let page = long.page(at: 0) else {
+            throw ToolFailure("WebKit didn't produce a PDF for this page.")
+        }
+
+        let out = job.output(for: job.input, suffix: "", ext: "pdf")
+        let pages: Int
+        if let pageSize, long.pageCount == 1 {
+            let doc = try Self.paginate(page, pageSize: pageSize, margin: CGFloat(opts.margin))
+            pages = doc.pageCount
+            try PDFSupport.write(doc, to: out, expectedPages: pages)
+        } else {
+            // One long page, or WebKit already split it into pages itself.
+            pages = long.pageCount
+            try PDFSupport.write(long, to: out, expectedPages: pages)
+        }
+        var notes = ["\(pages) page\(pages == 1 ? "" : "s")."]
+        if isRemote { notes.append("Loaded \(source.host ?? "the page") to make this; nothing else left your Mac.") }
+        return ToolProduct(file: out, notes: notes, detail: "WebKit")
+    }
+
+    /// The page to load: the address inside a .webloc or .url, or the .html file itself.
+    static func source(for input: URL) throws -> URL {
+        let ext = input.pathExtension.lowercased()
+        if htmlExtensions.contains(ext) { return input }
+        guard let data = try? Data(contentsOf: input) else { throw ToolFailure.unreadable(input) }
+        var address: String?
+        if ext == "webloc" {
+            let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+            address = (plist as? [String: Any])?["URL"] as? String
+        } else {
+            let text = String(decoding: data, as: UTF8.self)
+            for line in text.components(separatedBy: .newlines) {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                if trimmed.lowercased().hasPrefix("url=") {
+                    address = String(trimmed.dropFirst(4))
+                    break
+                }
+            }
+        }
+        guard let address = address?.trimmingCharacters(in: .whitespacesAndNewlines), !address.isEmpty,
+              let url = URL(string: address), let scheme = url.scheme?.lowercased() else {
+            throw ToolFailure("“\(input.lastPathComponent)” doesn't contain a web address.",
+                              suggestion: "Drag the address from Safari's address bar to the desktop to make a working link file.")
+        }
+        guard ["http", "https", "file"].contains(scheme) else {
+            throw ToolFailure("“\(address)” isn't a web page address.", suggestion: "Use a link that starts with https://.")
+        }
+        return url
+    }
+
+    /// Cuts one long page into pages of `pageSize`, scaled to fit the width, as vector content.
+    static func paginate(_ long: PDFPage, pageSize: CGSize, margin: CGFloat) throws -> PDFDocument {
+        guard let cg = long.pageRef else { throw ToolFailure("Couldn't read the rendered page.") }
+        let source = cg.getBoxRect(.cropBox)
+        guard source.width > 0, source.height > 0 else { throw ToolFailure("The web page came out empty.") }
+        let content = CGRect(x: margin, y: margin, width: pageSize.width - 2 * margin, height: pageSize.height - 2 * margin)
+        let scale = content.width / source.width
+        let sliceHeight = content.height / scale
+        let count = max(1, Int((source.height / sliceHeight).rounded(.up)))
+        guard count <= 2000 else {
+            throw ToolFailure("This page is too long to cut into pages.", suggestion: "Choose One long page instead.")
+        }
+
+        let data = NSMutableData()
+        guard let consumer = CGDataConsumer(data: data as CFMutableData) else { throw ToolFailure("Couldn't create the PDF.") }
+        var box = CGRect(origin: .zero, size: pageSize)
+        guard let ctx = CGContext(consumer: consumer, mediaBox: &box, nil) else { throw ToolFailure("Couldn't create the PDF.") }
+        for k in 0..<count {
+            ctx.beginPDFPage(nil)
+            ctx.saveGState()
+            ctx.clip(to: content)
+            // Slice k covers source y from top - (k + 1) * sliceHeight to top - k * sliceHeight.
+            let sliceBottom = source.maxY - CGFloat(k + 1) * sliceHeight
+            ctx.translateBy(x: content.minX, y: content.minY)
+            ctx.scaleBy(x: scale, y: scale)
+            ctx.translateBy(x: -source.minX, y: -sliceBottom)
+            ctx.drawPDFPage(cg)
+            ctx.restoreGState()
+            ctx.endPDFPage()
+        }
+        ctx.closePDF()
+        guard let doc = PDFDocument(data: data as Data), doc.pageCount == count else {
+            throw ToolFailure("Couldn't cut the web page into pages.")
+        }
+        return doc
+    }
+}
+
+/// Loads one page in an off-screen WKWebView and returns it as a single-page PDF.
+@MainActor
+final class WebPageRenderer: NSObject, WKNavigationDelegate {
+    private let webView: WKWebView
+    private var continuation: CheckedContinuation<Void, Error>?
+
+    private init(width: CGFloat) {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        webView = WKWebView(frame: CGRect(x: 0, y: 0, width: width, height: 1000), configuration: config)
+        super.init()
+        webView.navigationDelegate = self
+    }
+
+    static func renderPDF(_ url: URL, width: CGFloat, timeout: TimeInterval) async throws -> Data {
+        let renderer = WebPageRenderer(width: width)
+        return try await renderer.render(url, timeout: timeout)
+    }
+
+    private func render(_ url: URL, timeout: TimeInterval) async throws -> Data {
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            continuation = cont
+            if url.isFileURL {
+                webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+            } else {
+                webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout))
+            }
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                guard let self, self.continuation != nil else { return }
+                self.webView.stopLoading()
+                self.finish(ToolFailure("The page didn't finish loading within \(Int(timeout)) seconds.",
+                                        suggestion: "Check your internet connection, or try again later."))
+            }
+        }
+        // Give late layout (web fonts, lazy images) a moment, then size the view to the whole page.
+        try await Task.sleep(nanoseconds: 400_000_000)
+        let height = await contentHeight()
+        let width = webView.frame.width
+        webView.frame = CGRect(x: 0, y: 0, width: width, height: min(max(height, 100), 200_000))
+        try await Task.sleep(nanoseconds: 100_000_000)
+
+        let config = WKPDFConfiguration()
+        config.rect = CGRect(x: 0, y: 0, width: width, height: webView.frame.height)
+        return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Data, Error>) in
+            webView.createPDF(configuration: config) { result in
+                switch result {
+                case .success(let data): cont.resume(returning: data)
+                case .failure(let error):
+                    cont.resume(throwing: ToolFailure("WebKit couldn't make a PDF of this page.",
+                                                      suggestion: error.localizedDescription))
+                }
+            }
+        }
+    }
+
+    private func contentHeight() async -> CGFloat {
+        await withCheckedContinuation { (cont: CheckedContinuation<CGFloat, Never>) in
+            let script = "Math.max(document.documentElement ? document.documentElement.scrollHeight : 0, document.body ? document.body.scrollHeight : 0)"
+            webView.evaluateJavaScript(script) { value, _ in
+                cont.resume(returning: CGFloat((value as? NSNumber)?.doubleValue ?? 1000))
+            }
+        }
+    }
+
+    private func finish(_ error: Error?) {
+        guard let cont = continuation else { return }
+        continuation = nil
+        if let error { cont.resume(throwing: error) } else { cont.resume() }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        finish(nil)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        finish(Self.loadFailure(error))
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        finish(Self.loadFailure(error))
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        finish(ToolFailure("The page crashed while loading.", suggestion: "Try again, or save the page from Safari as a web page first."))
+    }
+
+    private static func loadFailure(_ error: Error) -> ToolFailure {
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain {
+            return ToolFailure("Couldn't load the page: \(ns.localizedDescription)", suggestion: "Check the address and your internet connection.")
+        }
+        return ToolFailure("Couldn't load the page.", suggestion: ns.localizedDescription)
+    }
+}
