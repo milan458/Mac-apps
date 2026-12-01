@@ -27,7 +27,7 @@ public struct ToolOptionsPanel: View {
     }
 }
 
-/// Named presets ("Discord 10 MB", "Web 1600") plus Reset. Segmented when there are a few,
+/// Named presets ("Discord 20 MB", "Web 1600") plus Reset. Segmented when there are a few,
 /// a menu when there are many.
 struct PresetBar: View {
     let workspace: ToolWorkspace

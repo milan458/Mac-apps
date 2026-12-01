@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discord Video Compressor: Free, No Upload | FileCaddy</title>
+  <meta name="description" content="Compress any video to fit Discord's 20 MB free limit (or 50 MB Nitro Basic) right in your browser. Free, no sign-up, and your video never leaves your device.">
+  <link rel="canonical" href="https://filecaddy.app/discord-video-compressor">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FileCaddy">
+  <meta property="og:title" content="Discord Video Compressor: free, no upload">
+  <meta property="og:description" content="Shrink any clip under Discord's 20 MB limit in your browser. Nothing is uploaded.">
+  <meta property="og:url" content="https://filecaddy.app/discord-video-compressor">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0f7a5a">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Discord Video Compressor by FileCaddy",
+    "url": "https://filecaddy.app/discord-video-compressor",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any (runs in the browser)",
+    "browserRequirements": "Requires a browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "FileCaddy", "url": "https://filecaddy.app" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Discord's file size limit?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Since August 2026, free Discord accounts can upload files up to 20 MB. Nitro Basic raises that to 50 MB, and Nitro to 500 MB." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my video uploaded anywhere?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. The compressor runs entirely in your browser using your device's own video encoder. Your video never leaves your device." }
+      },
+      {
+        "@type": "Question",
+        "name": "How long can a video be and still fit under 20 MB?",
+        "acceptedAnswer": { "@type": "Answer", "text": "About a minute and a half at sharp 720p, or around three minutes at 480p. Longer clips still fit at a lower resolution. Past roughly 15 minutes there isn't enough room for a watchable picture, so trim the clip or use a bigger limit." }
+      },
+      {
+        "@type": "Question",
+        "name": "Will the video still play in Discord?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. The result is a standard MP4 (H.264) file, which plays inline on Discord desktop, web and mobile." }
+      },
+      {
+        "@type": "Question",
+        "name": "Which video formats can I compress?",
+        "acceptedAnswer": { "@type": "Answer", "text": "MP4, MOV, WebM and MKV. iPhone videos (HEVC) work in Safari, and in Chrome or Edge on Mac and Windows." }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="FileCaddy home">
+        <span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        FileCaddy
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/compress-video">Compress video</a>
+        <a href="/mac">Mac app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero narrow">
+      <h1>Discord Video Compressor</h1>
+      <p>Shrink any clip under Discord's 20&nbsp;MB upload limit, right in your browser. Free, no sign-up, and your video never leaves your device.</p>
+      <div class="badges"><span>No upload</span><span>No watermark</span><span>Free</span><span>MP4, MOV, WebM, MKV</span></div>
+    </section>
+
+    <section id="tool" class="tool narrow" data-state="idle" data-suffix="discord" aria-label="Video compressor">
+      <input id="file" type="file" accept="video/*,.mkv,.mov,.webm" hidden>
+
+      <div data-show="idle">
+        <div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-sub">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <strong>Drop a video here or choose one</strong>
+          <span id="drop-sub" class="sub">MP4, MOV, WebM or MKV · stays on your device</span>
+        </div>
+      </div>
+
+      <div data-show="ready">
+        <div id="picked" class="picked" aria-live="polite"></div>
+      </div>
+
+      <div data-show="idle ready">
+        <fieldset>
+          <legend>Fit it under</legend>
+          <div id="targets" class="targets">
+            <div class="target">
+              <input type="radio" name="target" id="t-free" value="20000000" checked>
+              <label for="t-free"><b>Discord</b><small>Free · 20 MB</small></label>
+            </div>
+            <div class="target">
+              <input type="radio" name="target" id="t-basic" value="50000000">
+              <label for="t-basic"><b>Nitro Basic</b><small>50 MB</small></label>
+            </div>
+            <div class="target">
+              <input type="radio" name="target" id="t-10" value="10000000">
+              <label for="t-10"><b>Small</b><small>10 MB</small></label>
+            </div>
+            <div class="target">
+              <input type="radio" name="target" id="t-custom" value="custom">
+              <label for="t-custom"><b>Custom</b>
+                <span class="custom-row"><input id="custom-size" type="number" min="1" max="2000" step="1" value="25" inputmode="decimal" aria-label="Custom size in MB" disabled><small>MB</small></span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div data-show="ready">
+        <div class="actions">
+          <button id="start" class="btn btn-primary" type="button">Compress video</button>
+          <button id="choose-another" class="btn btn-ghost" type="button">Choose another</button>
+        </div>
+      </div>
+
+      <div data-show="working" aria-live="polite">
+        <progress id="progress-bar" max="1" value="0" aria-label="Compression progress"></progress>
+        <p id="progress-text" class="progress-text">Reading video…</p>
+        <div class="actions"><button id="cancel" class="btn btn-ghost" type="button">Cancel</button></div>
+        <p class="privacy-line">Compressing on your device. Keep this tab open; nothing is being uploaded.</p>
+      </div>
+
+      <div data-show="done" class="result">
+        <video id="result-video" controls playsinline preload="metadata"></video>
+        <p id="result-summary" class="result-summary" aria-live="polite"></p>
+        <div class="actions">
+          <a id="download" class="btn btn-primary" href="#" download>Download MP4</a>
+          <button id="again" class="btn btn-ghost" type="button">Compress another</button>
+        </div>
+        <div class="pitch mac-pitch">
+          <b>Got a whole folder of clips?</b>
+          <p>FileCaddy for Mac compresses dozens at once, handles any length and format, and has 24 file tools in one app. Pay once.</p>
+          <a href="/mac">See FileCaddy for Mac →</a>
+        </div>
+      </div>
+
+      <div data-show="error">
+        <div class="error-box" role="alert">
+          <strong id="error-title">Something went wrong.</strong>
+          <p id="error-hint"></p>
+        </div>
+        <div class="actions"><button id="error-reset" class="btn btn-ghost" type="button">Try another video</button></div>
+      </div>
+    </section>
+
+    <section class="section narrow" aria-labelledby="how">
+      <h2 id="how">How to compress a video for Discord</h2>
+      <ol class="steps">
+        <li><b>Choose your video.</b><br>Drop it on the box above. It opens on your device; nothing is uploaded.</li>
+        <li><b>Pick the limit.</b><br>20 MB for a free account, 50 MB with Nitro Basic, or any size you like.</li>
+        <li><b>Download and send.</b><br>You get an MP4 that's guaranteed to fit, ready to drop into Discord.</li>
+      </ol>
+    </section>
+
+    <section class="section narrow" aria-labelledby="limits">
+      <h2 id="limits">Discord's file size limits</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Account</th><th>Upload limit</th></tr></thead>
+          <tbody>
+            <tr><td>Free</td><td>20 MB</td></tr>
+            <tr><td>Nitro Basic</td><td>50 MB</td></tr>
+            <tr><td>Nitro</td><td>500 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">Discord raised the free limit from 10 MB to 20 MB in August 2026. Server boosts can raise the limit inside a boosted server.</p>
+    </section>
+
+    <section class="section narrow" aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details>
+        <summary>Is my video uploaded anywhere?</summary>
+        <p>No. The compressor runs entirely in your browser using your device's own video encoder, the same way the FileCaddy Mac app works. Your video never leaves your device, which also means there's no queue and no file size cap on our side.</p>
+      </details>
+      <details>
+        <summary>How long can a video be and still fit under 20 MB?</summary>
+        <p>About a minute and a half at sharp 720p, or around three minutes at 480p. Longer clips still fit at a lower resolution. Past roughly 15 minutes there isn't enough room for a watchable picture, so trim the clip or pick a bigger limit. With Nitro Basic's 50 MB you get about two and a half times as long.</p>
+      </details>
+      <details>
+        <summary>How does it guarantee the file fits?</summary>
+        <p>It works out the bitrate your clip can afford from its length, picks the sharpest resolution that bitrate supports, and caps 60 fps gameplay at 30 fps when that buys a clearer picture. If the encoder overshoots, it squeezes a little more and tries again, so the download is always under the limit you chose.</p>
+      </details>
+      <details>
+        <summary>Will the video still play in Discord?</summary>
+        <p>Yes. You get a standard MP4 (H.264) file, which plays inline on Discord desktop, web and mobile.</p>
+      </details>
+      <details>
+        <summary>Which formats work?</summary>
+        <p>MP4, MOV, WebM and MKV. iPhone videos (HEVC) work in Safari, and in Chrome or Edge on Mac and Windows. Compression is fastest in Chrome, Edge and Safari on a computer.</p>
+      </details>
+    </section>
+  </main>
+
+  <section class="app-band" aria-labelledby="app">
+    <div class="wrap">
+      <div>
+        <h2 id="app">Do more with FileCaddy for Mac</h2>
+        <p>Every file tool your Mac needs, on-device. Compress, convert, trim, merge PDFs and more, with batch processing and one price, once.</p>
+      </div>
+      <ul>
+        <li>Fit any file under any limit</li>
+        <li>Whole folders at once</li>
+        <li>24 tools, no uploads, no subscription</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 FileCaddy</span>
+      <span><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/vendor/mediabunny-1.66.5/LICENSE">Open-source licences</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/video-tool.js"></script>
+</body>
+</html>

@@ -77,7 +77,7 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
 /// remembered per tool, sent from the CLI as JSON, and exposed to Shortcuts later.
 public protocol ToolOptions: Codable, Sendable, Equatable {
     init()
-    /// Named starting points, by destination rather than codec ("Discord 10 MB", "Web 1600").
+    /// Named starting points, by destination rather than codec ("Discord 20 MB", "Web 1600").
     static var presets: [ToolPreset<Self>] { get }
 }
 

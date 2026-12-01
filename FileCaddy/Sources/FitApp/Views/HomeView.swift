@@ -109,7 +109,7 @@ struct HomeView: View {
     }
 }
 
-/// A "Discord · 10 MB" target: click to open the tool with that target, or drop files on it.
+/// A "Discord · 20 MB" target: click to open the tool with that target, or drop files on it.
 struct FitUnderCard: View {
     let target: SizeTarget
     let kinds: String

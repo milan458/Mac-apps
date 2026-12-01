@@ -27,7 +27,7 @@ public struct VideoToGIFTool: FileTool {
                 ToolPreset("Medium (640 px, 15 fps)", detail: "READMEs", make(640, 15)),
                 ToolPreset("Large (800 px, 24 fps)", detail: "Smooth, bigger file", make(800, 24)),
                 ToolPreset("Choppy & tiny (480 px, 10 fps)", detail: "Smallest", make(480, 10)),
-                ToolPreset("Discord 10 MB", detail: "Fit under Discord's limit", discord),
+                ToolPreset("Discord 20 MB", detail: "Fit under Discord's limit", discord),
             ]
         }
     }

@@ -30,7 +30,7 @@ final class ByteSizeTests: XCTestCase {
 
 final class SizeTargetTests: XCTestCase {
     func testResolvePresetsAndSizes() {
-        XCTAssertEqual(SizeTargets.resolve("discord")?.bytes, 10_000_000)
+        XCTAssertEqual(SizeTargets.resolve("discord")?.bytes, 20_000_000)
         XCTAssertEqual(SizeTargets.resolve("8MB")?.bytes, 8_000_000)
         XCTAssertEqual(SizeTargets.resolve("8")?.bytes, 8_000_000)
         XCTAssertNil(SizeTargets.resolve("nonsense"))

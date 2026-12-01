@@ -49,7 +49,7 @@ public final class JobSession: Identifiable {
     public let startedAt = Date()
     public private(set) var finishedAt: Date?
     public private(set) var summary: JobSummary?
-    /// What the user chose, for the header ("Fit under Discord · 10 MB").
+    /// What the user chose, for the header ("Fit under Discord · 20 MB").
     public let settingsLabel: String?
 
     @ObservationIgnored private var task: Task<Void, Never>?
