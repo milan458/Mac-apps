@@ -69,6 +69,75 @@ public enum ToolForms {
                 OptionField("loop", "Loop forever", .toggle),
             ]
 
+        // Launch batch A
+        case "screen-recording-to-mp4":
+            return [
+                OptionField("quality", "Quality", .choice([
+                    .init("small", "Small"),
+                    .init("balanced", "Balanced"),
+                    .init("sharp", "Sharp"),
+                ]), help: "Small is up to 1080p at 15 fps, Balanced up to 1440p at 30 fps, Sharp keeps the full resolution."),
+                OptionField("fitUnder", "Fit under", .sizeTarget(SizeTargets.video),
+                            help: "Each recording comes out under this size."),
+                OptionField("keepAudio", "Keep audio", .toggle),
+                OptionField("codec", "Format", .choice(videoCodecs), advanced: true),
+            ]
+        case "split-video":
+            return [
+                OptionField("mode", "Split", .choice([
+                    .init("duration", "By length"),
+                    .init("count", "Into equal parts"),
+                    .init("size", "By size"),
+                ]), help: "Nothing is re-encoded, so cuts land on the nearest keyframe."),
+                OptionField("partLength", "Each part", .text(placeholder: "e.g. 10:00 or 90", optional: false),
+                            visibleWhen: .init("mode", in: ["duration"])),
+                OptionField("parts", "Number of parts", .integer(range: 2...100, unit: nil, optional: false),
+                            visibleWhen: .init("mode", in: ["count"])),
+                OptionField("maxPartSize", "Each part under", .sizeTarget(SizeTargets.video),
+                            visibleWhen: .init("mode", in: ["size"])),
+            ]
+        case "rotate-flip-video":
+            return [
+                OptionField("rotate", "Rotate", .choice([
+                    .init("none", "None"),
+                    .init("left", "Left 90°"),
+                    .init("right", "Right 90°"),
+                    .init("180", "180°"),
+                ]), help: "Rotating is lossless and takes seconds."),
+                OptionField("flip", "Flip", .choice([
+                    .init("none", "None"),
+                    .init("horizontal", "Left to right"),
+                    .init("vertical", "Top to bottom"),
+                ]), help: "Flipping re-encodes the video."),
+            ]
+        case "extract-frames":
+            return [
+                OptionField("mode", "Save", .choice([
+                    .init("interval", "Every few seconds"),
+                    .init("count", "A number of frames"),
+                    .init("times", "At chosen times"),
+                ])),
+                OptionField("every", "Every", .integer(range: 1...3600, unit: "seconds", optional: false),
+                            visibleWhen: .init("mode", in: ["interval"])),
+                OptionField("count", "Frames", .integer(range: 1...1000, unit: nil, optional: false),
+                            help: "Spread evenly through the video.", visibleWhen: .init("mode", in: ["count"])),
+                OptionField("times", "Times", .text(placeholder: "e.g. 0:12, 1:03", optional: false),
+                            visibleWhen: .init("mode", in: ["times"])),
+                OptionField("format", "Save as", .choice([
+                    .init("jpeg", "JPG"),
+                    .init("png", "PNG"),
+                ])),
+                OptionField("maxWidth", "Width at most", .integer(range: 16...8000, unit: "px", optional: true),
+                            help: "Empty keeps the video's own size.", advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true, visibleWhen: .init("format", in: ["jpeg"])),
+            ]
+        case "media-info":
+            return [
+                OptionField("saveReport", "Save the report as a text file", .toggle,
+                            help: "The report is always shown in the results. The file itself is never changed."),
+            ]
+
         // MARK: Audio
         case "extract-audio":
             return [
@@ -168,6 +237,18 @@ public enum ToolForms {
                 ])),
                 OptionField("pdfTitle", "New PDF title", .text(placeholder: "Leave empty to clear it", optional: false), advanced: true),
                 OptionField("pdfAuthor", "New PDF author", .text(placeholder: "Leave empty to clear it", optional: false), advanced: true),
+            ]
+
+        // Launch batch A
+        case "images-to-gif":
+            return [
+                OptionField("frameDelay", "Each image shows for", .slider(range: 0.05...3, step: 0.05, lowLabel: "Faster", highLabel: "Slower"),
+                            help: "In seconds. Images play in the order you added them."),
+                OptionField("maxWidth", "Width at most", .integer(range: 16...4000, unit: "px", optional: false)),
+                OptionField("loop", "Loop forever", .toggle, help: "Off plays it once."),
+                OptionField("fitUnder", "Fit under", .sizeTarget(SizeTargets.gif),
+                            help: "Makes the GIF smaller, then uses fewer colours, until it fits."),
+                OptionField("outputName", "File name", .text(placeholder: "Named after the first image", optional: false), advanced: true),
             ]
 
         // MARK: PDF

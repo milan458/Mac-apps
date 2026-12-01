@@ -106,24 +106,10 @@ public struct VideoToGIFTool: FileTool {
     static func render(_ source: MediaSource, display: CGSize, to url: URL, width: Int, fps: Double, start: Double,
                        frames: Int, loop: Bool, progress: ProgressSink) async throws {
         let height = max(1, Int((Double(width) * Double(display.height) / Double(max(1, display.width))).rounded()))
-        let generator = AVAssetImageGenerator(asset: source.asset)
-        generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: width, height: height)
-        let tolerance = CMTime(seconds: 0.5 / fps, preferredTimescale: 600)
-        generator.requestedTimeToleranceBefore = tolerance
-        generator.requestedTimeToleranceAfter = tolerance
-
-        try? FileManager.default.removeItem(at: url)
-        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.gif.identifier as CFString, frames, nil) else {
-            throw ToolFailure("Couldn't create the GIF file.")
-        }
-        let fileProps: [CFString: Any] = [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: loop ? 0 : 1]]
-        CGImageDestinationSetProperties(dest, fileProps as CFDictionary)
+        let generator = frameGenerator(source, maxSize: CGSize(width: width, height: height),
+                                       tolerance: CMTime(seconds: 0.5 / fps, preferredTimescale: 600))
+        let writer = try GIFWriter(url: url, frames: frames, loop: loop)
         let delay = 1.0 / fps
-        let frameProps: [CFString: Any] = [kCGImagePropertyGIFDictionary: [
-            kCGImagePropertyGIFDelayTime: delay,
-            kCGImagePropertyGIFUnclampedDelayTime: delay,
-        ]]
 
         // The destination expects exactly `frames` images, so an unreadable frame repeats the previous one.
         var previous: CGImage?
@@ -139,13 +125,54 @@ public struct VideoToGIFTool: FileTool {
                 }
                 image = previous
             }
-            CGImageDestinationAddImage(dest, image, frameProps as CFDictionary)
+            writer.add(image, delay: delay)
             previous = image
             progress(Double(i + 1) / Double(frames) * 0.95)
         }
-        guard CGImageDestinationFinalize(dest) else {
+        try writer.finish()
+        progress(1)
+    }
+
+    /// An upright frame grabber (rotation applied), at most `maxSize`, within `tolerance` of each
+    /// requested time (`.zero` = the exact frame). Shared with Extract Frames.
+    static func frameGenerator(_ source: MediaSource, maxSize: CGSize?, tolerance: CMTime) -> AVAssetImageGenerator {
+        let generator = AVAssetImageGenerator(asset: source.asset)
+        generator.appliesPreferredTrackTransform = true
+        if let maxSize { generator.maximumSize = maxSize }
+        generator.requestedTimeToleranceBefore = tolerance
+        generator.requestedTimeToleranceAfter = tolerance
+        return generator
+    }
+}
+
+/// Writes an animated GIF frame by frame with ImageIO. Shared by Video to GIF and Images to GIF.
+final class GIFWriter {
+    private let destination: CGImageDestination
+
+    /// `frames` must be the exact number of images that will be added.
+    init(url: URL, frames: Int, loop: Bool) throws {
+        try? FileManager.default.removeItem(at: url)
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.gif.identifier as CFString, max(1, frames), nil) else {
+            throw ToolFailure("Couldn't create the GIF file.")
+        }
+        destination = dest
+        // Loop count 0 = forever; 1 = play once.
+        let fileProps: [CFString: Any] = [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: loop ? 0 : 1]]
+        CGImageDestinationSetProperties(dest, fileProps as CFDictionary)
+    }
+
+    /// Adds one frame shown for `delay` seconds.
+    func add(_ image: CGImage, delay: Double) {
+        let frameProps: [CFString: Any] = [kCGImagePropertyGIFDictionary: [
+            kCGImagePropertyGIFDelayTime: delay,
+            kCGImagePropertyGIFUnclampedDelayTime: delay,
+        ]]
+        CGImageDestinationAddImage(destination, image, frameProps as CFDictionary)
+    }
+
+    func finish() throws {
+        guard CGImageDestinationFinalize(destination) else {
             throw ToolFailure("Couldn't write the GIF.")
         }
-        progress(1)
     }
 }

@@ -13,6 +13,12 @@ public enum ToolRegistry {
         AnyTool(TrimMediaTool()),
         AnyTool(ResizeCropVideoTool()),
         AnyTool(VideoToGIFTool()),
+        // Launch batch A
+        AnyTool(ScreenRecordingToMP4Tool()),
+        AnyTool(SplitVideoTool()),
+        AnyTool(RotateFlipVideoTool()),
+        AnyTool(ExtractFramesTool()),
+        AnyTool(MediaInfoTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
@@ -23,6 +29,8 @@ public enum ToolRegistry {
         AnyTool(RemoveBackgroundTool()),
         AnyTool(ExtractTextTool()),
         AnyTool(RemoveMetadataTool()),
+        // Launch batch A
+        AnyTool(ImagesToGIFTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),

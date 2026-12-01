@@ -573,7 +573,8 @@ enum AudioTranscoder {
 enum Exporter {
     /// Runs an AVAssetExportSession (macOS 14-compatible), with progress and cancellation.
     static func export(_ asset: AVAsset, preset: String, to url: URL, fileType: AVFileType,
-                       timeRange: CMTimeRange? = nil, progress: @escaping ProgressSink) async throws {
+                       timeRange: CMTimeRange? = nil, metadata: [AVMetadataItem]? = nil,
+                       progress: @escaping ProgressSink) async throws {
         guard let session = AVAssetExportSession(asset: asset, presetName: preset) else {
             throw ToolFailure("This file can't be exported that way.")
         }
@@ -585,6 +586,7 @@ enum Exporter {
         session.outputFileType = fileType
         session.shouldOptimizeForNetworkUse = true
         if let timeRange { session.timeRange = timeRange }
+        if let metadata, !metadata.isEmpty { session.metadata = metadata }
 
         let poller = Task {
             while !Task.isCancelled {
