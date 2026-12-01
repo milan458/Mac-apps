@@ -66,6 +66,13 @@ enum ToolIcon {
         case "trim": return "scissors"
         case "resize-crop-video": return "crop"
         case "video-to-gif": return "photo.stack"
+        // Launch batch A
+        case "screen-recording-to-mp4": return "record.circle"
+        case "split-video": return "rectangle.split.3x1"
+        case "rotate-flip-video": return "rotate.right"
+        case "extract-frames": return "film.stack"
+        case "media-info": return "info.circle"
+        case "images-to-gif": return "play.rectangle.on.rectangle"
         case "extract-audio": return "waveform.badge.plus"
         case "convert-audio": return "waveform"
         case "compress-images": return "photo"

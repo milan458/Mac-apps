@@ -73,21 +73,29 @@ public struct CompressVideoTool: FileTool {
     }
 
     public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
+        try await compress(job, suffix: "-compressed",
+                           bitsPerPixel: Self.bitsPerPixel(job.options.quality, codec: job.options.codec),
+                           toolName: descriptor.name)
+    }
+
+    /// The engine behind Compress Video and its tuned wrappers (Screen Recording to MP4): quality mode
+    /// spends `bitsPerPixel`, fit-under mode searches for the bitrate that fits.
+    func compress(_ job: ToolJob<Options>, suffix: String, bitsPerPixel: Double, toolName: String) async throws -> ToolProduct {
         let o = job.options
         let source = try await MediaSource.load(job.input)
-        let video = try source.requireVideo(descriptor.name)
+        let video = try source.requireVideo(toolName)
         try source.requireDuration()
 
         let fps = min(video.frameRate, o.maxFrameRate ?? video.frameRate)
         var size = VideoMath.scaled(video.displaySize, maxShortSide: o.maxShortSide)
         var audioBitrate: Int? = (o.removeAudio || source.audioTracks.isEmpty) ? nil : 128_000
         let metadata = o.stripMetadata ? [] : source.metadata
-        let output = job.output(for: job.input, suffix: "-compressed", ext: o.container.fileExtension)
+        let output = job.output(for: job.input, suffix: suffix, ext: o.container.fileExtension)
         var notes: [String] = []
 
         guard let targetText = o.fitUnder, !targetText.trimmingCharacters(in: .whitespaces).isEmpty else {
             // Quality mode: bitrate from a bits-per-pixel model, kept below the source's own bitrate.
-            var bitrate = VideoMath.bitrate(bitsPerPixel: Self.bitsPerPixel(o.quality, codec: o.codec), size: size, fps: fps)
+            var bitrate = VideoMath.bitrate(bitsPerPixel: bitsPerPixel, size: size, fps: fps)
             if video.dataRate > 0 { bitrate = min(bitrate, video.dataRate * 0.85) }
             let settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
                                                frameRate: fps, audioBitrate: audioBitrate, metadata: metadata)

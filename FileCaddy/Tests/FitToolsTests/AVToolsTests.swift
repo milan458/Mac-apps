@@ -10,15 +10,21 @@ import XCTest
 /// Generated audio/video fixtures (no binary files in the repo).
 enum AVFixtures {
     /// A 1280×720, 30 fps H.264 movie with a moving pattern and (optionally) a mono AAC sine tone.
+    /// `marked` draws a white left half and a black right half instead (to check rotations and flips);
+    /// `keyFrameInterval` sets the frames between keyframes (passthrough cuts snap to them).
     static func movie(in dir: URL, name: String = "clip.mov", seconds: Double = 3, width: Int = 1280, height: Int = 720,
-                      fps: Int32 = 30, audio: Bool = true) async throws -> URL {
+                      fps: Int32 = 30, audio: Bool = true, marked: Bool = false, keyFrameInterval: Int? = nil) async throws -> URL {
+        // Once a movie with sound has stalled, later ones will too: skip at once instead of waiting again.
+        if audio, let reason = audioStall { throw XCTSkip(reason) }
         let url = dir.appendingPathComponent(name)
         let writer = try AVAssetWriter(outputURL: url, fileType: name.hasSuffix(".mp4") ? .mp4 : .mov)
+        var compression: [String: Any] = [AVVideoAverageBitRateKey: 8_000_000]
+        if let keyFrameInterval { compression[AVVideoMaxKeyFrameIntervalKey] = keyFrameInterval }
         let videoIn = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264,
             AVVideoWidthKey: width,
             AVVideoHeightKey: height,
-            AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 8_000_000],
+            AVVideoCompressionPropertiesKey: compression,
         ])
         videoIn.expectsMediaDataInRealTime = false
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: videoIn, sourcePixelBufferAttributes: [
@@ -59,7 +65,9 @@ enum AVFixtures {
                 throw XCTSkip("Video encoding isn't available on this machine: \(writer.error?.localizedDescription ?? "writer failed")")
             }
             guard Date() < deadline else {
-                throw XCTSkip("Writing the sample video stalled (writer status \(writer.status.rawValue)); this machine likely can't encode video.")
+                let reason = "Writing the sample video stalled (writer status \(writer.status.rawValue)); this machine likely can't encode video."
+                if audio { audioStall = reason }
+                throw XCTSkip(reason)
             }
             let frameTime = Double(frame) / Double(fps)
             let audioLeft = audioIn != nil && audioWritten < totalAudio
@@ -80,7 +88,7 @@ enum AVFixtures {
                                         [kCVPixelBufferIOSurfacePropertiesKey as String: [:]] as CFDictionary, &buffer)
                 }
                 guard let pb = buffer else { throw ToolFailure("fixture pixel buffer") }
-                fill(pb, frame: frame)
+                if marked { fillMarked(pb) } else { fill(pb, frame: frame) }
                 XCTAssertTrue(adaptor.append(pb, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: fps)))
                 frame += 1
                 progressed = true
@@ -98,6 +106,9 @@ enum AVFixtures {
         XCTAssertEqual(writer.status, .completed, "fixture writer: \(String(describing: writer.error))")
         return url
     }
+
+    /// Set when a movie with sound stalled (CI VMs); movies without sound still work there.
+    static var audioStall: String?
 
     /// A noisy BGRA strip two frames wide, built once. Rows are copied from it at shifting offsets,
     /// which keeps frames hard to compress (like real video) while staying fast in debug builds.
@@ -126,6 +137,25 @@ enum AVFixtures {
             for y in 0..<height {
                 let offset = ((y &* 37 &+ frame &* 101) % max(1, stripPixels - width)) * 4
                 memcpy(base + y * bytesPerRow, strip.baseAddress! + offset, min(rowBytes, strip.count - offset))
+            }
+        }
+    }
+
+    /// White left half, black right half.
+    static func fillMarked(_ pb: CVPixelBuffer) {
+        CVPixelBufferLockBaseAddress(pb, [])
+        defer { CVPixelBufferUnlockBaseAddress(pb, []) }
+        guard let base = CVPixelBufferGetBaseAddress(pb) else { return }
+        let width = CVPixelBufferGetWidth(pb), height = CVPixelBufferGetHeight(pb)
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(pb)
+        for y in 0..<height {
+            let row = (base + y * bytesPerRow).assumingMemoryBound(to: UInt8.self)
+            for x in 0..<width {
+                let v: UInt8 = x < width / 2 ? 255 : 0
+                row[x * 4] = v
+                row[x * 4 + 1] = v
+                row[x * 4 + 2] = v
+                row[x * 4 + 3] = 255
             }
         }
     }
