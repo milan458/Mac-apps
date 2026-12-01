@@ -57,9 +57,9 @@ public enum CSV {
     /// Parses text into a header row and data rows. Blank lines are skipped.
     public static func parse(_ text: String, delimiter: Character? = nil) -> Table {
         let delim = delimiter ?? detectDelimiter(text)
-        let records = records(text, delimiter: delim)
-        guard let header = records.first else { return Table(header: [], rows: [], delimiter: delim) }
-        return Table(header: header, rows: Array(records.dropFirst()), delimiter: delim)
+        let all = records(text, delimiter: delim)
+        guard let header = all.first else { return Table(header: [], rows: [], delimiter: delim) }
+        return Table(header: header, rows: Array(all.dropFirst()), delimiter: delim)
     }
 
     /// Every record (row) in the text, header included.
