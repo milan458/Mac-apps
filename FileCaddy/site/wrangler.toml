@@ -1,11 +1,11 @@
 # Cloudflare Worker (static assets + waitlist) for filecaddy.app.
 # Dashboard › the Worker › Settings › Build:
 #   Root directory: FileCaddy/site   Build command: node build.mjs   Deploy command: npx wrangler deploy
-# The name below must match the Worker's name in the dashboard.
-name = "mac-apps"
+# Cloudflare's build system expects the Worker name "filecaddy" (the dashboard card is labelled "mac-apps").
+name = "filecaddy"
 main = "worker.js"
 compatibility_date = "2025-06-01"
-# Serve at mac-apps.<subdomain>.workers.dev until filecaddy.app is attached as a custom domain.
+# Served at filecaddy.<subdomain>.workers.dev until filecaddy.app is attached as a custom domain.
 workers_dev = true
 
 [assets]
