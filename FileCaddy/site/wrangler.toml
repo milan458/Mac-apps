@@ -1,5 +1,6 @@
 # Cloudflare Pages project for filecaddy.app.
-# Deploy from a Mac:  npx wrangler pages deploy   (run inside FileCaddy/site)
+# Build first: node build.mjs (Pages dashboard: build command "node build.mjs", output "public").
+# Deploy from a Mac:  node build.mjs && npx wrangler pages deploy   (run inside FileCaddy/site)
 name = "filecaddy"
 pages_build_output_dir = "public"
 compatibility_date = "2025-06-01"

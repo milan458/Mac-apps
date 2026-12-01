@@ -11,7 +11,6 @@ const out = join(here, "public");
 
 const readJson = (name, fallback) => {
   const p = join(contentDir, name);
-  if (!existsSync(p)) p === p && (name === "site.json") ? null : null;
   if (!existsSync(p)) {
     const local = join(here, "content", name);
     if (name === "site.json" && existsSync(local)) return JSON.parse(readFileSync(local, "utf8"));
@@ -57,7 +56,36 @@ const pct = (a, b) => {
 };
 const badges = (t) => `${t.free ? '<span class="badge free">Free</span>' : ""}${t.status === "coming" ? '<span class="badge soon">Coming soon</span>' : ""}`;
 
-const pages = []; // { path, title, summary, kind, keywords, text }
+// Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
+const MAKER = "Inertia Projects";
+const indexable = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+const fmtDate = (d) => {
+  if (!d) return "";
+  const t = new Date(`${d}T00:00:00Z`);
+  return isNaN(t) ? String(d) : t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+};
+const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
+const byline = (root, item) => {
+  const pub = item.published, upd = item.updated || item.published;
+  return `<p class="byline">By <a href="${root}about/">${MAKER}</a>${pub ? ` · Published <time datetime="${esc(pub)}">${esc(fmtDate(pub))}</time>` : ""}${upd ? ` · Last updated <time datetime="${esc(upd)}">${esc(fmtDate(upd))}</time>` : ""}</p>`;
+};
+const testBox = (item) => item.test && item.test.result
+  ? `<section class="band tight" aria-labelledby="test-h"><div class="wrap narrow"><div class="tested glass"><h2 id="test-h">We tested it</h2><p>${esc(item.test.result)}</p></div></div></section>` : "";
+const sourcesHtml = (item) => arr(item.sources).length
+  ? `<section class="band tight" aria-labelledby="src-h"><div class="wrap narrow"><h2 id="src-h" class="small2">Sources</h2><ol class="sources">${arr(item.sources).map((x) => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.title || x.url)}</a></li>`).join("")}</ol></div></section>` : "";
+const madeLine = (item) => `<div class="wrap narrow band tight"><p class="made">${indexable(item) ? `Drafted with AI help, tested and checked by ${MAKER}.` : `Drafted with AI help. Testing and review by ${MAKER} in progress.`}</p></div>`;
+const authorLd = () => ({ "@type": "Organization", name: MAKER, url: abs("about/") });
+const pageLd = (item, path, name) => ({
+  "@context": "https://schema.org", "@type": "WebPage", name, url: abs(path), author: authorLd(),
+  ...(item.published ? { datePublished: item.published } : {}), ...(item.updated || item.published ? { dateModified: item.updated || item.published } : {}),
+});
+const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-labelledby="cta-${esc(ct)}"><div class="wrap cta glass">
+ <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
+ <a class="btn main" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`}</a>
+</div></section>`;
+const tryText = () => `${site.trial}, then $${(arr(site.plans).find((p) => p.featured) || {}).price ?? 19} once. Five tools are free forever.`;
+
+const pages = []; // { path, title, summary, kind, keywords, text, index }
 const write = (path, html) => {
   const file = path.endsWith(".html") || path.endsWith(".xml") || path.endsWith(".txt") || path.endsWith(".json") || path.startsWith("_")
     ? join(out, path) : join(out, path, "index.html");
@@ -84,7 +112,7 @@ const header = (root, current) => `<a class="skip" href="#main">Skip to content<
   <div class="navTools">
    <button type="button" class="iconBtn" data-open-search aria-label="Search the site">${icon.search}<span class="lbl">Search</span><kbd>⌘K</kbd></button>
    <button type="button" class="iconBtn" id="themeBtn" aria-label="Theme: system (change)">${icon.theme}<span class="lbl">System</span></button>
-   <a class="btn main small" href="${root}download/">${site.downloadUrl ? "Download" : "Get it"}</a>
+   <a class="btn main small" href="${go(root, "web_nav")}">${site.downloadUrl ? "Download" : "Get it"}</a>
   </div>
  </nav>
 </header>`;
@@ -106,13 +134,14 @@ const footer = (root) => {
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
     <li><a href="${root}pricing/">Pricing</a></li>
-    <li><a href="${root}download/">Download</a></li>
+    <li><a href="${go(root, "web_footer")}">Download</a></li>
+    <li><a href="${root}about/">About</a></li>
     <li><a href="${root}privacy/">Privacy</a></li>
     <li><a href="${root}security/">Security</a></li>
     <li><a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a></li>
    </ul></div>
   </div>
-  <div class="footBase"><span>${esc(site.name)} · ${esc(site.domain)} · Made by an independent Mac developer.</span><span>${esc(site.requirements)}</span></div>
+  <div class="footBase"><span>© ${new Date().getFullYear()} ${MAKER} · ${esc(site.name)} · ${esc(site.domain)} · Made by ${MAKER}</span><span>${esc(site.requirements)}</span></div>
  </div>
 </footer>`;
 };
@@ -126,18 +155,18 @@ const searchDialog = `<dialog class="search" id="searchDialog" aria-label="Searc
  <ul id="searchResults" role="listbox" aria-label="Results"></ul>
 </dialog>`;
 
-const layout = ({ path, title, description, body, jsonld = [], current = "", ogType = "website" }) => {
+const layout = ({ path, title, description, body, jsonld = [], current = "", ogType = "website", noindex = false, ct = "web_page" }) => {
   const depth = path.split("/").filter(Boolean).length;
   const root = depth ? "../".repeat(depth) : "./";
   const canonical = abs(path);
   return `<!doctype html>
-<html lang="en" data-root="${root}">
+<html lang="en" data-root="${root}" data-ct="${esc(ct)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(canonical)}">
+<link rel="canonical" href="${esc(canonical)}">${noindex ? '\n<meta name="robots" content="noindex, follow">' : ""}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
@@ -175,7 +204,7 @@ const crumbsLd = (items) => ({
 });
 const appLd = (extra = {}) => ({
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, operatingSystem: "macOS 14 or later",
-  applicationCategory: "UtilitiesApplication", url: URL_BASE + "/",
+  applicationCategory: "UtilitiesApplication", url: URL_BASE + "/", author: authorLd(), creator: authorLd(), publisher: authorLd(),
   offers: { "@type": "Offer", price: String((arr(site.plans).find((p) => p.featured) || {}).price ?? 19), priceCurrency: "USD" },
   ...extra,
 });
@@ -214,6 +243,7 @@ const waitlist = (root, heading = `Out on ${site.launchDate}.`) => `<section cla
   <p class="lead" style="margin:0">Leave your email and you'll get the download link and the launch price on day one. One email, then nothing.</p>
   <form class="waitlist" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
    <input type="hidden" name="form-name" value="waitlist">
+   <input type="hidden" name="source" value="">
    <p hidden><label>Company <input name="company"></label></p>
    <label class="sr" for="wl-email-${esc(root.length)}">Email address</label>
    <input type="email" id="wl-email-${esc(root.length)}" name="email" required placeholder="you@example.com" autocomplete="email">
@@ -228,7 +258,7 @@ const pricing = (root, withHeading = true) => `<section class="band${withHeading
   ${withHeading ? `<h2 id="price-h">Pay once. Keep it.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
   <p class="lead" style="font-size:17px;margin:0">No subscription. ${esc(site.updates)}. ${esc(site.refund)}.</p>
   <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${root}download/">${p.price ? `Buy for $${esc(p.price)}` : "Download"}</a></div>`).join("")}
+   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${go(root, "web_pricing")}">${p.price ? `Buy for $${esc(p.price)}` : "Download"}</a></div>`).join("")}
   </div>
   ${site.launchOffer ? `<p class="launch"><b>Launch week:</b> ${esc(site.launchOffer)}.</p>` : ""}
  </div>
@@ -269,7 +299,7 @@ const homeFaq = [
 const faqHtml = (groups) => `<div class="faqbox glass">${groups.map(([g, items]) => `<div class="faqGroup">${g ? `<h3>${esc(g)}</h3>` : ""}${items.map((f, i) => `<details${!g && i === 0 ? " open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>`).join("")}</div>`;
 
 // ---------- pages ----------
-const addPage = (meta, html) => { pages.push(meta); write(meta.path, html); };
+const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(meta.path, html); };
 
 // Home
 {
@@ -286,7 +316,7 @@ const addPage = (meta, html) => { pages.push(meta); write(meta.path, html); };
   <div>
    <h1 id="hero-h">${esc(site.tagline)}</h1>
    <p class="lead">${esc(site.pitch)} ${tools.length ? `${tools.length - 1} tools for video, audio, images, PDFs and files, in one native Mac app.` : ""}</p>
-   <div class="ctas"><a class="btn main" href="#waitlist">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="${root}pricing/">$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)}, once</a></div>
+   <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="${root}pricing/">$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)}, once</a></div>
    <p class="note">${esc(site.trial)} · ${esc(site.requirements)} · Notarized by Apple</p>
   </div>
   ${appWindow({ tool: "Compress Video", preset: hero?.window?.preset || "Discord · 10 MB", rows: heroRows, big: true })}
@@ -340,8 +370,8 @@ ${arr(compare.builtIns).length ? `<section class="band tight" aria-labelledby="m
 ${arr(compare.instead).length ? `<section class="band tight" aria-labelledby="inst-h">
  <div class="wrap">
   <h2 id="inst-h">One app instead of several</h2>
-  <p class="lead" style="font-size:17px">Typical prices for single-purpose Mac apps that each do one of these jobs.</p>
-  <div class="instead">${arr(compare.instead).map((i) => `<div class="glass"><span>${esc(i.kind)}</span><b>${esc(i.typical)}</b></div>`).join("")}<div class="glass total"><span>${esc(site.name)}, all of it</span><b>$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once</b></div></div>
+  <p class="lead" style="font-size:17px">The single-purpose apps you'd otherwise buy, one job each.</p>
+  <div class="instead">${arr(compare.instead).map((i) => `<div class="glass"><span>${esc(i.kind)}</span>${i.typical ? `<b>${esc(i.typical)}</b>` : ""}${i.note ? `<p class="soft" style="margin:6px 0 0;font-size:15px">${esc(i.note)}</p>` : ""}</div>`).join("")}<div class="glass total"><span>${esc(site.name)}, all of it</span><b>$${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once</b></div></div>
  </div>
 </section>` : ""}
 
@@ -368,18 +398,18 @@ ${pricing(root)}
 
 ${waitlist(root)}`;
   addPage({ path: "", title: `${site.name}: every file tool your Mac needs`, summary: site.pitch, kind: "Page", text: description },
-    layout({ path: "", title: `${site.name} for Mac: compress, convert and fix any file`, description: description.slice(0, 155), body,
+    layout({ path: "", ct: "web_home", title: `${site.name} for Mac: compress, convert and fix any file`, description: description.slice(0, 155), body,
       jsonld: [appLd({ description: site.pitch }), faqLd(homeFaq.flatMap(([, f]) => f))] }));
 }
 
 // All tools
 addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by category.", kind: "Page" },
-  layout({ path: "tools/", current: "tools", title: `All ${site.name} tools for Mac`, description: `Every ${site.name} tool for video, audio, images, PDFs and files, all on-device.`,
+  layout({ path: "tools/", current: "tools", ct: "web_tools", title: `All ${site.name} tools for Mac`, description: `Every ${site.name} tool for video, audio, images, PDFs and files, all on-device.`,
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
   <h1 class="page">All tools</h1><p class="lead">Native Mac tools that run on your Mac. Five are free forever.</p>
   ${CAT_ORDER.map((id) => `<h2 style="margin-top:36px"><a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2><div class="cards">${toolsIn(id).map((t) => toolCard(root, t)).join("")}</div>`).join("")}
- </div></section>${waitlist(root)}` }));
+ </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
 
 // Tool pages
 for (const t of tools) {
@@ -393,8 +423,9 @@ for (const t of tools) {
   <div class="heroGrid">
    <div>
     <h1 class="page">${esc(t.h1)}${badges(t)}</h1>
+    ${byline(root, t)}
     <p class="lead">${esc(t.intro)}</p>
-    <div class="ctas"><a class="btn main" href="${root}download/">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name.toLowerCase())} tools</a></div>
+    <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name.toLowerCase())} tools</a></div>
     <p class="note">${t.free ? "Free forever, full batches, no watermark." : `${esc(site.trial)}, then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once.`} Runs on your Mac; nothing is uploaded.</p>
    </div>
    ${toolWindow(t, true)}
@@ -407,14 +438,17 @@ ${arr(t.features).length ? `<section class="band tight" aria-labelledby="feat-h"
 ${t.builtIn ? `<section class="band tight" aria-labelledby="mac-h"><div class="wrap"><h2 id="mac-h">Built into macOS vs ${esc(site.name)}</h2><div class="versus glass"><div><h3>${esc(t.builtIn.app)}</h3><p>${esc(t.builtIn.does)}</p></div><div><h3>${esc(site.name)}</h3><p>${esc(t.builtIn.fileCaddyAdds)}</p></div></div></div></section>` : ""}
 ${arr(t.limits).length ? `<section class="band tight" aria-labelledby="lim-h"><div class="wrap narrow"><div class="limits"><h2 id="lim-h" style="font-size:20px;font-weight:700;margin:0">Good to know</h2><ul>${arr(t.limits).map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div></div></section>` : ""}
 ${faq.length ? `<section class="band tight" aria-labelledby="faq-h"><div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml([["", faq]])}</div></section>` : ""}
+${testBox(t)}
 ${related.length ? `<section class="band tight" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">Related tools</h2><div class="cards">${related.map((r) => toolCard(root, r)).join("")}</div></div></section>` : ""}
-${waitlist(root)}`;
-  const jsonld = [appLd({ name: `${site.name}: ${t.name}`, description: t.metaDescription || t.summary, applicationSubCategory: t.name, isAccessibleForFree: !!t.free }), crumbsLd(crumbs.map(([n, h]) => [n, h || `${t.slug}/`]))];
+${sourcesHtml(t)}
+${ctaBand(root, `web_t_${t.slug}`, `${t.name}, on your Mac`, t.free ? "Free forever, full batches, no watermark." : tryText())}
+${madeLine(t)}`;
+  const jsonld = [appLd({ name: `${site.name}: ${t.name}`, description: t.metaDescription || t.summary, applicationSubCategory: t.name, isAccessibleForFree: !!t.free }), crumbsLd(crumbs.map(([n, h]) => [n, h || `${t.slug}/`])), pageLd(t, `${t.slug}/`, t.h1)];
   if (faq.length) jsonld.push(faqLd(faq));
   const text = [t.h1, t.intro, ...arr(t.presets).map((p) => `${p.name}: ${p.detail}`), ...arr(t.steps), ...arr(t.features).map((f) => `${f.title}: ${f.body}`),
     t.builtIn ? `${t.builtIn.app}: ${t.builtIn.does} ${site.name}: ${t.builtIn.fileCaddyAdds}` : "", ...arr(t.limits), ...faq.map((f) => `Q: ${f.q} A: ${f.a}`)].filter(Boolean).join("\n");
-  addPage({ path: `${t.slug}/`, title: t.name, summary: t.summary, kind: "Tool", keywords: arr(t.searchTerms).join(" "), text },
-    layout({ path: `${t.slug}/`, current: "tools", title: t.metaTitle || `${t.h1} · ${site.name}`, description: t.metaDescription || t.summary || "", body, jsonld }));
+  addPage({ path: `${t.slug}/`, title: t.name, summary: t.summary, kind: "Tool", keywords: arr(t.searchTerms).join(" "), text, index: indexable(t) },
+    layout({ path: `${t.slug}/`, current: "tools", noindex: !indexable(t), ct: `web_t_${t.slug}`, title: t.metaTitle || `${t.h1} · ${site.name}`, description: t.metaDescription || t.summary || "", body, jsonld }));
 }
 
 // Category hubs
@@ -431,30 +465,33 @@ for (const id of CAT_ORDER) {
   ${arr(c.highlights).length ? `<ul class="presets" style="margin-bottom:28px">${arr(c.highlights).map((h) => `<li class="glass"><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul>` : ""}
   <div class="cards">${list.map((t) => toolCard(root, t)).join("")}</div>
   ${relGuides.length ? `<h2 style="margin-top:44px">Guides</h2><div class="cards">${relGuides.map((g) => `<a class="card glass" href="${root}guides/${esc(g.slug)}/"><h3>${esc(g.h1)}</h3><p>${esc(g.metaDescription || g.intro || "")}</p><span class="more">Read →</span></a>`).join("")}</div>` : ""}
- </div></section>${waitlist(root)}`;
+ </div></section>${ctaBand(root, `web_c_${c.slug}`, `${c.name} tools, one app`, tryText())}`;
   addPage({ path: `${c.slug}/`, title: `${c.name} tools`, summary: c.intro || `${list.length} ${c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
-    layout({ path: `${c.slug}/`, current: "tools", title: c.metaTitle || `${c.name} tools for Mac · ${site.name}`, description: c.metaDescription || c.intro || "", body, jsonld: [crumbsLd([[`${c.name} tools`, `${c.slug}/`]])] }));
+    layout({ path: `${c.slug}/`, current: "tools", ct: `web_c_${c.slug}`, title: c.metaTitle || `${c.name} tools for Mac · ${site.name}`, description: c.metaDescription || c.intro || "", body, jsonld: [crumbsLd([[`${c.name} tools`, `${c.slug}/`]])] }));
 }
 
 // Glossary
-addPage({ path: "glossary/", title: "Glossary", summary: "File formats and terms, explained plainly.", kind: "Page" },
-  layout({ path: "glossary/", title: `Mac file glossary: formats and terms explained · ${site.name}`, description: "Plain explanations of bitrate, codecs, HEIC, DPI, OCR, EXIF and other terms you meet when compressing and converting files.",
+const glossaryIndexable = glossary.some(indexable);
+addPage({ path: "glossary/", title: "Glossary", summary: "File formats and terms, explained plainly.", kind: "Page", index: glossaryIndexable },
+  layout({ path: "glossary/", noindex: !glossaryIndexable, ct: "web_glossary", title: `Mac file glossary: formats and terms explained · ${site.name}`, description: "Plain explanations of bitrate, codecs, HEIC, DPI, OCR, EXIF and other terms you meet when compressing and converting files.",
     jsonld: [crumbsLd([["Glossary", "glossary/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["Glossary"]])}<h1 class="page">Glossary</h1><p class="lead">The terms you meet when compressing and converting files, in plain words.</p>
   <div class="termList">${[...glossary].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<a class="card glass" href="${root}glossary/${esc(g.slug)}/"><h3>${esc(g.term)}</h3><p>${esc(g.short)}</p></a>`).join("")}</div></div></section>` }));
 for (const g of glossary) {
   const crumbs = [["Glossary", "glossary/"], [g.term]];
   const rel = arr(g.tools).map((s) => toolBySlug[s]).filter(Boolean);
-  addPage({ path: `glossary/${g.slug}/`, title: g.term, summary: g.short, kind: "Term", text: [g.term, g.short, ...arr(g.body)].join("\n") },
-    layout({ path: `glossary/${g.slug}/`, ogType: "article", title: `What is ${g.term}? · ${site.name} glossary`, description: g.short,
-      jsonld: [crumbsLd([["Glossary", "glossary/"], [g.term, `glossary/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "DefinedTerm", name: g.term, description: g.short, inDefinedTermSet: abs("glossary/") }],
-      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.term)}</h1><p class="lead">${esc(g.short)}</p>${arr(g.body).map((p) => `<p>${esc(p)}</p>`).join("")}</article>
-  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools that use this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>` }));
+  addPage({ path: `glossary/${g.slug}/`, title: g.term, summary: g.short, kind: "Term", text: [g.term, g.short, ...arr(g.body)].join("\n"), index: indexable(g) },
+    layout({ path: `glossary/${g.slug}/`, ogType: "article", noindex: !indexable(g), ct: `web_glossary_${g.slug}`, title: `What is ${g.term}? · ${site.name} glossary`, description: g.short,
+      jsonld: [crumbsLd([["Glossary", "glossary/"], [g.term, `glossary/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "DefinedTerm", name: g.term, description: g.short, inDefinedTermSet: abs("glossary/") }, pageLd(g, `glossary/${g.slug}/`, `What is ${g.term}?`)],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.term)}</h1>${byline(root, g)}<p class="lead">${esc(g.short)}</p>${arr(g.body).map((p) => `<p>${esc(p)}</p>`).join("")}</article>
+  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools that use this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+${testBox(g)}${sourcesHtml(g)}${ctaBand(root, `web_glossary_${g.slug}`, "Do it on your Mac", tryText())}${madeLine(g)}` }));
 }
 
 // Guides
-addPage({ path: "guides/", title: "Guides", summary: "How to get files under upload limits and more.", kind: "Page" },
-  layout({ path: "guides/", current: "guides", title: `Mac guides: compress, convert and send files · ${site.name}`, description: "Step-by-step guides for getting videos and PDFs under upload limits, converting iPhone photos and more, on your Mac.",
+const guidesIndexable = guides.some(indexable);
+addPage({ path: "guides/", title: "Guides", summary: "How to get files under upload limits and more.", kind: "Page", index: guidesIndexable },
+  layout({ path: "guides/", current: "guides", noindex: !guidesIndexable, ct: "web_guides", title: `Mac guides: compress, convert and send files · ${site.name}`, description: "Step-by-step guides for getting videos and PDFs under upload limits, converting iPhone photos and more, on your Mac.",
     jsonld: [crumbsLd([["Guides", "guides/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["Guides"]])}<h1 class="page">Guides</h1><p class="lead">Short, practical how-tos for the file jobs that come up every week.</p>
   <div class="cards">${guides.map((g) => `<a class="card glass" href="${root}guides/${esc(g.slug)}/"><h3>${esc(g.h1)}</h3><p>${esc(g.metaDescription || g.intro || "")}</p><span class="more">Read →</span></a>`).join("")}</div></div></section>` }));
@@ -462,12 +499,15 @@ for (const g of guides) {
   const crumbs = [["Guides", "guides/"], [g.h1]];
   const rel = arr(g.tools).map((s) => toolBySlug[s]).filter(Boolean);
   const text = [g.h1, g.intro, ...arr(g.sections).flatMap((s) => [s.h2, ...arr(s.body), ...arr(s.steps)])].filter(Boolean).join("\n");
-  addPage({ path: `guides/${g.slug}/`, title: g.h1, summary: g.metaDescription || g.intro, kind: "Guide", text },
-    layout({ path: `guides/${g.slug}/`, current: "guides", ogType: "article", title: g.metaTitle || `${g.h1} · ${site.name}`, description: g.metaDescription || g.intro || "",
-      jsonld: [crumbsLd([["Guides", "guides/"], [g.h1, `guides/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.metaDescription || g.intro, publisher: { "@type": "Organization", name: site.name } }],
-      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.h1)}</h1><p class="lead">${esc(g.intro)}</p>
+  addPage({ path: `guides/${g.slug}/`, title: g.h1, summary: g.metaDescription || g.intro, kind: "Guide", text, index: indexable(g) },
+    layout({ path: `guides/${g.slug}/`, current: "guides", ogType: "article", noindex: !indexable(g), ct: `web_g_${g.slug}`, title: g.metaTitle || `${g.h1} · ${site.name}`, description: g.metaDescription || g.intro || "",
+      jsonld: [crumbsLd([["Guides", "guides/"], [g.h1, `guides/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.metaDescription || g.intro, author: authorLd(), publisher: authorLd(), ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated || g.published } : {}) }, ...(arr(g.faq).length ? [faqLd(arr(g.faq))] : [])],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.h1)}</h1>${byline(root, g)}<p class="lead">${esc(g.intro)}</p>
+  <p><a class="btn main small" href="${go(root, `web_g_${g.slug}`)}">${site.downloadUrl ? "Download FileCaddy" : "Get FileCaddy"}</a></p>
   ${arr(g.sections).map((s) => `<h2>${esc(s.h2)}</h2>${arr(s.body).map((p) => `<p>${esc(p)}</p>`).join("")}${arr(s.steps).length ? `<ol class="guideSteps">${arr(s.steps).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>` : ""}`).join("")}</article>
-  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools for this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>${waitlist(root)}` }));
+  ${arr(g.faq).length ? `<h2>Questions</h2>${arr(g.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
+  ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools for this</h2><div class="cards">${rel.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+${testBox(g)}${sourcesHtml(g)}${ctaBand(root, `web_g_${g.slug}`, "Do it in one drop", tryText())}${madeLine(g)}` }));
 }
 
 // Pricing
@@ -480,15 +520,15 @@ const pricingFaq = [
   { q: "Who handles payment?", a: "Dodo Payments, which charges the right tax for your country and sends the receipt and licence key." },
 ];
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
-  layout({ path: "pricing/", current: "pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Five tools are free forever. 7-day trial, 30-day refund.",
+  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Five tools are free forever. 7-day trial, 30-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
     body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<h1 class="page">Pay once. Keep it.</h1><p class="lead">${esc(site.trial)}. Five tools stay free forever.</p></div></section>
 ${pricing(root, false)}
-<section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${waitlist(root)}` }));
+<section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", "Try every tool for 7 days", tryText())}` }));
 
 // Download
 addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDate}. Requirements and install steps.`, kind: "Page" },
-  layout({ path: "download/", title: `Download ${site.name} for Mac`, description: `${site.name} for macOS 14 or later. Out on ${site.launchDate}; join the launch list for the download link.`,
+  layout({ path: "download/", ct: "web_download", title: `Download ${site.name} for Mac`, description: `${site.name} for macOS 14 or later. Out on ${site.launchDate}; join the launch list for the download link.`,
     jsonld: [crumbsLd([["Download", "download/"]]), appLd()],
     body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Download"]])}
   <h1 class="page">${site.downloadUrl ? `Download ${esc(site.name)}` : `${esc(site.name)} is out on ${esc(site.launchDate)}`}</h1>
@@ -536,6 +576,24 @@ addPage({ path: "security/", title: "Security", summary: "On-device processing, 
   ].map(([h, p]) => `<div class="feature glass"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
   <p class="note" style="margin-top:24px">Found a security issue? Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p></div></section>` }));
 
+// About
+addPage({ path: "about/", title: "About", summary: `Who builds ${site.name}.`, kind: "Page" },
+  layout({ path: "about/", ct: "web_about", title: `About ${site.name} · ${MAKER}`, description: `${site.name} is built by ${MAKER}, an independent studio making one Mac app for everyday file jobs, all on-device.`,
+    jsonld: [crumbsLd([["About", "about/"]]), { "@context": "https://schema.org", "@type": "AboutPage", url: abs("about/"), mainEntity: { "@context": "https://schema.org", ...authorLd(), email: site.supportEmail } }],
+    body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["About"]])}
+  <article class="prose">
+   <h1 class="page">Who builds ${esc(site.name)}</h1>
+   <p class="lead">${esc(site.name)} is made by ${MAKER}, an independent studio. It's one app, built to do everyday file jobs well, on your Mac.</p>
+   <h2>Why it exists</h2>
+   <p>Getting a video under Discord's limit, a PDF under an upload limit or a folder of iPhone photos into JPGs shouldn't mean uploading private files to a website or learning codec settings. ${esc(site.name)} does those jobs on your Mac, with presets named by where the file is going.</p>
+   <h2>How it's built</h2>
+   <p>It's a native Mac app. Every tool runs on-device using Apple's frameworks or engines bundled in the app, so nothing needs installing and nothing is uploaded. Originals are never overwritten, and a result that isn't smaller is never saved.</p>
+   <h2>How these pages are made</h2>
+   <p>Pages on this site are drafted with AI help. ${MAKER} reads each one, checks the facts against the linked sources and runs the test described on the page on a Mac before it's listed in search engines. Each page shows when it was published and last updated.</p>
+   <h2>Contact</h2>
+   <p>Questions, bugs or a tool you'd like to see: <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>
+  </article></div></section>${ctaBand(root, "web_about", `Try ${site.name}`, tryText())}` }));
+
 // 404
 write("404.html", layout({ path: "404.html", title: `Page not found · ${site.name}`, description: "This page doesn't exist.",
   body: (root) => `<section class="band"><div class="wrap narrow"><h1 class="page">That page isn't here.</h1><p class="lead">Try the search (⌘K), or start from all tools.</p><div class="ctas"><a class="btn main" href="/tools/">All tools</a><a class="btn ghost" href="/">Home</a></div></div></section>` })
@@ -547,25 +605,27 @@ cpSync(join(here, "src"), out, { recursive: true });
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${esc(abs(p.path))}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+${pages.filter((p) => p.index).map((p) => `  <url><loc>${esc(abs(p.path))}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
 `);
-write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${URL_BASE}/sitemap.xml\n`);
+write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_BASE}/sitemap.xml\n`);
+// Tracked download links: /go/download?ct=<token> → the download page (pre-launch: the waitlist). Netlify keeps the query string.
+write("_redirects", `/go/download  /download/  302\n`);
 write("search-index.json", JSON.stringify(pages.map((p) => ({ title: p.title, url: "/" + p.path, summary: p.summary || "", kind: p.kind, keywords: p.keywords || "" }))));
-const toolLines = tools.map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.free ? " (free)" : ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");
+const listed = (slug) => pages.some((p) => p.path === `${slug}/` && p.index);
+const toolLines = tools.filter((t) => listed(t.slug)).map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.free ? " (free)" : ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");
 write("llms.txt", `# ${site.name}
 
 > ${site.tagline} ${site.pitch} ${site.requirements}. ${site.trial}; $19 once for one Mac. No account, no uploads.
 
 ## Tools
-${toolLines}
+${toolLines || "- [All tools](" + abs("tools/") + ")"}
 
 ## More
 - [Pricing](${abs("pricing/")})
 - [Privacy](${abs("privacy/")}): every network call the app makes
 - [Security](${abs("security/")})
-- [Guides](${abs("guides/")})
-- [Glossary](${abs("glossary/")})
+${guidesIndexable ? `- [Guides](${abs("guides/")})\n` : ""}${glossaryIndexable ? `- [Glossary](${abs("glossary/")})\n` : ""}- [About](${abs("about/")})
 - [Full text for AI tools](${abs("llms-full.txt")})
 `);
 write("llms-full.txt", `# ${site.name} (${URL_BASE})
@@ -573,6 +633,6 @@ write("llms-full.txt", `# ${site.name} (${URL_BASE})
 ${site.tagline} ${site.pitch}
 Requirements: ${site.requirements}. Trial: ${site.trial}. Pricing: ${arr(site.plans).map((p) => `${p.name} $${p.price}`).join(", ")}. ${site.refund}. ${site.updates}.
 
-${pages.filter((p) => p.kind === "Tool" || p.kind === "Guide").map((p) => `## ${p.title}\nURL: ${abs(p.path)}\n${p.text || p.summary || ""}\n`).join("\n")}`);
+${pages.filter((p) => p.index && (p.kind === "Tool" || p.kind === "Guide")).map((p) => `## ${p.title}\nURL: ${abs(p.path)}\n${p.text || p.summary || ""}\n`).join("\n")}`);
 
 console.log(`Built ${pages.length} pages into public/ (${tools.length} tools, ${glossary.length} terms, ${guides.length} guides).`);

@@ -129,8 +129,14 @@ if (fig) {
 }
 
 // ---- Waitlist (Netlify Forms, posted in the background) ----
+// Which page or link brought the sign-up: ?ct=<token> from /go/download links, else this page's own token.
+let ct = "";
+try { ct = new URLSearchParams(location.search).get("ct") || ""; } catch {}
+ct = (ct || document.documentElement.dataset.ct || "").replace(/[^\w-]/g, "").slice(0, 80);
 document.querySelectorAll("form.waitlist").forEach((form) => {
   const msg = form.querySelector(".formMsg");
+  const src = form.querySelector('input[name="source"]');
+  if (src) src.value = ct;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const h = location.hostname;
