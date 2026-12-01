@@ -3,7 +3,7 @@
 Static site on **Cloudflare Pages**, plus one Pages Function for the launch waitlist.
 
 ```
-public/                 the site (index.html, _headers)
+public/                 the site (index.html, _headers, free tool pages: see TOOLS.md)
 functions/api/waitlist.js   POST /api/waitlist → WAITLIST KV namespace
 wrangler.toml           project name and output folder
 ```
