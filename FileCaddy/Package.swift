@@ -32,7 +32,7 @@ targets += [
     .testTarget(name: "FitToolsTests", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
     // The SwiftUI app: all screens and app services. The Xcode project (project.yml) wraps it
     // in a real .app bundle with Sparkle; `swift run FileCaddyApp` runs it unbundled for quick checks.
-    .target(name: "FitApp", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
+    .target(name: "FitApp", dependencies: ["FitCore", "FitTools"], resources: [.process("Resources")], swiftSettings: swift5),
     .executableTarget(name: "FileCaddyApp", dependencies: ["FitApp", "FitTools"], swiftSettings: swift5),
     .testTarget(name: "FitAppTests", dependencies: ["FitApp", "FitTools", "FitCore"], swiftSettings: swift5),
 ]

@@ -19,7 +19,7 @@ struct DroppedView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("What do you want to do?").font(.headline)
                         if tools.isEmpty {
-                            Text("No single tool takes all of these files together. Drop one kind of file at a time, or open a tool from the sidebar.")
+                            Text("No single tool takes all of these files together. Drop one kind of file at a time, or pick a tool on the Tools page.")
                                 .foregroundStyle(.secondary)
                                 .padding(.vertical, 8)
                         } else {

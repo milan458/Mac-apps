@@ -220,27 +220,21 @@ enum ToolNames {
 
 // MARK: - Theme: white and green, glass
 
-/// Brand colours. Green is used explicitly (not the system accent) so the app stays green
-/// whatever accent colour the user picked in System Settings.
+/// Brand colours. The accent follows the chosen theme (Settings › Themes), not the system accent,
+/// so the app keeps its look whatever accent colour the user picked in System Settings.
 enum Theme {
-    /// Buttons, selection, links. Dark enough for white text on it (about 5:1 in light mode).
-    static let accent = Color(nsColor: NSColor(name: "FileCaddyGreen") { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.16, green: 0.66, blue: 0.36, alpha: 1)   // #29A85C
-            : NSColor(srgbRed: 0.08, green: 0.50, blue: 0.24, alpha: 1)   // #15803D
-    })
-    /// Soft mint used for the backdrop glow and tinted fills.
-    static let mint = Color(nsColor: NSColor(name: "FileCaddyMint") { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.10, green: 0.38, blue: 0.22, alpha: 1)
-            : NSColor(srgbRed: 0.80, green: 0.95, blue: 0.86, alpha: 1)
-    })
-    /// The window ground behind the glass: near-white with a hint of green (near-black at night).
-    static let ground = Color(nsColor: NSColor(name: "FileCaddyGround") { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 0.05, green: 0.08, blue: 0.07, alpha: 1)
-            : NSColor(srgbRed: 0.97, green: 0.99, blue: 0.98, alpha: 1)
-    })
+    /// Buttons, selection, links. Dark enough for white text on it in light mode.
+    static var accent: Color { ThemeStore.shared.theme.accent }
+    /// The theme's gradient (lighter top, deeper bottom) for primary buttons, chart highlights and icons.
+    static var accentGradient: LinearGradient { ThemeStore.shared.theme.gradient }
+    /// Very light tint of the accent for selected rows and soft fills.
+    static var mint: Color { ThemeStore.shared.theme.tint }
+/// The window ground behind the glass: near-white with a hint of green (near-black at night).
+    static let ground = Color.dynamic(light: 0xFFFFFF, dark: 0x1C1D1F)
+    /// Card surfaces on the ground.
+    static let card = Color.dynamic(light: 0xFFFFFF, dark: 0x26282B)
+    /// Hairline borders around cards.
+    static let hairline = Color.primary.opacity(0.09)
 }
 
 /// The soft white-and-mint field the glass panels float on. Glass needs something behind it.

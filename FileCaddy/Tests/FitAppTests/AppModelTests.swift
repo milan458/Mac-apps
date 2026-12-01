@@ -142,7 +142,8 @@ final class AppModelTests: XCTestCase {
 
     func model() -> AppModel {
         AppModel(preferences: Preferences(defaults: defaults),
-                 license: LicenseManager(service: FakeLicenseService(), store: MemoryStore(), now: Date.init))
+                 license: LicenseManager(service: FakeLicenseService(), store: MemoryStore(), now: Date.init),
+                 history: FileHistory(defaults: defaults, directory: dir))
     }
 
     func testDropOnHomeGoesToPickerWithSuggestions() throws {

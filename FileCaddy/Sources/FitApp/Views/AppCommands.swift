@@ -2,7 +2,7 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// Menu bar: File › Open… (⌘O), a Tools menu with ⌘1–⌘9 for the top tools, Go › Home (⇧⌘H).
+/// Menu bar: File › Open… (⌘O), a Tools menu with ⌘1–⌘9 for the top tools, Go › Home, Tools, Files (⇧⌘H, ⇧⌘T, ⇧⌘F).
 public struct AppCommands: Commands {
     let model: AppModel
 
@@ -49,6 +49,10 @@ public struct AppCommands: Commands {
         CommandMenu("Go") {
             Button("Home") { model.route = .home }
                 .keyboardShortcut("h", modifiers: [.command, .shift])
+            Button("Tools") { model.route = .tools }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+            Button("Files") { model.route = .files }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
         }
     }
 }

@@ -1,7 +1,7 @@
 import FitCore
 import SwiftUI
 
-/// The Settings window (⌘,): General, Licence, Privacy, AI apps.
+/// The Settings window (⌘,): General, Themes, Files, Licence, Privacy, AI apps.
 public struct SettingsView: View {
     let model: AppModel
 
@@ -13,6 +13,10 @@ public struct SettingsView: View {
         TabView {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+            ThemeSettings()
+                .tabItem { Label("Themes", systemImage: "paintpalette") }
+            FilesListSettings()
+                .tabItem { Label("Files", systemImage: "clock") }
             LicenseSettings()
                 .tabItem { Label("Licence", systemImage: "key") }
             PrivacySettings()
@@ -21,7 +25,8 @@ public struct SettingsView: View {
                 .tabItem { Label("AI apps", systemImage: "sparkles") }
         }
         .environment(model)
-        .frame(width: 560)
+        .tint(Theme.accent)
+        .frame(width: 620)
     }
 }
 
@@ -89,6 +94,44 @@ private struct GeneralSettings: View {
     private func chooseFolder() {
         if let url = OpenPanel.chooseFolder(message: "Choose where FileCaddy saves results") {
             model.preferences.outputLocation = .folder(url)
+        }
+    }
+}
+
+// MARK: - Files list
+
+private struct FilesListSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirmClear = false
+
+    var body: some View {
+        @Bindable var history = model.history
+        Form {
+            Section {
+                Toggle("Keep a list of files I've worked on", isOn: $history.isEnabled)
+                Text("Names, sizes and places only, kept on this Mac. Never the files themselves. The list powers the Files page and the charts on Home.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if history.isEnabled {
+                Section {
+                    Picker("Forget entries after", selection: $history.retentionDays) {
+                        Text("7 days").tag(7)
+                        Text("30 days").tag(30)
+                        Text("90 days").tag(90)
+                    }
+                    LabeledContent("In the list", value: history.entries.count == 1 ? "1 file" : "\(history.entries.count) files")
+                    Button("Clear List…", role: .destructive) { confirmClear = true }
+                        .disabled(history.entries.isEmpty)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.vertical, 8)
+        .confirmationDialog("Clear the Files list?", isPresented: $confirmClear) {
+            Button("Clear List", role: .destructive) { model.history.clear() }
+        } message: {
+            Text("Your files stay where they are. Only the list is cleared.")
         }
     }
 }

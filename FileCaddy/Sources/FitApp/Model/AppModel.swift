@@ -85,7 +85,34 @@ public final class AppModel {
     public enum Route: Hashable {
         case home
         case dropped
+        case tools
+        case files
         case tool(String)
+    }
+
+    /// The three places in the top bar.
+    public enum Section: String, CaseIterable, Identifiable {
+        case home, tools, files
+        public var id: String { rawValue }
+        public var title: String { rawValue.capitalized }
+    }
+
+    /// Which top-bar section the current screen belongs to.
+    public var section: Section {
+        get {
+            switch route {
+            case .home, .dropped: return .home
+            case .tools, .tool: return .tools
+            case .files: return .files
+            }
+        }
+        set {
+            switch newValue {
+            case .home: route = .home
+            case .tools: route = .tools
+            case .files: route = .files
+            }
+        }
     }
 
     public var route: Route = .home
@@ -98,17 +125,22 @@ public final class AppModel {
     public let preferences: Preferences
     public let license: LicenseManager
     public let jobs: JobCenter
+    public let history: FileHistory
     public let system: SystemIntegration
+    /// The entry selected on the Files screen.
+    public var selectedEntry: HistoryEntry.ID?
 
     @ObservationIgnored private var workspaces: [String: ToolWorkspace] = [:]
 
-    public init(preferences: Preferences? = nil, license: LicenseManager? = nil) {
+    public init(preferences: Preferences? = nil, license: LicenseManager? = nil, history: FileHistory? = nil) {
         let prefs = preferences ?? Preferences()
         let system = SystemIntegration()
         self.preferences = prefs
         self.system = system
         self.license = license ?? LicenseManager()
-        self.jobs = JobCenter(system: system, preferences: prefs)
+        let history = history ?? FileHistory()
+        self.history = history
+        self.jobs = JobCenter(system: system, preferences: prefs, history: history)
     }
 
     // MARK: Tools

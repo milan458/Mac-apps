@@ -145,10 +145,17 @@ public final class JobCenter {
     public private(set) var sessions: [JobSession] = []
     private let system: SystemIntegration
     private let preferences: Preferences
+    private let history: FileHistory
 
-    init(system: SystemIntegration, preferences: Preferences) {
+    init(system: SystemIntegration, preferences: Preferences, history: FileHistory) {
         self.system = system
         self.preferences = preferences
+        self.history = history
+    }
+
+    /// Every item running or waiting right now, across sessions (for Home's "Running now").
+    public var activeItems: [(session: JobSession, item: JobItemState)] {
+        sessions.filter(\.isRunning).flatMap { s in s.items.filter { !$0.isFinished }.map { (s, $0) } }
     }
 
     public var isBusy: Bool { sessions.contains { $0.isRunning } }
@@ -182,6 +189,7 @@ public final class JobCenter {
     private func finished(_ session: JobSession) {
         system.jobEnded()
         updateDock()
+        history.record(session)
         guard let summary = session.summary else { return }
         if preferences.notifyWhenDone {
             system.notify(title: "\(session.tool.name): \(summary.headline)",

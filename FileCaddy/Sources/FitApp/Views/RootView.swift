@@ -1,7 +1,8 @@
 import FitCore
 import SwiftUI
 
-/// The main window: sidebar + detail. Files dropped anywhere on the window go to the model,
+/// The main window: Home, Tools and Files in the top bar, with search, the theme picker,
+/// Settings and Open Files on the right. Files dropped anywhere on the window go to the model,
 /// which sends them to the open tool or to the smart picker.
 public struct RootView: View {
     let model: AppModel
@@ -12,35 +13,84 @@ public struct RootView: View {
 
     public var body: some View {
         @Bindable var bindable = model
-        NavigationSplitView {
-            SidebarView()
-                .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 340)
-        } detail: {
-            DetailView()
-                .background(GlassBackdrop())
+        DetailView()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.ground)
+            .toolbar { MainToolbar(model: model) }
+            .searchable(text: $bindable.searchText, placement: .toolbar, prompt: "Search tools")
+            .onChange(of: model.searchText) { _, text in
+                if !text.isEmpty, model.route != .tools { model.route = .tools }
+            }
+            .tint(Theme.accent)
+            .environment(model)
+            .dropDestination(for: URL.self) { urls, _ in
+                guard !urls.isEmpty else { return false }
+                model.receive(urls)
+                return true
+            }
+            .sheet(isPresented: $bindable.showingPurchase) {
+                PurchaseSheet()
+                    .environment(model)
+                    .tint(Theme.accent)
+            }
+            .sheet(isPresented: Binding(get: { !model.preferences.hasSeenWelcome },
+                                        set: { if !$0 { model.preferences.hasSeenWelcome = true } })) {
+                WelcomeSheet()
+                    .environment(model)
+                    .tint(Theme.accent)
+            }
+            .task {
+                ThemeStore.shared.applyAppearance()
+                await model.license.refreshIfNeeded()
+            }
+            .frame(minWidth: 980, minHeight: 640)
+    }
+}
+
+/// Top bar: back to all tools (on a tool screen), the Home · Tools · Files switch, and the actions.
+struct MainToolbar: ToolbarContent {
+    let model: AppModel
+
+    var body: some ToolbarContent {
+        if case .tool = model.route {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    model.route = .tools
+                } label: {
+                    Label("All Tools", systemImage: "chevron.left")
+                }
+                .help("Back to all tools")
+            }
         }
-        .tint(Theme.accent)
-        .environment(model)
-        .dropDestination(for: URL.self) { urls, _ in
-            guard !urls.isEmpty else { return false }
-            model.receive(urls)
-            return true
+        ToolbarItem(placement: .principal) {
+            Picker("Section", selection: Binding(get: { model.section }, set: { model.section = $0 })) {
+                ForEach(AppModel.Section.allCases) { section in
+                    Text(section.title).tag(section)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .help("Home ⇧⌘H · Tools ⇧⌘T · Files ⇧⌘F")
         }
-        .sheet(isPresented: $bindable.showingPurchase) {
-            PurchaseSheet()
-                .environment(model)
-                .tint(Theme.accent)
+        ToolbarItemGroup(placement: .primaryAction) {
+            if ThemeStore.shared.showsThemeButton {
+                ThemeToolbarButton()
+            }
+            SettingsLink {
+                Label("Settings", systemImage: "gearshape")
+            }
+            .help("Settings (⌘,)")
+            Button {
+                let urls = OpenPanel.chooseFiles()
+                if !urls.isEmpty { model.receive(urls) }
+            } label: {
+                Text("Open Files…")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.accent)
+            .help("Choose files or a folder (⌘O)")
         }
-        .sheet(isPresented: Binding(get: { !model.preferences.hasSeenWelcome },
-                                    set: { if !$0 { model.preferences.hasSeenWelcome = true } })) {
-            WelcomeSheet()
-                .environment(model)
-                .tint(Theme.accent)
-        }
-        .task {
-            await model.license.refreshIfNeeded()
-        }
-        .frame(minWidth: 860, minHeight: 560)
     }
 }
 
@@ -54,12 +104,16 @@ struct DetailView: View {
             HomeView()
         case .dropped:
             DroppedView()
+        case .tools:
+            ToolsView()
+        case .files:
+            FilesView()
         case .tool(let id):
             if let workspace = model.workspace(for: id) {
                 ToolScreen(workspace: workspace)
                     .id(id)
             } else {
-                HomeView()
+                ToolsView()
             }
         }
     }
