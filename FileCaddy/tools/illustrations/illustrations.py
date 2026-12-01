@@ -453,3 +453,309 @@ TOOLS = [
     ("files", "Batch Rename", "Rename hundreds of files in one go.", batch_rename, "", False),
 ]
 FREE = {"Convert Audio", "Compress Images", "Convert Images", "HEIC to JPG", "Resize Images", "Merge PDFs"}
+
+
+# ---------- launch batch: 26 more ----------
+def window(x, y, w, h, title_bar=True, url=None):
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    if title_bar:
+        s += f'<path d="M{x} {y + 7} a7 7 0 0 1 7 -7 h{w - 14} a7 7 0 0 1 7 7 v7 h-{w} z" fill="#EEF0F2"></path>'
+        s += ''.join(f'<circle cx="{x + 8 + i * 6.5}" cy="{y + 7}" r="2" fill="{c}"></circle>' for i, c in enumerate(["#FF5F57", "#FEBC2E", "#28C840"]))
+        if url:
+            s += f'<rect x="{x + 30}" y="{y + 3.5}" width="{w - 40}" height="7" rx="3.5" fill="#fff"></rect><text x="{x + 34}" y="{y + 9}" font-size="5.5" fill="#8B9096">{url}</text>'
+    return s
+
+
+def table(x, y, w, h, rows, cols, color, header=True):
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    rh = h / rows
+    if header:
+        s += f'<path d="M{x} {y + 6} a6 6 0 0 1 6 -6 h{w - 12} a6 6 0 0 1 6 6 v{rh - 6} h-{w} z" fill="{color}" fill-opacity=".18"></path>'
+    for r in range(1, rows):
+        s += f'<line x1="{x}" x2="{x + w}" y1="{y + r * rh:.1f}" y2="{y + r * rh:.1f}" stroke="#E6E9EC"></line>'
+    for c in range(1, cols):
+        s += f'<line x1="{x + c * w / cols:.1f}" x2="{x + c * w / cols:.1f}" y1="{y}" y2="{y + h}" stroke="#E6E9EC"></line>'
+    for r in range(rows):
+        for c in range(cols):
+            cw = w / cols
+            s += f'<rect x="{x + c * cw + 4:.1f}" y="{y + r * rh + rh / 2 - 1.3:.1f}" width="{cw * (.45 + .3 * ((r + c) % 2)):.1f}" height="2.6" rx="1.3" fill="{color if (header and r == 0) else "#C9CED3"}"></rect>'
+    return s
+
+
+def folder(x, y, w, h, cat, label):
+    return (f'<path d="M{x} {y + 6} a5 5 0 0 1 5 -5 h{w * .3:.1f} l5 5 h{w * .7 - 15:.1f} a5 5 0 0 1 5 5 v{h - 11} a5 5 0 0 1 -5 5 h-{w - 10} a5 5 0 0 1 -5 -5 z" fill="url(#g_{cat})" filter="url(#f_sh)"></path>'
+            f'<text x="{x + w / 2}" y="{y + h - 7}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">{label}</text>')
+
+
+def file_icon(x, y, w, h, color, ext):
+    f = w * .28
+    return (f'<path d="M{x} {y} H{x + w - f} L{x + w} {y + f} V{y + h} H{x} Z" fill="#fff" filter="url(#f_sh)"></path>'
+            f'<path d="M{x + w - f} {y} V{y + f} H{x + w} Z" fill="#E6E9EC"></path>'
+            f'<rect x="{x + 3}" y="{y + h - 12}" width="{w - 6}" height="8" rx="2" fill="{color}"></rect>'
+            f'<text x="{x + w / 2}" y="{y + h - 6}" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">{ext}</text>')
+
+
+def screen_recording():
+    s = window(20, 22, 120, 84)
+    s += f'<rect x="28" y="40" width="50" height="5" rx="2" fill="{INK}"></rect>' + ''.join(f'<rect x="28" y="{52 + i * 9}" width="{[96, 80, 88, 60][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(4))
+    s += '<path d="M118 78 l0 15 l4 -4 l3 6.5 l2.6 -1.2 l-3 -6.5 l5.5 0 z" fill="#fff" stroke="#2A2F35" stroke-width="1.2" stroke-linejoin="round"></path>'
+    s += '<circle cx="132" cy="32" r="6" fill="#E5484D"></circle><circle cx="132" cy="32" r="9" fill="none" stroke="#E5484D" stroke-opacity=".35" stroke-width="2"></circle>'
+    s += chip(80, 112, "1.2 GB MOV") + arrow(146, 64, 168, 66)
+    s += video(176, 46, 62, 40, ring=True, label="MP4") + chip(207, 96, "38 MB", "green")
+    return s
+
+
+def split_video():
+    s = video(20, 20, 220, 44, prog=.0, dusk=True)
+    s += ''.join(f'<line x1="{20 + 220 * k / 3:.1f}" y1="16" x2="{20 + 220 * k / 3:.1f}" y2="68" stroke="{CAT["video"]["c"]}" stroke-width="2" stroke-dasharray="3 3"></line>' for k in (1, 2))
+    for i in range(3):
+        x = 22 + i * 76
+        s += video(x, 82, 64, 36, prog=1, ring=i == 1) + chip(x + 32, 124, f"Part {i + 1}", "green" if i == 1 else "plain")
+    return s
+
+
+def rotate_video():
+    s = f'<g transform="rotate(-90 68 70)">{video(34, 48, 68, 44, prog=.4)}</g>'
+    s += '<path d="M112 46 a26 26 0 0 1 30 4" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-dasharray="3 3"></path><path d="M138 44 l5 6 l-7 1" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>'
+    s += video(150, 40, 92, 60, prog=.4, ring=True)
+    return s + chip(196, 110, "Fixed", "green")
+
+
+def extract_frames():
+    s = video(18, 36, 90, 58, prog=.55) + arrow(114, 64, 134, 64)
+    s += photo(142, 18, 60, 42, dusk=True, rot=-6) + photo(176, 44, 60, 42, dusk=True, rot=4) + photo(146, 78, 60, 42, dusk=True, ring=True)
+    s += chip(222, 26, "0:12") + chip(236, 120, "1:03", "green")
+    return s
+
+
+def media_info():
+    s = video(20, 36, 92, 60, prog=.7)
+    s += '<rect x="126" y="18" width="114" height="104" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    rows = [("Video", "H.264 · 1920×1080"), ("Frame rate", "30 fps"), ("Bitrate", "8.4 Mb/s"), ("Audio", "AAC · stereo"), ("Size", "412 MB")]
+    for i, (k, v) in enumerate(rows):
+        y = 34 + i * 18
+        s += f'<text x="136" y="{y}" font-size="7" fill="#8B9096">{k}</text><text x="232" y="{y}" text-anchor="end" font-size="7.6" font-weight="700" fill="{INK}">{v}</text>'
+        if i < 4:
+            s += f'<line x1="136" x2="232" y1="{y + 6}" y2="{y + 6}" stroke="#EEF0F2"></line>'
+    return s + '<circle cx="236" cy="18" r="8" fill="url(#g_video)"></circle><text x="236" y="21.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">i</text>'
+
+
+def images_to_gif():
+    s = photo(18, 48, 64, 46, rot=-8) + photo(34, 36, 64, 46, rot=2) + photo(50, 24, 64, 46, rot=10)
+    s += arrow(124, 62, 148, 64)
+    s += ('<rect x="158" y="34" width="76" height="58" rx="12" fill="url(#g_images)" filter="url(#f_sh)"></rect>'
+          '<text x="196" y="69" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" letter-spacing="1">GIF</text>'
+          '<path d="M176 82 A15 6 0 1 0 216 82" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"></path>')
+    return s + sparkle(238, 28, 4.5, CAT["images"]["c"])
+
+
+def compress_audio():
+    return (audio_card(18, 30, 112, 66) + chip(74, 104, "64 MB") + arrow(136, 62, 160, 66)
+            + audio_card(168, 46, 70, 44, ext="M4A", ring=True) + chip(203, 100, "9 MB", "green"))
+
+
+def merge_audio():
+    s = audio_card(18, 18, 70, 34) + audio_card(18, 56, 70, 34) + audio_card(18, 94, 70, 34)
+    s += ('<path d="M94 35 C120 35 124 68 146 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M94 111 C120 111 124 72 146 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M94 73 H146" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path><path d="M142 66 L147 70 L142 74" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>')
+    return s + audio_card(154, 44, 88, 54, ext="M4A", ring=True)
+
+
+def sub_card(x, y, w, h, ext, ring=False, mono=True):
+    s = doc(x, y, w, h, "video", lines=0, header=False, ring=ring)
+    for i in range(3):
+        yy = y + 14 + i * 22
+        s += f'<text x="{x + 7}" y="{yy}" font-size="5.6" font-family="ui-monospace, Menlo, monospace" fill="{CAT["video"]["c"]}">00:0{i}:1{i},000 →</text>'
+        s += f'<rect x="{x + 7}" y="{yy + 4}" width="{w * .7:.1f}" height="2.6" rx="1.3" fill="#C9CED3"></rect><rect x="{x + 7}" y="{yy + 9}" width="{w * .5:.1f}" height="2.6" rx="1.3" fill="#C9CED3"></rect>'
+    return s + badge(x + w - len(ext) * 6.2 - 14, y + h - 17, ext, "video", green=ring)
+
+
+def convert_subtitles():
+    return sub_card(34, 26, 74, 92, "SRT") + arrow(116, 70, 142, 70) + sub_card(152, 26, 74, 92, "VTT", ring=True)
+
+
+def shift_subtitles():
+    c = CAT["video"]["c"]
+    s = '<rect x="18" y="34" width="224" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect><rect x="18" y="84" width="224" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i, x in enumerate([28, 86, 150, 200]):
+        s += f'<rect x="{x}" y="38" width="{[40, 50, 36, 30][i]}" height="12" rx="3" fill="#D3D8DD"></rect>'
+        s += f'<rect x="{x + 16}" y="88" width="{[40, 50, 36, 30][i]}" height="12" rx="3" fill="{c}"></rect>'
+        s += f'<path d="M{x + 18} 56 L{x + 30} 82" stroke="#9AA2AA" stroke-width="1.2" stroke-dasharray="2 2"></path>'
+    s += chip(130, 114, "+1.5 s", "green") + '<text x="18" y="27" font-size="8" font-weight="700" fill="#8B9096">Before</text><text x="18" y="77" font-size="8" font-weight="700" fill="#15803D">After</text>'
+    return s
+
+
+def watermark():
+    cid = uid("wm")
+    s = photo(40, 16, 180, 110)
+    s += f'<clipPath id="{cid}"><rect x="43" y="19" width="174" height="104" rx="4"></rect></clipPath><g clip-path="url(#{cid})">'
+    for r in range(4):
+        for k in range(4):
+            s += f'<text x="{30 + k * 56 + (r % 2) * 28}" y="{36 + r * 28}" transform="rotate(-24 {30 + k * 56} {36 + r * 28})" font-size="10" font-weight="800" fill="#fff" fill-opacity=".55">© Studio</text>'
+    s += '</g>'
+    return s + chip(190, 116, "Watermarked", "green")
+
+
+def crop_images():
+    c = CAT["images"]["c"]
+    s = photo(30, 18, 150, 104)
+    s += '<rect x="33" y="21" width="40" height="98" fill="#000" fill-opacity=".38"></rect><rect x="137" y="21" width="40" height="98" fill="#000" fill-opacity=".38"></rect>'
+    s += f'<rect x="73" y="21" width="64" height="98" fill="none" stroke="#fff" stroke-width="2"></rect>'
+    for (x, y, dx, dy) in [(73, 21, 1, 1), (137, 21, -1, 1), (73, 119, 1, -1), (137, 119, -1, -1)]:
+        s += f'<path d="M{x} {y + dy * 10} V{y} H{x + dx * 10}" fill="none" stroke="{c}" stroke-width="3.5" stroke-linecap="round"></path>'
+    return s + chip(212, 48, "4:5") + chip(212, 78, "1080 × 1350", "green")
+
+
+def rotate_images():
+    s = photo(28, 30, 62, 84, rot=-90)
+    s += '<path d="M104 46 a26 26 0 0 1 30 4" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-dasharray="3 3"></path><path d="M130 44 l5 6 l-7 1" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>'
+    s += photo(146, 22, 92, 66, ring=True)
+    return s + chip(192, 100, "Lossless", "green")
+
+
+def combine_images():
+    s = photo(20, 22, 58, 44, rot=-6) + photo(26, 76, 58, 44, rot=5)
+    s += arrow(96, 70, 120, 70)
+    s += '<rect x="128" y="30" width="112" height="80" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += photo(133, 35, 50, 70) + photo(185, 35, 50, 70, dusk=True)
+    s += '<rect x="125.5" y="27.5" width="117" height="85" rx="10" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(184, 120, "Side by side", "green")
+
+
+def redact_pdf():
+    s = doc(40, 14, 96, 116, lines=0, header=False)
+    for i in range(8):
+        y = 30 + i * 11
+        w = [62, 50, 66, 40, 58, 64, 44, 56][i]
+        if i in (2, 5):
+            s += f'<rect x="52" y="{y - 3}" width="{w}" height="8" rx="1.5" fill="#15181B"></rect>'
+        else:
+            s += f'<rect x="52" y="{y}" width="{w}" height="2.6" rx="1.3" fill="{LINE}"></rect>'
+    s += (f'<circle cx="182" cy="56" r="22" fill="#fff" fill-opacity=".8" stroke="url(#g_pdf)" stroke-width="5" filter="url(#f_sh)"></circle>'
+          f'<line x1="198" y1="72" x2="214" y2="88" stroke="url(#g_pdf)" stroke-width="7" stroke-linecap="round"></line>'
+          f'<text x="182" y="60" text-anchor="middle" font-size="9" font-weight="800" fill="{CAT["pdf"]["c"]}">0 found</text>')
+    return s + chip(196, 112, "Text removed", "green")
+
+
+def fill_forms():
+    c = CAT["pdf"]["c"]
+    s = doc(28, 14, 92, 116, lines=0, header=False)
+    for i, (lab, val) in enumerate([("Name", "Ada Park"), ("Date", "12/05/2026"), ("Amount", "$1,240")]):
+        y = 38 + i * 26
+        s += f'<text x="40" y="{y}" font-size="6.5" fill="#8B9096">{lab}</text><rect x="40" y="{y + 3}" width="66" height="13" rx="2" fill="{c}" fill-opacity=".08" stroke="{c}" stroke-opacity=".5"></rect><text x="44" y="{y + 12}" font-size="7" font-weight="700" fill="{INK}">{val}</text>'
+    s += arrow(128, 72, 148, 72)
+    s += doc(156, 22, 82, 100, lines=0, ring=True, header=False)
+    for i, val in enumerate(["Ada Park", "12/05/2026", "$1,240"]):
+        y = 46 + i * 22
+        s += f'<text x="166" y="{y}" font-size="7" font-weight="700" fill="{INK}">{val}</text><line x1="166" x2="222" y1="{y + 3}" y2="{y + 3}" stroke="#C9CED3"></line>'
+    return s + chip(197, 126, "Flattened", "green")
+
+
+def page_numbers():
+    c = CAT["pdf"]["c"]
+    s = ""
+    for i, x in enumerate([34, 102, 170]):
+        s += doc(x, 22, 58, 78, lines=5, ring=i == 2)
+        s += f'<text x="{x + 29}" y="94" text-anchor="middle" font-size="8.5" font-weight="800" fill="{c}">{i + 1}</text>'
+    return s + chip(130, 112, "Page 1 of 3", "green")
+
+
+def crop_pdf():
+    c = CAT["pdf"]["c"]
+    s = doc(56, 12, 100, 120, lines=7)
+    s += f'<rect x="70" y="26" width="72" height="92" fill="none" stroke="{c}" stroke-width="1.8" stroke-dasharray="4 3"></rect>'
+    for (x, y, dx, dy) in [(70, 26, 1, 1), (142, 26, -1, 1), (70, 118, 1, -1), (142, 118, -1, -1)]:
+        s += f'<path d="M{x} {y + dy * 9} V{y} H{x + dx * 9}" fill="none" stroke="{c}" stroke-width="3.2" stroke-linecap="round"></path>'
+    return s + chip(206, 56, "Margins") + chip(206, 82, "Trimmed", "green")
+
+
+def grayscale_pdf():
+    cid1, cid2 = uid("gp"), uid("gp")
+    s = '<rect x="52" y="14" width="110" height="116" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    inner = photo(62, 26, 90, 54) + ''.join(f'<rect x="62" y="{90 + i * 9}" width="{[86, 70, 80][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(3))
+    s += f'<clipPath id="{cid1}"><path d="M52 14 H122 L92 130 H52 Z"></path></clipPath><g clip-path="url(#{cid1})">{inner}</g>'
+    s += f'<clipPath id="{cid2}"><path d="M122 14 H162 V130 H92 Z"></path></clipPath><g clip-path="url(#{cid2})" style="filter: grayscale(1)">{inner}</g>'
+    s += '<line x1="122" y1="14" x2="92" y2="130" stroke="#fff" stroke-width="3"></line>'
+    return s + chip(208, 56, "Colour") + chip(208, 82, "Grayscale", "green")
+
+
+def web_to_pdf():
+    s = window(18, 24, 120, 92, url="example.com/article")
+    s += f'<rect x="28" y="44" width="70" height="6" rx="2" fill="{INK}"></rect>' + photo(28, 56, 50, 34) + ''.join(f'<rect x="84" y="{58 + i * 8}" width="44" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(4))
+    s += f'<rect x="28" y="96" width="100" height="3" rx="1.5" fill="{LINE}"></rect><rect x="28" y="104" width="80" height="3" rx="1.5" fill="{LINE}"></rect>'
+    s += arrow(144, 70, 166, 70) + doc(174, 20, 66, 90, ext="PDF", ring=True, lines=6)
+    return s
+
+
+def extract_pdf_images():
+    s = doc(22, 16, 86, 112, ext="PDF", lines=0, header=False) + photo(32, 28, 66, 44)
+    s += ''.join(f'<rect x="32" y="{80 + i * 8}" width="{[64, 50, 58][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(3))
+    s += arrow(114, 50, 138, 52)
+    s += photo(148, 20, 72, 52, rot=-5) + photo(166, 66, 72, 52, ring=True)
+    return s + badge(172, 72, "JPG", "images", green=True)
+
+
+def checksums():
+    c = CAT["files"]["c"]
+    s = file_icon(28, 30, 54, 70, c, "DMG")
+    s += '<rect x="96" y="26" width="146" height="78" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i, (k, v) in enumerate([("SHA-256", "9f2c 41e8 77ab 03d1"), ("Expected", "9f2c 41e8 77ab 03d1")]):
+        y = 44 + i * 26
+        s += f'<text x="106" y="{y}" font-size="7" fill="#8B9096">{k}</text><text x="106" y="{y + 12}" font-size="8" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="{INK}">{v}</text>'
+    s += '<circle cx="226" cy="44" r="9" fill="url(#g_green)"></circle><path d="M221.5 44 l3 3 l6 -6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>'
+    return s + chip(169, 114, "Match", "green")
+
+
+def split_join():
+    c = CAT["files"]["c"]
+    s = file_icon(22, 26, 64, 84, c, "ZIP") + chip(54, 118, "2.4 GB")
+    s += arrow(94, 66, 118, 66)
+    for i in range(3):
+        s += file_icon(128 + i * 38, 36 + (i % 2) * 8, 32, 46, c, f".00{i + 1}")
+    return s + chip(184, 110, "Under 1 GB each", "green")
+
+
+def fix_dates():
+    s = photo(22, 28, 92, 68)
+    s += '<rect x="134" y="22" width="92" height="92" rx="12" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<path d="M134 34 a12 12 0 0 1 12 -12 h68 a12 12 0 0 1 12 12 v10 h-92 z" fill="url(#g_files)"></path>'
+    s += '<text x="180" y="40" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">MAY 2024</text>'
+    s += f'<text x="180" y="82" text-anchor="middle" font-size="32" font-weight="800" fill="{INK}">12</text>'
+    s += '<text x="180" y="104" text-anchor="middle" font-size="7.5" fill="#8B9096" text-decoration="line-through">was 3 Jan 2026</text>'
+    return s + chip(68, 106, "From EXIF", "green")
+
+
+def organize_files():
+    s = ""
+    pos = [(22, 22, -10, "images"), (44, 50, 8, "video"), (24, 80, -4, "pdf"), (58, 92, 12, "audio"), (66, 20, 6, "images")]
+    for x, y, r, cat in pos:
+        s += f'<g transform="rotate({r} {x + 13} {y + 17})">{file_icon(x, y, 26, 34, CAT[cat]["c"], {"images": "JPG", "video": "MOV", "pdf": "PDF", "audio": "M4A"}[cat])}</g>'
+    s += arrow(104, 70, 128, 70)
+    for i, (cat, lab) in enumerate([("images", "Images"), ("video", "Videos"), ("pdf", "Docs")]):
+        s += folder(140, 16 + i * 38, 96, 32, cat, lab)
+    return s
+
+
+def merge_csv():
+    c = CAT["files"]["c"]
+    s = table(18, 20, 76, 46, 4, 3, c) + table(18, 76, 76, 46, 4, 3, c)
+    s += ('<path d="M100 43 C122 43 124 68 144 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M100 99 C122 99 124 72 144 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M140 66 L145 70 L140 74" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>')
+    s += table(152, 26, 88, 86, 7, 3, c)
+    s += '<rect x="149.5" y="23.5" width="93" height="91" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(206, 116, "CSV", "files", green=True)
+
+
+LAUNCH = [
+    ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
+    ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
+    ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
+    ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles),
+    ("images", "watermark", watermark), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
+    ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
+    ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "extract-pdf-images", extract_pdf_images),
+    ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
+    ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
+]

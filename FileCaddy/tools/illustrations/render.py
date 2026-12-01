@@ -16,4 +16,11 @@ for cat, name, desc, f, badge, on in I.TOOLS:
 html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:-apple-system,Inter,"Helvetica Neue",Arial,sans-serif}div{width:260px;height:140px}</style>' + I.defs()
 html += ''.join(f'<div id="{k}">{svg}</div>' for k, svg in items)
 open('assets.html', 'w').write(html)
+for cat, tid, f in I.LAUNCH:
+    inner = f()
+    for dark in (False, True):
+        items.append((tid + ("-dark" if dark else ""), I.frame(inner, cat, dark, w="260", h="140")))
+html = '<!doctype html><meta charset="utf-8"><style>body{margin:0;font-family:-apple-system,Inter,"Helvetica Neue",Arial,sans-serif}div{width:260px;height:140px}</style>' + I.defs()
+html += ''.join(f'<div id="{k}">{svg}</div>' for k, svg in items)
+open('assets.html', 'w').write(html)
 json.dump([k for k, _ in items], open('asset_ids.json', 'w'))
