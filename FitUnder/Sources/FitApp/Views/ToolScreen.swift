@@ -39,6 +39,8 @@ struct ToolScreen: View {
                         fileList
                     }
                     ToolOptionsPanel(workspace: workspace)
+                        .padding(18)
+                        .glassCard(radius: 18)
                 }
                 .padding(.horizontal, 28)
                 .padding(.vertical, 20)
@@ -86,6 +88,7 @@ struct ToolScreen: View {
                 .onMove(perform: moveAction)
             }
             .listStyle(.bordered(alternatesRowBackgrounds: false))
+            .scrollContentBackground(.hidden)
             .frame(height: CGFloat(min(workspace.files.count, 6)) * 40 + 10)
         }
     }
@@ -158,15 +161,15 @@ private struct EmptyFilesArea: View {
         VStack(spacing: 8) {
             Image(systemName: "tray.and.arrow.down")
                 .font(.system(size: 26, weight: .light))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
             Text("Drop \(acceptedText) here").font(.headline)
             Button("Choose Files…", action: onAdd)
         }
         .frame(maxWidth: .infinity, minHeight: 130)
-        .background(Color.accentColor.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        .glassCard(radius: 16)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.accentColor.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                .strokeBorder(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
         )
     }
 
@@ -228,7 +231,7 @@ private struct RejectedNotice: View {
                 .accessibilityLabel("Dismiss")
         }
         .padding(10)
-        .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
+        .glassCard(radius: 12)
     }
 }
 

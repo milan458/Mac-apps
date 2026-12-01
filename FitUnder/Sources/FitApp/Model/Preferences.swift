@@ -18,6 +18,11 @@ public final class Preferences {
     }
     public var notifyWhenDone: Bool { didSet { defaults.set(notifyWhenDone, forKey: Keys.notify) } }
     public var revealWhenDone: Bool { didSet { defaults.set(revealWhenDone, forKey: Keys.reveal) } }
+    /// ⌃⌥Space quick launcher (can be turned off in Settings).
+    public var launcherEnabled: Bool { didSet { defaults.set(launcherEnabled, forKey: Keys.launcher) } }
+    /// Set when another app already owns ⌃⌥Space, so Settings can say so.
+    public var launcherShortcutTaken = false
+    public var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: Keys.welcome) } }
 
     /// Option keys never written to disk.
     static let secretKeys: Set<String> = ["password"]
@@ -33,6 +38,8 @@ public final class Preferences {
         }
         notifyWhenDone = defaults.object(forKey: Keys.notify) as? Bool ?? true
         revealWhenDone = defaults.object(forKey: Keys.reveal) as? Bool ?? false
+        launcherEnabled = defaults.object(forKey: Keys.launcher) as? Bool ?? true
+        hasSeenWelcome = defaults.bool(forKey: Keys.welcome)
     }
 
     public func isFavourite(_ id: String) -> Bool { favourites.contains(id) }
@@ -73,6 +80,8 @@ public final class Preferences {
         static let output = "outputLocation"
         static let notify = "notifyWhenDone"
         static let reveal = "revealWhenDone"
+        static let launcher = "launcherEnabled"
+        static let welcome = "hasSeenWelcome"
         static func options(_ id: String) -> String { "options.\(id)" }
     }
 }

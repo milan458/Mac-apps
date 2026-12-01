@@ -53,6 +53,19 @@ private struct GeneralSettings: View {
                 Toggle("Notify me with the space saved", isOn: $prefs.notifyWhenDone)
                 Toggle("Show the results in Finder", isOn: $prefs.revealWhenDone)
             }
+            Section("Quick launcher") {
+                Toggle("Open FitUnder's tool search with ⌃⌥Space", isOn: $prefs.launcherEnabled)
+                if prefs.launcherShortcutTaken {
+                    Text("Another app already uses ⌃⌥Space, so the launcher can't use it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Section("Finder") {
+                Text("Right-click files in Finder › Services › “Compress with FitUnder”, “Convert Images with FitUnder”, “Merge PDFs with FitUnder” or “Open in FitUnder”. If they're missing, turn them on in System Settings › Keyboard › Keyboard Shortcuts › Services.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .padding(.vertical, 8)

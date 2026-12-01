@@ -7,29 +7,31 @@
 <style>
 /* VOICE occasion: a product launch page for a pay-once Mac utility
    IDEA a gauge: every file pulled under a limit line, with the size it lands at
-   PICTURE before/after dumbbells for real-looking files on a log scale, a pink limit line you can move
-   COLOUR deep sea ground for the hero and closing band, white body, sky marks, signal pink for the limit
+   PICTURE before/after dumbbells for real-looking files on a log scale, a green limit line you can move
+   COLOUR white ground with soft mint light behind frosted-glass panels, one deep green for actions and results
    TYPE Hanken Grotesk 300 very large for headlines, Hanken Grotesk for text
-   LAYOUT laptop: headline left third, gauge right two thirds; phone: headline, gauge, buttons */
-:root{color-scheme:light dark;--sea:#0a2540;--sea2:#123659;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#ffffff,#071a2e);--ink:light-dark(#0a2540,#e8f3ff);--soft:light-dark(#4a5f78,#a9c0d8);--line:light-dark(#dfe7f0,#1f3d5e);--panel:light-dark(#f3f7fb,#0d2440);--free:light-dark(#0b7a43,#7fe0ab)}
+   LAYOUT laptop: headline left third, glass gauge right two thirds; phone: headline, gauge, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbf8,#07110c);--ink:light-dark(#0c2a1a,#e7f5ec);--soft:light-dark(#47604f,#a7c4b3);--line:light-dark(#d6e7dc,#1f3d2c);--green:light-dark(#15803d,#3ccf7a);--onGreen:light-dark(#ffffff,#05200f);--mint:light-dark(#bdeccf,#123a25);--glass:light-dark(rgba(255,255,255,.58),rgba(18,38,27,.55));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14));--track:light-dark(#b9cdbf,#3a5a47)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40vw 40vw at 85% 8%,var(--mint),transparent 70%),radial-gradient(36vw 36vw at 5% 60%,color-mix(in srgb,var(--mint) 70%,transparent),transparent 70%),radial-gradient(30vw 30vw at 70% 95%,color-mix(in srgb,var(--green) 14%,transparent),transparent 70%)}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.dark{background:var(--sea);color:#fff;--soft:#b9d4ee;--line:#24476d}
-.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:clamp(28px,5vw,64px)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--edge);box-shadow:0 18px 40px rgba(12,60,32,.08),inset 0 1px 0 var(--edge);border-radius:22px}
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 12px 10px 18px;margin-bottom:clamp(28px,5vw,64px);border-radius:999px;position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:5}
 .mark{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
-.mark i{width:26px;height:26px;border-radius:7px;background:var(--sky);display:inline-grid;place-items:end center;overflow:hidden}
-.mark i b{display:block;width:100%;height:55%;background:var(--pink)}
+.mark i{width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--green) 22%,white);display:inline-grid;place-items:end center;overflow:hidden;border:1px solid var(--edge)}
+.mark i b{display:block;width:100%;height:55%;background:var(--green)}
 .links{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:15px}
-.links a{text-decoration:none;color:var(--soft)}.links a:hover{color:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;font:600 16px "Hanken Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
-.btn.main{background:var(--pink);color:#2b0613}.btn.main:hover{background:#ff7aa0}
-.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
-.btn.small{min-height:38px;padding:0 14px;font-size:15px}
+.links a{text-decoration:none;color:var(--soft)}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;font:600 16px "Hanken Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn.main{background:var(--green);color:var(--onGreen);box-shadow:0 8px 20px color-mix(in srgb,var(--green) 30%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}.btn.main:hover{filter:brightness(1.08)}
+.links a.btn.main{color:var(--onGreen)}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--edge);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.btn.small{min-height:38px;padding:0 16px;font-size:15px}
 .heroGrid{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.heroGrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}}
 h1{font-weight:300;font-size:clamp(44px,6.4vw,80px);line-height:1.02;letter-spacing:-.03em;margin:0 0 20px}
@@ -38,56 +40,61 @@ h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
 .lead{font-size:19px;color:var(--soft);max-width:34em;margin:0 0 26px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .note{font-size:14px;color:var(--soft);margin-top:12px}
-.gauge{background:var(--sea2);border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px}
+.gauge{padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #3b6a96;background:transparent;color:#fff;font:500 15px "Hanken Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#2b0613;font-weight:700}
-.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.chip{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--glass) 60%,transparent);color:var(--ink);font:500 15px "Hanken Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--onGreen);font-weight:700}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
 .fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:14px "Hanken Grotesk",sans-serif;fill:#fff;paint-order:stroke;stroke:var(--sea2);stroke-width:4px}
+.fig text{font:14px "Hanken Grotesk",sans-serif;fill:var(--ink)}
 .tally{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--soft)}
-.tally strong{color:#fff;font-size:22px;font-weight:600;white-space:nowrap}
-.promises{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tally strong{color:var(--green);font-size:22px;font-weight:700;white-space:nowrap}
+.promises{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.promises>div{padding:22px}
 .promises p{margin:0;color:var(--soft);font-size:16px}
-.promises h3::before{content:"";display:block;width:28px;height:4px;background:var(--pink);margin-bottom:14px;border-radius:2px}
+.promises h3::before{content:"";display:block;width:28px;height:4px;background:var(--green);margin-bottom:14px;border-radius:2px}
 .split{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.split{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
-.cats{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.cat{background:var(--panel);border-radius:14px;padding:18px 20px}
+.cats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.cat{padding:18px 20px}
 .cat ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:16px}
-.free{font-size:12px;font-weight:700;color:var(--free);margin-left:6px;white-space:nowrap}
-.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:s}
-.step{border-top:2px solid var(--ink);padding-top:16px}
+.free{font-size:12px;font-weight:700;color:var(--green);margin-left:6px;white-space:nowrap}
+.steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.step{padding:22px}
 .step p{margin:0;color:var(--soft)}
-.big{font-weight:300;font-size:44px;letter-spacing:-.03em;line-height:1;display:block;margin-bottom:10px;color:var(--pink)}
-.calls{display:grid;gap:0;border-top:1px solid var(--line)}
+.big{font-weight:300;font-size:44px;letter-spacing:-.03em;line-height:1;display:block;margin-bottom:10px;color:var(--green)}
+.calls{display:grid;padding:6px 22px}
 .calls div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.calls div:last-child{border-bottom:0}
 .calls b{font-weight:600}.calls span{color:var(--soft)}
 .prices{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:26px}
-.price{border:1.5px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
-.price.pick{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.price{padding:22px;display:flex;flex-direction:column;gap:10px}
+.price.pick{border:2px solid var(--green)}
 .amt{font-size:48px;font-weight:300;letter-spacing:-.03em;line-height:1}
 .amt small{font-size:16px;color:var(--soft);letter-spacing:0;margin-left:4px}
 .price p{margin:0;color:var(--soft);font-size:15px}
 .price .btn{margin-top:auto}
 .launch{margin-top:18px;font-size:16px}
-.launch b{color:var(--pink)}
+.launch b{color:var(--green)}
+.faqbox{padding:4px 22px}
 details{border-bottom:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:0}
 summary{cursor:pointer;font-weight:600;font-size:18px}
 details p{margin:10px 0 0;color:var(--soft);max-width:46em}
-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;max-width:520px}
+.cta{padding:clamp(24px,4vw,48px)}
+form{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;max-width:540px}
 label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input[type=email]{flex:1 1 240px;min-height:46px;border-radius:10px;border:1.5px solid #3b6a96;background:#0d2c4d;color:#fff;padding:0 14px;font:16px "Hanken Grotesk",sans-serif}
-#formMsg{flex-basis:100%;margin:4px 0 0;font-size:15px;color:var(--sky)}
+input[type=email]{flex:1 1 240px;min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:0 18px;font:16px "Hanken Grotesk",sans-serif}
+#formMsg{flex-basis:100%;margin:4px 0 0;font-size:15px;color:var(--green)}
 footer{font-size:14px;color:var(--soft);display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
 footer div{display:flex;gap:18px;flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){.dot{transition:cx .5s ease}.seg{transition:x1 .5s ease}}
-@media(max-width:600px){.links a:not(.btn){display:none}.calls div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.links a:not(.btn){display:none}.calls div{grid-template-columns:minmax(0,1fr)}nav{border-radius:22px}}
 </style>
 
-<header class="band dark hero">
+<header class="band hero">
  <div class="wrap">
-  <nav aria-label="Main">
+  <nav aria-label="Main" class="glass">
    <a class="mark" href="#top"><i aria-hidden="true"><b></b></i>FitUnder</a>
    <div class="links"><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn main small" href="#download">Download free trial</a></div>
   </nav>
@@ -98,7 +105,7 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
     <div class="ctas"><a class="btn main" href="#download">Download free trial</a><a class="btn ghost" href="#pricing">$19, once</a></div>
     <p class="note">7 days, every tool, no card. macOS 14 Sonoma or later.</p>
    </div>
-   <div class="gauge">
+   <div class="gauge glass">
     <div class="chips" role="group" aria-label="Where are the files going?" id="chips"></div>
     <div class="fig" id="fig" role="img" aria-label="Before and after sizes of example files, compressed to fit the chosen limit"></div>
     <div class="tally"><span id="tallyNote">Example files</span><span><strong id="saved">–</strong> saved</span></div>
@@ -112,10 +119,10 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
   <div class="wrap">
    <h2 id="promise-h">The boring parts, done right.</h2>
    <div class="promises" style="margin-top:28px">
-    <div><h3>Never bigger</h3><p>If a result isn't smaller, FitUnder keeps your original and tells you. No more 58.2 MB turning into 58.1.</p></div>
-    <div><h3>Never silent</h3><p>Every file ends done, skipped or failed, with the reason and what to try next.</p></div>
-    <div><h3>Nothing to install</h3><p>No Homebrew, no Ghostscript, no Terminal. Every engine is inside the app.</p></div>
-    <div><h3>Batches, in parallel</h3><p>Drop a folder of 500 photos. It keeps going past a bad file and shows one summary at the end.</p></div>
+    <div class="glass"><h3>Never bigger</h3><p>If a result isn't smaller, FitUnder keeps your original and tells you. No more 58.2 MB turning into 58.1.</p></div>
+    <div class="glass"><h3>Never silent</h3><p>Every file ends done, skipped or failed, with the reason and what to try next.</p></div>
+    <div class="glass"><h3>Nothing to install</h3><p>No Homebrew, no Ghostscript, no Terminal. Every engine is inside the app.</p></div>
+    <div class="glass"><h3>Batches, in parallel</h3><p>Drop a folder of 500 photos. It keeps going past a bad file and shows one summary at the end.</p></div>
    </div>
   </div>
  </section>
@@ -130,13 +137,13 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
   </div>
  </section>
 
- <section class="band" aria-labelledby="how-h" style="background:var(--panel)">
+ <section class="band" aria-labelledby="how-h" style="padding-top:0">
   <div class="wrap">
    <h2 id="how-h">Drop, pick, done.</h2>
    <div class="steps" style="margin-top:28px">
-    <div class="step"><span class="big">1</span><h3>Drop anything</h3><p>On the window, the Dock icon or a "Fit under" card. Folders too.</p></div>
-    <div class="step"><span class="big">2</span><h3>Pick a destination</h3><p>FitUnder suggests the right tool. Choose Discord, email or WhatsApp, not a codec.</p></div>
-    <div class="step"><span class="big">3</span><h3>See what you saved</h3><p>Every file shows before and after. Drag the result straight into Slack or Mail.</p></div>
+    <div class="step glass"><span class="big">1</span><h3>Drop anything</h3><p>On the window, the Dock icon or a "Fit under" card. Folders too.</p></div>
+    <div class="step glass"><span class="big">2</span><h3>Pick a destination</h3><p>FitUnder suggests the right tool. Choose Discord, email or WhatsApp, not a codec.</p></div>
+    <div class="step glass"><span class="big">3</span><h3>See what you saved</h3><p>Every file shows before and after. Drag the result straight into Slack or Mail.</p></div>
    </div>
   </div>
  </section>
@@ -147,7 +154,7 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
     <h2 id="privacy-h">Your files never leave your Mac.</h2>
     <p class="lead" style="font-size:17px">No account, no analytics, no crash reports. This is the complete list of times the app goes online, and it's in Settings too.</p>
    </div>
-   <div class="calls">
+   <div class="calls glass">
     <div><b>Licence check</b><span>When you activate, then about once a month. Sends your key and a random ID for this Mac. Works offline for 30 days.</span></div>
     <div><b>Update check</b><span>Once a day, and you can turn it off. Sends the app and macOS version.</span></div>
     <div><b>Speech model</b><span>Downloaded once, the first time you use Transcribe and only after you confirm. Your audio stays on your Mac.</span></div>
@@ -156,15 +163,15 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
   </div>
  </section>
 
- <section class="band" id="pricing" aria-labelledby="price-h" style="background:var(--panel)">
+ <section class="band" id="pricing" aria-labelledby="price-h" style="padding-top:0">
   <div class="wrap">
    <h2 id="price-h">Pay once. Keep it.</h2>
    <p class="lead" style="font-size:17px;margin:0">No subscription. All 1.x updates are free. 30-day refund, no questions.</p>
    <div class="prices">
-    <div class="price"><h3>Free</h3><div class="amt">$0</div><p>Compress, Convert and Resize Images, HEIC to JPG, Convert Audio and Merge PDFs. Unlimited, full batches, no watermark.</p><a class="btn ghost small" href="#download">Download</a></div>
-    <div class="price pick"><h3>1 Mac</h3><div class="amt">$19<small>once</small></div><p>All 24 tools on one Mac.</p><a class="btn main small" href="#download">Buy for $19</a></div>
-    <div class="price"><h3>3 Macs</h3><div class="amt">$29<small>once</small></div><p>Your laptop, desktop and one more.</p><a class="btn ghost small" href="#download">Buy for $29</a></div>
-    <div class="price"><h3>5 Macs</h3><div class="amt">$39<small>once</small></div><p>The household or a small team.</p><a class="btn ghost small" href="#download">Buy for $39</a></div>
+    <div class="price glass"><h3>Free</h3><div class="amt">$0</div><p>Compress, Convert and Resize Images, HEIC to JPG, Convert Audio and Merge PDFs. Unlimited, full batches, no watermark.</p><a class="btn ghost small" href="#download">Download</a></div>
+    <div class="price pick glass"><h3>1 Mac</h3><div class="amt">$19<small>once</small></div><p>All 24 tools on one Mac.</p><a class="btn main small" href="#download">Buy for $19</a></div>
+    <div class="price glass"><h3>3 Macs</h3><div class="amt">$29<small>once</small></div><p>Your laptop, desktop and one more.</p><a class="btn ghost small" href="#download">Buy for $29</a></div>
+    <div class="price glass"><h3>5 Macs</h3><div class="amt">$39<small>once</small></div><p>The household or a small team.</p><a class="btn ghost small" href="#download">Buy for $39</a></div>
    </div>
    <p class="launch"><b>Launch week:</b> 1 Mac for $15 until 22 December.</p>
   </div>
@@ -173,7 +180,7 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
  <section class="band" id="faq" aria-labelledby="faq-h">
   <div class="wrap split">
    <h2 id="faq-h">Questions</h2>
-   <div>
+   <div class="faqbox glass">
     <details open><summary>Is it a subscription?</summary><p>No. You pay once and keep the app. Every 1.x update is free; if there's ever a 2.0, owners get a discount.</p></details>
     <details><summary>What happens after the 7-day trial?</summary><p>The five free tools keep working forever. The rest ask you to buy, inline on the tool, never in a pop-up halfway through a job.</p></details>
     <details><summary>Will it make my files worse?</summary><p>It never overwrites originals and never saves a result that's bigger than what you started with. Results are saved next to the original with "-compressed" in the name.</p></details>
@@ -184,8 +191,8 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
   </div>
  </section>
 
- <section class="band dark" id="download" aria-labelledby="dl-h">
-  <div class="wrap">
+ <section class="band" id="download" aria-labelledby="dl-h" style="padding-top:0">
+  <div class="wrap cta glass">
    <h2 id="dl-h">Out on 15 December.</h2>
    <p class="lead" style="margin:0">Leave your email and you'll get the download link and the $15 launch price on day one. One email, then nothing.</p>
    <form id="waitlist" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
@@ -249,19 +256,19 @@ const draw = () => {
     const name = narrow && f.name.length > 18 ? f.name.slice(0, 16) + "…" : f.name;
     return `<g>
       <text x="${left}" y="${y - 14}" fill-opacity=".85">${name}</text>
-      <line class="seg" x1="${x(out)}" x2="${x(f.mb)}" y1="${y}" y2="${y}" stroke="#3b6a96" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="${x(f.mb)}" cy="${y}" r="6" fill="#3b6a96"/>
+      <line class="seg" x1="${x(out)}" x2="${x(f.mb)}" y1="${y}" y2="${y}" stroke="var(--track)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="${x(f.mb)}" cy="${y}" r="6" fill="var(--track)"/>
       <text x="${x(f.mb) + 12}" y="${y + 5}" fill-opacity=".7">${fmt(f.mb)}</text>
-      <circle class="dot" cx="${x(out)}" cy="${y}" r="8" fill="${fits ? "#b9d4ee" : "var(--sky)"}"/>
+      <circle class="dot" cx="${x(out)}" cy="${y}" r="8" fill="${fits ? "var(--track)" : "var(--green)"}"/>
       ${fits ? `<text x="${x(out) + 14}" y="${y - 12}" style="font-size:13px" fill-opacity=".8">already fits</text>` : `<text x="${Math.max(left, x(out) - 12)}" y="${y + 24}" text-anchor="${x(out) - 12 < left + 40 ? "start" : "end"}" font-weight="600">${fmt(out)}</text>`}
     </g>`;
   }).join("");
   const lx = x(t.mb);
   const ticks = [2, 10, 100, 500].map((v) => `<text x="${x(v)}" y="${H - 8}" text-anchor="middle" fill-opacity=".55" style="font-size:12px">${v >= 100 ? v : v} MB</text>`).join("");
   fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <rect x="${left}" y="${top - 18}" width="${Math.max(0, lx - left)}" height="${H - top - bottom + 18}" fill="#8fd3ff" fill-opacity=".07"/>
-    <line x1="${lx}" x2="${lx}" y1="${top - 18}" y2="${H - bottom}" stroke="var(--pink)" stroke-width="2.5" stroke-dasharray="6 5"/>
-    <text x="${lx + 8}" y="${top - 4}" fill="var(--pink)" font-weight="700">${t.label.split(" · ")[1]} limit</text>
+    <rect x="${left}" y="${top - 18}" width="${Math.max(0, lx - left)}" height="${H - top - bottom + 18}" fill="var(--green)" fill-opacity=".07"/>
+    <line x1="${lx}" x2="${lx}" y1="${top - 18}" y2="${H - bottom}" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <text x="${lx + 8}" y="${top - 4}" fill="var(--green)" font-weight="700">${t.label.split(" · ")[1]} limit</text>
     ${rows}${ticks}</svg>`;
   document.getElementById("saved").textContent = fmt(saved);
   document.getElementById("tallyNote").textContent = "Example files, sizes rounded";
@@ -276,7 +283,7 @@ const cats = [
   ["Files", ["Batch Rename"], []],
 ];
 document.getElementById("cats").innerHTML = cats.map(([title, tools, free]) =>
-  `<div class="cat"><h3>${title}</h3><ul>${tools.map((n) => `<li>${n}${free.includes(n) ? '<span class="free">Free</span>' : ""}</li>`).join("")}</ul></div>`).join("");
+  `<div class="cat glass"><h3>${title}</h3><ul>${tools.map((n) => `<li>${n}${free.includes(n) ? '<span class="free">Free</span>' : ""}</li>`).join("")}</ul></div>`).join("");
 
 const form = document.getElementById("waitlist");
 form.addEventListener("submit", (e) => {
