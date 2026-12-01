@@ -81,7 +81,7 @@ public struct WatermarkTool: FileTool {
             guard !text.isEmpty else {
                 throw ToolFailure("No watermark text.", suggestion: "Type the text to stamp, e.g. © Your Name.")
             }
-            let color = ImageToolSupport.color(from: o.color) ?? CGColor(red: 1, green: 1, blue: 1, alpha: 1)
+            let color = ImageToolSupport.color(from: o.color) ?? ImageToolSupport.srgb(1, 1, 1)
             return .text(text, color)
         case .logo:
             let path = (o.logoPath as NSString).expandingTildeInPath

@@ -26,11 +26,15 @@ final class ImageBatchCTests: XCTestCase {
 
     typealias RGBA = (r: Int, g: Int, b: Int, a: Int)
 
-    static let red = CGColor(red: 1, green: 0, blue: 0, alpha: 1)
-    static let green = CGColor(red: 0, green: 1, blue: 0, alpha: 1)
-    static let blue = CGColor(red: 0, green: 0, blue: 1, alpha: 1)
-    static let white = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
-    static let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
+    // In sRGB: CGColor(red:green:blue:alpha:) is Generic RGB on macOS and would shift the values.
+    static func srgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGColor {
+        CGColor(colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!, components: [r, g, b, 1])!
+    }
+    static let red = srgb(1, 0, 0)
+    static let green = srgb(0, 1, 0)
+    static let blue = srgb(0, 0, 1)
+    static let white = srgb(1, 1, 1)
+    static let black = srgb(0, 0, 0)
 
     /// A canvas filled with `background`, then `fills` drawn as rectangles given from the TOP-left.
     static func canvas(width: Int, height: Int, background: CGColor, fills: [(CGRect, CGColor)] = []) -> CGImage {
