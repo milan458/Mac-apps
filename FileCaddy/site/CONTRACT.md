@@ -55,3 +55,39 @@
 Plain, specific, honest. Never invent testimonials, user counts, ratings, or features the app doesn't have
 (check Sources/FitTools and docs/TOOLS.md). No competitor brand names (Apple's built-in apps are fine).
 Name presets by destination. Sentence case. No emoji.
+
+## Page spec (from "Vaultaire's playbook for DayXero and Noxium", 28 Nov 2026) — applies to every page
+
+1. **One page per question.** No near-duplicates for close searches (doorway pages). `heic-to-jpg-mac` is about
+   iPhone photos; `convert-images-mac` is about choosing formats (PNG, WebP, TIFF, HEIC export).
+2. **Title and H1:** the search in plain words, under ~60 characters. No year unless the page is about that year.
+3. **Opening:** the first one or two sentences answer the question. The next says who it's for.
+4. **Body:** H2s written as the reader's questions or steps. Tables only for real comparisons; numbered steps for how-tos.
+   Guides: whatever answers it, usually 1,200–2,000 words, no padding. Tool pages can be shorter.
+5. **One thing only we can add, on every page:** a test run on a Mac (macOS version and date), a real app screenshot,
+   our own number, or a small free tool. Until it exists the page carries a `test.plan` and stays noindex.
+6. **Sources:** 2–5 primary sources, linked (Apple Support for built-in macOS features; the service's own help page for
+   upload limits). Every number links to its source or comes out. No price ranges without a dated source.
+7. **Our own app:** named where it fits, with a plain line that it's ours. No "best" claims without a test.
+8. **FAQ:** 3–6 questions in real search phrasing.
+9. **Buttons:** one after the answer, one at the end, plus header and footer, all through `/go/download?ct=<token>`
+   (`web_t_<slug>` tool pages, `web_g_<slug>` guides, `web_c_<slug>` categories, `web_home`). `/go/` is blocked in
+   robots.txt. Pre-launch `/go/download` leads to the waitlist, which records the token.
+10. **Links:** 3–5 to related pages, plus one link in from a page that already gets traffic (the home page).
+11. **Byline and dates:** "Milan", linking to `/about/` (who builds FileCaddy). Visible "Published" and "Last updated"
+    that match the JSON-LD. `updated` changes only when the content does.
+12. **How it was made:** one line at the end. Before review: "Drafted with AI help. Testing and review by Milan in
+    progress." After: "Drafted with AI help, tested and checked by Milan."
+13. **Review before publishing:** Milan reads each page in its PR, checks facts against sources, runs the test.
+14. **Not in bulk:** at launch only home, tools index, category hubs, pricing, download, privacy, security and about are
+    indexable. Each tool, guide and glossary page becomes indexable only when `review.reviewed` and `review.tested` are
+    true, about 2 a week. Noindexed pages are left out of sitemap.xml and llms*.txt.
+
+### Extra content fields (tools, guides, glossary)
+```json
+"published": "2026-12-01", "updated": "2026-12-01",
+"sources": [{ "title": "Apple Support: Merge PDFs in Preview on Mac", "url": "https://support.apple.com/…" }],
+"test": { "plan": "What Milan will run on a Mac to back this page", "result": null },
+"review": { "reviewed": false, "tested": false }
+```
+compare.json `instead` items: `{ "kind": "A video compressor", "note": "…" }` — no prices unless each has a dated source.
