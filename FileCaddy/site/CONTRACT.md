@@ -5,13 +5,20 @@
 
 ## URLs
 - `/` home · `/pricing/` · `/download/` · `/privacy/` · `/security/` · `/tools/` (all tools) · `/404.html`
-- Tool pages `/<slug>/`, slugs (exactly these 25, in this order):
+- Tool pages `/<slug>/`, slugs (exactly these 51 at launch, in this order):
   compress-video-mac, convert-video-to-mp4-mac, trim-video-mac, resize-crop-video-mac, video-to-gif-mac,
-  extract-audio-from-video-mac, convert-audio-mac, transcribe-audio-mac,
+  screen-recording-to-mp4-mac, split-video-mac, rotate-flip-video-mac, extract-frames-from-video-mac,
+  video-file-info-mac, convert-subtitles-mac, shift-subtitle-timing-mac,
+  extract-audio-from-video-mac, convert-audio-mac, transcribe-audio-mac, compress-audio-mac, merge-audio-files-mac,
   compress-images-mac, convert-images-mac, heic-to-jpg-mac, resize-images-mac, remove-background-mac,
-  extract-text-from-image-mac, remove-metadata-mac,
+  extract-text-from-image-mac, remove-metadata-mac, images-to-gif-mac, watermark-images-mac, crop-images-mac,
+  rotate-flip-images-mac, combine-images-mac,
   compress-pdf-mac, merge-pdf-mac, split-pdf-mac, organize-pdf-pages-mac, jpg-to-pdf-mac, pdf-to-jpg-mac,
-  sign-pdf-mac, pdf-password-mac, ocr-pdf-mac, batch-rename-files-mac
+  sign-pdf-mac, pdf-password-mac, ocr-pdf-mac, redact-pdf-mac, flatten-pdf-form-mac, add-page-numbers-pdf-mac,
+  crop-pdf-mac, grayscale-pdf-mac, web-page-to-pdf-mac, extract-images-from-pdf-mac,
+  batch-rename-files-mac, file-checksum-mac, split-large-files-mac, fix-file-dates-mac,
+  organize-files-into-folders-mac, merge-csv-files-mac
+- After launch, 6 to 7 tools join every week (`content/roadmap.json`); each gets a page here when it ships.
 - Category hubs `/<slug>/`: video-tools-mac, audio-tools-mac, image-tools-mac, pdf-tools-mac, file-tools-mac
 - `/glossary/` and `/glossary/<slug>/` · `/guides/` and `/guides/<slug>/`
 - Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`
@@ -21,7 +28,7 @@
 ```json
 { "slug": "compress-video-mac", "toolId": "compress-video", "name": "Compress Video",
   "category": "video",            // video | audio | images | pdf | files
-  "free": false, "status": "ready",   // "ready" or "coming" (Transcribe)
+  "free": false, "status": "ready",   // "ready" or "coming" (all 51 are ready at launch)
   "h1": "Compress video on Mac to any size",
   "metaTitle": "Compress Video on Mac to Any Size, Offline · FileCaddy",   // ≤ 60 chars
   "metaDescription": "…",          // ≤ 155 chars

@@ -644,6 +644,857 @@
     }
   },
   {
+    "slug": "screen-recording-to-mp4-mac",
+    "toolId": "screen-recording-to-mp4",
+    "name": "Screen Recording to MP4",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Turn a screen recording into a small MP4 on Mac",
+    "metaTitle": "Screen Recording to MP4 on Mac, Small and Sharp · FileCaddy",
+    "metaDescription": "Turn big .mov screen recordings into small MP4s with readable text on your Mac. Fit under Discord or email limits. Never a bigger file.",
+    "searchTerms": [
+      "screen recording to mp4 mac",
+      "compress screen recording mac",
+      "mov to mp4 screen recording",
+      "screen recording too big mac",
+      "make screen recording smaller"
+    ],
+    "summary": "Turn big screen recordings into small, sharp MP4s in one drop.",
+    "intro": "To make a screen recording smaller on a Mac, re-encode it with settings tuned for text: FileCaddy turns the .mov files that the Screenshot app saves into MP4s where menus and code stay readable, and can fit them under Discord's free upload limit or Gmail's attachment limit. It's for anyone sharing bug reports, demos or tutorials. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Balanced",
+        "detail": "Crisp text, much smaller"
+      },
+      {
+        "name": "Small",
+        "detail": "Smallest, for bug reports and chats"
+      },
+      {
+        "name": "Sharp",
+        "detail": "Full resolution"
+      },
+      {
+        "name": "Email 25 MB",
+        "detail": "Gmail's attachment limit"
+      },
+      {
+        "name": "Discord 20 MB",
+        "detail": "Free Discord upload limit"
+      }
+    ],
+    "steps": [
+      "Drop screen recordings or a folder on FileCaddy.",
+      "Pick Small, Balanced or Sharp, or a limit like Email 25 MB.",
+      "Get an MP4 next to each recording, with the size before and after."
+    ],
+    "features": [
+      {
+        "title": "Tuned for text",
+        "body": "The settings favour sharp edges over motion, so menus, code and small type stay readable."
+      },
+      {
+        "title": "Fit under a limit",
+        "body": "Turn on a limit for Discord or email and FileCaddy works out the settings to land under it."
+      },
+      {
+        "title": "Keep or drop the sound",
+        "body": "Keep your narration, or leave the audio out of a silent bug report."
+      },
+      {
+        "title": "Never a bigger file",
+        "body": "If the MP4 wouldn't be smaller than the recording, FileCaddy keeps your original and tells you."
+      }
+    ],
+    "builtIn": {
+      "app": "Screenshot and QuickTime Player",
+      "does": "Screenshot records the screen as a .mov file. QuickTime Player can export it again at set resolutions, one file at a time.",
+      "fileCaddyAdds": "MP4 output tuned for text, limits for Discord and email, whole folders at once, and never a bigger file."
+    },
+    "limits": [
+      "A long recording may not fit under a small limit and stay readable. Trim it, or split it into parts, first."
+    ],
+    "faq": [
+      {
+        "q": "How do I make a screen recording smaller on Mac?",
+        "a": "Drop the .mov on FileCaddy and choose Balanced, or Small for the smallest file. It saves an MP4 next to the original and shows the size before and after."
+      },
+      {
+        "q": "How do I convert a Mac screen recording to MP4?",
+        "a": "Screen Recording to MP4 does it in the same step as making it smaller. If you only want an MP4 with no re-encoding, Convert Video's Fast preset does that."
+      },
+      {
+        "q": "Can I send a screen recording on Discord?",
+        "a": "Choose Discord 20 MB and FileCaddy fits the MP4 under Discord's free upload limit."
+      },
+      {
+        "q": "Does it upload my recording?",
+        "a": "No. It runs on your Mac, and the recording never leaves it."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "split-video-mac",
+      "trim-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "Screen Recording 2026-11-30.mov",
+          "before": "486 MB",
+          "after": "38.2 MB"
+        },
+        {
+          "name": "bug-login.mov",
+          "before": "112 MB",
+          "after": "9.8 MB"
+        },
+        {
+          "name": "onboarding-demo.mov",
+          "before": "1.2 GB",
+          "after": "96.4 MB"
+        }
+      ],
+      "preset": "Balanced"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Take screenshots or screen recordings on Mac",
+        "url": "https://support.apple.com/guide/mac-help/mh26782/mac"
+      },
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      },
+      {
+        "title": "Discord Support: File Attachments FAQ",
+        "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ"
+      },
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert a 10-minute 1440p screen recording of code and menus with Balanced and with Email 25 MB on macOS 15 (Apple silicon); record output size and time taken, and check that small text is still readable.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "split-video-mac",
+    "toolId": "split-video",
+    "name": "Split Video",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Split a video into parts on Mac",
+    "metaTitle": "Split a Video into Parts on Mac, No Re-encoding · FileCaddy",
+    "metaDescription": "Cut a long video into parts every few minutes, into equal parts, or under a size like 25 MB for email. No re-encoding, so it's fast and lossless.",
+    "searchTerms": [
+      "split video into parts mac",
+      "split video mac",
+      "cut video into segments mac",
+      "split large video for email",
+      "split mp4 into parts"
+    ],
+    "summary": "Cut a long video into parts by length, by count, or under a size per part.",
+    "intro": "To split a video into parts on a Mac, choose how to cut it: every few minutes, into a set number of parts, or under a size per part such as Gmail's 25 MB attachment limit. FileCaddy copies the video into each part without re-encoding, so it's fast and the quality doesn't change. It's for anyone whose video is too long or too big for an upload limit. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Every 10 minutes",
+        "detail": "Parts of 10:00"
+      },
+      {
+        "name": "Into 2 halves",
+        "detail": "Two equal parts"
+      },
+      {
+        "name": "Email 25 MB parts",
+        "detail": "Gmail's attachment limit"
+      },
+      {
+        "name": "Discord 20 MB parts",
+        "detail": "Free Discord upload limit"
+      }
+    ],
+    "steps": [
+      "Drop a video on FileCaddy.",
+      "Choose by length, by number of parts, or by size per part.",
+      "Find the parts next to the original, named -part-1, -part-2 and so on."
+    ],
+    "features": [
+      {
+        "title": "No re-encoding",
+        "body": "Each part is a straight copy of the original video and audio, so splitting is quick and the picture is unchanged."
+      },
+      {
+        "title": "Three ways to split",
+        "body": "Every few minutes, into a number of equal parts, or under a size per part for email or Discord."
+      },
+      {
+        "title": "Named in order",
+        "body": "Parts are saved as name-part-1, name-part-2 and so on, so they sort correctly in Finder."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Split Clip divides a movie into clips in the editor, at points you choose, one movie at a time.",
+      "fileCaddyAdds": "Splits by length, number of parts or size per part, and saves every part as its own file in one go, without re-encoding."
+    },
+    "limits": [
+      "Without re-encoding, cuts land on the nearest keyframe, so a part can start or end slightly away from the exact time you asked for."
+    ],
+    "faq": [
+      {
+        "q": "How do I split a video into parts on Mac?",
+        "a": "Drop it on FileCaddy, choose Every 10 minutes, Into 2 halves or a size per part, and the parts are saved next to the original."
+      },
+      {
+        "q": "How do I split a large video to send by email?",
+        "a": "Choose Email 25 MB parts. Each part is cut to stay under Gmail's attachment limit and plays on its own."
+      },
+      {
+        "q": "Does splitting a video lose quality?",
+        "a": "No. The parts are copied from the original without re-encoding."
+      },
+      {
+        "q": "Should I split or compress a video?",
+        "a": "Compress when the video can get small enough and still look good. Split when it can't, or when every part needs the original quality."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "trim-video-mac",
+      "split-large-files-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "lecture-week-3.mp4",
+          "before": "1:32:10",
+          "after": "10 parts"
+        },
+        {
+          "name": "wedding-speech.mov",
+          "before": "612 MB",
+          "after": "25 parts"
+        }
+      ],
+      "preset": "Email · 25 MB parts"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Split a movie into clips in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/qtpa2d90df3d/mac"
+      },
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      },
+      {
+        "title": "Discord Support: File Attachments FAQ",
+        "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will split a 1-hour 1080p MP4 every 10 minutes and a 600 MB MOV into Email 25 MB parts on macOS 15; check every part is under the limit and plays, and that the parts together cover the whole video.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "rotate-flip-video-mac",
+    "toolId": "rotate-flip-video",
+    "name": "Rotate & Flip Video",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Rotate or flip a video on Mac",
+    "metaTitle": "Rotate or Flip a Video on Mac, in Batches · FileCaddy",
+    "metaDescription": "Fix sideways or upside-down phone videos on your Mac: rotate 90° left or right or 180°, or mirror them. Rotating skips re-encoding. Nothing uploaded.",
+    "searchTerms": [
+      "rotate video mac",
+      "fix sideways video mac",
+      "flip video mac",
+      "rotate mov file mac",
+      "mirror video mac"
+    ],
+    "summary": "Fix sideways, upside-down or mirrored videos, usually without re-encoding.",
+    "intro": "To rotate a sideways video on a Mac, turn it 90° left or right, or 180°: FileCaddy changes the video's rotation setting instead of re-encoding it, so it's quick and the picture is untouched. It can also flip a video horizontally or vertically. It's for anyone with phone videos that play on their side. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Rotate right",
+        "detail": "90° clockwise, no re-encode"
+      },
+      {
+        "name": "Rotate left",
+        "detail": "90° counterclockwise, no re-encode"
+      },
+      {
+        "name": "Upside down",
+        "detail": "180°, no re-encode"
+      },
+      {
+        "name": "Mirror",
+        "detail": "Flip left to right, re-encodes"
+      }
+    ],
+    "steps": [
+      "Drop one or more videos on FileCaddy.",
+      "Choose a rotation, a flip, or both.",
+      "Find the fixed copy next to each original."
+    ],
+    "features": [
+      {
+        "title": "Usually no re-encoding",
+        "body": "Rotating changes how the video is displayed, not its pixels, so the copy is quick and at full quality."
+      },
+      {
+        "title": "Flip too",
+        "body": "Mirror selfie videos left to right, or flip a video top to bottom. Flips re-encode the video."
+      },
+      {
+        "title": "Batches",
+        "body": "Fix a whole folder of sideways clips in one go."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Rotates a clip left or right, or flips it, one movie at a time.",
+      "fileCaddyAdds": "Whole batches at once, rotation without re-encoding, and a new file saved next to each original."
+    },
+    "limits": [
+      "Flipping re-encodes the video, so it takes longer than rotating and the file size can change.",
+      "Rotation is saved as a setting in the video. Most players follow it, but a few older ones may not."
+    ],
+    "faq": [
+      {
+        "q": "How do I rotate a sideways video on Mac?",
+        "a": "Drop it on FileCaddy and choose Rotate right or Rotate left. The fixed copy is saved next to the original."
+      },
+      {
+        "q": "Does rotating a video lose quality?",
+        "a": "Not for rotations: FileCaddy changes the video's rotation setting without re-encoding. Flips re-encode the video."
+      },
+      {
+        "q": "Can I rotate many videos at once?",
+        "a": "Yes. Drop a folder and every video gets the same rotation."
+      },
+      {
+        "q": "How do I mirror a video on Mac?",
+        "a": "Choose Mirror to flip it left to right, which fixes selfie videos that look reversed."
+      }
+    ],
+    "related": [
+      "resize-crop-video-mac",
+      "rotate-flip-images-mac",
+      "convert-video-to-mp4-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_4471.MOV",
+          "before": "Sideways",
+          "after": "Upright"
+        },
+        {
+          "name": "IMG_4472.MOV",
+          "before": "Sideways",
+          "after": "Upright"
+        },
+        {
+          "name": "IMG_4480.MOV",
+          "before": "Sideways",
+          "after": "Upright"
+        }
+      ],
+      "preset": "Rotate right"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Rotate or flip a clip in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/qtp5a6251741/mac"
+      },
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will rotate five sideways iPhone videos and mirror one selfie video on macOS 15; check the copies play upright in QuickTime Player and a web browser, and that rotated copies keep the original's size and quality.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "extract-frames-from-video-mac",
+    "toolId": "extract-frames",
+    "name": "Extract Frames",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Extract frames from a video on Mac",
+    "metaTitle": "Extract Frames from Video on Mac as JPG or PNG · FileCaddy",
+    "metaDescription": "Save stills from a video on your Mac: every few seconds, a set number spread evenly, or at the times you type. JPG or PNG, nothing uploaded.",
+    "searchTerms": [
+      "extract frames from video mac",
+      "video to jpg mac",
+      "save frame from video mac",
+      "video to png mac",
+      "get still from video mac"
+    ],
+    "summary": "Save stills from a video as JPG or PNG, every few seconds or at chosen times.",
+    "intro": "To save stills from a video on a Mac, choose when to take them: every few seconds, a set number spread evenly through the video, or at times you type, such as 0:12 and 1:03. FileCaddy saves each frame as a JPG or PNG. It's for anyone making thumbnails, storyboards or slides from a recording. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Every 5 seconds",
+        "detail": "JPG stills"
+      },
+      {
+        "name": "Every 10 seconds",
+        "detail": "JPG stills"
+      },
+      {
+        "name": "12 across the video",
+        "detail": "For a storyboard or thumbnails"
+      },
+      {
+        "name": "10 PNGs",
+        "detail": "Lossless, spread evenly"
+      }
+    ],
+    "steps": [
+      "Drop a video on FileCaddy.",
+      "Choose every few seconds, a number of frames, or exact times.",
+      "Get the stills saved next to the video."
+    ],
+    "features": [
+      {
+        "title": "Three ways to choose frames",
+        "body": "Every few seconds, a set number spread evenly, or the exact times you type."
+      },
+      {
+        "title": "JPG or PNG",
+        "body": "JPG for small files, PNG for lossless stills of screen recordings and slides."
+      },
+      {
+        "title": "Batches",
+        "body": "Drop several videos and get stills from each one."
+      }
+    ],
+    "builtIn": null,
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I save a frame from a video on Mac?",
+        "a": "Drop the video on FileCaddy, choose exact times and type the time, such as 1:03. The frame is saved as a JPG or PNG."
+      },
+      {
+        "q": "How do I turn a video into images?",
+        "a": "Choose Every 5 seconds, or 12 across the video for an even spread. Each frame is saved as its own image."
+      },
+      {
+        "q": "Should I save video frames as JPG or PNG?",
+        "a": "JPG makes smaller files and suits camera footage. PNG is lossless and keeps text in screen recordings crisp."
+      }
+    ],
+    "related": [
+      "video-to-gif-mac",
+      "images-to-gif-mac",
+      "compress-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "product-demo.mp4",
+          "before": "4:12",
+          "after": "12 JPGs"
+        },
+        {
+          "name": "talk.mov",
+          "before": "38:40",
+          "after": "12 JPGs"
+        }
+      ],
+      "preset": "12 across the video"
+    },
+    "sources": [
+      {
+        "title": "Apple Developer: AVAssetImageGenerator",
+        "url": "https://developer.apple.com/documentation/avfoundation/avassetimagegenerator"
+      },
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will extract 12 frames from a 4K iPhone video and stills every 5 seconds from a 1080p screen recording on macOS 15; check the times match, the images open in Preview, and text in the PNGs is crisp.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "video-file-info-mac",
+    "toolId": "media-info",
+    "name": "Media Info",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "See a video's codec, bitrate and frame rate on Mac",
+    "metaTitle": "Video File Info on Mac: Codec, Bitrate, Size · FileCaddy",
+    "metaDescription": "See a video or audio file's codec, resolution, frame rate, bitrates, duration and size on your Mac, and why it's so big. Read-only, nothing uploaded.",
+    "searchTerms": [
+      "video file info mac",
+      "check video codec mac",
+      "video bitrate mac",
+      "what codec is my video",
+      "video frame rate mac"
+    ],
+    "summary": "See a video's or audio file's codec, resolution, frame rate and bitrate, and why it's so big.",
+    "intro": "To see a video's codec, resolution, frame rate and bitrate on a Mac, drop it on FileCaddy's Media Info: it lists those details, plus the audio, duration and size, and explains in plain words why the file is as large as it is. It only reads the file and never changes it. It's for anyone working out why a file won't upload or won't play. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Save a report",
+        "detail": "Show it and save a .txt"
+      },
+      {
+        "name": "Just show it",
+        "detail": "Nothing is saved"
+      }
+    ],
+    "steps": [
+      "Drop a video or audio file on FileCaddy.",
+      "Read the codec, resolution, frame rate, bitrates, audio, duration and size.",
+      "Save the report as a text file if you want to keep it."
+    ],
+    "features": [
+      {
+        "title": "Why is it so big?",
+        "body": "A plain-English note explains what makes the file large, so you know whether to compress, trim or split it."
+      },
+      {
+        "title": "Video and audio",
+        "body": "Codec, resolution, frame rate and bitrate for the video; codec and bitrate for the audio."
+      },
+      {
+        "title": "Read-only",
+        "body": "Media Info never changes the file. Saving a report is optional."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "The Movie Inspector shows the format, size, frame rate and data rate of the file you have open.",
+      "fileCaddyAdds": "Video and audio bitrates, duration and file size in one report, a note on why the file is large, and a report you can save."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I check a video's codec on Mac?",
+        "a": "Drop it on Media Info. The video codec, such as H.264 or HEVC, is listed with the resolution and frame rate."
+      },
+      {
+        "q": "How do I find a video's bitrate on Mac?",
+        "a": "Media Info shows the video and audio bitrates separately, along with the size and duration."
+      },
+      {
+        "q": "Why is my video file so big?",
+        "a": "Usually a high bitrate, a high resolution or frame rate, or a long running time. Media Info points out what applies to your file."
+      },
+      {
+        "q": "Does Media Info change my file?",
+        "a": "No. It only reads the file."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "convert-video-to-mp4-mac",
+      "split-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "standup.mov",
+          "before": "412 MB",
+          "note": "HEVC · 1440p · 60 fps"
+        },
+        {
+          "name": "podcast-ep12.m4a",
+          "before": "58.4 MB",
+          "note": "AAC · 1:02:15"
+        }
+      ],
+      "preset": "Save a report"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: View information about a media file in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/qtp65619118c/mac"
+      },
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will run Media Info on an iPhone HEVC video, a screen recording and an M4A podcast on macOS 15, and check codec, resolution, frame rate, bitrate and duration against QuickTime Player's Movie Inspector.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "convert-subtitles-mac",
+    "toolId": "convert-subtitles",
+    "name": "Convert Subtitles",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Convert SRT to VTT, or VTT to SRT, on Mac",
+    "metaTitle": "Convert SRT to VTT and VTT to SRT on Mac · FileCaddy",
+    "metaDescription": "Convert subtitle files between SRT and WebVTT on your Mac, or turn them into plain text. Timings are kept. Works on batches, nothing uploaded.",
+    "searchTerms": [
+      "srt to vtt",
+      "vtt to srt",
+      "convert srt to vtt mac",
+      "subtitle converter mac",
+      "srt to text"
+    ],
+    "summary": "Convert subtitles between SRT and VTT, or into plain text.",
+    "intro": "To convert SRT subtitles to VTT on a Mac, or VTT to SRT, drop the files on FileCaddy and choose the format: it writes the same timings and text in the other format, and can also save plain text without timings. It's for anyone moving captions between a video editor, a video player and a website. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "SRT to VTT",
+        "detail": "For web video players"
+      },
+      {
+        "name": "VTT to SRT",
+        "detail": "For video editors and players"
+      },
+      {
+        "name": "Plain text",
+        "detail": "Just the words, no timings"
+      }
+    ],
+    "steps": [
+      "Drop SRT or VTT files on FileCaddy.",
+      "Choose SRT, VTT or plain text.",
+      "Find the converted file next to each original."
+    ],
+    "features": [
+      {
+        "title": "Timings kept",
+        "body": "Every line keeps its start and end time; only the format changes."
+      },
+      {
+        "title": "Ready for the web",
+        "body": "VTT is the W3C subtitle format that web video players read."
+      },
+      {
+        "title": "Plain text too",
+        "body": "Save the words alone for notes, quotes or a transcript."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "Styling and positioning that only VTT supports are dropped when converting to SRT."
+    ],
+    "faq": [
+      {
+        "q": "How do I convert SRT to VTT on Mac?",
+        "a": "Drop the .srt file on FileCaddy and choose SRT to VTT. The .vtt file is saved next to it."
+      },
+      {
+        "q": "What's the difference between SRT and VTT?",
+        "a": "Both list lines with start and end times. VTT is the W3C format for web video: it starts with a WEBVTT line and uses a full stop before the milliseconds, where SRT uses a comma."
+      },
+      {
+        "q": "Can I turn subtitles into plain text?",
+        "a": "Yes. Choose Plain text to keep only the words."
+      }
+    ],
+    "related": [
+      "shift-subtitle-timing-mac",
+      "transcribe-audio-mac",
+      "extract-audio-from-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "episode-01.srt",
+          "before": "SRT",
+          "after": "VTT"
+        },
+        {
+          "name": "episode-02.srt",
+          "before": "SRT",
+          "after": "VTT"
+        },
+        {
+          "name": "episode-03.srt",
+          "before": "SRT",
+          "after": "VTT"
+        }
+      ],
+      "preset": "SRT to VTT"
+    },
+    "sources": [
+      {
+        "title": "W3C: WebVTT, the Web Video Text Tracks Format",
+        "url": "https://www.w3.org/TR/webvtt1/"
+      },
+      {
+        "title": "MDN: Web Video Text Tracks Format (WebVTT)",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_format"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert SRT files from a video editor to VTT and back on macOS 15, check every line's timing survives the round trip, and play the VTT in Safari with an HTML track element.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "shift-subtitle-timing-mac",
+    "toolId": "shift-subtitles",
+    "name": "Shift Subtitle Timing",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Fix subtitle timing on Mac",
+    "metaTitle": "Fix Subtitle Timing on Mac: Shift SRT and VTT · FileCaddy",
+    "metaDescription": "Subtitles out of sync? Move every line earlier or later, shift from a given line onward, or fix drift between two sync points. SRT and VTT, on your Mac.",
+    "searchTerms": [
+      "shift subtitles mac",
+      "fix subtitle timing",
+      "subtitles out of sync",
+      "srt delay",
+      "sync subtitles mac"
+    ],
+    "summary": "Move subtitles earlier or later, or fix drift, in SRT and VTT files.",
+    "intro": "To fix subtitles that are out of sync on a Mac, shift them: FileCaddy moves every line earlier or later by the time you give, such as +1.5 seconds, or only from a chosen line onward. If they drift further out as the video goes on, give it two points where you know the right time and it stretches the timings between them. It's for anyone whose subtitles don't match the speech. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Shift all lines",
+        "detail": "Earlier or later by a time you type"
+      },
+      {
+        "name": "Shift from a line",
+        "detail": "Only from a chosen line onward"
+      },
+      {
+        "name": "Fix drift",
+        "detail": "Stretch between two sync points"
+      }
+    ],
+    "steps": [
+      "Drop an SRT or VTT file on FileCaddy.",
+      "Type the shift, such as +1.5 s or -0.8 s, or set two sync points.",
+      "Find the fixed file next to the original."
+    ],
+    "features": [
+      {
+        "title": "Earlier or later",
+        "body": "A positive time delays every line; a negative one brings it forward."
+      },
+      {
+        "title": "From a line onward",
+        "body": "Fix subtitles that only go wrong after a cut or an ad break."
+      },
+      {
+        "title": "Fix drift",
+        "body": "When the gap grows through the video, give two lines and their correct times, and every timing in between is scaled to match."
+      }
+    ],
+    "builtIn": null,
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I fix subtitles that are out of sync?",
+        "a": "Note how far off the first line is, then shift every line by that amount, such as +1.5 s if the subtitles appear too early."
+      },
+      {
+        "q": "What if subtitles get more out of sync as the video goes on?",
+        "a": "That's drift, often from a version of the video with a different frame rate. Use Fix drift with one line near the start and one near the end."
+      },
+      {
+        "q": "Does it work with VTT files?",
+        "a": "Yes. SRT and VTT both work, and the file stays in its own format."
+      }
+    ],
+    "related": [
+      "convert-subtitles-mac",
+      "transcribe-audio-mac",
+      "trim-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "movie.en.srt",
+          "before": "00:01:12,400",
+          "after": "00:01:13,900"
+        },
+        {
+          "name": "movie.fr.srt",
+          "before": "00:01:12,350",
+          "after": "00:01:13,850"
+        }
+      ],
+      "preset": "Shift all lines · +1.5 s"
+    },
+    "sources": [
+      {
+        "title": "W3C: WebVTT, the Web Video Text Tracks Format",
+        "url": "https://www.w3.org/TR/webvtt1/"
+      },
+      {
+        "title": "MDN: Web Video Text Tracks Format (WebVTT)",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_format"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will shift an SRT by +1.5 s, shift a VTT from line 200 onward, and fix drift in a subtitle file made for a different frame rate on macOS 15; check the results line up with the speech in a video player.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
     "slug": "extract-audio-from-video-mac",
     "toolId": "extract-audio",
     "name": "Extract Audio",
@@ -887,98 +1738,362 @@
     "name": "Transcribe",
     "category": "audio",
     "free": false,
-    "status": "coming",
+    "status": "ready",
     "h1": "Transcribe audio and video on Mac, offline",
-    "metaTitle": "Transcribe Audio on Mac, Offline (Coming Soon) · FileCaddy",
-    "metaDescription": "Transcribe audio and video to text, SRT or VTT on your Mac, with nothing uploaded. Coming to FileCaddy in an update after launch.",
+    "metaTitle": "Transcribe Audio on Mac to Text or SRT, Offline · FileCaddy",
+    "metaDescription": "Turn recordings and videos into text and SRT subtitles on your Mac with Apple's on-device speech recognition. VTT too if you want it. Nothing uploaded.",
     "searchTerms": [
       "transcribe audio mac",
       "offline transcription mac",
       "video to srt mac",
-      "speech to text mac offline"
+      "speech to text mac offline",
+      "audio to text mac"
     ],
-    "summary": "Turn speech into text, SRT or VTT subtitles, on your Mac. Coming soon.",
-    "intro": "Transcribe isn't available yet: it's coming to FileCaddy in an update after launch. It will turn audio and video into text, SRT or VTT with speech recognition that runs on your Mac. It's for people who need transcripts or subtitles without uploading recordings. FileCaddy is the Mac app we make.",
+    "summary": "Turn speech in audio and video into text and SRT subtitles, on your Mac.",
+    "intro": "To transcribe audio or video on a Mac without uploading it, use speech recognition that runs on the Mac: FileCaddy's Transcribe uses Apple's on-device speech recognition to turn recordings into a text file and SRT subtitles, and VTT if you want it. It's for anyone who needs transcripts or captions for interviews, lectures or videos. FileCaddy is the Mac app we make.",
     "presets": [
       {
-        "name": "Plain text",
-        "detail": "For notes and documents"
+        "name": "Text and SRT",
+        "detail": "A transcript and subtitles"
       },
       {
-        "name": "SRT subtitles",
-        "detail": "For video players and editors"
-      },
-      {
-        "name": "VTT subtitles",
-        "detail": "For the web"
+        "name": "Text, SRT and VTT",
+        "detail": "Adds subtitles for web players"
       }
     ],
     "steps": [
       "Drop audio or video files on FileCaddy.",
-      "Choose text, SRT or VTT, and the language or Automatic.",
-      "Get the transcript next to each file."
+      "Choose the language of the recording.",
+      "Get the transcript and subtitles next to each file."
     ],
     "features": [
       {
-        "title": "Runs on your Mac",
-        "body": "The speech model is downloaded once, after you confirm, and your audio stays on your Mac."
+        "title": "On your Mac",
+        "body": "Recognition uses Apple's on-device speech recognition, so your audio isn't uploaded."
       },
       {
         "title": "Subtitles included",
-        "body": "SRT and VTT files have timestamps, ready for video editors and players."
+        "body": "The SRT, and the VTT if you turn it on, has timings for every line, ready for video editors and players."
       },
       {
         "title": "Accepts video",
-        "body": "Drop a video directly; no need to extract the audio first."
+        "body": "Drop a video directly; there's no need to extract the audio first."
       }
     ],
-    "builtIn": null,
+    "builtIn": {
+      "app": "Dictation",
+      "does": "Types what you say into a document as you speak.",
+      "fileCaddyAdds": "Transcribes recordings you already have, audio or video, into a text file and timed SRT subtitles."
+    },
     "limits": [
-      "Not available yet: Transcribe arrives in an update after launch.",
-      "The speech model is a one-time download the first time you use it."
+      "The first time you transcribe in a language, macOS may need to download Apple's speech model for it. FileCaddy asks first, and your audio stays on your Mac.",
+      "It works in the languages Apple's on-device speech recognition supports on your Mac.",
+      "Accuracy depends on the recording. Check names, jargon and places where people talk over each other."
     ],
     "faq": [
       {
-        "q": "When will Transcribe be available?",
-        "a": "In an update after launch. It's included in the one-time price, and all 1.x updates are free."
+        "q": "How do I transcribe audio on a Mac?",
+        "a": "Drop the recording on FileCaddy, choose its language, and Transcribe saves a text file and SRT subtitles next to it."
       },
       {
         "q": "Will my recordings be uploaded?",
-        "a": "No. Recognition runs on your Mac. Only the speech model is downloaded, once, after you confirm."
+        "a": "No. Transcribe uses Apple's on-device speech recognition. The only download is Apple's speech model, if your Mac doesn't have it yet, and FileCaddy asks first."
       },
       {
-        "q": "Which formats will it export?",
-        "a": "Plain text, SRT and VTT subtitles."
+        "q": "How do I make SRT subtitles from a video on Mac?",
+        "a": "Drop the video on Transcribe. It saves an SRT with timings next to the video, plus a plain text transcript."
+      },
+      {
+        "q": "Which formats does it export?",
+        "a": "Plain text and SRT, and VTT if you turn it on."
       }
     ],
     "related": [
       "extract-audio-from-video-mac",
-      "convert-audio-mac",
-      "extract-text-from-image-mac"
+      "convert-subtitles-mac",
+      "shift-subtitle-timing-mac"
     ],
     "window": {
       "rows": [
         {
           "name": "interview.m4a",
           "before": "58:05",
-          "after": "SRT · 412 lines"
+          "after": "TXT + SRT"
         },
         {
           "name": "lecture.mp4",
           "before": "1:12:40",
-          "after": "TXT · 9,800 words"
+          "after": "TXT + SRT"
         }
       ],
-      "preset": "SRT subtitles"
+      "preset": "Text and SRT"
     },
     "sources": [
       {
-        "title": "Apple Support: macOS User Guide",
-        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+        "title": "Apple Developer: Speech framework",
+        "url": "https://developer.apple.com/documentation/speech"
+      },
+      {
+        "title": "Apple Developer: SFSpeechRecognizer supportsOnDeviceRecognition",
+        "url": "https://developer.apple.com/documentation/speech/sfspeechrecognizer/supportsondevicerecognition"
+      },
+      {
+        "title": "Apple Support: Dictate messages and documents on Mac",
+        "url": "https://support.apple.com/guide/mac-help/mh40584/mac"
+      },
+      {
+        "title": "W3C: WebVTT, the Web Video Text Tracks Format",
+        "url": "https://www.w3.org/TR/webvtt1/"
       }
     ],
     "test": {
-      "plan": "Inertia Projects will when Transcribe ships: transcribe a 10-minute two-speaker interview to SRT on macOS 15; record time taken and count errors in a 2-minute sample.",
+      "plan": "Inertia Projects will transcribe a 10-minute two-speaker interview and a 5-minute narrated screen recording to TXT and SRT on macOS 15; record time taken, count errors in a 2-minute sample, and check the SRT timings in a video player.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "compress-audio-mac",
+    "toolId": "compress-audio",
+    "name": "Compress Audio",
+    "category": "audio",
+    "free": false,
+    "status": "ready",
+    "h1": "Compress audio files on Mac",
+    "metaTitle": "Compress Audio on Mac: Smaller Voice Memos · FileCaddy",
+    "metaDescription": "Make voice memos, podcasts and recordings smaller on your Mac as AAC .m4a, or fit them under an email limit. Batches, never a bigger file.",
+    "searchTerms": [
+      "compress audio mac",
+      "reduce audio file size mac",
+      "compress voice memo",
+      "make audio file smaller mac",
+      "compress wav mac"
+    ],
+    "summary": "Make voice memos, podcasts and recordings smaller, or fit them under a limit.",
+    "intro": "To make an audio file smaller on a Mac, re-encode it as AAC at a level that suits what's in it: FileCaddy's Voice preset is for speech, Music keeps more detail, and Smallest saves the most space. It can also fit a recording under a size such as Gmail's attachment limit. It's for anyone sending voice memos, interviews or podcast drafts. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Voice",
+        "detail": "Speech, interviews and voice memos"
+      },
+      {
+        "name": "Music",
+        "detail": "Keeps more detail"
+      },
+      {
+        "name": "Smallest",
+        "detail": "The most space saved"
+      },
+      {
+        "name": "Email 25 MB",
+        "detail": "Gmail's attachment limit"
+      }
+    ],
+    "steps": [
+      "Drop recordings or a folder on FileCaddy.",
+      "Pick Voice, Music or Smallest, or a size limit.",
+      "Get an .m4a next to each original, with the size before and after."
+    ],
+    "features": [
+      {
+        "title": "Presets by what you recorded",
+        "body": "Speech needs less detail than music to sound clear, so Voice saves more space."
+      },
+      {
+        "title": "Fit under a limit",
+        "body": "Choose a size and FileCaddy works out the settings to land under it."
+      },
+      {
+        "title": "Never a bigger file",
+        "body": "If the result wouldn't be smaller, FileCaddy keeps the original and tells you."
+      }
+    ],
+    "builtIn": {
+      "app": "Voice Memos",
+      "does": "Records in Compressed or Lossless quality, a setting you choose before recording.",
+      "fileCaddyAdds": "Shrinks recordings you already have, from Voice Memos or anywhere else, with Voice and Music presets, size limits, batches, and never a bigger file."
+    },
+    "limits": [
+      "Results are AAC (.m4a) files. MP3 output isn't offered."
+    ],
+    "faq": [
+      {
+        "q": "How do I compress a voice memo on Mac?",
+        "a": "Drop it on FileCaddy and choose Voice. A smaller .m4a is saved next to the original. A memo recorded as Compressed may not shrink much; if it can't get smaller, FileCaddy keeps the original."
+      },
+      {
+        "q": "How do I make an audio file small enough to email?",
+        "a": "Choose Email 25 MB and FileCaddy picks settings that fit under Gmail's attachment limit."
+      },
+      {
+        "q": "Will compressing audio lower the quality?",
+        "a": "A little, as with any lossy format. Voice keeps speech clear; for music, choose Music."
+      },
+      {
+        "q": "Does it upload my recordings?",
+        "a": "No. Everything runs on your Mac."
+      }
+    ],
+    "related": [
+      "convert-audio-mac",
+      "merge-audio-files-mac",
+      "compress-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "interview-raw.wav",
+          "before": "612 MB",
+          "after": "41.2 MB"
+        },
+        {
+          "name": "New Recording 14.m4a",
+          "before": "28.4 MB",
+          "after": "9.1 MB"
+        },
+        {
+          "name": "podcast-ep12.aiff",
+          "before": "1.1 GB",
+          "after": "72.6 MB"
+        }
+      ],
+      "preset": "Voice"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Change settings in Voice Memos on Mac",
+        "url": "https://support.apple.com/guide/voice-memos/vm0ba246ff3e/mac"
+      },
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will compress a 1-hour WAV interview with Voice and a 10-minute song with Music on macOS 15; record sizes and time taken, listen for artefacts, and check an Email 25 MB result is under the limit.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "merge-audio-files-mac",
+    "toolId": "merge-audio",
+    "name": "Merge Audio",
+    "category": "audio",
+    "free": false,
+    "status": "ready",
+    "h1": "Merge audio files into one on Mac",
+    "metaTitle": "Merge Audio Files into One on Mac, Offline · FileCaddy",
+    "metaDescription": "Join audio files in the order you choose into one file on your Mac, with an optional short gap or crossfade between them. Nothing uploaded.",
+    "searchTerms": [
+      "merge audio files mac",
+      "combine audio files mac",
+      "join audio files mac",
+      "combine voice memos",
+      "merge m4a files"
+    ],
+    "summary": "Join audio files in order into one, with an optional gap or crossfade.",
+    "intro": "To combine audio files into one on a Mac, put them in order and join them: FileCaddy merges recordings into a single file, with an optional short gap or crossfade between each one. It's for anyone joining voice memo parts, interview segments or chapters of a recording. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Back to back",
+        "detail": "No gap between files"
+      },
+      {
+        "name": "Short gap",
+        "detail": "A moment of silence between files"
+      },
+      {
+        "name": "Crossfade",
+        "detail": "Each file fades into the next"
+      }
+    ],
+    "steps": [
+      "Drop the audio files on FileCaddy.",
+      "Put them in order and choose a gap or crossfade.",
+      "Get one merged file, saved next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Your order",
+        "body": "Files are joined in the order you choose."
+      },
+      {
+        "title": "Gap or crossfade",
+        "body": "Leave them back to back, add a short pause, or blend each file into the next."
+      },
+      {
+        "title": "Originals untouched",
+        "body": "The merged file is new; the recordings you started with stay as they were."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Add Clip to End joins movies one after another in its editor, one file at a time.",
+      "fileCaddyAdds": "Joins audio files in the order you choose in one step, with an optional gap or crossfade."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I combine audio files on Mac?",
+        "a": "Drop them on FileCaddy, put them in order and merge. One file is saved with all of them in sequence."
+      },
+      {
+        "q": "Can I combine voice memos into one?",
+        "a": "Yes. Get the memos out of Voice Memos as files first, then drop them on FileCaddy and merge them."
+      },
+      {
+        "q": "Can I add a pause between tracks?",
+        "a": "Yes. Choose Short gap for a moment of silence, or Crossfade to blend one into the next."
+      }
+    ],
+    "related": [
+      "compress-audio-mac",
+      "convert-audio-mac",
+      "trim-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "interview-part-1.m4a",
+          "before": "22:14",
+          "note": "1"
+        },
+        {
+          "name": "interview-part-2.m4a",
+          "before": "18:40",
+          "note": "2"
+        },
+        {
+          "name": "interview-part-3.m4a",
+          "before": "9:02",
+          "note": "3"
+        }
+      ],
+      "preset": "Short gap"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Add a movie or clip in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/qtp00386594f/mac"
+      },
+      {
+        "title": "Apple Developer: AVMutableComposition",
+        "url": "https://developer.apple.com/documentation/avfoundation/avmutablecomposition"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will merge three M4A interview parts with Short gap and five WAV clips with Crossfade on macOS 15; check the order, the gaps and fades by ear, and that the merged length matches the parts.",
       "result": null
     },
     "published": "2026-12-01",
@@ -1818,6 +2933,596 @@
     ],
     "test": {
       "plan": "Inertia Projects will remove metadata from 10 iPhone photos with Location only and Remove everything on macOS 15; inspect the results in Preview's Inspector and confirm GPS is gone and dates kept where expected.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "images-to-gif-mac",
+    "toolId": "images-to-gif",
+    "name": "Images to GIF",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Make a GIF from images on Mac",
+    "metaTitle": "Make an Animated GIF from Images on Mac · FileCaddy",
+    "metaDescription": "Turn a set of photos, screenshots or frames into one animated GIF on your Mac. Set the frame delay, looping and width, and cap the size.",
+    "searchTerms": [
+      "images to gif mac",
+      "make gif from photos mac",
+      "png to gif animation",
+      "create gif from images",
+      "screenshots to gif"
+    ],
+    "summary": "Turn a set of images into one animated GIF.",
+    "intro": "To make an animated GIF from images on a Mac, put them in order and set how long each one shows: FileCaddy builds one GIF with the frame delay, looping and maximum width you choose, and can keep it under a size cap. It's for anyone turning screenshots, photos or exported frames into a short animation. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Small (480 px)",
+        "detail": "Chats and tickets"
+      },
+      {
+        "name": "Large (800 px)",
+        "detail": "Sharper, bigger file"
+      },
+      {
+        "name": "Discord 20 MB",
+        "detail": "Fit under Discord's limit"
+      }
+    ],
+    "steps": [
+      "Drop the images on FileCaddy in the order you want.",
+      "Set the frame delay, looping and width.",
+      "Get one GIF next to the images."
+    ],
+    "features": [
+      {
+        "title": "Your timing",
+        "body": "Choose how long each image stays on screen."
+      },
+      {
+        "title": "Loop or not",
+        "body": "Choose whether the GIF loops."
+      },
+      {
+        "title": "Size cap",
+        "body": "Set a limit and FileCaddy keeps the GIF under it."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "A GIF frame holds at most 256 colours, so photos can look banded. For photos, a short MP4 is often clearer."
+    ],
+    "faq": [
+      {
+        "q": "How do I make a GIF from pictures on Mac?",
+        "a": "Drop the pictures on FileCaddy, set the frame delay and width, and it saves one animated GIF."
+      },
+      {
+        "q": "How do I make a GIF smaller?",
+        "a": "Lower the maximum width, use fewer images, or set a size cap and FileCaddy keeps it under."
+      },
+      {
+        "q": "Can I turn screenshots into a GIF?",
+        "a": "Yes. Drop the screenshots in order; it's a quick way to show steps in a bug report or a README."
+      }
+    ],
+    "related": [
+      "video-to-gif-mac",
+      "extract-frames-from-video-mac",
+      "combine-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "step-1.png … step-8.png",
+          "before": "8 images",
+          "after": "1.9 MB GIF"
+        }
+      ],
+      "preset": "Small · 480 px"
+    },
+    "sources": [
+      {
+        "title": "W3C: Graphics Interchange Format, Version 89a",
+        "url": "https://www.w3.org/Graphics/GIF/spec-gif89a.txt"
+      },
+      {
+        "title": "Discord Support: File Attachments FAQ",
+        "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will make a GIF from 8 screenshots at 1 second a frame and from 40 exported frames with a Discord 20 MB cap on macOS 15; check timing, looping in Safari, and the final size.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "watermark-images-mac",
+    "toolId": "watermark",
+    "name": "Watermark",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Watermark images in batch on Mac",
+    "metaTitle": "Watermark Photos in Batch on Mac, Text or Logo · FileCaddy",
+    "metaDescription": "Add a text or logo watermark to many photos at once on your Mac. Choose a corner, the centre or a tiled pattern, plus size and opacity. Nothing uploaded.",
+    "searchTerms": [
+      "watermark photos mac",
+      "batch watermark images mac",
+      "add logo to photos mac",
+      "add watermark to images",
+      "watermark multiple photos"
+    ],
+    "summary": "Add a text or logo watermark to many images at once.",
+    "intro": "To watermark many photos at once on a Mac, set the mark once and apply it to all of them: FileCaddy stamps your text or logo in a corner, in the centre or tiled across the image, at the size and opacity you choose. It's for photographers, sellers and anyone sharing images they want credited. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Photo credit",
+        "detail": "Small text in the corner"
+      },
+      {
+        "name": "Logo in the corner",
+        "detail": "Choose your logo file"
+      },
+      {
+        "name": "Draft, tiled",
+        "detail": "Faint DRAFT across the whole image"
+      },
+      {
+        "name": "Confidential",
+        "detail": "Large text in the centre"
+      }
+    ],
+    "steps": [
+      "Drop photos or a folder on FileCaddy.",
+      "Type your text or choose a logo, then set position, size and opacity.",
+      "Find the watermarked copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Text or logo",
+        "body": "Type a name or copyright line, or use your logo image."
+      },
+      {
+        "title": "Where it goes",
+        "body": "Any corner, the centre, or tiled across the whole image."
+      },
+      {
+        "title": "One setting, every image",
+        "body": "Apply the same mark to a whole folder; the originals stay untouched."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "A watermark deters copying but can't stop it. A tiled mark is harder to crop out than one in a corner."
+    ],
+    "faq": [
+      {
+        "q": "How do I watermark multiple photos on Mac?",
+        "a": "Drop them on FileCaddy, set your text or logo once, and every photo gets the same watermark."
+      },
+      {
+        "q": "Can I add my logo as a watermark?",
+        "a": "Yes. Choose Logo in the corner, pick your logo file, then set its size and opacity."
+      },
+      {
+        "q": "Will the watermark change my original photos?",
+        "a": "No. Watermarked copies are saved next to the originals."
+      }
+    ],
+    "related": [
+      "resize-images-mac",
+      "combine-images-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "DSC_0412.jpg",
+          "note": "Watermarked"
+        },
+        {
+          "name": "DSC_0413.jpg",
+          "note": "Watermarked"
+        },
+        {
+          "name": "DSC_0414.jpg",
+          "note": "Watermarked"
+        }
+      ],
+      "preset": "Photo credit"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will watermark 100 JPGs with a text credit and a PNG logo in each position on macOS 15; check placement and opacity, and that the originals are untouched.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "crop-images-mac",
+    "toolId": "crop-images",
+    "name": "Crop Images",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Crop many images at once on Mac",
+    "metaTitle": "Batch Crop Images on Mac to 1:1, 4:5 or 16:9 · FileCaddy",
+    "metaDescription": "Crop a batch of images to square, 4:5, 16:9, 9:16 or a custom ratio on your Mac, trim edges by pixels or percent, or remove plain borders.",
+    "searchTerms": [
+      "batch crop images mac",
+      "crop multiple images mac",
+      "crop photos to square mac",
+      "remove white border from image",
+      "crop image to 16:9 mac"
+    ],
+    "summary": "Crop many images to a ratio, trim their edges, or remove plain borders.",
+    "intro": "To crop many images at once on a Mac, pick a ratio and apply it to all of them: FileCaddy crops to 1:1, 4:5, 16:9, 9:16 or a ratio you type, trims pixels or a percentage from the edges, or removes plain borders around scans and screenshots. It's for anyone preparing photos for a feed, a slide or a shop. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Square 1:1",
+        "detail": "Profile pictures and grids"
+      },
+      {
+        "name": "Portrait 4:5",
+        "detail": "Portrait social posts"
+      },
+      {
+        "name": "Widescreen 16:9",
+        "detail": "Slides and video thumbnails"
+      },
+      {
+        "name": "Story 9:16",
+        "detail": "Vertical stories and short videos"
+      },
+      {
+        "name": "Trim borders",
+        "detail": "Remove plain edges around scans and screenshots"
+      }
+    ],
+    "steps": [
+      "Drop images or a folder on FileCaddy.",
+      "Choose a ratio, an edge trim, or Trim borders.",
+      "Find the cropped copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Any ratio",
+        "body": "Square, 4:5, 16:9, 9:16 or a custom ratio, for every image in the batch."
+      },
+      {
+        "title": "Trim edges",
+        "body": "Remove the same number of pixels, or the same percentage, from any side."
+      },
+      {
+        "title": "Remove borders",
+        "body": "Cut away plain-coloured edges, such as the white margin around a scan."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Crops one image at a time to a selection you drag.",
+      "fileCaddyAdds": "The same crop for a whole batch, exact ratios, edge trims by pixels or percent, and automatic border removal."
+    },
+    "limits": [
+      "Ratio crops apply the same framing to every image, so check photos where the subject sits near an edge."
+    ],
+    "faq": [
+      {
+        "q": "How do I crop multiple photos at once on Mac?",
+        "a": "Drop them on FileCaddy, choose a ratio such as Square 1:1, and every photo is cropped the same way."
+      },
+      {
+        "q": "How do I crop a photo to 16:9 on Mac?",
+        "a": "Choose Widescreen 16:9. FileCaddy crops each image to that shape and saves a copy."
+      },
+      {
+        "q": "How do I remove a white border from an image?",
+        "a": "Choose Trim borders. FileCaddy finds the plain edge and cuts it away."
+      }
+    ],
+    "related": [
+      "resize-images-mac",
+      "rotate-flip-images-mac",
+      "crop-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_2201.jpg",
+          "before": "4032×3024",
+          "after": "3024×3024"
+        },
+        {
+          "name": "IMG_2202.jpg",
+          "before": "4032×3024",
+          "after": "3024×3024"
+        },
+        {
+          "name": "IMG_2203.jpg",
+          "before": "3024×4032",
+          "after": "3024×3024"
+        }
+      ],
+      "preset": "Square · 1:1"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Crop, resize, or rotate an image in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw2015/mac"
+      },
+      {
+        "title": "Apple Support: Crop, extend, reframe, and straighten photos and videos on Mac",
+        "url": "https://support.apple.com/guide/photos/pht13f0918f0/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will crop 50 iPhone photos to Square 1:1 and Story 9:16, and run Trim borders on 10 scans with white margins, on macOS 15; check the sizes and ratios, and that no content is cut from the scans.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "rotate-flip-images-mac",
+    "toolId": "rotate-flip-images",
+    "name": "Rotate & Flip Images",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Rotate or flip many images at once on Mac",
+    "metaTitle": "Rotate or Flip Images in Batch on Mac · FileCaddy",
+    "metaDescription": "Rotate or mirror a batch of photos on your Mac, and fix photos that show sideways in other apps. Lossless when only the orientation tag changes.",
+    "searchTerms": [
+      "rotate images mac",
+      "batch rotate photos mac",
+      "flip image mac",
+      "photo shows sideways",
+      "mirror image mac"
+    ],
+    "summary": "Rotate or mirror many images at once, and fix photos that show sideways.",
+    "intro": "To rotate many photos at once on a Mac, choose the turn and apply it to the batch: FileCaddy can change only each photo's orientation tag, which is lossless, or turn the pixels themselves for apps and websites that ignore the tag and show photos sideways. It can also mirror images. It's for anyone fixing scans, phone photos or selfies. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Rotate right",
+        "detail": "90° clockwise"
+      },
+      {
+        "name": "Rotate left",
+        "detail": "90° counterclockwise"
+      },
+      {
+        "name": "Mirror",
+        "detail": "Flip left to right, for selfies"
+      },
+      {
+        "name": "Fix sideways photos",
+        "detail": "For apps and websites that show photos sideways"
+      }
+    ],
+    "steps": [
+      "Drop images or a folder on FileCaddy.",
+      "Choose a rotation or flip, and whether to change the tag or the pixels.",
+      "Find the fixed copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Lossless when it can be",
+        "body": "Changing only the orientation tag leaves every pixel as it was."
+      },
+      {
+        "title": "Fix sideways photos",
+        "body": "Turns the pixels upright and resets the tag, so photos show the right way in apps that ignore it."
+      },
+      {
+        "title": "Flip and mirror",
+        "body": "Mirror selfies left to right, or flip images top to bottom."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Rotates or flips images, several at once when they're open in the same window.",
+      "fileCaddyAdds": "Whole folders without opening them, a lossless tag-only option, and a pixel fix for apps that ignore the tag."
+    },
+    "limits": [
+      "Turning the pixels saves the image again; changing only the tag doesn't touch them."
+    ],
+    "faq": [
+      {
+        "q": "Why does my photo show sideways on a website?",
+        "a": "Phones often store a photo sideways with a tag that says how to turn it. Apps and sites that ignore the tag show it on its side. Fix sideways photos turns the pixels upright so every app agrees."
+      },
+      {
+        "q": "How do I rotate multiple photos at once on Mac?",
+        "a": "Drop them on FileCaddy and choose Rotate right or Rotate left. Every photo is turned the same way."
+      },
+      {
+        "q": "Does rotating a photo lose quality?",
+        "a": "Not when only the orientation tag changes. Turning the pixels saves the image again."
+      },
+      {
+        "q": "How do I mirror a selfie on Mac?",
+        "a": "Choose Mirror to flip it left to right."
+      }
+    ],
+    "related": [
+      "crop-images-mac",
+      "rotate-flip-video-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_3310.jpg",
+          "before": "Sideways",
+          "after": "Upright"
+        },
+        {
+          "name": "IMG_3311.jpg",
+          "before": "Sideways",
+          "after": "Upright"
+        },
+        {
+          "name": "scan-07.png",
+          "before": "Upside down",
+          "after": "Upright"
+        }
+      ],
+      "preset": "Fix sideways photos"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Crop, resize, or rotate an image in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw2015/mac"
+      },
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will rotate 100 iPhone photos with the tag-only option and fix 10 sideways photos with Fix sideways photos on macOS 15; check them in Preview and after uploading to a web form that ignores the orientation tag.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "combine-images-mac",
+    "toolId": "combine-images",
+    "name": "Combine Images",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Combine images side by side on Mac",
+    "metaTitle": "Combine Images Side by Side or in a Grid on Mac · FileCaddy",
+    "metaDescription": "Put images side by side, stacked or in a grid on your Mac, with spacing and a background colour. Good for before and after shots. Nothing uploaded.",
+    "searchTerms": [
+      "combine images mac",
+      "put two pictures side by side mac",
+      "merge photos into one mac",
+      "before and after photo mac",
+      "photo grid mac"
+    ],
+    "summary": "Put images side by side, stacked or in a grid, in one picture.",
+    "intro": "To put two pictures side by side on a Mac, drop them on FileCaddy's Combine Images: it places them in a row, stacks them, or lays them out in a grid, with the spacing and background you choose, and saves one image. It's for before and after shots, bug reports and comparisons. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Before and after",
+        "detail": "Side by side, same height"
+      },
+      {
+        "name": "Stacked",
+        "detail": "Top to bottom, for bug reports"
+      },
+      {
+        "name": "Grid of 3",
+        "detail": "Three images a row"
+      },
+      {
+        "name": "Small for sharing",
+        "detail": "JPG, at most 2400 px wide"
+      }
+    ],
+    "steps": [
+      "Drop two or more images on FileCaddy.",
+      "Choose side by side, stacked or a grid, then the spacing and background.",
+      "Get one combined image."
+    ],
+    "features": [
+      {
+        "title": "Three layouts",
+        "body": "In a row, top to bottom, or in a grid."
+      },
+      {
+        "title": "Spacing and background",
+        "body": "Add a gap between images and choose the colour behind them."
+      },
+      {
+        "title": "Lined up",
+        "body": "Before and after scales both images to the same height, so they match."
+      }
+    ],
+    "builtIn": null,
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I put two pictures side by side on a Mac?",
+        "a": "Drop both on FileCaddy and choose Before and after. It saves one image with the two next to each other."
+      },
+      {
+        "q": "How do I make a before and after photo?",
+        "a": "Use Before and after: the two images are scaled to the same height and placed side by side."
+      },
+      {
+        "q": "Can I make a photo grid on Mac?",
+        "a": "Yes. Choose Grid of 3 for three images a row."
+      }
+    ],
+    "related": [
+      "images-to-gif-mac",
+      "crop-images-mac",
+      "jpg-to-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "before.png",
+          "note": "Left"
+        },
+        {
+          "name": "after.png",
+          "note": "Right"
+        }
+      ],
+      "preset": "Before and after"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will combine two screenshots side by side, stack four, and make a grid of nine photos on macOS 15; check alignment, spacing, background colour and the final pixel size.",
       "result": null
     },
     "published": "2026-12-01",
@@ -2864,6 +4569,822 @@
     }
   },
   {
+    "slug": "redact-pdf-mac",
+    "toolId": "redact-pdf",
+    "name": "Redact PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Redact a PDF on Mac, for good",
+    "metaTitle": "Redact a PDF on Mac: Remove Text for Good · FileCaddy",
+    "metaDescription": "Remove words, emails, phone numbers or whole pages from a PDF on your Mac so they can't be recovered, not just covered with a black box.",
+    "searchTerms": [
+      "redact pdf mac",
+      "black out text in pdf mac",
+      "remove sensitive information from pdf",
+      "permanently redact pdf",
+      "how to redact a pdf"
+    ],
+    "summary": "Remove text from a PDF for good, not just cover it with a black box.",
+    "intro": "To redact a PDF on a Mac so the text can't be recovered, the words must be removed, not covered: FileCaddy finds the words, phrases or patterns you give it, such as email addresses, phone numbers and card numbers, or takes whole pages, and turns each redacted page into an image with the text gone. Pages without redactions stay as they were. It's for anyone sharing contracts, statements or records. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Emails and phone numbers",
+        "detail": "Find and remove them"
+      },
+      {
+        "name": "Card numbers",
+        "detail": "Payment card numbers"
+      },
+      {
+        "name": "Words and phrases",
+        "detail": "Names or terms you type"
+      },
+      {
+        "name": "Whole pages",
+        "detail": "Pages you choose"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Type words or phrases, pick patterns like emails and phone numbers, or choose pages.",
+      "Check the redacted copy, saved next to the original."
+    ],
+    "features": [
+      {
+        "title": "Removed, not covered",
+        "body": "A black box drawn over text leaves the text in the file. FileCaddy rebuilds each redacted page as an image, so there's nothing left to select, copy or search."
+      },
+      {
+        "title": "Finds it for you",
+        "body": "Search by word, phrase or pattern across every page, instead of selecting each one by hand."
+      },
+      {
+        "title": "Other pages untouched",
+        "body": "Pages with no redactions keep their text and quality."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "The Redact tool removes text you select by hand in an open PDF.",
+      "fileCaddyAdds": "Finds words, phrases, emails, phone numbers and card numbers across the whole PDF, redacts whole pages, and saves a new file with the redacted pages as images."
+    },
+    "limits": [
+      "Text on a redacted page can no longer be selected or searched, including the text you didn't redact on that page.",
+      "Searching finds text stored in the PDF. For a scan without a text layer, run Make PDF Searchable first, or redact whole pages."
+    ],
+    "faq": [
+      {
+        "q": "How do I permanently redact a PDF on Mac?",
+        "a": "Drop it on FileCaddy, choose what to remove, and save. Redacted pages become images, so the text under the black boxes is gone, not hidden."
+      },
+      {
+        "q": "Is drawing a black box over text in a PDF enough?",
+        "a": "No. The text is usually still in the file and can be copied or searched. It has to be removed, which is what redaction does."
+      },
+      {
+        "q": "Can I redact all email addresses and phone numbers at once?",
+        "a": "Yes. Pick those patterns and FileCaddy finds them on every page."
+      },
+      {
+        "q": "Why can't I select text on some pages after redacting?",
+        "a": "Those pages were turned into images to remove the redacted text for good. Pages without redactions keep their text."
+      }
+    ],
+    "related": [
+      "remove-metadata-mac",
+      "flatten-pdf-form-mac",
+      "ocr-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "bank-statement.pdf",
+          "before": "6 pages",
+          "after": "14 redactions"
+        },
+        {
+          "name": "contract-signed.pdf",
+          "before": "12 pages",
+          "after": "3 redactions"
+        }
+      ],
+      "preset": "Emails and phone numbers"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Annotate a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw11580/mac"
+      },
+      {
+        "title": "Apple Support: If you can't select or copy text in a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/if-you-cant-select-or-copy-text-in-a-pdf-prvw1499/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will redact emails, phone numbers and a name from a 6-page text PDF on macOS 15, then try to find the removed text with Preview's search, copy and paste, and a text extraction tool, and check that unredacted pages still have selectable text.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "flatten-pdf-form-mac",
+    "toolId": "fill-flatten-forms",
+    "name": "Fill & Flatten Forms",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Flatten a filled PDF form on Mac",
+    "metaTitle": "Flatten a Filled PDF Form on Mac · FileCaddy",
+    "metaDescription": "Flatten a filled PDF form on your Mac so the answers can't shift or be edited. Fill fields from a simple list first, and see every field's name.",
+    "searchTerms": [
+      "flatten pdf mac",
+      "flatten pdf form",
+      "make pdf form not editable",
+      "fill pdf form mac",
+      "lock pdf form fields"
+    ],
+    "summary": "Flatten a filled PDF form so the answers can't shift or be edited.",
+    "intro": "To stop a filled PDF form from changing, flatten it: FileCaddy turns the form's fields into ordinary page content, so the answers can't shift or be edited. It can also fill the fields from a simple list first, and lists the name of every field in the form. It's for anyone sending forms to a portal, an employer or a school. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Flatten",
+        "detail": "Answers become part of the page"
+      },
+      {
+        "name": "Fill, then flatten",
+        "detail": "From a simple list of field names and values"
+      },
+      {
+        "name": "List fields",
+        "detail": "See every field's name"
+      }
+    ],
+    "steps": [
+      "Drop a filled PDF form on FileCaddy.",
+      "Choose Flatten, or fill the fields from a list first.",
+      "Send the flattened copy, saved next to the original."
+    ],
+    "features": [
+      {
+        "title": "Answers stay put",
+        "body": "Flattened answers are part of the page, so they show the same way in other PDF apps."
+      },
+      {
+        "title": "Fill from a list",
+        "body": "Give field names and values in a simple list, and FileCaddy fills them before flattening."
+      },
+      {
+        "title": "Field names",
+        "body": "See every field in the form, so you know what to put in the list."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Fills in and signs PDF forms, and leaves the fields editable.",
+      "fileCaddyAdds": "Flattens the answers into the page so they can't be changed, fills fields from a list, and lists every field's name."
+    },
+    "limits": [
+      "After flattening, the answers can't be edited. Keep the original if you might need to change them."
+    ],
+    "faq": [
+      {
+        "q": "How do I flatten a PDF on Mac?",
+        "a": "Drop the filled form on FileCaddy and choose Flatten. The copy has the answers as part of the page."
+      },
+      {
+        "q": "Why do my PDF form answers look different on another computer?",
+        "a": "Form fields can display differently from app to app. Flattening makes the answers ordinary page content, so they look the same everywhere."
+      },
+      {
+        "q": "How do I make a PDF form not editable?",
+        "a": "Flatten it. The fields are replaced by their contents, so nobody can change the answers."
+      },
+      {
+        "q": "Can I fill a PDF form automatically?",
+        "a": "Yes. List each field's name and value, and FileCaddy fills them before flattening. Use List fields to see the names."
+      }
+    ],
+    "related": [
+      "sign-pdf-mac",
+      "redact-pdf-mac",
+      "merge-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "application-form.pdf",
+          "before": "24 fields",
+          "after": "Flattened"
+        },
+        {
+          "name": "enrolment-form.pdf",
+          "before": "61 fields",
+          "after": "Flattened"
+        }
+      ],
+      "preset": "Flatten"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Fill out and sign PDF forms in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw35725/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will fill a 20-field PDF form in Preview, flatten it on macOS 15, and check in Preview and a web browser that the answers show and can't be edited; then fill the same form from a list and compare.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "add-page-numbers-pdf-mac",
+    "toolId": "add-page-numbers",
+    "name": "Add Page Numbers",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Add page numbers to a PDF on Mac",
+    "metaTitle": "Add Page Numbers to a PDF on Mac · FileCaddy",
+    "metaDescription": "Number the pages of a PDF on your Mac: choose the position, a format like Page 1 of N, the starting number, and skip the cover page. Nothing uploaded.",
+    "searchTerms": [
+      "add page numbers to pdf mac",
+      "number pdf pages",
+      "page numbers pdf preview",
+      "insert page numbers pdf",
+      "pdf page numbering mac"
+    ],
+    "summary": "Number the pages of a PDF, in the position and format you choose.",
+    "intro": "To add page numbers to a PDF on a Mac, choose where they go and how they read: FileCaddy puts 1, Page 1, Page 1 of N or 1 / N on each page, in the position you pick, starting from any number, and can skip the first page. It's for anyone sending reports, theses or merged documents. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Simple",
+        "detail": "1, 2, 3"
+      },
+      {
+        "name": "Page 1 of N",
+        "detail": "Shows the total"
+      },
+      {
+        "name": "Skip the cover",
+        "detail": "No number on the first page"
+      }
+    ],
+    "steps": [
+      "Drop one PDF or several on FileCaddy.",
+      "Choose the position, format, starting number and whether to skip the first page.",
+      "Find the numbered copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "Four formats",
+        "body": "1, Page 1, Page 1 of N, or 1 / N."
+      },
+      {
+        "title": "Your position",
+        "body": "Choose where the number sits on the page."
+      },
+      {
+        "title": "Start anywhere",
+        "body": "Start from any number, for chapters or documents that continue another."
+      },
+      {
+        "title": "Skip the cover",
+        "body": "Leave the first page without a number."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Markup can add a text box to a page, one page at a time.",
+      "fileCaddyAdds": "Numbers every page in one step, in the format and position you choose, with a starting number and the first page skipped if you like."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I add page numbers to a PDF on Mac?",
+        "a": "Drop the PDF on FileCaddy, choose the position and format, and it saves a numbered copy."
+      },
+      {
+        "q": "Can Preview add page numbers to a PDF?",
+        "a": "Not automatically. You can type a number on each page with a text box, which is slow for long documents."
+      },
+      {
+        "q": "How do I start page numbers on page 2?",
+        "a": "Turn on Skip the first page, and set the starting number to the number you want page 2 to show."
+      },
+      {
+        "q": "Can I number several PDFs at once?",
+        "a": "Yes. Drop them together and each one is numbered on its own."
+      }
+    ],
+    "related": [
+      "merge-pdf-mac",
+      "organize-pdf-pages-mac",
+      "watermark-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "thesis-final.pdf",
+          "before": "84 pages",
+          "after": "Page 1 of 84"
+        },
+        {
+          "name": "report-q4.pdf",
+          "before": "22 pages",
+          "after": "Page 1 of 22"
+        }
+      ],
+      "preset": "Page 1 of N"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Annotate a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw11580/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will number an 84-page PDF with Page 1 of N, skip the first page and start from 5 on macOS 15; check every page's number and position, and that the text underneath is unchanged and still selectable.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "crop-pdf-mac",
+    "toolId": "crop-pdf",
+    "name": "Crop PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Crop PDF margins on Mac",
+    "metaTitle": "Crop PDF Margins on Mac, All Pages at Once · FileCaddy",
+    "metaDescription": "Trim the margins of a PDF on your Mac by an amount you set, or remove white margins automatically, on every page or the pages you choose.",
+    "searchTerms": [
+      "crop pdf mac",
+      "crop pdf margins",
+      "remove white margins pdf",
+      "crop all pages pdf mac",
+      "trim pdf pages"
+    ],
+    "summary": "Trim a PDF's margins by an amount, or remove white margins automatically.",
+    "intro": "To crop the margins of a PDF on a Mac, trim every page at once: FileCaddy cuts the amount you set from each side, or finds and removes white margins on its own, on all pages or only the ones you choose. It's for anyone reading papers on a tablet, printing slides or tidying scans. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Auto-trim white margins",
+        "detail": "Finds the content on each page"
+      },
+      {
+        "name": "Trim evenly",
+        "detail": "The same amount from every side"
+      },
+      {
+        "name": "Chosen pages",
+        "detail": "Only the pages you list"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Set the margins to trim, or choose auto-trim, and which pages.",
+      "Find the cropped copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "Auto-trim",
+        "body": "Finds where each page's content ends and removes the white space around it."
+      },
+      {
+        "title": "Every page or some",
+        "body": "Crop the whole document, or a range like 1-3, 7."
+      },
+      {
+        "title": "Saved as a new PDF",
+        "body": "The original stays as it was."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Crops a page to an area you select by hand.",
+      "fileCaddyAdds": "Crops every page or chosen pages in one step, by an exact amount or automatically to the content."
+    },
+    "limits": [
+      "Cropping hides the trimmed area rather than deleting it, so it isn't a way to remove private content. Use Redact PDF for that."
+    ],
+    "faq": [
+      {
+        "q": "How do I crop all pages of a PDF on Mac?",
+        "a": "Drop it on FileCaddy, set the trim or choose auto-trim, and every page is cropped the same way."
+      },
+      {
+        "q": "How do I remove white margins from a PDF?",
+        "a": "Choose Auto-trim white margins. Each page is trimmed to its content."
+      },
+      {
+        "q": "Does cropping a PDF delete what's outside the crop?",
+        "a": "No. It's hidden, not removed. To remove content for good, use Redact PDF."
+      }
+    ],
+    "related": [
+      "organize-pdf-pages-mac",
+      "redact-pdf-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "paper-2026.pdf",
+          "before": "14 pages",
+          "after": "Margins trimmed"
+        },
+        {
+          "name": "slides-week-2.pdf",
+          "before": "32 pages",
+          "after": "Margins trimmed"
+        }
+      ],
+      "preset": "Auto-trim white margins"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Crop or rotate a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw11567/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will auto-trim a 14-page paper and crop pages 2-5 of a slide deck by a set amount on macOS 15; check the visible area in Preview, that text is still selectable, and how the pages print.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "grayscale-pdf-mac",
+    "toolId": "grayscale-pdf",
+    "name": "Grayscale PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Make a PDF black and white on Mac",
+    "metaTitle": "Convert a PDF to Black and White on Mac · FileCaddy",
+    "metaDescription": "Turn a colour PDF into grayscale or black and white on your Mac. Often smaller and cheaper to print. Batches, saved as new files, nothing uploaded.",
+    "searchTerms": [
+      "pdf to black and white mac",
+      "grayscale pdf mac",
+      "convert pdf to grayscale",
+      "remove color from pdf",
+      "print pdf in black and white"
+    ],
+    "summary": "Turn a colour PDF into grayscale or black and white.",
+    "intro": "To make a PDF black and white on a Mac, convert its colours: FileCaddy saves a grayscale copy, or a black and white one. The result is often smaller and cheaper to print. It's for anyone printing on a mono printer or sending to a portal that asks for grayscale. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Grayscale",
+        "detail": "Shades of grey, for photos and charts"
+      },
+      {
+        "name": "Black and white",
+        "detail": "For text and line drawings"
+      }
+    ],
+    "steps": [
+      "Drop one or more PDFs on FileCaddy.",
+      "Choose Grayscale or Black and white.",
+      "Find the new PDF next to each original."
+    ],
+    "features": [
+      {
+        "title": "Cheaper to print",
+        "body": "Print with black ink or toner only."
+      },
+      {
+        "title": "Often smaller",
+        "body": "Colour images take more space than grey ones, so files with photos often shrink."
+      },
+      {
+        "title": "Batches",
+        "body": "Convert a folder of PDFs in one go, each saved as a new file."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Export can apply a Quartz filter to one PDF at a time, for example to make a colour document black and white.",
+      "fileCaddyAdds": "Grayscale or black and white for many PDFs at once, each saved as a new file next to the original."
+    },
+    "limits": [
+      "The file isn't always smaller: a PDF that's mostly text may barely change in size."
+    ],
+    "faq": [
+      {
+        "q": "How do I convert a PDF to black and white on Mac?",
+        "a": "Drop it on FileCaddy and choose Grayscale or Black and white. A new PDF is saved next to the original."
+      },
+      {
+        "q": "Does a grayscale PDF have a smaller file size?",
+        "a": "Often, when it has colour photos. A PDF that's mostly text may barely change."
+      },
+      {
+        "q": "Should I choose grayscale or black and white?",
+        "a": "Grayscale keeps shades of grey, so photos and charts stay readable. Black and white suits text and line drawings."
+      },
+      {
+        "q": "Can Preview make a PDF black and white?",
+        "a": "Yes, with a Quartz filter when you export, one file at a time. FileCaddy converts a whole batch at once."
+      }
+    ],
+    "related": [
+      "compress-pdf-mac",
+      "crop-pdf-mac",
+      "pdf-to-jpg-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "brochure.pdf",
+          "before": "18.4 MB",
+          "after": "7.9 MB"
+        },
+        {
+          "name": "slides-week-4.pdf",
+          "before": "9.2 MB",
+          "after": "5.6 MB"
+        }
+      ],
+      "preset": "Grayscale"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Add effects to a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/prvw1510/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert a colour brochure, a slide deck and a text-only PDF to grayscale on macOS 15; record sizes before and after, and print a page of each on a mono laser printer.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "web-page-to-pdf-mac",
+    "toolId": "web-to-pdf",
+    "name": "Web Page to PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Save a web page as a PDF on Mac",
+    "metaTitle": "Save a Web Page as a PDF on Mac, in Batches · FileCaddy",
+    "metaDescription": "Turn saved links (.webloc) and HTML files into PDFs on your Mac, many at once. It loads only the page you give it. Good for receipts and articles.",
+    "searchTerms": [
+      "save web page as pdf mac",
+      "webloc to pdf",
+      "html to pdf mac",
+      "convert html file to pdf",
+      "save website as pdf mac"
+    ],
+    "summary": "Save web pages as PDFs, from saved links or HTML files.",
+    "intro": "To save web pages as PDFs on a Mac without opening each one, drop the links or saved pages on FileCaddy: it turns .webloc links and saved HTML files into PDFs, loading only the page you give it. It's for anyone keeping receipts, articles or documentation for offline reading. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "From a link",
+        "detail": ".webloc files dragged from a browser"
+      },
+      {
+        "name": "From a saved page",
+        "detail": ".html files"
+      }
+    ],
+    "steps": [
+      "Drag links from your browser's address bar into a folder, or save pages as HTML.",
+      "Drop the .webloc or .html files on FileCaddy.",
+      "Find a PDF next to each one."
+    ],
+    "features": [
+      {
+        "title": "Links or saved pages",
+        "body": "Works with .webloc links and HTML files you've saved."
+      },
+      {
+        "title": "Only that page",
+        "body": "FileCaddy loads the page you give it and nothing else. It doesn't follow links or crawl a site."
+      },
+      {
+        "title": "Many at once",
+        "body": "Drop a folder of links and get a PDF for each."
+      }
+    ],
+    "builtIn": {
+      "app": "Safari",
+      "does": "Print and Export as PDF save the page you have open, one page at a time.",
+      "fileCaddyAdds": "Turns many saved links and HTML files into PDFs in one batch, without opening each page."
+    },
+    "limits": [
+      "Converting a link needs an internet connection: this tool goes online only to load the page you give it.",
+      "Pages behind a sign-in, or that load their content as you scroll, may not come out complete."
+    ],
+    "faq": [
+      {
+        "q": "How do I save a web page as a PDF on Mac?",
+        "a": "Drag the link from your browser's address bar to the desktop to make a .webloc file, then drop it on FileCaddy. The PDF is saved next to it."
+      },
+      {
+        "q": "Can I convert an HTML file to PDF on Mac?",
+        "a": "Yes. Drop the .html file on FileCaddy and it's saved as a PDF."
+      },
+      {
+        "q": "Does it send my pages anywhere?",
+        "a": "No. It loads the page from its website, as a browser would, and makes the PDF on your Mac."
+      },
+      {
+        "q": "Will it work with pages I have to sign in to?",
+        "a": "Usually not from a link, because FileCaddy isn't signed in. Save the page from your browser first and convert the saved file."
+      }
+    ],
+    "related": [
+      "merge-pdf-mac",
+      "compress-pdf-mac",
+      "jpg-to-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "order-receipt.webloc",
+          "note": "PDF · 2 pages"
+        },
+        {
+          "name": "api-docs.html",
+          "note": "PDF · 14 pages"
+        }
+      ],
+      "preset": "From a link"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Print or create a PDF of a webpage in Safari on Mac",
+        "url": "https://support.apple.com/guide/safari/ibrw1060/mac"
+      },
+      {
+        "title": "Apple Developer: WebKit",
+        "url": "https://developer.apple.com/documentation/webkit"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert 10 .webloc links to articles and documentation and 3 saved HTML pages on macOS 15; compare each PDF with Safari's Export as PDF, and use a network monitor to confirm only those pages are loaded.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "extract-images-from-pdf-mac",
+    "toolId": "extract-pdf-images",
+    "name": "Extract Images from PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Extract images from a PDF on Mac",
+    "metaTitle": "Extract Images from a PDF on Mac, Original Size · FileCaddy",
+    "metaDescription": "Save the original photos inside a PDF on your Mac at their own resolution, not screenshots of pages. Skip tiny icons and logos. Nothing uploaded.",
+    "searchTerms": [
+      "extract images from pdf mac",
+      "save images from pdf",
+      "get photos out of pdf",
+      "pdf image extractor mac",
+      "export images from pdf mac"
+    ],
+    "summary": "Save the original photos inside a PDF at their own resolution.",
+    "intro": "To get the photos out of a PDF on a Mac at full quality, extract them rather than screenshot the pages: FileCaddy saves each image stored in the PDF at its own resolution, and can skip tiny images such as icons and logos. It's for anyone who needs the pictures from a brochure, catalogue or report. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "All images",
+        "detail": "Every image in the PDF"
+      },
+      {
+        "name": "Skip small images",
+        "detail": "Leave out icons, logos and decorations"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Choose whether to skip small images.",
+      "Find the images saved next to the PDF."
+    ],
+    "features": [
+      {
+        "title": "The originals, not screenshots",
+        "body": "Images come out as they're stored in the PDF, at their own resolution, instead of a picture of the whole page."
+      },
+      {
+        "title": "Skip the clutter",
+        "body": "Leave out tiny images so you get the photos, not every bullet and icon."
+      },
+      {
+        "title": "Not the same as PDF to Images",
+        "body": "PDF to Images saves whole pages as pictures. Use it for the page layout; use this for the photos alone."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "Images come out as they're stored, so a photo that was shrunk or cropped when the PDF was made comes out shrunk or cropped.",
+      "Vector drawings and charts aren't images, so they aren't extracted. Use PDF to Images for those."
+    ],
+    "faq": [
+      {
+        "q": "How do I extract images from a PDF on Mac?",
+        "a": "Drop the PDF on FileCaddy. Every image inside is saved as its own file."
+      },
+      {
+        "q": "Will the extracted images be full quality?",
+        "a": "They're saved at the resolution stored in the PDF, which is the best the PDF has."
+      },
+      {
+        "q": "What's the difference from PDF to Images?",
+        "a": "PDF to Images turns each page into a picture. Extract Images from PDF saves the photos inside the pages."
+      }
+    ],
+    "related": [
+      "pdf-to-jpg-mac",
+      "compress-pdf-mac",
+      "extract-text-from-image-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "catalogue-2026.pdf",
+          "before": "48 pages",
+          "after": "112 images"
+        },
+        {
+          "name": "brochure.pdf",
+          "before": "8 pages",
+          "after": "14 images"
+        }
+      ],
+      "preset": "Skip small images"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Export PDFs and images in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/export-pdfs-and-images-prvw0e8da223/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will extract images from a 48-page catalogue and a scanned PDF on macOS 15; compare each image's pixel size with the source photos and check that small icons are skipped.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
     "slug": "batch-rename-files-mac",
     "toolId": "batch-rename",
     "name": "Batch Rename",
@@ -2871,16 +5392,16 @@
     "free": false,
     "status": "ready",
     "h1": "Batch rename files on Mac",
-    "metaTitle": "Batch Rename Files on Mac with Live Preview · FileCaddy",
-    "metaDescription": "Rename many files at once on your Mac: find and replace, numbering, dates from photos, case changes. Live preview, clash checks and undo.",
+    "metaTitle": "Batch Rename Files on Mac, Preview First · FileCaddy",
+    "metaDescription": "Rename many files at once on your Mac: find and replace, numbering, dates from photos, case changes. See old and new names first; clashes are refused.",
     "searchTerms": [
       "batch rename files mac",
       "rename multiple files mac",
       "rename photos by date mac",
       "bulk rename mac"
     ],
-    "summary": "Rename many files at once, with a live preview and undo.",
-    "intro": "To rename many files at once on a Mac, build the new name once and preview it: FileCaddy applies find and replace, numbering, photo dates and case changes to every file, catches clashes before renaming, and can undo. It's for anyone organising photos, scans or downloads. FileCaddy is the Mac app we make.",
+    "summary": "Rename many files at once, seeing old and new names before anything changes.",
+    "intro": "To rename many files at once on a Mac, build the new name once and check it: FileCaddy applies find and replace, numbering, photo dates and case changes, shows every old name next to its new one, and refuses to rename if two names would clash. It's for anyone organising photos, scans or downloads. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Date first",
@@ -2898,30 +5419,30 @@
     "steps": [
       "Drop files or a folder on FileCaddy.",
       "Build the new name with find and replace, numbers, dates and case.",
-      "Check the live preview, then rename."
+      "Check the old and new names side by side, then rename."
     ],
     "features": [
       {
-        "title": "Live preview",
-        "body": "Every new name is shown before anything is renamed."
+        "title": "Old and new, side by side",
+        "body": "Every new name is shown next to the old one before anything is renamed."
       },
       {
         "title": "No clashes",
-        "body": "Duplicate names and names already in the folder are caught before renaming."
-      },
-      {
-        "title": "Undo",
-        "body": "The last rename can be undone in one step."
+        "body": "If two files would get the same name, or a name is already taken in the folder, nothing is renamed until it's fixed."
       },
       {
         "title": "Photo dates",
         "body": "{date} uses the date a photo was taken, not when the file was copied."
+      },
+      {
+        "title": "Renamed in place",
+        "body": "Files stay in their folder; only the names change."
       }
     ],
     "builtIn": {
       "app": "Finder",
       "does": "Rename Items replaces text, adds text or formats names with a counter.",
-      "fileCaddyAdds": "Dates taken from photos, regular expressions, case styles, clash checks and undo."
+      "fileCaddyAdds": "Dates taken from photos, case styles, old and new names side by side, and a refusal to rename when names would clash."
     },
     "limits": [],
     "faq": [
@@ -2931,17 +5452,17 @@
       },
       {
         "q": "What if two files would get the same name?",
-        "a": "FileCaddy shows the clash in the preview and won't rename until it's fixed."
+        "a": "FileCaddy shows the clash and won't rename until it's fixed."
       },
       {
-        "q": "Can I undo a rename?",
-        "a": "Yes. The last batch rename can be undone."
+        "q": "Does it rename the files or make copies?",
+        "a": "It renames the files where they are, so check the old and new names before you confirm."
       }
     ],
     "related": [
-      "convert-images-mac",
-      "heic-to-jpg-mac",
-      "remove-metadata-mac"
+      "fix-file-dates-mac",
+      "organize-files-into-folders-mac",
+      "heic-to-jpg-mac"
     ],
     "window": {
       "rows": [
@@ -2965,7 +5486,602 @@
       }
     ],
     "test": {
-      "plan": "Inertia Projects will rename 200 iPhone photos with Date first on macOS 15; confirm names use the capture date, clashes are flagged, and Undo restores the originals.",
+      "plan": "Inertia Projects will rename 200 iPhone photos with Date first on macOS 15; confirm the names use the capture date, old and new names are shown before renaming, and a batch with a name clash is refused.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "file-checksum-mac",
+    "toolId": "file-checksums",
+    "name": "File Checksums",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Check a file's MD5 or SHA-256 checksum on Mac",
+    "metaTitle": "Check MD5 and SHA-256 Checksums on Mac · FileCaddy",
+    "metaDescription": "Get the MD5, SHA-1 and SHA-256 hash of any file on your Mac, and paste the expected hash to check that a download matches. No Terminal needed.",
+    "searchTerms": [
+      "checksum mac",
+      "sha256 mac",
+      "md5 mac",
+      "verify download mac",
+      "check file hash mac"
+    ],
+    "summary": "Get MD5, SHA-1 and SHA-256 hashes, and check a download against the expected one.",
+    "intro": "To check a file's checksum on a Mac, drop it on FileCaddy: it shows the MD5, SHA-1 and SHA-256 hashes, and if you paste the hash the website published, it tells you whether they match. It's for anyone verifying a download, or making sure a copy is identical to the original. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "All three",
+        "detail": "MD5, SHA-1 and SHA-256"
+      },
+      {
+        "name": "SHA-256",
+        "detail": "The usual choice for checking downloads"
+      },
+      {
+        "name": "Compare with a hash",
+        "detail": "Paste the value you expect"
+      }
+    ],
+    "steps": [
+      "Drop one or more files on FileCaddy.",
+      "Read the MD5, SHA-1 and SHA-256, or paste the hash you expect.",
+      "See at a glance whether it matches."
+    ],
+    "features": [
+      {
+        "title": "Three hashes",
+        "body": "MD5, SHA-1 and SHA-256 for any file, of any kind."
+      },
+      {
+        "title": "Match check",
+        "body": "Paste the published hash and FileCaddy compares it for you."
+      },
+      {
+        "title": "No Terminal",
+        "body": "No commands to remember or paths to type."
+      }
+    ],
+    "builtIn": {
+      "app": "Terminal",
+      "does": "The shasum and md5 commands print a file's hash when you type them with the file's path.",
+      "fileCaddyAdds": "All three hashes without typing a command, for many files at once, and a check against the hash you paste."
+    },
+    "limits": [
+      "MD5 and SHA-1 still catch a broken download, but they aren't trusted against deliberate tampering. Use SHA-256 when the site offers it."
+    ],
+    "faq": [
+      {
+        "q": "How do I check a SHA-256 checksum on Mac?",
+        "a": "Drop the file on FileCaddy and paste the SHA-256 from the download page. It tells you whether they match."
+      },
+      {
+        "q": "What is a checksum?",
+        "a": "A short fingerprint worked out from every byte of a file. If one byte changes, the checksum changes, so matching checksums mean the files are the same."
+      },
+      {
+        "q": "Which hash should I use?",
+        "a": "Whichever the download page publishes. If there's a choice, SHA-256."
+      },
+      {
+        "q": "Can I check a file's hash without Terminal?",
+        "a": "Yes. FileCaddy shows MD5, SHA-1 and SHA-256 without any commands."
+      }
+    ],
+    "related": [
+      "split-large-files-mac",
+      "batch-rename-files-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "installer.dmg",
+          "before": "1.4 GB",
+          "note": "SHA-256 matches"
+        },
+        {
+          "name": "backup-2026-11.zip",
+          "before": "3.8 GB",
+          "note": "SHA-256 a3f1…9c2e"
+        }
+      ],
+      "preset": "Compare with a hash"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Terminal User Guide",
+        "url": "https://support.apple.com/guide/terminal/welcome/mac"
+      },
+      {
+        "title": "NIST: FIPS 180-4, Secure Hash Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will hash a 4 GB disk image and 20 small files on macOS 15, compare every MD5, SHA-1 and SHA-256 with Terminal's md5 and shasum, and check that a hash with one wrong character is reported as a mismatch.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "split-large-files-mac",
+    "toolId": "split-join-files",
+    "name": "Split & Join Files",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Split a large file into parts on Mac, and join them back",
+    "metaTitle": "Split a Large File into Parts on Mac · FileCaddy",
+    "metaDescription": "Split any file on your Mac into parts under 10, 25 or 100 MB or a size you choose, then join them back, checked with a checksum.",
+    "searchTerms": [
+      "split large file mac",
+      "split file into parts mac",
+      "split zip file for email",
+      "join split files mac",
+      "file splitter mac"
+    ],
+    "summary": "Split any file into parts under a size, and join them back, checked with a checksum.",
+    "intro": "To send a file that's too big for an upload or email limit from a Mac, split it into parts: FileCaddy cuts any file into pieces under the size you choose, such as Gmail's 25 MB attachment limit, and joins them back into the original, checking a checksum so you know nothing changed. It's for anyone moving big archives, disk images or backups. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "10 MB parts",
+        "detail": "For strict upload forms"
+      },
+      {
+        "name": "Email 25 MB parts",
+        "detail": "Gmail's attachment limit"
+      },
+      {
+        "name": "100 MB parts",
+        "detail": "For larger upload limits"
+      },
+      {
+        "name": "Join",
+        "detail": "Put the parts back together"
+      }
+    ],
+    "steps": [
+      "Drop a file on FileCaddy and choose a part size.",
+      "Send or upload the parts.",
+      "On the other Mac, drop the parts on FileCaddy to join them back into the original."
+    ],
+    "features": [
+      {
+        "title": "Any file",
+        "body": "Archives, disk images, videos, backups: any kind of file can be split."
+      },
+      {
+        "title": "Checked when joined",
+        "body": "Joining checks a checksum, so you know the rebuilt file is identical to the original."
+      },
+      {
+        "title": "Your size",
+        "body": "10, 25 or 100 MB, or any size you type."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "The parts aren't usable on their own. Whoever receives them joins them back with FileCaddy."
+    ],
+    "faq": [
+      {
+        "q": "How do I split a large file on Mac?",
+        "a": "Drop it on FileCaddy, choose a part size such as Email 25 MB parts, and the parts are saved next to the original."
+      },
+      {
+        "q": "How do I join split files back together?",
+        "a": "Drop the parts on FileCaddy and choose Join. It rebuilds the file and checks its checksum."
+      },
+      {
+        "q": "Should I split a video or split the file?",
+        "a": "To play each part on its own, use Split Video. To send the exact original file in pieces, split the file."
+      },
+      {
+        "q": "Is there another way to email a big file from a Mac?",
+        "a": "Mail Drop in the Mail app sends large attachments as a download link instead of splitting them."
+      }
+    ],
+    "related": [
+      "split-video-mac",
+      "file-checksum-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "project-archive.zip",
+          "before": "230 MB",
+          "after": "10 parts"
+        },
+        {
+          "name": "photos-backup.dmg",
+          "before": "1.2 GB",
+          "after": "49 parts"
+        }
+      ],
+      "preset": "Email · 25 MB parts"
+    },
+    "sources": [
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      },
+      {
+        "title": "Apple Support: Mail Drop limits",
+        "url": "https://support.apple.com/en-us/108329"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will split a 1.2 GB disk image into Email 25 MB parts, email three of them through Gmail, join all the parts on a second Mac on macOS 15, and compare SHA-256 hashes.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "fix-file-dates-mac",
+    "toolId": "fix-file-dates",
+    "name": "Fix File & Photo Dates",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Fix file dates from photo dates on Mac",
+    "metaTitle": "Fix Photo and File Dates on Mac from EXIF · FileCaddy",
+    "metaDescription": "Set files' created and modified dates from the date a photo was taken, a date in the file name, or a date you choose. It changes the dates on your files.",
+    "searchTerms": [
+      "change file date mac",
+      "fix photo dates mac",
+      "change created date mac",
+      "set file date from exif",
+      "photos wrong date mac"
+    ],
+    "summary": "Set files' created and modified dates from the photo's date, the file name, or a date you choose.",
+    "intro": "To fix the dates on files on a Mac, set them from something reliable: FileCaddy changes each file's created and modified dates to the date a photo was taken (from its EXIF data), to a date in the file name such as IMG_20260714, or to a date you choose. It changes the dates on your files, which is the point. It's for anyone whose scanned, downloaded or messaged photos sort in the wrong order. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "From photo date (EXIF)",
+        "detail": "When the photo was taken"
+      },
+      {
+        "name": "From the file name",
+        "detail": "Names like 2026-07-14 or IMG_20260714"
+      },
+      {
+        "name": "A date you choose",
+        "detail": "The same date for every file"
+      }
+    ],
+    "steps": [
+      "Drop files or a folder on FileCaddy.",
+      "Choose where the date comes from.",
+      "FileCaddy sets the created and modified dates on the files themselves."
+    ],
+    "features": [
+      {
+        "title": "From the photo itself",
+        "body": "Reads the date taken from the photo's EXIF data, so files sort by when the picture was taken."
+      },
+      {
+        "title": "From the file name",
+        "body": "Finds dates in names like IMG_20260714_101500.jpg or 2026-07-14 scan.pdf."
+      },
+      {
+        "title": "Dates only",
+        "body": "Only the created and modified dates change; what's inside the file stays exactly as it was."
+      }
+    ],
+    "builtIn": {
+      "app": "Photos",
+      "does": "Adjust Date and Time changes a photo's date inside the Photos library.",
+      "fileCaddyAdds": "Changes the created and modified dates of the files themselves, as Finder shows them, from the photo's date, the file name, or a date you choose, for whole folders."
+    },
+    "limits": [
+      "This tool changes your files' dates in place: the old created and modified dates are replaced, and no copies are made.",
+      "It changes the dates Finder shows. It doesn't change the date stored inside a photo's EXIF data."
+    ],
+    "faq": [
+      {
+        "q": "How do I change a file's created date on Mac?",
+        "a": "Drop the file on FileCaddy, choose A date you choose, and set the date. The created and modified dates change in place."
+      },
+      {
+        "q": "Why do my photos have the wrong date on my Mac?",
+        "a": "Copying, downloading or receiving a photo in a message often gives the file a new date: the day it arrived. The date it was taken is usually still inside the photo, and FileCaddy can copy it back to the file."
+      },
+      {
+        "q": "Does it change the photo itself?",
+        "a": "No. Only the file's created and modified dates change. The image and its EXIF data stay as they are."
+      },
+      {
+        "q": "Is it safe to try?",
+        "a": "It changes dates in place, so try it on a few files first to check the result."
+      }
+    ],
+    "related": [
+      "batch-rename-files-mac",
+      "organize-files-into-folders-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_0912.JPG",
+          "before": "30 Nov 2026",
+          "after": "14 Jul 2026"
+        },
+        {
+          "name": "IMG_0913.JPG",
+          "before": "30 Nov 2026",
+          "after": "14 Jul 2026"
+        },
+        {
+          "name": "IMG_0940.JPG",
+          "before": "30 Nov 2026",
+          "after": "16 Jul 2026"
+        }
+      ],
+      "preset": "From photo date (EXIF)"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Add titles, captions, and more to photos and videos on Mac (Adjust Date and Time)",
+        "url": "https://support.apple.com/guide/photos/phta4e5a733f/mac"
+      },
+      {
+        "title": "Apple Support: macOS User Guide",
+        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will fix the dates of 200 photos received in messages and 20 scans named with dates on macOS 15; check Finder's Date Created and Date Modified columns, and confirm the files' SHA-256 hashes don't change.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "organize-files-into-folders-mac",
+    "toolId": "organize-files",
+    "name": "Organize Files into Folders",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Sort files into folders automatically on Mac",
+    "metaTitle": "Sort Files into Folders on Mac by Type or Date · FileCaddy",
+    "metaDescription": "Tidy a messy folder on your Mac: sort files into folders by kind, by year and month, or by extension, inside the same folder. Never overwrites a file.",
+    "searchTerms": [
+      "organize files into folders mac",
+      "sort files by date into folders",
+      "organize downloads folder mac",
+      "sort files by type mac",
+      "move files into folders by date"
+    ],
+    "summary": "Sort files into folders by kind, by date or by extension.",
+    "intro": "To sort a messy folder on a Mac, let FileCaddy move each file into a subfolder: by kind, such as images or documents, by date (year and month), or by extension. The subfolders are made inside the folder you choose, and no file is ever overwritten. It's for anyone tidying Downloads, a desktop or a camera dump. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "By kind",
+        "detail": "Images, documents, videos and so on"
+      },
+      {
+        "name": "By year and month",
+        "detail": "A folder for each year, then each month"
+      },
+      {
+        "name": "By extension",
+        "detail": "A folder for each file type, such as PDF or JPG"
+      }
+    ],
+    "steps": [
+      "Drop a folder on FileCaddy.",
+      "Choose by kind, by date or by extension.",
+      "Open the folder: the files are now in subfolders inside it."
+    ],
+    "features": [
+      {
+        "title": "Three ways to sort",
+        "body": "By kind, by year and month, or by extension."
+      },
+      {
+        "title": "Stays in place",
+        "body": "Subfolders are made inside the same folder, so nothing moves somewhere unexpected."
+      },
+      {
+        "title": "Never overwrites",
+        "body": "If a file with the same name is already there, neither file is replaced."
+      }
+    ],
+    "builtIn": {
+      "app": "Finder",
+      "does": "Desktop stacks group files on the desktop by kind, date or tags, without moving them into folders.",
+      "fileCaddyAdds": "Moves files into real folders, in any folder, by kind, year and month, or extension, and never overwrites a file."
+    },
+    "limits": [
+      "Files are moved, not copied, so anything that expects them at the old path, such as a script, won't find them there."
+    ],
+    "faq": [
+      {
+        "q": "How do I organize my Downloads folder on Mac?",
+        "a": "Drop Downloads on FileCaddy and choose By kind. Each kind of file goes into its own folder."
+      },
+      {
+        "q": "How do I sort files into folders by date?",
+        "a": "Choose By year and month, and the files are sorted into a folder for each year and month."
+      },
+      {
+        "q": "What happens if two files have the same name?",
+        "a": "Nothing is overwritten. Both files are kept."
+      },
+      {
+        "q": "Can I sort files by type on Mac?",
+        "a": "Yes. By extension makes a folder for each file type, such as PDF, JPG or ZIP."
+      }
+    ],
+    "related": [
+      "batch-rename-files-mac",
+      "fix-file-dates-mac",
+      "merge-csv-files-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "Downloads",
+          "before": "412 files",
+          "after": "9 folders"
+        },
+        {
+          "name": "Camera dump",
+          "before": "1,860 files",
+          "after": "14 folders"
+        }
+      ],
+      "preset": "By kind"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Use desktop stacks on Mac",
+        "url": "https://support.apple.com/guide/mac-help/mh35846/mac"
+      },
+      {
+        "title": "Apple Support: macOS User Guide",
+        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will sort a copy of a 400-file Downloads folder by kind, by year and month, and by extension on macOS 15; check every file lands in exactly one folder, the counts match, and files with clashing names are both kept.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "merge-csv-files-mac",
+    "toolId": "merge-csv",
+    "name": "Merge CSV Files",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Merge CSV files into one on Mac",
+    "metaTitle": "Merge CSV Files into One on Mac · FileCaddy",
+    "metaDescription": "Combine CSV files into one on your Mac, matching columns by header, with an optional column for the source file. Handles commas, semicolons and quotes.",
+    "searchTerms": [
+      "merge csv files mac",
+      "combine csv files into one",
+      "merge multiple csv files",
+      "append csv files mac",
+      "combine csv files with different columns"
+    ],
+    "summary": "Combine CSV files into one, matching columns by their headers.",
+    "intro": "To combine CSV files into one on a Mac, merge them by header: FileCaddy lines up columns with the same name even when they're in a different order, and can add a column saying which file each row came from. It reads files separated by commas or semicolons and handles values in quotes. It's for anyone joining monthly exports, survey results or reports. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Merge by header",
+        "detail": "Columns matched by name"
+      },
+      {
+        "name": "Add source column",
+        "detail": "Which file each row came from"
+      }
+    ],
+    "steps": [
+      "Drop the CSV files on FileCaddy.",
+      "Choose whether to add a column with each row's source file.",
+      "Open the merged CSV, saved next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Matched by header",
+        "body": "Columns with the same name are lined up, even when files list them in a different order."
+      },
+      {
+        "title": "Where each row came from",
+        "body": "An optional column records the source file name for every row."
+      },
+      {
+        "title": "Real-world CSV",
+        "body": "Commas or semicolons as separators, and values in quotes, including ones that contain the separator."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "Each file needs a header row: it's how columns are matched."
+    ],
+    "faq": [
+      {
+        "q": "How do I combine multiple CSV files into one?",
+        "a": "Drop them on FileCaddy. It matches columns by header and saves one merged CSV."
+      },
+      {
+        "q": "What if my CSV files have columns in a different order?",
+        "a": "That's fine. Columns are matched by their header, not their position."
+      },
+      {
+        "q": "Can I see which file each row came from?",
+        "a": "Yes. Turn on the source column and each row gets the name of its file."
+      },
+      {
+        "q": "Does it work with semicolon-separated CSV files?",
+        "a": "Yes, as well as comma-separated ones."
+      }
+    ],
+    "related": [
+      "organize-files-into-folders-mac",
+      "split-large-files-mac",
+      "merge-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "sales-2026-09.csv",
+          "before": "1,204 rows"
+        },
+        {
+          "name": "sales-2026-10.csv",
+          "before": "1,388 rows"
+        },
+        {
+          "name": "sales-2026-11.csv",
+          "before": "1,251 rows"
+        }
+      ],
+      "preset": "Merge by header"
+    },
+    "sources": [
+      {
+        "title": "IETF RFC 4180: Common Format and MIME Type for CSV Files",
+        "url": "https://www.rfc-editor.org/rfc/rfc4180"
+      },
+      {
+        "title": "Apple Support: Numbers User Guide for Mac",
+        "url": "https://support.apple.com/guide/numbers/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will merge 12 monthly CSV exports with columns in different orders, one semicolon-separated file, and values containing commas and quotes on macOS 15; open the result in Numbers and check row counts and column alignment.",
       "result": null
     },
     "published": "2026-12-01",

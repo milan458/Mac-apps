@@ -4,14 +4,16 @@
     "id": "video",
     "name": "Video",
     "h1": "Video tools for Mac",
-    "metaTitle": "Video Tools for Mac: Compress, Convert, Trim · FileCaddy",
-    "metaDescription": "Compress a video to fit Discord, email or WhatsApp, convert to MP4, trim without re-encoding and make GIFs. All on your Mac, nothing uploaded.",
-    "intro": "On a Mac you can compress a video to fit a size limit, convert it to an MP4 that plays everywhere, trim it without losing quality, crop it for social media and turn a clip into a GIF. FileCaddy does all five on your Mac's hardware encoder, for anyone who needs to send or post video without uploading it to a website first.",
+    "metaTitle": "Video Tools for Mac: Compress, Convert, Split · FileCaddy",
+    "metaDescription": "Compress video to fit Discord or email, convert to MP4, trim, split and rotate, shrink screen recordings, make GIFs and fix subtitles. All on your Mac.",
+    "intro": "On a Mac you can compress a video to fit a size limit, convert it to an MP4 that plays everywhere, trim, split, rotate and crop it, shrink screen recordings, save stills or a GIF, see what's inside a file, and convert or re-time subtitles. FileCaddy does all of this on your Mac, for anyone who needs to send or post video without uploading it to a website first.",
     "highlights": [
       "Compress to a size limit: Discord, email, WhatsApp, iMessage or a size you type.",
-      "Trim without re-encoding, so the part you keep looks exactly like the original.",
+      "Turn screen recordings into small MP4s with text that stays readable.",
+      "Trim, split and rotate sideways clips without re-encoding.",
       "Convert to an MP4 that plays everywhere, or rewrap it in seconds when no re-encode is needed.",
-      "Crop to 9:16, 1:1, 16:9 or 4:5 and turn short clips into GIFs."
+      "Crop to 9:16, 1:1, 16:9 or 4:5, turn clips into GIFs, and save stills as JPG or PNG.",
+      "Convert SRT and VTT subtitles, fix subtitles that are out of sync, and see a file's codec and bitrate."
     ]
   },
   {
@@ -19,14 +21,15 @@
     "id": "audio",
     "name": "Audio",
     "h1": "Audio tools for Mac",
-    "metaTitle": "Audio Tools for Mac: Convert and Extract Audio · FileCaddy",
-    "metaDescription": "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless, pull the soundtrack out of a video and trim audio. Offline on your Mac.",
-    "intro": "On a Mac you can convert audio between M4A, WAV, AIFF, FLAC and Apple Lossless, pull the soundtrack out of a video, and trim recordings without losing quality. FileCaddy's Convert Audio is free; it's for anyone tidying up recordings, podcasts or music files.",
+    "metaTitle": "Mac Audio Tools: Convert, Compress, Transcribe · FileCaddy",
+    "metaDescription": "Convert, compress and merge audio, pull the soundtrack out of a video, and transcribe speech to text and SRT subtitles on your Mac. Nothing uploaded.",
+    "intro": "On a Mac you can convert audio between M4A, WAV, AIFF, FLAC and Apple Lossless, make recordings smaller, join several into one, pull the soundtrack out of a video, and transcribe speech into text and subtitles. FileCaddy's Convert Audio is free; it's for anyone tidying up recordings, podcasts or music files.",
     "highlights": [
       "Convert Audio is free: M4A, WAV, AIFF, FLAC and Apple Lossless, in batches.",
+      "Compress voice memos and podcasts, or fit them under an email limit.",
+      "Merge recordings in order, with an optional gap or crossfade.",
       "Extract the audio track from a video as M4A, WAV or AIFF.",
-      "Trim WAV and AIFF to the exact sample, and other formats without re-encoding.",
-      "Transcribe, with subtitles out, is coming in a later update."
+      "Transcribe to text and SRT subtitles with Apple's on-device speech recognition."
     ]
   },
   {
@@ -35,11 +38,13 @@
     "name": "Images",
     "h1": "Image tools for Mac",
     "metaTitle": "Image Tools for Mac: Compress, Convert, HEIC · FileCaddy",
-    "metaDescription": "Compress, convert and resize images in batches, turn iPhone HEIC photos into JPG, remove backgrounds and strip location data. On your Mac.",
-    "intro": "On a Mac you can compress, convert and resize images in batches, turn iPhone HEIC photos into JPG, remove backgrounds, read text from pictures and strip location data before sharing. Four of FileCaddy's image tools are free forever: Compress, Convert, Resize and HEIC to JPG.",
+    "metaDescription": "Compress, convert, resize, crop and watermark images in batches, turn HEIC into JPG, remove backgrounds and make GIFs on your Mac. Nothing uploaded.",
+    "intro": "On a Mac you can compress, convert, resize, crop and rotate images in batches, turn iPhone HEIC photos into JPG, remove backgrounds, add a watermark, combine pictures side by side, make GIFs, read text from pictures and strip location data before sharing. Four of FileCaddy's image tools are free forever: Compress, Convert, Resize and HEIC to JPG.",
     "highlights": [
       "HEIC to JPG for a whole folder of iPhone photos, keeping the date taken.",
       "Compress to a quality level or under a size like 2 MB or 500 KB.",
+      "Crop, rotate and watermark whole folders at once.",
+      "Combine images side by side or in a grid, and turn a set of images into a GIF.",
       "Remove backgrounds in batches with Apple's on-device Vision framework.",
       "Read text from images, and strip GPS location before you share."
     ]
@@ -50,13 +55,15 @@
     "name": "PDF",
     "h1": "PDF tools for Mac",
     "metaTitle": "PDF Tools for Mac: Compress, Merge, Split, Sign · FileCaddy",
-    "metaDescription": "Compress a PDF under any upload limit, merge, split, reorder, sign, password-protect and OCR PDFs on your Mac. No uploads, no subscription.",
-    "intro": "On a Mac you can compress a PDF under an upload limit, merge, split and reorder pages, sign, add or remove a password, and make scanned PDFs searchable. FileCaddy does all of this offline and always saves a new file, for anyone dealing with forms, portals and paperwork.",
+    "metaDescription": "Compress, merge, split, sign, redact and OCR PDFs on your Mac, flatten forms and add page numbers. No uploads, no subscription.",
+    "intro": "On a Mac you can compress a PDF under an upload limit, merge, split, reorder and crop pages, sign, add or remove a password, redact text for good, flatten filled forms, add page numbers and make scanned PDFs searchable. FileCaddy does all of this offline and always saves a new file, for anyone dealing with forms, portals and paperwork.",
     "highlights": [
       "Compress a PDF under 25, 10, 5 or 2 MB, or a size you type, without Ghostscript.",
       "Merge PDFs and images in the order you drag them, with a bookmark per file.",
+      "Redact text for good: redacted pages become images, so nothing is left to recover.",
+      "Flatten filled forms, add page numbers, crop margins and make PDFs grayscale.",
       "Make scanned PDFs searchable with on-device text recognition.",
-      "Split, reorder, sign and add or remove a password, saved as a new file."
+      "Save web pages as PDFs, and pull the original photos out of a PDF."
     ]
   },
   {
@@ -64,14 +71,15 @@
     "id": "files",
     "name": "Files",
     "h1": "File tools for Mac",
-    "metaTitle": "File Tools for Mac: Batch Rename with Preview · FileCaddy",
-    "metaDescription": "Batch rename files on your Mac with find and replace, numbering, dates from photos and a live preview, with undo if you change your mind.",
-    "intro": "On a Mac you can rename many files at once with numbering, find and replace, or the date a photo was taken. FileCaddy's Batch Rename shows every new name before anything changes and can undo the last rename, for anyone organising photos, scans or downloads.",
+    "metaTitle": "File Tools for Mac: Rename, Sort, Split, Verify · FileCaddy",
+    "metaDescription": "Batch rename files, check MD5 and SHA-256 checksums, split big files, fix photo dates, sort folders and merge CSV files on your Mac. Nothing uploaded.",
+    "intro": "On a Mac you can rename many files at once, check a download's checksum, split a big file into parts and join it back, set file dates from the date a photo was taken, sort a messy folder into subfolders, and merge CSV files. FileCaddy does each of these on your Mac, for anyone organising photos, scans, downloads or exports.",
     "highlights": [
-      "Live preview of every new name before anything is renamed.",
-      "Numbering, find and replace, regular expressions and case changes.",
-      "Use the date a photo was taken, read from its EXIF data.",
-      "Undo the last rename in one step."
+      "Batch rename with old and new names side by side, and no clashes.",
+      "Check MD5, SHA-1 and SHA-256 against the hash a site publishes.",
+      "Split any file under a size limit and join it back, checked with a checksum.",
+      "Set file dates from the date a photo was taken, and sort folders by kind or date.",
+      "Merge CSV files by matching their headers."
     ]
   }
 ]

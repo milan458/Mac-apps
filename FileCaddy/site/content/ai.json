@@ -137,7 +137,7 @@
     },
     {
       "q": "Can an AI app delete or overwrite my files?",
-      "a": "No. FileCaddy's tools only create new files next to the originals, or in a folder you name, and never overwrite or delete. Batch rename is the one tool that changes files in place, so it shows a preview first and only renames when asked again."
+      "a": "No. FileCaddy's tools never overwrite or delete a file. Most create new files next to the originals, or in a folder you name. Three change files where they are: Batch Rename changes names, Organize Files into Folders moves files into subfolders, and Fix File & Photo Dates changes created and modified dates. Batch Rename shows the old and new names first and only renames when asked again."
     },
     {
       "q": "Do I need a licence?",

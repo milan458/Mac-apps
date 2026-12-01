@@ -51,8 +51,26 @@
     {
       "job": "Rename many files at once",
       "macos": "Finder's Rename for several items can replace text, add text or number files.",
-      "fileCaddy": "Adds dates from when a photo was taken, regular expressions, case changes, a live preview that flags clashes, and undo.",
+      "fileCaddy": "Adds dates from when a photo was taken, case changes, old and new names side by side, and a refusal to rename when names would clash.",
       "slug": "batch-rename-files-mac"
+    },
+    {
+      "job": "Redact a PDF",
+      "macos": "Preview's Redact tool removes text you select by hand, in one open PDF.",
+      "fileCaddy": "Finds words, emails, phone numbers and card numbers on every page, and turns redacted pages into images so the text can't be recovered.",
+      "slug": "redact-pdf-mac"
+    },
+    {
+      "job": "Rotate a sideways video",
+      "macos": "QuickTime Player rotates or flips a clip, one movie at a time.",
+      "fileCaddy": "Whole folders at once, and rotation without re-encoding.",
+      "slug": "rotate-flip-video-mac"
+    },
+    {
+      "job": "Check a download's checksum",
+      "macos": "Terminal's shasum and md5 commands print a hash when you type the file's path.",
+      "fileCaddy": "MD5, SHA-1 and SHA-256 without a command, and a check against the hash you paste.",
+      "slug": "file-checksum-mac"
     },
     {
       "job": "Turn PDF pages into images",
@@ -79,8 +97,16 @@
       "note": "Covered by Compress PDF, with Light, Medium and Strong shown side by side."
     },
     {
-      "kind": "A PDF editor for merging, signing and passwords",
-      "note": "Covered by Merge PDFs (free), Sign PDF, Add / Remove Password and Organize Pages."
+      "kind": "A PDF editor for merging, signing, redacting and forms",
+      "note": "Covered by Merge PDFs (free), Sign PDF, Add / Remove Password, Organize Pages, Redact PDF, Fill & Flatten Forms and Add Page Numbers."
+    },
+    {
+      "kind": "A batch image editor",
+      "note": "Covered by Crop Images, Rotate & Flip Images, Watermark and Combine Images."
+    },
+    {
+      "kind": "File utilities for checksums, splitting and tidying",
+      "note": "Covered by File Checksums, Split & Join Files, Organize Files into Folders and Fix File & Photo Dates."
     }
   ]
 }
