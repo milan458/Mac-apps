@@ -151,8 +151,10 @@ public enum CSV {
     }
 
     public static func escape(_ field: String, delimiter: Character) -> String {
-        let needsQuotes = field.contains(delimiter) || field.contains("\"") || field.contains("\n") || field.contains("\r")
-            || field.hasPrefix(" ") || field.hasSuffix(" ")
+        // Bytes, not Characters: "\r\n" is one Character, which wouldn't match "\n" or "\r".
+        let d = delimiter.asciiValue ?? UInt8(ascii: ",")
+        let special: Set<UInt8> = [d, UInt8(ascii: "\""), UInt8(ascii: "\n"), UInt8(ascii: "\r")]
+        let needsQuotes = field.utf8.contains(where: { special.contains($0) }) || field.hasPrefix(" ") || field.hasSuffix(" ")
         guard needsQuotes else { return field }
         return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
