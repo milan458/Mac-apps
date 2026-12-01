@@ -2,7 +2,7 @@
 # Dashboard › the Worker › Settings › Build:
 #   Root directory: FileCaddy/site   Build command: node build.mjs   Deploy command: npx wrangler deploy
 # The name below must match the Worker's name in the dashboard.
-name = "filecaddy"
+name = "mac-apps"
 main = "worker.js"
 compatibility_date = "2025-06-01"
 
