@@ -1,8 +1,8 @@
 {
-  "slug": "ai",
-  "h1": "Use FileCaddy from your AI apps",
-  "metaTitle": "FileCaddy MCP Server: Mac File Tools for Claude, ChatGPT, Cursor · FileCaddy",
-  "metaDescription": "Let Claude, ChatGPT and Codex, Cursor, VS Code and 25 other AI apps compress, convert and fix files on your Mac with FileCaddy's local MCP server. Nothing is uploaded.",
+  "slug": "mcp",
+  "h1": "Let your AI apps use FileCaddy",
+  "metaTitle": "Mac MCP Server: Let Claude, ChatGPT, Cursor and Codex Use FileCaddy · FileCaddy",
+  "metaDescription": "FileCaddy's built-in MCP server lets Claude, ChatGPT and Codex, Cursor, VS Code and 25 other AI apps compress, convert and fix files on your Mac. One click to connect. Nothing is uploaded.",
   "intro": "FileCaddy includes an MCP server, so AI apps can use all of its tools on files on your Mac: “get this video under Discord's limit”, “merge these PDFs in order”, “make these scans searchable”. FileCaddy does the work on your Mac, exactly as in the app.",
   "prompts": [
     "Compress ~/Movies/demo.mov so it fits on Discord.",
@@ -12,54 +12,159 @@
     "Rename the photos in ~/Pictures/Trip to trip-001, trip-002… (show me first)."
   ],
   "setup": [
-    ["Open FileCaddy › Settings › AI apps.", "FileCaddy lists the AI apps on your Mac."],
-    ["Click Connect (or Connect all).", "FileCaddy adds itself to that app's MCP settings, keeps everything else, and saves a backup of the file it changed."],
-    ["Restart the AI app and ask.", "The tools show up as “filecaddy”. Most apps ask before running a tool the first time."]
+    [
+      "Open FileCaddy › Settings › AI apps.",
+      "Make sure “Allow AI apps to use FileCaddy” is on. FileCaddy lists the AI apps on your Mac."
+    ],
+    [
+      "Click Connect next to your AI app (or Connect all).",
+      "FileCaddy adds itself to that app's MCP settings, keeps everything else, and saves a backup of the file it changed."
+    ],
+    [
+      "Restart the AI app and ask.",
+      "The tools show up as “filecaddy”. Most apps ask before running a tool the first time."
+    ]
   ],
   "groups": [
-    { "name": "Chat apps", "apps": [
-      ["Claude", "~/Library/Application Support/Claude/claude_desktop_config.json"],
-      ["ChatGPT desktop and Codex", "~/.codex/config.toml (Codex in ChatGPT, the Codex app, CLI and IDE extension)"],
-      ["LM Studio", "~/.lmstudio/mcp.json"],
-      ["BoltAI", "~/.boltai/mcp.json"],
-      ["Raycast, Jan, Msty Studio, Cherry Studio", "Set up in the app's own settings: FileCaddy shows the steps and the text to paste"]
-    ]},
-    { "name": "Code editors", "apps": [
-      ["Cursor", "~/.cursor/mcp.json"],
-      ["VS Code with GitHub Copilot (and the Copilot CLI)", "~/.copilot/mcp-config.json"],
-      ["Windsurf (Devin Desktop)", "~/.config/devin/mcp_config.json"],
-      ["Zed", "~/.config/zed/settings.json"],
-      ["Google Antigravity", "~/.gemini/config/mcp_config.json"],
-      ["Kiro", "~/.kiro/settings/mcp.json"],
-      ["JetBrains Junie", "~/.junie/mcp/mcp.json"],
-      ["Cline, Kilo Code, Continue, Augment", "Each app's own settings file"],
-      ["JetBrains AI Assistant, Trae", "Set up in the app's own settings"]
-    ]},
-    { "name": "Terminal agents", "apps": [
-      ["Claude Code", "~/.claude.json"],
-      ["Gemini CLI", "~/.gemini/settings.json"],
-      ["Qwen Code", "~/.qwen/settings.json"],
-      ["opencode", "~/.config/opencode/opencode.json"],
-      ["Amp", "~/.config/amp/settings.json"],
-      ["Goose", "~/.config/goose/config.yaml"],
-      ["Warp", "~/.warp/.mcp.json"]
-    ]}
+    {
+      "name": "Chat apps",
+      "apps": [
+        [
+          "Claude",
+          "~/Library/Application Support/Claude/claude_desktop_config.json"
+        ],
+        [
+          "ChatGPT desktop and Codex",
+          "~/.codex/config.toml (Codex in ChatGPT, the Codex app, CLI and IDE extension)"
+        ],
+        [
+          "LM Studio",
+          "~/.lmstudio/mcp.json"
+        ],
+        [
+          "BoltAI",
+          "~/.boltai/mcp.json"
+        ],
+        [
+          "Raycast, Jan, Msty Studio, Cherry Studio",
+          "Set up in the app's own settings: FileCaddy shows the steps and the text to paste"
+        ]
+      ]
+    },
+    {
+      "name": "Code editors",
+      "apps": [
+        [
+          "Cursor",
+          "~/.cursor/mcp.json"
+        ],
+        [
+          "VS Code with GitHub Copilot (and the Copilot CLI)",
+          "~/.copilot/mcp-config.json"
+        ],
+        [
+          "Windsurf (Devin Desktop)",
+          "~/.config/devin/mcp_config.json"
+        ],
+        [
+          "Zed",
+          "~/.config/zed/settings.json"
+        ],
+        [
+          "Google Antigravity",
+          "~/.gemini/config/mcp_config.json"
+        ],
+        [
+          "Kiro",
+          "~/.kiro/settings/mcp.json"
+        ],
+        [
+          "JetBrains Junie",
+          "~/.junie/mcp/mcp.json"
+        ],
+        [
+          "Cline, Kilo Code, Continue, Augment",
+          "Each app's own settings file"
+        ],
+        [
+          "JetBrains AI Assistant, Trae",
+          "Set up in the app's own settings"
+        ]
+      ]
+    },
+    {
+      "name": "Terminal agents",
+      "apps": [
+        [
+          "Claude Code",
+          "~/.claude.json"
+        ],
+        [
+          "Gemini CLI",
+          "~/.gemini/settings.json"
+        ],
+        [
+          "Qwen Code",
+          "~/.qwen/settings.json"
+        ],
+        [
+          "opencode",
+          "~/.config/opencode/opencode.json"
+        ],
+        [
+          "Amp",
+          "~/.config/amp/settings.json"
+        ],
+        [
+          "Goose",
+          "~/.config/goose/config.yaml"
+        ],
+        [
+          "Warp",
+          "~/.warp/.mcp.json"
+        ]
+      ]
+    }
   ],
   "manual": "For any other app that supports local MCP servers, add a server named filecaddy with this command and argument:",
   "snippet": "{\n  \"mcpServers\": {\n    \"filecaddy\": {\n      \"command\": \"/Applications/FileCaddy.app/Contents/Helpers/filecaddy\",\n      \"args\": [\"mcp\"]\n    }\n  }\n}",
   "cli": "Scripts and terminal agents can also call the command directly. Every command takes --json, and the exit code says whether it worked.",
   "cliExample": "filecaddy run compress-video --fit-under discord ~/Movies/demo.mov --json",
   "faq": [
-    { "q": "Does my AI app upload my files?", "a": "FileCaddy never uploads anything: the tools run on your Mac. The AI app sees what a tool returns, such as file names, sizes and any text extracted from a PDF or image, and may send that to its AI service like the rest of your conversation." },
-    { "q": "Can an AI app delete or overwrite my files?", "a": "No. FileCaddy's tools only create new files next to the originals, or in a folder you name, and never overwrite or delete. Batch rename is the one tool that changes files in place, so it shows a preview first and only renames when asked again." },
-    { "q": "Do I need a licence?", "a": "The free tools (compress, convert and resize images, HEIC to JPG, convert audio, merge PDFs) always work. The others work during the 7-day trial and with a licence, exactly as in the app." },
-    { "q": "Which AI apps work?", "a": "Any app that can run a local MCP server: Claude, ChatGPT desktop through Codex, Cursor, VS Code with Copilot, Windsurf, Zed, Gemini CLI, Claude Code and many more. Perplexity's Mac app can't run local MCP servers yet, and ordinary ChatGPT chats can't use local tools." }
+    {
+      "q": "Does my AI app upload my files?",
+      "a": "FileCaddy never uploads anything: the tools run on your Mac. The AI app sees what a tool returns, such as file names, sizes and any text extracted from a PDF or image, and may send that to its AI service like the rest of your conversation."
+    },
+    {
+      "q": "Can an AI app delete or overwrite my files?",
+      "a": "No. FileCaddy's tools only create new files next to the originals, or in a folder you name, and never overwrite or delete. Batch rename is the one tool that changes files in place, so it shows a preview first and only renames when asked again."
+    },
+    {
+      "q": "Do I need a licence?",
+      "a": "The free tools (compress, convert and resize images, HEIC to JPG, convert audio, merge PDFs) always work. The others work during the 7-day trial and with a licence, exactly as in the app."
+    },
+    {
+      "q": "Which AI apps work?",
+      "a": "Any app that can run a local MCP server: Claude, ChatGPT desktop through Codex, Cursor, VS Code with Copilot, Windsurf, Zed, Gemini CLI, Claude Code and many more. Perplexity's Mac app can't run local MCP servers yet, and ordinary ChatGPT chats can't use local tools."
+    }
   ],
   "sources": [
-    { "title": "Model Context Protocol: Connect to local MCP servers", "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers" },
-    { "title": "Claude Code: Connect Claude Code to tools via MCP", "url": "https://code.claude.com/docs/en/mcp" },
-    { "title": "OpenAI Codex: Model Context Protocol", "url": "https://developers.openai.com/codex/mcp" },
-    { "title": "Cursor: Model Context Protocol", "url": "https://cursor.com/docs/context/mcp" }
+    {
+      "title": "Model Context Protocol: Connect to local MCP servers",
+      "url": "https://modelcontextprotocol.io/docs/develop/connect-local-servers"
+    },
+    {
+      "title": "Claude Code: Connect Claude Code to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "OpenAI Codex: Model Context Protocol",
+      "url": "https://developers.openai.com/codex/mcp"
+    },
+    {
+      "title": "Cursor: Model Context Protocol",
+      "url": "https://cursor.com/docs/context/mcp"
+    }
   ],
   "published": "2026-12-01",
   "updated": "2026-12-01",
@@ -67,5 +172,10 @@
     "plan": "Inertia Projects will connect Claude, Cursor, VS Code and Codex from Settings › AI apps on macOS 15, ask each to compress a video for Discord and merge two PDFs, and check the results and the AI app's tool prompts.",
     "result": null
   },
-  "review": { "reviewed": false, "tested": false }
+  "review": {
+    "reviewed": false,
+    "tested": false
+  },
+  "quickAnswer": "FileCaddy has an MCP server built in. Connect it to Claude, Claude Code, Cursor, VS Code, Codex, Windsurf, Zed and more in one click from Settings › AI apps, then ask in plain words: “get this video under Discord's limit” or “merge these PDFs”. The work runs on your Mac with every FileCaddy tool. Your files are never uploaded and your originals are never changed.",
+  "control": "You choose what AI apps can do: each tool has its own switch in Settings › AI apps, plus Turn All On and Turn All Off, and “Allow AI apps to use FileCaddy” switches everything off at once. Changes apply straight away, without restarting the AI app. Results go to a dated folder in Downloads unless the AI app names one, or next to the originals if you prefer. FileCaddy runs two heavy jobs at a time, so your Mac stays responsive during a batch."
 }

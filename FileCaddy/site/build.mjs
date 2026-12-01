@@ -148,7 +148,7 @@ const footer = (root) => {
    <div><h2>Learn</h2><ul>
     <li><a href="${root}guides/">Guides</a></li>${guides.slice(0, 6).map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}
     <li><a href="${root}glossary/">Glossary</a></li>
-    <li><a href="${root}ai/">Use with AI apps</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
+    <li><a href="${root}mcp/">Use with AI apps (MCP)</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
    </ul></div>
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
@@ -649,7 +649,7 @@ ${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac need
 <script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
 }
 
-// AI apps (MCP server and CLI): /ai/. The app's Settings › AI apps links here.
+// AI apps (MCP server and CLI): /mcp/. The app's Settings › AI apps links here.
 if (aiPage) {
   const a = aiPage, path = `${a.slug}/`, ct = "web_ai";
   const text = [a.h1, a.intro, ...arr(a.prompts), ...arr(a.faq).flatMap((f) => [f.q, f.a])].join("\n");
@@ -658,11 +658,19 @@ if (aiPage) {
       jsonld: [crumbsLd([[a.h1, path]]), pageLd(a, path, a.h1), ...(arr(a.faq).length ? [faqLd(a.faq)] : [])],
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [[a.h1]])}
   <article class="prose"><h1 class="page">${esc(a.h1)}</h1>${byline(root, a)}<p class="lead">${esc(a.intro)}</p>
+  ${a.quickAnswer ? `<div class="tested glass" style="margin:0 0 22px"><h2 style="font-size:20px;margin:0 0 6px">Quick answer</h2><p style="margin:0">${esc(a.quickAnswer)}</p></div>` : ""}
   <p><a class="btn main small" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : "Get FileCaddy"}</a></p>
   <h2>Ask for things like</h2><ul>${arr(a.prompts).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
   <h2>Set it up in a minute</h2><ol class="guideSteps">${arr(a.setup).map(([x, y]) => `<li><b>${esc(x)}</b> ${esc(y)}</li>`).join("")}</ol>
+  ${a.control ? `<h2>You stay in control</h2><p>${esc(a.control)}</p>` : ""}
   <h2>Works with</h2>${arr(a.groups).map((g) => `<h3>${esc(g.name)}</h3><ul>${arr(g.apps).map(([n, w]) => `<li><b>${esc(n)}</b>: ${esc(w)}</li>`).join("")}</ul>`).join("")}
   <h2>Any other MCP app</h2><p>${esc(a.manual)}</p><pre class="codeBlock"><code>${esc(a.snippet)}</code></pre>
+  <h2>The tools AI apps get</h2><p>Each one runs the same engine as the tool in the FileCaddy window, so results match the app.</p>
+  <div class="tableScroll"><table class="compare"><tbody>${[...readyTools.map((t) => [t.name, ({ "heic-to-jpg-mac": "heic_to_jpg", "batch-rename-files-mac": "rename_files" })[t.slug]
+      || String(t.toolId || t.slug).replace(/-mac$/, "").replace(/-/g, "_"), t.summary || ""]),
+    ["Suggest tools", "suggest_tools", "Which tools fit a set of files, with each file's kind and size."],
+    ["Status", "filecaddy_status", "Version, licence, AI access and where results are saved. AI apps check this when something is missing."]]
+    .map(([n, id, d]) => `<tr><td data-l="Tool"><b>${esc(n)}</b><br><code>${esc(id)}</code></td><td data-l="What it does">${esc(d)}</td></tr>`).join("")}</tbody></table></div>
   <h2>Scripts and the command line</h2><p>${esc(a.cli)}</p><pre class="codeBlock"><code>${esc(a.cliExample)}</code></pre>
   </article>
   ${arr(a.faq).length ? `<h2>Questions</h2>${arr(a.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}

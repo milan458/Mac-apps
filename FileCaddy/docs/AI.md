@@ -5,7 +5,10 @@ with the same engine and guarantees as the app: files are processed on the Mac a
 originals are never changed, compress results are never larger, and every file ends as done,
 skipped or failed with a reason.
 
-One description of each tool drives all three surfaces, as in [ToolBox](https://github.com/AlexHenin/ToolBox):
+The design follows [Toolbox for Mac](https://mactoolbox.app/mcp) (MCP server inside the app,
+Settings › Agents with Connect buttons and per-tool switches, a status tool, results in Downloads)
+and [ToolBox](https://github.com/AlexHenin/ToolBox) (one tool registry for GUI, CLI and MCP).
+One description of each tool drives all three surfaces:
 the tool (`FitTools`, `ToolRegistry`) and its form fields (`ToolForms`) become the app's settings
 form, `filecaddy describe --json`, and the MCP tool's input schema (`ToolSchema` in FitCore).
 A new tool or option appears everywhere at once.
@@ -40,7 +43,9 @@ Add `--json` to any command for one JSON value on stdout.
 | `filecaddy run <tool> … <files…>` | `{ok, tool, summary, items: [{inputs, status, outputs, inputBytes, outputBytes, notes, detail, text, reason, suggestion}]}` |
 | `filecaddy rename … <files…>` | `{applied, renamed, wouldRename, entries: [{from, to, change, problem}]}` |
 | `filecaddy connect [<app> \| --all]` | status of every AI app, or what was changed |
+| `filecaddy status` | `{version, command, aiAccess, licence, paidToolsAvailable, freeTools, turnedOff, resultsFolder}` |
 | `filecaddy version` | `{version, command}` |
+| `filecaddy help <tool>` | same as `describe` |
 
 Errors with `--json`: `{"ok": false, "error": "…", "suggestion": "…"}` on stdout.
 
@@ -58,14 +63,21 @@ filecaddy run compress-pdf --set fitUnder='"5 MB"' contract.pdf --json
 `filecaddy mcp` speaks MCP over stdio (newline-delimited JSON-RPC 2.0); AI apps start it as a child
 process. No network port. Protocol versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 
-- **One MCP tool per FileCaddy tool** (`compress-video`, `merge-pdfs`, …), plus aliases such as
-  `heic-to-jpg`, plus `suggest-tools` (read-only) and `rename-files` (previews unless `apply: true`).
+- **One MCP tool per FileCaddy tool**, snake_case (`compress_video`, `merge_pdfs`, …), plus aliases
+  such as `heic_to_jpg`, plus `filecaddy_status` and `suggest_tools` (read-only) and `rename_files`
+  (previews unless `apply: true`).
 - **Input:** `files` (absolute paths of files or folders, required), optional `preset` and
   `outputFolder`, and every option of the tool at the top level (`fitUnder`, `quality`, …) with
   types, enums, ranges, defaults and descriptions from the form.
 - **Output:** the `run --json` shape as `structuredContent` (with `outputSchema`) and as text.
   `isError` when nothing succeeded. Progress notifications when the client sends a `progressToken`;
   `notifications/cancelled` stops the run.
+- **Results folder:** a dated folder in Downloads (`~/Downloads/FileCaddy/2026-12-01`) unless the
+  AI app passes `outputFolder`; Settings can switch this to "next to the originals".
+- **Switches** (Settings › AI apps, stored in `~/Library/Application Support/FileCaddy/agents.json`):
+  "Allow AI apps to use FileCaddy" and one switch per tool. Read on every request, so changes apply
+  without restarting the AI app; a switched-off tool answers with how to turn it back on.
+- **Two heavy jobs at a time** (`RunGate`), so a batch from an AI app doesn't make the Mac sluggish.
 - **Licence:** paid tools need the trial or a licence on this Mac; the error says how to get one.
   The CLI and MCP server only read the licence (they never start a trial: open the app once).
 

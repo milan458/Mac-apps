@@ -83,13 +83,16 @@ send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 listed = wait(2)["result"]["tools"]
 names = [t["name"] for t in listed]
-check(len(listed) >= 22 and "suggest-tools" in names and "rename-files" in names and all("inputSchema" in t for t in listed), f"MCP tools/list ({len(listed)} tools)")
-send({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "convert-images", "arguments": {"files": [image], "preset": "JPG", "outputFolder": os.path.join(work, "mcp-out")}}})
+check(len(listed) >= 22 and "suggest_tools" in names and "rename_files" in names and "filecaddy_status" in names and "compress_video" in names and all("inputSchema" in t for t in listed), f"MCP tools/list ({len(listed)} tools)")
+send({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "convert_images", "arguments": {"files": [image], "preset": "JPG", "outputFolder": os.path.join(work, "mcp-out")}}})
 call = wait(3)["result"]
 sc = call.get("structuredContent", {})
 check(not call["isError"] and sc.get("ok") and os.path.isdir(os.path.join(work, "mcp-out")), "MCP tools/call converts an image")
-send({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "suggest-tools", "arguments": {"files": [image]}}})
+send({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "suggest_tools", "arguments": {"files": [image]}}})
 check(wait(4)["result"]["structuredContent"]["files"][0]["kind"] == "image", "MCP suggest-tools")
+send({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "filecaddy_status", "arguments": {}}})
+st = wait(5)["result"]["structuredContent"]
+check("version" in st and "licence" in st and st["aiAccess"] is True, "MCP filecaddy_status")
 p.stdin.close(); p.wait(timeout=30)
 check(p.returncode == 0, "MCP server exits cleanly at end of input")
 

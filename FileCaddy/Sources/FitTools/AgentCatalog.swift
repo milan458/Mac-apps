@@ -19,6 +19,13 @@ public enum AgentCatalog {
         tools.first { $0.name == name.lowercased() }
     }
 
+    /// The home folder for config files: `$HOME` when set (as git and other CLIs do, so tests and
+    /// sandboxes can point it elsewhere), else the account's home.
+    public static var home: URL {
+        if let h = ProcessInfo.processInfo.environment["HOME"], !h.isEmpty { return URL(fileURLWithPath: h, isDirectory: true) }
+        return FileManager.default.homeDirectoryForCurrentUser
+    }
+
     /// The licence as the CLI and MCP server see it. Debug builds (`swift run`) are unlocked for development.
     public static func licenseState() -> LicenseState {
         #if DEBUG

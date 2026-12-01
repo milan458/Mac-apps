@@ -25,6 +25,9 @@ public struct AgentTool: Sendable {
         self.init(name: tool.id, title: tool.descriptor.name, summary: tool.descriptor.summary, tool: tool, fields: fields)
     }
 
+    /// The MCP tool name: snake_case, the usual MCP convention ("compress_video").
+    public var mcpName: String { name.replacingOccurrences(of: "-", with: "_") }
+
     public var defaults: JSONValue {
         let data = (try? preset.flatMap { try tool.presetJSON(named: $0) }) ?? (try? tool.defaultOptionsJSON())
         return data.flatMap { try? JSONValue(data: $0) } ?? [:]
@@ -42,7 +45,7 @@ public struct AgentTool: Sendable {
         var parts = [summary]
         parts.append("Accepts \(d.accepts.map { $0.title.lowercased() }.sorted().joined(separator: ", ")) files"
             + (d.mode == .combine ? " and combines them into one result." : "; each file gets its own result."))
-        parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved next to each original, or in outputFolder, under a new name.")
+        parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved under a new name in outputFolder, or where FileCaddy's settings say (filecaddy_status shows where).")
         if d.outputMustBeSmaller { parts.append("A result that isn't smaller than its original is not saved (reported as skipped).") }
         if let preset { parts.append("Uses the “\(preset)” preset of \(d.name).") }
         parts.append(d.isFree ? "Free tool." : "Needs FileCaddy's trial or a licence.")
@@ -79,7 +82,7 @@ public enum AgentBridge {
     }
 
     public static func mcpTool(_ t: AgentTool) -> MCPTool {
-        MCPTool(name: t.name, title: t.title, description: t.aiDescription, inputSchema: t.inputSchema,
+        MCPTool(name: t.mcpName, title: t.title, description: t.aiDescription, inputSchema: t.inputSchema,
                 outputSchema: ToolSchema.runResultSchema,
                 annotations: ["title": .string(t.title), "readOnlyHint": false, "destructiveHint": false,
                               "idempotentHint": false, "openWorldHint": false])
@@ -148,7 +151,8 @@ public enum AgentBridge {
     // MARK: Run
 
     /// Runs a tool from JSON arguments. Never throws: problems come back as an error result.
-    public static func run(_ t: AgentTool, arguments: [String: JSONValue], license: LicenseState,
+    /// `defaultFolder`: where results go when `outputFolder` isn't given (nil = next to each original).
+    public static func run(_ t: AgentTool, arguments: [String: JSONValue], license: LicenseState, defaultFolder: URL? = nil,
                            progress: @escaping @Sendable (Double, String?) async -> Void = { _, _ in }) async -> MCPToolResult {
         let d = t.tool.descriptor
         guard LicenseRules.canUse(d, in: license) else {
@@ -169,6 +173,9 @@ public enum AgentBridge {
                 let url = URL(fileURLWithPath: (folder as NSString).expandingTildeInPath, isDirectory: true).standardizedFileURL
                 try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
                 location = .folder(url)
+            } else if let defaultFolder {
+                try FileManager.default.createDirectory(at: defaultFolder, withIntermediateDirectories: true)
+                location = .folder(defaultFolder)
             } else {
                 location = .nextToOriginal
             }
@@ -241,7 +248,7 @@ public enum AgentBridge {
     // MARK: Suggest and rename
 
     public static let suggestTool = MCPTool(
-        name: "suggest-tools", title: "Suggest tools",
+        name: "suggest_tools", title: "Suggest tools",
         description: "Which FileCaddy tools can work on these files, best first, with each file's kind and size. Read-only.",
         inputSchema: ["type": "object", "required": ["files"], "properties": [
             "files": ["type": "array", "minItems": 1, "items": ["type": "string"], "description": "Absolute paths of files or folders."],
@@ -269,7 +276,7 @@ public enum AgentBridge {
     }
 
     public static let renameTool = MCPTool(
-        name: "rename-files", title: "Batch rename files",
+        name: "rename_files", title: "Batch rename files",
         description: "Renames files in place from a template, find and replace, and a case style. Previews by default: set apply to true to rename. Free tool; nothing is uploaded, and only names change, never contents.",
         inputSchema: ["type": "object", "required": ["files"], "properties": [
             "files": ["type": "array", "minItems": 1, "items": ["type": "string"], "description": "Absolute paths of files or folders."],
@@ -329,40 +336,103 @@ public enum AgentBridge {
     }
 }
 
-/// The MCP host behind `filecaddy mcp`: every FileCaddy tool, plus suggest and rename.
+/// The MCP host behind `filecaddy mcp`: every FileCaddy tool, plus status, suggest and rename.
+/// Reads `AgentSettings` on every request, so switches in the app apply straight away.
 public struct FileCaddyMCPHost: MCPToolHost {
     public let tools: [AgentTool]
     let license: @Sendable () -> LicenseState
     let dateFor: @Sendable (URL) -> Date?
+    let settings: @Sendable () -> AgentSettings
+    let home: URL
+    let about: @Sendable () -> (version: String, command: String)
+    let gate: RunGate
 
     public init(tools: [AgentTool], license: @escaping @Sendable () -> LicenseState,
-                dateFor: @escaping @Sendable (URL) -> Date? = { _ in nil }) {
+                dateFor: @escaping @Sendable (URL) -> Date? = { _ in nil },
+                settings: @escaping @Sendable () -> AgentSettings = { AgentSettings() },
+                home: URL = FileManager.default.homeDirectoryForCurrentUser,
+                about: @escaping @Sendable () -> (version: String, command: String) = { ("dev", "filecaddy") },
+                maxConcurrentRuns: Int = 2) {
         self.tools = tools
         self.license = license
         self.dateFor = dateFor
+        self.settings = settings
+        self.home = home
+        self.about = about
+        self.gate = RunGate(limit: maxConcurrentRuns)
     }
 
+    public static let statusTool = MCPTool(
+        name: "filecaddy_status", title: "FileCaddy status",
+        description: "FileCaddy's version, whether AI access is on, the licence (trial, licensed or free tools only), which tools are turned off, and where results are saved. Call this when a tool reports something missing. Read-only.",
+        inputSchema: ["type": "object", "properties": [:]],
+        annotations: ["title": "FileCaddy status", "readOnlyHint": true, "openWorldHint": false])
+
     public func listTools() -> [MCPTool] {
-        [AgentBridge.suggestTool] + tools.map(AgentBridge.mcpTool) + [AgentBridge.renameTool]
+        let s = settings()
+        guard s.enabled else { return [Self.statusTool] }
+        let allowed = tools.filter { s.allows($0.name) }
+        return [Self.statusTool, AgentBridge.suggestTool] + allowed.map(AgentBridge.mcpTool)
+            + (s.allows("rename-files") ? [AgentBridge.renameTool] : [])
     }
 
     public func callTool(name: String, arguments: [String: JSONValue],
                          progress: @escaping @Sendable (Double, String?) async -> Void) async -> MCPToolResult {
+        if name == Self.statusTool.name { return .success(status()) }
+        let s = settings()
+        guard s.enabled else {
+            return .failure("AI access to FileCaddy is turned off. Turn on “Allow AI apps to use FileCaddy” in FileCaddy › Settings › AI apps.")
+        }
         switch name {
         case AgentBridge.suggestTool.name:
-            return AgentBridge.suggest(arguments, tools: tools)
+            return AgentBridge.suggest(arguments, tools: tools.filter { s.allows($0.name) })
         case AgentBridge.renameTool.name:
+            guard s.allows("rename-files") else { return Self.turnedOff("Batch Rename") }
             return AgentBridge.rename(arguments, dateFor: dateFor)
         default:
-            guard let t = tools.first(where: { $0.name == name }) else { return .failure("Unknown tool: \(name).") }
-            return await AgentBridge.run(t, arguments: arguments, license: license(), progress: progress)
+            guard let t = tools.first(where: { $0.mcpName == name || $0.name == name }) else { return .failure("Unknown tool: \(name).") }
+            guard s.allows(t.name) else { return Self.turnedOff(t.title) }
+            await gate.acquire()
+            let result = await AgentBridge.run(t, arguments: arguments, license: license(),
+                                               defaultFolder: s.resultsFolder(home: home), progress: progress)
+            await gate.release()
+            return result
         }
+    }
+
+    public func recognizes(_ name: String) -> Bool {
+        [Self.statusTool.name, AgentBridge.suggestTool.name, AgentBridge.renameTool.name].contains(name)
+            || tools.contains { $0.mcpName == name || $0.name == name }
+    }
+
+    static func turnedOff(_ title: String) -> MCPToolResult {
+        .failure("\(title) is turned off for AI apps. Turn it on in FileCaddy › Settings › AI apps.")
+    }
+
+    func status() -> JSONValue {
+        let s = settings()
+        let (version, command) = about()
+        var licence: [String: JSONValue]
+        switch license() {
+        case .trial(let days): licence = ["state": "trial", "daysLeft": .int(days)]
+        case .licensed: licence = ["state": "licensed"]
+        case .trialEnded: licence = ["state": "trialEnded", "note": "Only the free tools work. Buy a licence at https://filecaddy.app/pricing/."]
+        case .notStarted: licence = ["state": "notStarted", "note": "Open FileCaddy once to start the 7-day trial. The free tools work now."]
+        }
+        let paid = LicenseRules.canUse(ToolDescriptor(id: "x", name: "x", summary: "", categories: [], accepts: []), in: license())
+        return [
+            "version": .string(version), "command": .string(command), "aiAccess": .bool(s.enabled),
+            "licence": .object(licence), "paidToolsAvailable": .bool(paid),
+            "freeTools": .array(tools.filter { $0.tool.descriptor.isFree && $0.preset == nil }.map { .string($0.mcpName) }),
+            "turnedOff": .array(s.disabledTools.map { .string($0.replacingOccurrences(of: "-", with: "_")) }),
+            "resultsFolder": .string(s.resultsFolder(home: home)?.path ?? "next to each original"),
+        ]
     }
 
     public static let instructions = """
     FileCaddy's tools work on files on this Mac: compress video, PDFs and images under a size limit \
     (fitUnder: "discord", "email", "8 MB"…), convert, trim, merge and split PDFs, OCR, remove backgrounds, \
-    batch rename. Pass absolute paths. Originals are never changed; results are saved next to each \
-    original (or in outputFolder) and their paths are returned. Call suggest-tools when unsure which tool fits.
+    batch rename. Pass absolute paths. Originals are never changed; each result's path is returned. \
+    Call suggest_tools when unsure which tool fits, and filecaddy_status when something is missing.
     """
 }

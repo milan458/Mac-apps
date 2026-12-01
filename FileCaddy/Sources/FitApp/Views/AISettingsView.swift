@@ -12,6 +12,7 @@ struct AIAppsSettings: View {
     @State private var present: Set<String> = []
     @State private var message: String?
     @State private var manualClient: AIClient?
+    @State private var access = AgentSettings()
 
     private let home = FileManager.default.homeDirectoryForCurrentUser
     private let command = AgentCatalog.commandPath()
@@ -36,6 +37,28 @@ struct AIAppsSettings: View {
                 }
             }
 
+            Section("What AI apps can do") {
+                Toggle("Allow AI apps to use FileCaddy", isOn: binding(\.enabled))
+                Picker("Save results to", selection: binding(\.output)) {
+                    Text("A folder for each day in Downloads").tag(AgentSettings.Output.downloads)
+                    Text("Next to the originals").tag(AgentSettings.Output.nextToOriginal)
+                }
+                .disabled(!access.enabled)
+                DisclosureGroup("Tools AI apps can use (\(enabledToolCount) of \(AgentCatalog.tools.count + 1))") {
+                    HStack {
+                        Button("Turn All On") { update { $0.disabledTools = [] } }
+                        Button("Turn All Off") { update { $0.disabledTools = AgentCatalog.tools.map(\.name) + ["rename-files"] } }
+                    }
+                    ForEach(AgentCatalog.tools, id: \.name) { t in
+                        Toggle(t.title, isOn: toolBinding(t.name))
+                    }
+                    Toggle("Batch Rename (renames in place, previews first)", isOn: toolBinding("rename-files"))
+                }
+                .disabled(!access.enabled)
+                Text("Changes apply straight away, without restarting the AI app.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             ForEach(AIClient.Group.allCases, id: \.self) { group in
                 Section(group.rawValue) {
                     ForEach(sorted(group)) { client in
@@ -54,7 +77,7 @@ struct AIAppsSettings: View {
                 Button("Install the filecaddy command for Terminal…") { installCommand() }
                 Text("Adds /usr/local/bin/filecaddy, so scripts and terminal agents can run `filecaddy list --json` or `filecaddy run compress-video --fit-under discord clip.mov`.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Button("Set-up guide for every AI app") { openURL(URL(string: "https://filecaddy.app/ai/")!) }
+                Button("Set-up guide for every AI app") { openURL(URL(string: "https://filecaddy.app/mcp/")!) }
                     .buttonStyle(.link)
             }
         }
@@ -117,7 +140,29 @@ struct AIAppsSettings: View {
 
     // MARK: Actions
 
+    private var enabledToolCount: Int {
+        (AgentCatalog.tools.map(\.name) + ["rename-files"]).filter { !access.disabledTools.contains($0) }.count
+    }
+
+    private func update(_ change: (inout AgentSettings) -> Void) {
+        change(&access)
+        do { try access.save(home: home) } catch { message = "Couldn't save: \(error.localizedDescription)" }
+    }
+
+    private func binding<V>(_ key: WritableKeyPath<AgentSettings, V>) -> Binding<V> {
+        Binding(get: { access[keyPath: key] }, set: { v in update { $0[keyPath: key] = v } })
+    }
+
+    private func toolBinding(_ name: String) -> Binding<Bool> {
+        Binding(get: { !access.disabledTools.contains(name) },
+                set: { on in update { s in
+                    s.disabledTools.removeAll { $0 == name }
+                    if !on { s.disabledTools.append(name) }
+                } })
+    }
+
     private func refresh() {
+        access = AgentSettings.load(home: home)
         statuses = Dictionary(uniqueKeysWithValues: AIClients.all.map { ($0.id, AIClients.status($0, command: command, home: home)) })
         present = Set(AIClients.all.filter { AIClients.isPresent($0, home: home) }.map(\.id))
     }

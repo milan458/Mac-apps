@@ -231,18 +231,101 @@ final class AgentBridgeTests: XCTestCase {
 
     func testHostServesToolsSuggestAndRenameOverMCP() async throws {
         let a = try image("a.png")
-        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .trialEnded })
-        XCTAssertEqual(host.listTools().map(\.name), ["suggest-tools", "shrink", "rename-files"])
+        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .trialEnded }, settings: { AgentSettings(output: .nextToOriginal) })
+        XCTAssertEqual(host.listTools().map(\.name), ["filecaddy_status", "suggest_tools", "shrink", "rename_files"])
         let out = Lines()
         let s = MCPServer(info: .init(name: "filecaddy", title: "FileCaddy", version: "1", instructions: FileCaddyMCPHost.instructions),
                           host: host, send: { out.append($0) })
         await s.receive(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"shrink","arguments":{"files":["\#(a.path)"]}}}"#)
-        await s.receive(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"suggest-tools","arguments":{"files":["\#(a.path)"]}}}"#)
+        await s.receive(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"suggest_tools","arguments":{"files":["\#(a.path)"]}}}"#)
         await s.drain()
         let r = out.all
         XCTAssertEqual(r.first { $0["id"] == 1 }?["result"]?["structuredContent"]?["ok"], true)
         XCTAssertEqual(r.first { $0["id"] == 2 }?["result"]?["structuredContent"]?["files"]?.arrayValue?.first?["kind"], "image")
     }
+}
+
+// MARK: - Settings, status and the run gate
+
+final class AgentSettingsTests: XCTestCase {
+    var home: URL!
+    override func setUpWithError() throws {
+        home = FileManager.default.temporaryDirectory.appendingPathComponent("agents-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+    }
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: home) }
+
+    func image() throws -> URL {
+        let u = home.appendingPathComponent("Desktop/a.png")
+        try FileManager.default.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(count: 100).write(to: u)
+        return u
+    }
+
+    func testSettingsRoundTripAndDefaults() throws {
+        XCTAssertEqual(AgentSettings.load(home: home), AgentSettings())
+        try AgentSettings(enabled: false, disabledTools: ["shrink"], output: .nextToOriginal).save(home: home)
+        let s = AgentSettings.load(home: home)
+        XCTAssertFalse(s.enabled)
+        XCTAssertEqual(s.disabledTools, ["shrink"])
+        XCTAssertEqual(try JSONDecoder().decode(AgentSettings.self, from: Data("{}".utf8)), AgentSettings(), "missing keys use defaults")
+        let day = AgentSettings().resultsFolder(home: home, now: Date(timeIntervalSince1970: 1_800_000_000))?.path
+        XCTAssertTrue(day?.hasSuffix("Downloads/FileCaddy/2027-01-15") == true, day ?? "")
+    }
+
+    func testSwitchesApplyWithoutRestart() async throws {
+        let a = try image()
+        let box = SettingsBox()
+        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .trialEnded }, settings: { box.value }, home: home)
+        box.value = AgentSettings(disabledTools: ["shrink"])
+        XCTAssertFalse(host.listTools().map(\.name).contains("shrink"))
+        XCTAssertTrue(host.recognizes("shrink"))
+        let off = await host.callTool(name: "shrink", arguments: ["files": .string(a.path)], progress: { _, _ in })
+        XCTAssertTrue(off.isError && off.text.contains("turned off"))
+        box.value = AgentSettings(enabled: false)
+        XCTAssertEqual(host.listTools().map(\.name), ["filecaddy_status"])
+        let status = await host.callTool(name: "filecaddy_status", arguments: [:], progress: { _, _ in })
+        XCTAssertEqual(status.structured?["aiAccess"], false)
+        XCTAssertEqual(status.structured?["licence"]?["state"], "trialEnded")
+        box.value = AgentSettings()
+        let on = await host.callTool(name: "shrink", arguments: ["files": .string(a.path)], progress: { _, _ in })
+        XCTAssertFalse(on.isError, on.text)
+        let out = on.structured?["items"]?.arrayValue?.first?["outputs"]?.arrayValue?.first?.stringValue ?? ""
+        XCTAssertTrue(out.contains("/Downloads/FileCaddy/"), "AI results default to a dated folder in Downloads: \(out)")
+    }
+
+    func testRunGateLimitsConcurrency() async {
+        let gate = RunGate(limit: 2)
+        let counter = Counter()
+        await withTaskGroup(of: Void.self) { group in
+            for _ in 0..<6 {
+                group.addTask {
+                    await gate.acquire()
+                    await counter.enter()
+                    try? await Task.sleep(nanoseconds: 20_000_000)
+                    await counter.leave()
+                    await gate.release()
+                }
+            }
+        }
+        let peak = await counter.peak
+        XCTAssertEqual(peak, 2)
+    }
+}
+
+final class SettingsBox: @unchecked Sendable {
+    private var v = AgentSettings()
+    private let lock = NSLock()
+    var value: AgentSettings {
+        get { lock.lock(); defer { lock.unlock() }; return v }
+        set { lock.lock(); v = newValue; lock.unlock() }
+    }
+}
+
+actor Counter {
+    var now = 0, peak = 0
+    func enter() { now += 1; peak = max(peak, now) }
+    func leave() { now -= 1 }
 }
 
 // MARK: - Licence rules

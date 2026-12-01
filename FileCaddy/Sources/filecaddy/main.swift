@@ -16,7 +16,7 @@ filecaddy: fit any file under any limit, on your Mac.
 
 USAGE
   filecaddy list                         List tools (★ = free tier)
-  filecaddy describe <tool>              Presets, defaults and the input schema of a tool (alias: info)
+  filecaddy describe <tool>              Presets, defaults and the input schema of a tool (also: help <tool>)
   filecaddy targets                      Size targets usable with --fit-under
   filecaddy suggest <files…>             Tools that fit these files
   filecaddy run <tool> [options] <files or folders…>
@@ -36,6 +36,7 @@ USAGE
 
 AI APPS
   filecaddy mcp                          Run the MCP server on stdin/stdout (AI apps start this)
+  filecaddy status                       Version, licence, AI access and where AI results are saved
   filecaddy connect                      Which AI apps are on this Mac and connected
   filecaddy connect <app> | --all        Add FileCaddy to an AI app's MCP settings
   filecaddy disconnect <app>             Remove it again
@@ -299,10 +300,17 @@ func rename(_ args: [String]) -> Int32 {
 
 // MARK: - AI apps
 
+func mcpHost() -> FileCaddyMCPHost {
+    let home = AgentCatalog.home
+    return FileCaddyMCPHost(tools: AgentCatalog.tools, license: { AgentCatalog.licenseState() },
+                            dateFor: { ImageIOSupport.captureDate($0) },
+                            settings: { AgentSettings.load(home: home) }, home: home,
+                            about: { (AgentCatalog.version(), AgentCatalog.commandPath()) })
+}
+
 func serveMCP() async -> Never {
     let stdout = FileHandle.standardOutput
-    let host = FileCaddyMCPHost(tools: AgentCatalog.tools, license: { AgentCatalog.licenseState() },
-                                dateFor: { ImageIOSupport.captureDate($0) })
+    let host = mcpHost()
     let server = MCPServer(info: .init(name: "filecaddy", title: "FileCaddy", version: AgentCatalog.version(),
                                        instructions: FileCaddyMCPHost.instructions),
                            host: host, send: { stdout.write(Data(($0 + "\n").utf8)) })
@@ -328,7 +336,7 @@ func statusWord(_ s: AIClients.Status) -> String {
 }
 
 func connect(_ args: [String], remove: Bool) -> Int32 {
-    let home = FileManager.default.homeDirectoryForCurrentUser
+    let home = AgentCatalog.home
     let command = AgentCatalog.commandPath()
     let all = args.contains("--all")
     let ids = args.filter { !$0.hasPrefix("--") }
@@ -424,6 +432,9 @@ do {
         listTools()
     case "describe", "info":
         try describe(agentToolOrFail(arguments.first))
+    case "status":
+        let r = await mcpHost().callTool(name: "filecaddy_status", arguments: [:], progress: { _, _ in })
+        if json { emit(r.structured ?? [:]) } else { print(r.structured?.string(pretty: true) ?? r.text) }
     case "targets":
         targets()
     case "suggest":
@@ -441,7 +452,7 @@ do {
     case "version", "--version":
         if json { emit(["version": .string(AgentCatalog.version()), "command": .string(AgentCatalog.commandPath())]) } else { print(AgentCatalog.version()) }
     case "--help", "-h", "help":
-        print(usage)
+        if let id = arguments.first { try describe(agentToolOrFail(id)) } else { print(usage) }
     default:
         // `filecaddy compress-video file.mov` works as a shorthand for `run`.
         if AgentCatalog.tool(named: command) != nil {

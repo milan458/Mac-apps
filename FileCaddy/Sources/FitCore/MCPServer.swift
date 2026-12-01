@@ -58,6 +58,13 @@ public protocol MCPToolHost: Sendable {
     /// `progress` takes a fraction 0…1 and an optional message.
     func callTool(name: String, arguments: [String: JSONValue],
                   progress: @escaping @Sendable (Double, String?) async -> Void) async -> MCPToolResult
+    /// Names `callTool` answers, including tools hidden from the list (e.g. switched off), so a
+    /// stale client gets a helpful message rather than "unknown tool".
+    func recognizes(_ name: String) -> Bool
+}
+
+extension MCPToolHost {
+    public func recognizes(_ name: String) -> Bool { listTools().contains { $0.name == name } }
 }
 
 public actor MCPServer {
@@ -155,7 +162,7 @@ public actor MCPServer {
                 reply(error: -32602, "Invalid params: tools/call needs a tool name.", id: id)
                 return
             }
-            guard host.listTools().contains(where: { $0.name == name }) else {
+            guard host.recognizes(name) else {
                 reply(error: -32602, "Unknown tool: \(name).", id: id)
                 return
             }
