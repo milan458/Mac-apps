@@ -5,5 +5,12 @@
   X-Frame-Options: DENY
   Cache-Control: public, max-age=600
 
+# Assets are linked with a content hash (?v=…) and vendor files are versioned by folder, so they can be
+# cached for a year. "! Cache-Control" drops the 10-minute value from /* so only one header is sent.
 /assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

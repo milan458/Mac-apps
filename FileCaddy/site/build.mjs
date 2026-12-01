@@ -2,6 +2,7 @@
 //   node build.mjs                      uses ./content
 //   CONTENT_DIR=/path node build.mjs    uses another content folder (testing)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -27,6 +28,12 @@ const glossary = readJson("glossary.json", []);
 const guides = readJson("guides.json", []);
 const compare = readJson("compare.json", {});
 const roadmap = readJson("roadmap.json", {});
+const webtools = readJson("webtools.json", []);
+// Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
+const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
+// A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
+const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"] };
+const asset = (root, file) => `${root}assets/${file}?v=${assetV(...(ASSET_DEPS[file] || [file]))}`;
 
 const URL_BASE = (site.url || "https://filecaddy.app").replace(/\/$/, "");
 const CAT_ORDER = ["video", "audio", "images", "pdf", "files"];
@@ -139,7 +146,7 @@ const footer = (root) => {
    ${catCols}
    <div><h2>Learn</h2><ul>
     <li><a href="${root}guides/">Guides</a></li>${guides.slice(0, 6).map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}
-    <li><a href="${root}glossary/">Glossary</a></li>
+    <li><a href="${root}glossary/">Glossary</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
    </ul></div>
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
@@ -166,7 +173,7 @@ const searchDialog = `<dialog class="search" id="searchDialog" aria-label="Searc
  <ul id="searchResults" role="listbox" aria-label="Results"></ul>
 </dialog>`;
 
-const layout = ({ path, title, description, body, jsonld = [], current = "", ogType = "website", noindex = false, ct = "web_page" }) => {
+const layout = ({ path, title, description, body, jsonld = [], current = "", ogType = "website", noindex = false, ct = "web_page", head = () => "" }) => {
   const depth = path.split("/").filter(Boolean).length;
   const root = depth ? "../".repeat(depth) : "./";
   const canonical = abs(path);
@@ -183,16 +190,19 @@ const layout = ({ path, title, description, body, jsonld = [], current = "", ogT
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${abs("assets/og.png")}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(site.name)}: ${esc(site.tagline)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${abs("assets/og.png")}">
 <meta name="color-scheme" content="light dark">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${root}assets/site.css">
+<link rel="preload" href="${root}assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${asset(root, "site.css")}">
 <script>try{var t=localStorage.getItem("fc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-${jsonld.map(ld).join("\n")}
+${jsonld.map(ld).join("\n")}${head(root)}
 </head>
 <body>
 ${header(root, current)}
@@ -201,7 +211,7 @@ ${body(root)}
 </main>
 ${footer(root)}
 ${searchDialog}
-<script src="${root}assets/site.js" defer></script>
+<script src="${asset(root, "site.js")}" defer></script>
 </body>
 </html>
 `;
@@ -587,6 +597,56 @@ for (const g of guides) {
 ${testBox(g)}${sourcesHtml(g)}${ctaBand(root, `web_g_${g.slug}`, "Do it in one drop", tryText())}${madeLine(g)}` }));
 }
 
+// Free browser tools: the job runs on the visitor's device (WebCodecs), nothing is uploaded. See TOOLS.md.
+for (const w of webtools) {
+  const path = `${w.slug}/`, ct = `web_w_${w.slug}`;
+  const relTools = arr(w.tools).map((s) => toolBySlug[s]).filter(Boolean);
+  const relGuides = arr(w.guides).map((s) => guides.find((g) => g.slug === s)).filter(Boolean);
+  const targets = arr(w.targets);
+  const def = targets.find((t) => t.default) || targets[0];
+  const text = [w.h1, w.intro, ...arr(w.steps).flat(), ...arr(w.faq).flatMap((f) => [f.q, f.a])].filter(Boolean).join("\n");
+  const tool = (root) => `<section id="tool" class="webtool glass" data-state="idle" data-suffix="${esc(w.suffix || "small")}" aria-label="${esc(w.name)}">
+  <input id="file" type="file" accept="video/*,.mkv,.mov,.webm" hidden>
+  <div data-show="idle"><div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-sub">
+   <svg class="dropIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+   <strong>Drop a video here or choose one</strong><span id="drop-sub" class="sub">MP4, MOV, WebM or MKV · stays on your device</span></div></div>
+  <div data-show="ready"><div id="picked" class="picked" aria-live="polite"></div></div>
+  <div data-show="idle ready"><fieldset><legend>Fit it under</legend><div id="targets" class="targets">
+   ${targets.map((t) => `<div class="target"><input type="radio" name="target" id="t-${esc(t.id)}" value="${Number(t.bytes)}"${t === def ? " checked" : ""}><label for="t-${esc(t.id)}"><b>${esc(t.label)}</b><small>${esc(t.detail)}</small></label></div>`).join("")}
+   <div class="target"><input type="radio" name="target" id="t-custom" value="custom"><label for="t-custom"><b>Custom</b><span class="customRow"><input id="custom-size" type="number" min="1" max="2000" step="1" value="25" inputmode="decimal" aria-label="Custom size in MB" disabled><small>MB</small></span></label></div>
+  </div></fieldset></div>
+  <div data-show="ready"><div class="ctas toolActions"><button id="start" class="btn main" type="button">Compress video</button><button id="choose-another" class="btn ghost" type="button">Choose another</button></div></div>
+  <div data-show="working" aria-live="polite"><progress id="progress-bar" max="1" value="0" aria-label="Compression progress"></progress><p id="progress-text" class="progressText">Reading video…</p>
+   <div class="ctas toolActions"><button id="cancel" class="btn ghost" type="button">Cancel</button></div><p class="note">Compressing on your device. Keep this tab open; nothing is being uploaded.</p></div>
+  <div data-show="done" class="result"><video id="result-video" controls playsinline preload="metadata"></video><p id="result-summary" class="resultSummary" aria-live="polite"></p>
+   <div class="ctas toolActions"><a id="download" class="btn main" href="#" download>Download MP4</a><button id="again" class="btn ghost" type="button">Compress another</button></div>
+   <div class="pitch macOnly"><b>Got a whole folder of clips?</b><p>${esc(site.name)} for Mac compresses dozens at once, handles any length and format, and has ${TOOL_COUNT} file tools in one app. Pay once.</p><a href="${go(root, ct)}">See ${esc(site.name)} for Mac →</a></div></div>
+  <div data-show="error"><div class="errorBox" role="alert"><strong id="error-title">Something went wrong.</strong><p id="error-hint"></p></div><div class="ctas toolActions"><button id="error-reset" class="btn ghost" type="button">Try another video</button></div></div>
+ </section>`;
+  addPage({ path, title: w.h1, summary: w.metaDescription || w.intro, kind: "Free tool", keywords: arr(w.searchTerms).join(", "), text, index: indexable(w) },
+    layout({ path, current: "tools", noindex: !indexable(w), ct, title: w.metaTitle || `${w.h1} · ${site.name}`, description: w.metaDescription || w.intro || "",
+      head: (root) => `\n<link rel="stylesheet" href="${asset(root, "tool.css")}">`,
+      jsonld: [crumbsLd([["All tools", "tools/"], [w.h1, path]]),
+        { "@context": "https://schema.org", "@type": "WebApplication", name: `${w.name} by ${site.name}`, url: abs(path), applicationCategory: "MultimediaApplication",
+          operatingSystem: "Any (runs in the browser)", browserRequirements: "A browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: authorLd(), publisher: authorLd(),
+          ...(w.published ? { datePublished: w.published } : {}), ...(w.updated || w.published ? { dateModified: w.updated || w.published } : {}) },
+        ...(arr(w.faq).length ? [faqLd(w.faq)] : [])],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["All tools", "tools/"], [w.h1]])}
+  <h1 class="page">${esc(w.h1)}</h1>${byline(root, w)}<p class="lead">${esc(w.intro)}</p>
+  ${arr(w.badges).length ? `<p class="toolBadges">${arr(w.badges).map((b) => `<span>${esc(b)}</span>`).join("")}</p>` : ""}
+  ${tool(root)}
+  <div class="prose">
+   <h2>How to use it</h2><ol class="guideSteps">${arr(w.steps).map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ol>
+   ${w.table ? `<h2>${esc(w.table.h2)}</h2><div class="tableScroll"><table class="dataTable"><thead><tr>${arr(w.table.head).map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${arr(w.table.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${w.table.note ? `<p class="note">${esc(w.table.note)}</p>` : ""}` : ""}
+  </div>
+  ${arr(w.faq).length ? `<h2>Questions</h2>${arr(w.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
+  ${relGuides.length ? `<h2 style="margin-top:36px;font-size:26px">Guides</h2><ul>${relGuides.map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}</ul>` : ""}
+  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2><div class="cards">${relTools.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
+${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac needs`, tryText())}${madeLine(w)}
+<script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
+}
+
 // Pricing
 const pricingFaq = [
   { q: "Is there a subscription?", a: "No. One payment, and the app is yours. Every 1.x update is free." },
@@ -629,7 +689,7 @@ addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the a
   <div><h2 style="font-size:26px">Every time the app goes online</h2>${callsHtml}<p class="note">Settings › Privacy in the app shows the same list. A network monitor such as LuLu or Little Snitch will show only these connections.</p></div></div>
   <div class="prose" style="margin-top:36px">
    <h2>This website</h2>
-   <p>This site uses no analytics and no cookies. It's hosted on Netlify, which keeps standard server logs to run the service.</p>
+   <p>This site uses no analytics and no cookies, and loads nothing from other companies: even the font is served from filecaddy.app. It's hosted on Cloudflare, which keeps standard server logs to run the service.</p>
    <p>If you join the launch list, your email address is stored with our host's form service and used once, to send the launch email. Ask ${esc(site.supportEmail)} to delete it at any time.</p>
    <h2>Buying</h2>
    <p>Payments go through Dodo Payments, the merchant of record, which handles your card details, tax and receipt. We receive your email and licence details, never your card.</p>
@@ -672,12 +732,16 @@ addPage({ path: "about/", title: "About", summary: `Who builds ${site.name}.`, k
   </article></div></section>${ctaBand(root, "web_about", `Try ${site.name}`, tryText())}` }));
 
 // 404
-write("404.html", layout({ path: "404.html", title: `Page not found · ${site.name}`, description: "This page doesn't exist.",
+write("404.html", layout({ path: "404.html", noindex: true, title: `Page not found · ${site.name}`, description: "This page doesn't exist.",
   body: (root) => `<section class="band"><div class="wrap narrow"><h1 class="page">That page isn't here.</h1><p class="lead">Try the search (⌘K), or start from all tools.</p><div class="ctas"><a class="btn main" href="/tools/">All tools</a><a class="btn ghost" href="/">Home</a></div></div></section>` })
   .replace(/data-root="[^"]*"/, 'data-root="/"').replace(/href="\.\.\/assets\//g, 'href="/assets/').replace(/src="\.\.\/assets\//g, 'src="/assets/'));
 
 // ---------- static assets, SEO files ----------
 cpSync(join(here, "src"), out, { recursive: true });
+{ // stamp the engine import so a new fit-video.js is never served from a year-long cache
+  const f = join(out, "assets", "video-tool.js");
+  if (existsSync(f)) writeFileSync(f, readFileSync(f, "utf8").replace("from './fit-video.js'", `from './fit-video.js?v=${assetV("fit-video.js")}'`));
+}
 
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>

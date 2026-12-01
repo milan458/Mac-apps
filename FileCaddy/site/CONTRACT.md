@@ -14,6 +14,7 @@
   sign-pdf-mac, pdf-password-mac, ocr-pdf-mac, batch-rename-files-mac
 - Category hubs `/<slug>/`: video-tools-mac, audio-tools-mac, image-tools-mac, pdf-tools-mac, file-tools-mac
 - `/glossary/` and `/glossary/<slug>/` · `/guides/` and `/guides/<slug>/`
+- Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`
 - `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/search-index.json`, `/_headers`
 
 ## content/tools.json — array of
@@ -46,6 +47,15 @@
 ## content/guides.json — array of
 `{ "slug": "send-large-video-discord", "h1": "…", "metaTitle": "…", "metaDescription": "…", "intro": "…",
    "sections": [{ "h2": "…", "body": ["paragraph"], "steps": ["optional"] }], "tools": ["compress-video-mac"] }`
+
+## content/webtools.json — array of
+Free tools that run in the visitor's browser (nothing uploaded). Same review gate, byline, sources and test fields
+as tools and guides; `test.automated` records the automated browser run, `test.result` the hand test on a Mac.
+`{ "slug": "discord-video-compressor", "engine": "fit-video", "name": "…", "h1": "…", "metaTitle": "…", "metaDescription": "…",
+   "intro": "…", "badges": ["No upload"], "suffix": "discord", "targets": [{ "id": "free", "label": "Discord", "detail": "Free · 20 MB", "bytes": 20000000, "default": true }],
+   "steps": [["Choose your video.", "…"]], "table": { "h2": "…", "head": [], "rows": [[]], "note": "…" }, "faq": [{ "q": "…", "a": "…" }],
+   "tools": ["compress-video-mac"], "guides": ["send-large-video-discord"] }`
+Download token: `web_w_<slug>`.
 
 ## content/compare.json — homepage "what macOS already does"
 `{ "builtIns": [{ "job": "Compress a video to a size limit", "macos": "Not available (QuickTime exports fixed resolutions)", "fileCaddy": "Any size: Discord 10 MB, email 25 MB…", "slug": "compress-video-mac" }],

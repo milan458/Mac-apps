@@ -6,29 +6,35 @@ and page roadmap: [../docs/WEBSITE.md](../docs/WEBSITE.md).
 
 ## Preview locally
 
-WebCodecs only works on secure pages, and `http://localhost` counts:
+WebCodecs only works on secure pages, and `http://localhost` counts. From `FileCaddy/site`:
 
 ```bash
-python3 -m http.server 8000 --directory FileCaddy/site/public
+node build.mjs
 ```
 
-Then open http://localhost:8000/discord-video-compressor/.
+```bash
+python3 -m http.server 8000 --directory public
+```
+
+Then open http://localhost:8000/discord-video-compressor/. To check headers exactly as Cloudflare serves
+them, run `npx wrangler dev` instead (it uses `_headers`, `_redirects` and `worker.js`).
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `public/discord-video-compressor/index.html` | First tool page (target: "discord video compressor", "video compressor for discord") |
-| `public/assets/fit-video.js` | Engine: fits a video under a byte limit (plan bitrate → pick resolution → encode → retry on overshoot) |
-| `public/assets/video-tool.js` | Shared UI for "fit a video under a size" pages; reuse it for `/compress-video` with different presets |
-| `public/assets/site.css` | Shared styles, light and dark |
-| `public/vendor/mediabunny-1.66.5/` | [Mediabunny](https://mediabunny.dev) (MPL-2.0), unmodified, self-hosted so no third-party CDN sees visitors |
+| `content/webtools.json` | One entry per page: copy, size targets, steps, table, FAQ, sources, test, review flags |
+| `build.mjs` (the "Free browser tools" loop) | Renders each entry with the site layout; noindex until reviewed and tested |
+| `src/assets/fit-video.js` | Engine: fits a video under a byte limit (plan bitrate → pick resolution → encode → retry on overshoot) |
+| `src/assets/video-tool.js` | Page behaviour for "fit a video under a size" tools |
+| `src/assets/tool.css` | Tool widget styles, on top of `site.css` |
+| `src/vendor/mediabunny-1.66.5/` | [Mediabunny](https://mediabunny.dev) (MPL-2.0), unmodified, self-hosted so no third-party CDN sees visitors |
 
 ## Adding the next tool page
 
-Copy `discord-video-compressor/`, change the copy, the presets (the radio buttons in `#targets`)
-and `data-suffix`. `/compress-video` is next (33,100 searches, KD 34): same engine, presets for
-email, WhatsApp and custom sizes. Link each new page from the landing page footer.
+Add an entry to `content/webtools.json` with its own copy, targets and FAQ; the footer links it
+automatically. `/compress-video` is next (33,100 searches, KD 34): same engine, targets for email,
+WhatsApp and custom sizes. To publish, set `review.reviewed` and `review.tested` after testing it by hand.
 
 ## Still to build before launch
 

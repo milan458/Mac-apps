@@ -1,0 +1,63 @@
+/* Free browser tools (pages from content/webtools.json). Uses the colour tokens from site.css. */
+.toolBadges{display:flex;flex-wrap:wrap;gap:8px 16px;margin:-8px 0 22px;color:var(--soft);font-size:15px}
+.toolBadges span::before{content:"✓ ";color:var(--green);font-weight:700}
+
+.webtool{border-radius:24px;padding:24px;margin:0 0 40px;position:relative}
+.webtool.dragging{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.webtool [data-show]{display:none}
+.webtool[data-state=idle] [data-show~=idle],.webtool[data-state=ready] [data-show~=ready],.webtool[data-state=working] [data-show~=working],
+.webtool[data-state=done] [data-show~=done],.webtool[data-state=error] [data-show~=error]{display:block}
+
+.drop{border:2px dashed var(--line);border-radius:18px;padding:40px 16px;text-align:center;cursor:pointer;background:color-mix(in srgb,var(--glassSolid) 55%,transparent);transition:border-color .15s,background .15s}
+.drop:hover,.webtool.dragging .drop{border-color:var(--green);background:color-mix(in srgb,var(--mint) 45%,transparent)}
+.drop strong{display:block;font-size:19px;margin-bottom:4px}
+.drop .sub{color:var(--soft);font-size:15px}
+.dropIcon{width:44px;height:44px;display:block;margin:0 auto 12px;color:var(--green)}
+
+.picked{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--glassSolid) 70%,transparent);border:1px solid var(--line);margin-bottom:18px;overflow-wrap:anywhere}
+.picked span{color:var(--soft)}
+.picked .note{margin:6px 0 0;color:var(--green)}
+
+.webtool fieldset{border:0;padding:0;margin:20px 0 0;min-width:0}
+.webtool legend{font-weight:600;margin-bottom:10px;padding:0}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.target{position:relative}
+.target input[type=radio]{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.target label{display:block;height:100%;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;background:color-mix(in srgb,var(--glassSolid) 70%,transparent)}
+.target label b{display:block}
+.target label small{color:var(--soft)}
+.target input:checked+label{border-color:var(--green);background:color-mix(in srgb,var(--mint) 55%,transparent)}
+.target input:focus-visible+label{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.customRow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.customRow input{width:80px;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--glassSolid);color:var(--ink)}
+.customRow input:disabled{opacity:.5}
+
+.toolActions{margin-top:20px}
+.webtool progress{width:100%;height:10px;appearance:none;border:0;border-radius:99px;background:var(--line);overflow:hidden}
+.webtool progress::-webkit-progress-bar{background:var(--line)}
+.webtool progress::-webkit-progress-value{background:var(--green);border-radius:99px;transition:width .2s}
+.webtool progress::-moz-progress-bar{background:var(--green)}
+.progressText{color:var(--soft);margin:10px 0 0;font-variant-numeric:tabular-nums}
+
+.result video{width:100%;max-height:420px;background:#000;border-radius:16px}
+.resultSummary{margin:12px 0 0;font-variant-numeric:tabular-nums}
+.resultSummary::before{content:"✓ ";color:var(--green);font-weight:700}
+
+.errorBox{background:var(--warnBg);border-radius:16px;padding:16px}
+.errorBox strong{color:var(--warn);display:block}
+.errorBox p{margin:6px 0 0}
+
+/* The Mac app pitch only shows to Mac visitors (video-tool.js sets .is-mac on <html>). */
+.macOnly{display:none}
+.is-mac .macOnly{display:block}
+.pitch{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:color-mix(in srgb,var(--glassSolid) 60%,transparent)}
+.pitch b{display:block}
+.pitch p{margin:4px 0 10px;color:var(--soft)}
+
+.tableScroll{overflow-x:auto}
+.dataTable{width:100%;border-collapse:collapse;font-size:16px}
+.dataTable th,.dataTable td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dataTable th{font-size:14px;color:var(--soft);font-weight:600}
+
+@media(max-width:560px){.webtool{padding:16px;border-radius:18px}.drop{padding:24px 12px}}
+@media(prefers-reduced-motion:reduce){.drop,.webtool progress::-webkit-progress-value{transition:none}}
