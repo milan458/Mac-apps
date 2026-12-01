@@ -104,8 +104,14 @@ public final class FileHistory {
                 continue
             }
         }
-        guard !new.isEmpty else { return }
+        insert(new)
+    }
+
+    /// Adds entries (newest first) and saves.
+    func insert(_ new: [HistoryEntry]) {
+        guard isEnabled, !new.isEmpty else { return }
         entries.insert(contentsOf: new, at: 0)
+        entries.sort { $0.date > $1.date }
         save()
     }
 
