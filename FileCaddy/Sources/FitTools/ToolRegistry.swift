@@ -3,8 +3,8 @@ import FitCore
 
 /// Every v1 tool, in sidebar order. Adding a tool = one file implementing `FileTool`, plus one line here.
 ///
-/// Not yet here (see docs/TOOLS.md): Transcribe (needs WhisperKit) and Batch Rename, which renames
-/// in place with a live preview and undo, so it uses `BatchRename` directly instead of the job runner.
+/// Not here (see docs/TOOLS.md): Batch Rename, which renames in place with a live preview and undo,
+/// so it uses `BatchRename` directly instead of the job runner.
 public enum ToolRegistry {
     public static let all: [AnyTool] = [
         // Video
@@ -13,9 +13,16 @@ public enum ToolRegistry {
         AnyTool(TrimMediaTool()),
         AnyTool(ResizeCropVideoTool()),
         AnyTool(VideoToGIFTool()),
+        // Launch batch B
+        AnyTool(ConvertSubtitlesTool()),
+        AnyTool(ShiftSubtitlesTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
+        // Launch batch B
+        AnyTool(CompressAudioTool()),
+        AnyTool(MergeAudioTool()),
+        AnyTool(TranscribeTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),

@@ -75,6 +75,8 @@ targets:
         SUFeedURL: $(SPARKLE_FEED_URL)
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         SUEnableAutomaticChecks: true
+        # Transcribe uses Apple's on-device speech recogniser, which macOS gates behind this prompt.
+        NSSpeechRecognitionUsageDescription: "Transcribe turns speech in your audio and video files into text. It runs on this Mac and your recordings are never sent anywhere."
         # Finder right-click › Services. NSMessage names a method on FinderServices.
         NSServices:
           - NSMenuItem: { default: Compress with FileCaddy }

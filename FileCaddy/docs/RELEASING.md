@@ -45,7 +45,6 @@ on the Mac App Store, so it is not sandboxed; it is signed with Developer ID and
 |---|---|---|
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
 | Update check (daily, can be turned off) | your appcast host | app and macOS version (Sparkle) |
-| Transcribe, first use only (not built yet) | model host | nothing about the user's audio |
 
 ## Signed builds in CI
 

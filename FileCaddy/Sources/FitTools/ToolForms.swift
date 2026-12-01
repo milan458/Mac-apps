@@ -68,6 +68,48 @@ public enum ToolForms {
                 OptionField("fitUnder", "Fit under", .sizeTarget(SizeTargets.gif)),
                 OptionField("loop", "Loop forever", .toggle),
             ]
+        // Launch batch B
+        case "convert-subtitles":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("auto", "Switch SRT and VTT"),
+                    .init("srt", "SRT"),
+                    .init("vtt", "WebVTT"),
+                    .init("txt", "Plain text"),
+                ]), help: "SRT plays in most video players; WebVTT is for web video. Plain text keeps only the words."),
+            ]
+        case "shift-subtitles":
+            return [
+                OptionField("mode", "Fix", .choice([
+                    .init("shift", "Move by a time"),
+                    .init("sync", "Line up with the video"),
+                    .init("frameRate", "Frame-rate drift"),
+                ]), help: "Use frame-rate drift when subtitles start right but get further off as the video plays."),
+                OptionField("offset", "Move by", .text(placeholder: "e.g. +1.5 s (later) or -2 s (earlier)", optional: false),
+                            visibleWhen: .init("mode", in: ["shift"])),
+                OptionField("fromCue", "Starting from subtitle", .integer(range: 1...100_000, unit: nil, optional: false),
+                            help: "1 moves them all.", visibleWhen: .init("mode", in: ["shift"])),
+                OptionField("firstCue", "First subtitle", .integer(range: 1...100_000, unit: nil, optional: false),
+                            visibleWhen: .init("mode", in: ["sync"])),
+                OptionField("firstTime", "Should appear at", .text(placeholder: "e.g. 00:01:23,450", optional: false),
+                            help: "The time it's spoken in the video, from your video player.",
+                            visibleWhen: .init("mode", in: ["sync"])),
+                OptionField("lastCue", "Second subtitle", .integer(range: 0...100_000, unit: "(0 = the last one)", optional: false),
+                            visibleWhen: .init("mode", in: ["sync"])),
+                OptionField("lastTime", "Should appear at", .text(placeholder: "Empty = only move", optional: false),
+                            help: "With a second point, the subtitles are also stretched to fit both.",
+                            visibleWhen: .init("mode", in: ["sync"])),
+                OptionField("frameRate", "Frame rates", .choice([
+                    .init("25-23.976", "Made for 25 fps, video is 23.976"),
+                    .init("23.976-25", "Made for 23.976 fps, video is 25"),
+                    .init("25-24", "Made for 25 fps, video is 24"),
+                    .init("24-25", "Made for 24 fps, video is 25"),
+                    .init("24-23.976", "Made for 24 fps, video is 23.976"),
+                    .init("23.976-24", "Made for 23.976 fps, video is 24"),
+                    .init("30-29.97", "Made for 30 fps, video is 29.97"),
+                    .init("29.97-30", "Made for 29.97 fps, video is 30"),
+                ]), visibleWhen: .init("mode", in: ["frameRate"])),
+            ]
 
         // MARK: Audio
         case "extract-audio":
@@ -90,6 +132,46 @@ public enum ToolForms {
                 OptionField("bitrate", "Quality", .integer(range: 64...320, unit: "kbps", optional: false),
                             help: "256 kbps sounds like the original for nearly everyone.",
                             visibleWhen: .init("format", in: ["m4a"])),
+            ]
+        // Launch batch B
+        case "compress-audio":
+            return [
+                OptionField("profile", "Made for", .choice([
+                    .init("voice", "Voice"),
+                    .init("music", "Music"),
+                    .init("smallest", "Smallest"),
+                ]), help: "Voice suits memos, talks and podcasts. Smallest keeps speech clear but sounds flat."),
+                OptionField("fitUnder", "Fit under", .sizeTarget([SizeTargets.email, SizeTargets.mb10, SizeTargets.mb5, SizeTargets.mb2]),
+                            help: "Lowers the quality until each file fits."),
+                OptionField("channels", "Channels", .choice([
+                    .init("auto", "Automatic"),
+                    .init("mono", "Mono"),
+                    .init("stereo", "Stereo"),
+                ]), advanced: true),
+                OptionField("bitrate", "Quality", .integer(range: 16...320, unit: "kbps", optional: true),
+                            help: "Empty uses the setting above.", advanced: true),
+                OptionField("sampleRate", "Sample rate", .integer(range: 8_000...48_000, unit: "Hz", optional: true),
+                            help: "Empty uses the setting above. Never higher than the original.", advanced: true),
+            ]
+        case "merge-audio":
+            return [
+                OptionField("transition", "Between files", .choice([
+                    .init("none", "Nothing"),
+                    .init("gap", "Silence"),
+                    .init("crossfade", "Crossfade"),
+                ])),
+                OptionField("seconds", "Length", .slider(range: 0.5...10, step: 0.5, lowLabel: "0.5 s", highLabel: "10 s"),
+                            visibleWhen: .init("transition", in: ["gap", "crossfade"])),
+                OptionField("outputName", "File name", .text(placeholder: "Merged", optional: false)),
+            ]
+        case "transcribe":
+            return [
+                OptionField("txt", "Save the text (.txt)", .toggle),
+                OptionField("timestamps", "Start each line with its time", .toggle, visibleWhen: .init("txt", in: ["true"])),
+                OptionField("srt", "Save subtitles (.srt)", .toggle),
+                OptionField("vtt", "Save web subtitles (.vtt)", .toggle),
+                OptionField("language", "Language", .text(placeholder: "This Mac's language, or e.g. en-US, fr-FR", optional: false),
+                            help: "Add speech languages in System Settings › Keyboard › Dictation.", advanced: true),
             ]
 
         // MARK: Images
