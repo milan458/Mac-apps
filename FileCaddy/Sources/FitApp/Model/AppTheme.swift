@@ -1,5 +1,6 @@
 import AppKit
 import FitCore
+import FitTools
 import Observation
 import SwiftUI
 
@@ -72,7 +73,7 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Codable, Sendabl
 /// `Theme.accent` and friends; Observation re-renders them when it changes.
 @Observable
 public final class ThemeStore: @unchecked Sendable {
-    public nonisolated(unsafe) static let shared = ThemeStore()
+    public static let shared = ThemeStore()
 
     @ObservationIgnored private let defaults: UserDefaults
 
