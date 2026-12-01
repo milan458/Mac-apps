@@ -368,7 +368,7 @@ final class ImageBatchCTests: XCTestCase {
 
     func testWatermarkJPEGKeepsFormatAndMetadata() async throws {
         let src = try Fixtures.image(in: inDir, width: 1200, height: 900)
-        let outcomes = try await runTool("watermark", [src], into: outDir, preset: "Photo credit", set: ["text=\"© Test\""])
+        let outcomes = try await runTool("watermark", [src], into: outDir, set: ["text=\"© Test\""], preset: "Photo credit")
         let r = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
         XCTAssertEqual(r.saved[0].pathExtension, "jpg")
         let size = try XCTUnwrap(ImageIOSupport.pixelSize(r.saved[0]))
@@ -388,14 +388,14 @@ final class ImageBatchCTests: XCTestCase {
     func testWatermarkPDFStampsEveryPageAndKeepsText() async throws {
         let src = try Fixtures.pdf(in: inDir, pages: 2)
         // Top left, well away from the page's own text, so the text check can't be confused by overlap.
-        let outcomes = try await runTool("watermark", [src], into: outDir, preset: "Draft, tiled",
-                                         set: ["opacity=1", "position=topLeft"])
+        let outcomes = try await runTool("watermark", [src], into: outDir,
+                                         set: ["opacity=1", "position=topLeft"], preset: "Draft, tiled")
         let r = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
         XCTAssertEqual(r.saved[0].pathExtension, "pdf")
         let doc = try XCTUnwrap(PDFDocument(url: r.saved[0]))
         XCTAssertEqual(doc.pageCount, 2)
         for i in 0..<2 {
-            let page = try XCTUnwrap(doc.page(at: i))
+            let page: PDFPage = try XCTUnwrap(doc.page(at: i))
             XCTAssertTrue(page.string?.contains("Page \(i + 1) of 2") == true, page.string ?? "")
             let image = try PDFSupport.image(of: page, dpi: 72)
             XCTAssertGreaterThan(redCount(image), 300, "page \(i + 1) has the red watermark")
