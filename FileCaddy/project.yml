@@ -46,7 +46,7 @@ targets:
         product: FitTools
       - package: Sparkle
       # The CLI and MCP server, signed with the app.
-      - target: filecaddy
+      - target: filecaddy-cli
         embed: true
         codeSign: true
         copy:
@@ -110,8 +110,10 @@ targets:
               - com.adobe.pdf
               - public.folder
 
-  # `filecaddy`: CLI and MCP server (Sources/filecaddy), embedded in the app above.
-  filecaddy:
+  # `filecaddy`: CLI and MCP server (Sources/filecaddy), embedded in the app above. The target
+  # name must not differ from "FileCaddy" only by case: macOS file systems ignore case, so the two
+  # targets would share build folders (the binary is still called filecaddy).
+  filecaddy-cli:
     type: tool
     platform: macOS
     sources:
@@ -124,6 +126,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: filecaddy
+        PRODUCT_MODULE_NAME: filecaddy_cli
         PRODUCT_BUNDLE_IDENTIFIER: app.filecaddy.cli
         SKIP_INSTALL: YES
         ENABLE_HARDENED_RUNTIME: YES
