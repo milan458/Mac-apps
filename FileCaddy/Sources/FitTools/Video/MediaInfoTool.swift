@@ -133,11 +133,18 @@ public struct MediaInfoTool: FileTool {
                 lines += ["", audioCount == 1 ? "Audio" : "Audio \(audioCount)"]
                 lines.append("  Codec: \(codec)")
                 var bitDepth = 0
+                var bitrate = bitrate
                 if let fd = formats.first, let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(fd)?.pointee {
                     if asbd.mChannelsPerFrame > 0 { lines.append("  Channels: \(channels(Int(asbd.mChannelsPerFrame)))") }
                     if asbd.mSampleRate > 0 { lines.append("  Sample rate: \(String(format: "%g", asbd.mSampleRate / 1000)) kHz") }
                     bitDepth = Int(asbd.mBitsPerChannel)
+                    // WAV and AIFF often report no data rate; for PCM it follows from the format.
+                    if bitrate <= 0 && codec.hasPrefix("PCM") && bitDepth > 0 {
+                        bitrate = asbd.mSampleRate * Double(asbd.mChannelsPerFrame) * Double(bitDepth)
+                    }
                 }
+                // A file with one audio track and nothing else: its rate is the file's.
+                if bitrate <= 0 && tracks.count == 1 { bitrate = overall }
                 let lossless = codec.hasPrefix("PCM") || codec == "Apple Lossless" || codec == "FLAC"
                 if lossless && bitDepth > 0 { lines.append("  Bit depth: \(bitDepth)-bit") }
                 if bitrate > 0 { lines.append("  Bitrate: \(rate(bitrate))") }

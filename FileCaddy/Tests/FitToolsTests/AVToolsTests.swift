@@ -14,6 +14,8 @@ enum AVFixtures {
     /// `keyFrameInterval` sets the frames between keyframes (passthrough cuts snap to them).
     static func movie(in dir: URL, name: String = "clip.mov", seconds: Double = 3, width: Int = 1280, height: Int = 720,
                       fps: Int32 = 30, audio: Bool = true, marked: Bool = false, keyFrameInterval: Int? = nil) async throws -> URL {
+        // Once a movie with sound has stalled, later ones will too: skip at once instead of waiting again.
+        if audio, let reason = audioStall { throw XCTSkip(reason) }
         let url = dir.appendingPathComponent(name)
         let writer = try AVAssetWriter(outputURL: url, fileType: name.hasSuffix(".mp4") ? .mp4 : .mov)
         var compression: [String: Any] = [AVVideoAverageBitRateKey: 8_000_000]
@@ -63,7 +65,9 @@ enum AVFixtures {
                 throw XCTSkip("Video encoding isn't available on this machine: \(writer.error?.localizedDescription ?? "writer failed")")
             }
             guard Date() < deadline else {
-                throw XCTSkip("Writing the sample video stalled (writer status \(writer.status.rawValue)); this machine likely can't encode video.")
+                let reason = "Writing the sample video stalled (writer status \(writer.status.rawValue)); this machine likely can't encode video."
+                if audio { audioStall = reason }
+                throw XCTSkip(reason)
             }
             let frameTime = Double(frame) / Double(fps)
             let audioLeft = audioIn != nil && audioWritten < totalAudio
@@ -102,6 +106,9 @@ enum AVFixtures {
         XCTAssertEqual(writer.status, .completed, "fixture writer: \(String(describing: writer.error))")
         return url
     }
+
+    /// Set when a movie with sound stalled (CI VMs); movies without sound still work there.
+    static var audioStall: String?
 
     /// A noisy BGRA strip two frames wide, built once. Rows are copied from it at shifting offsets,
     /// which keeps frames hard to compress (like real video) while staying fast in debug builds.
