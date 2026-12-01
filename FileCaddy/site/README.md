@@ -48,7 +48,7 @@ Workers & Pages › Create › Import a repository › `milan458/Mac-apps`, then
 - Deploy command: `npx wrangler deploy`
 - Production branch: `main`
 
-The Worker's name must match `name` in `wrangler.toml` (`filecaddy`).
+The Worker's name must match `name` in `wrangler.toml` (`mac-apps`). The site is served at `mac-apps.<subdomain>.workers.dev` (`workers_dev = true`).
 
 Waitlist: Workers & Pages › KV › Create namespace `WAITLIST`, put its ID in the `[[kv_namespaces]]` block in
 `wrangler.toml`, push. Until then the form answers "The launch list isn't set up yet".
