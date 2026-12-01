@@ -206,15 +206,115 @@ enum VideoTranscoder {
     static func transcode(_ source: MediaSource, to url: URL, settings: VideoEncodeSettings,
                           progress: @escaping ProgressSink) async throws -> Bool {
         do {
-            try await encode(source, to: url, settings: settings, progress: progress)
+            try await encodeWithFallback(source, to: url, settings: settings, progress: progress)
             return true
         } catch let error where !(error is CancellationError) && !settings.metadata.isEmpty {
             // Some metadata can't go into some containers; retry once without it.
             try? FileManager.default.removeItem(at: url)
             var plain = settings
             plain.metadata = []
-            try await encode(source, to: url, settings: plain, progress: progress)
+            try await encodeWithFallback(source, to: url, settings: plain, progress: progress)
             return false
+        }
+    }
+
+    /// The composition path handles rotation, crop and frame rate in one go, but some recordings
+    /// (meeting recordings that change resolution mid-file, odd edit lists) make it fail partway.
+    /// When reading fails and there's no crop, try again reading the track directly and letting
+    /// the writer scale each frame; the track's rotation travels as the output's transform.
+    private static func encodeWithFallback(_ source: MediaSource, to url: URL, settings: VideoEncodeSettings,
+                                           progress: @escaping ProgressSink) async throws {
+        do {
+            try await encode(source, to: url, settings: settings, progress: progress)
+        } catch let failure as ToolFailure where failure.message.hasPrefix("Couldn't read") && canEncodeDirect(source, settings) {
+            try? FileManager.default.removeItem(at: url)
+            do {
+                try await encodeDirect(source, to: url, settings: settings, progress: progress)
+            } catch let second as ToolFailure where second.message.hasPrefix("Couldn't read") {
+                throw ToolFailure(failure.message, suggestion: (failure.suggestion ?? "") + " A second, simpler way of reading it failed too.")
+            }
+        }
+    }
+
+    private static func canEncodeDirect(_ source: MediaSource, _ settings: VideoEncodeSettings) -> Bool {
+        guard let video = source.video else { return false }
+        guard let crop = settings.crop else { return true }
+        return crop.origin == .zero && abs(crop.width - video.displaySize.width) < 1 && abs(crop.height - video.displaySize.height) < 1
+    }
+
+    private static func encodeDirect(_ source: MediaSource, to url: URL, settings: VideoEncodeSettings,
+                                     progress: @escaping ProgressSink) async throws {
+        guard let video = source.video else { throw ToolFailure("“\(source.url.lastPathComponent)” has no video.") }
+        // Frames come out in the track's stored orientation, so a portrait phone video is encoded
+        // landscape with its rotation kept in the transform, as the camera wrote it.
+        let rotated = abs(video.displaySize.width - video.naturalSize.width) > 0.5
+        let width = VideoMath.even(Double(rotated ? settings.outputSize.height : settings.outputSize.width))
+        let height = VideoMath.even(Double(rotated ? settings.outputSize.width : settings.outputSize.height))
+        let fps = max(1, min(settings.frameRate, 120))
+
+        let reader: AVAssetReader
+        let writer: AVAssetWriter
+        do {
+            reader = try AVAssetReader(asset: source.asset)
+            writer = try AVAssetWriter(outputURL: url, fileType: settings.container.fileType)
+        } catch {
+            throw ToolFailure("Couldn't start processing “\(source.url.lastPathComponent)”: \(MediaPump.describe(error))")
+        }
+        if let range = settings.timeRange { reader.timeRange = range }
+        let videoOut = AVAssetReaderTrackOutput(track: video.track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
+        videoOut.alwaysCopiesSampleData = false
+        guard reader.canAdd(videoOut) else { throw ToolFailure("Couldn't read the video track of “\(source.url.lastPathComponent)”.") }
+        reader.add(videoOut)
+
+        let videoIn = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: settings.codec.avCodec,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height,
+            AVVideoScalingModeKey: AVVideoScalingModeResizeAspect,
+            AVVideoCompressionPropertiesKey: compressionProperties(settings, fps: fps),
+        ])
+        videoIn.expectsMediaDataInRealTime = false
+        videoIn.transform = video.transform
+        guard writer.canAdd(videoIn) else { throw ToolFailure("This Mac can't encode \(settings.codec.title) at \(width)×\(height).") }
+        writer.add(videoIn)
+
+        var pairs: [(AVAssetReaderOutput, AVAssetWriterInput)] = [(videoOut, videoIn)]
+        addAudio(source, settings: settings, reader: reader, writer: writer, pairs: &pairs)
+        writer.shouldOptimizeForNetworkUse = true
+        if !settings.metadata.isEmpty { writer.metadata = settings.metadata }
+        let start = settings.timeRange?.start ?? .zero
+        let length = settings.timeRange.map { $0.duration.seconds } ?? source.duration
+        try await MediaPump.run(reader: reader, writer: writer, pairs: pairs, start: start, duration: length,
+                                sourceName: source.url.lastPathComponent, progress: progress)
+    }
+
+    private static func compressionProperties(_ settings: VideoEncodeSettings, fps: Double) -> [String: Any] {
+        var compression: [String: Any] = [
+            AVVideoAverageBitRateKey: max(50_000, Int(settings.videoBitrate)),
+            AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()),
+            AVVideoMaxKeyFrameIntervalKey: max(1, Int((fps * 2).rounded())),
+        ]
+        if settings.codec == .h264 { compression[AVVideoProfileLevelKey] = AVVideoProfileLevelH264HighAutoLevel }
+        return compression
+    }
+
+    private static func addAudio(_ source: MediaSource, settings: VideoEncodeSettings, reader: AVAssetReader, writer: AVAssetWriter,
+                                 pairs: inout [(AVAssetReaderOutput, AVAssetWriterInput)]) {
+        guard let audioBitrate = settings.audioBitrate, !source.audioTracks.isEmpty else { return }
+        let audioOut = AVAssetReaderAudioMixOutput(audioTracks: source.audioTracks, audioSettings: AudioSettings.readerPCM(sampleRate: 44_100, channels: 2))
+        audioOut.alwaysCopiesSampleData = false
+        let audioIn = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: 44_100,
+            AVNumberOfChannelsKey: 2,
+            AVEncoderBitRateKey: audioBitrate,
+        ])
+        audioIn.expectsMediaDataInRealTime = false
+        if reader.canAdd(audioOut) && writer.canAdd(audioIn) {
+            reader.add(audioOut)
+            writer.add(audioIn)
+            pairs.append((audioOut, audioIn))
         }
     }
 
@@ -250,7 +350,7 @@ enum VideoTranscoder {
             reader = try AVAssetReader(asset: source.asset)
             writer = try AVAssetWriter(outputURL: url, fileType: settings.container.fileType)
         } catch {
-            throw ToolFailure("Couldn't start processing “\(source.url.lastPathComponent)”: \(error.localizedDescription)")
+            throw ToolFailure("Couldn't start processing “\(source.url.lastPathComponent)”: \(MediaPump.describe(error))")
         }
         if let range = settings.timeRange { reader.timeRange = range }
 
@@ -262,39 +362,18 @@ enum VideoTranscoder {
         guard reader.canAdd(videoOut) else { throw ToolFailure("Couldn't read the video track of “\(source.url.lastPathComponent)”.") }
         reader.add(videoOut)
 
-        var compression: [String: Any] = [
-            AVVideoAverageBitRateKey: max(50_000, Int(settings.videoBitrate)),
-            AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()),
-            AVVideoMaxKeyFrameIntervalKey: max(1, Int((fps * 2).rounded())),
-        ]
-        if settings.codec == .h264 { compression[AVVideoProfileLevelKey] = AVVideoProfileLevelH264HighAutoLevel }
         let videoIn = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: settings.codec.avCodec,
             AVVideoWidthKey: width,
             AVVideoHeightKey: height,
-            AVVideoCompressionPropertiesKey: compression,
+            AVVideoCompressionPropertiesKey: compressionProperties(settings, fps: fps),
         ])
         videoIn.expectsMediaDataInRealTime = false
         guard writer.canAdd(videoIn) else { throw ToolFailure("This Mac can't encode \(settings.codec.title) at \(width)×\(height).") }
         writer.add(videoIn)
 
         var pairs: [(AVAssetReaderOutput, AVAssetWriterInput)] = [(videoOut, videoIn)]
-        if let audioBitrate = settings.audioBitrate, !source.audioTracks.isEmpty {
-            let audioOut = AVAssetReaderAudioMixOutput(audioTracks: source.audioTracks, audioSettings: AudioSettings.readerPCM(sampleRate: 44_100, channels: 2))
-            audioOut.alwaysCopiesSampleData = false
-            let audioIn = AVAssetWriterInput(mediaType: .audio, outputSettings: [
-                AVFormatIDKey: kAudioFormatMPEG4AAC,
-                AVSampleRateKey: 44_100,
-                AVNumberOfChannelsKey: 2,
-                AVEncoderBitRateKey: audioBitrate,
-            ])
-            audioIn.expectsMediaDataInRealTime = false
-            if reader.canAdd(audioOut) && writer.canAdd(audioIn) {
-                reader.add(audioOut)
-                writer.add(audioIn)
-                pairs.append((audioOut, audioIn))
-            }
-        }
+        addAudio(source, settings: settings, reader: reader, writer: writer, pairs: &pairs)
         writer.shouldOptimizeForNetworkUse = true
         if !settings.metadata.isEmpty { writer.metadata = settings.metadata }
 
@@ -314,15 +393,30 @@ enum MediaPump {
         func set() { lock.lock(); value = true; lock.unlock() }
     }
 
+    /// "The operation could not be completed" on its own tells nobody anything; add the error codes,
+    /// including the underlying decoder error, so a report from a user can be traced.
+    static func describe(_ error: Error?) -> String {
+        guard let error else { return "unknown error" }
+        let ns = error as NSError
+        var codes = ["\(ns.domain == AVFoundationErrorDomain ? "AVFoundation" : ns.domain) \(ns.code)"]
+        var next = ns.userInfo[NSUnderlyingErrorKey] as? NSError
+        while let u = next, codes.count < 4 {
+            codes.append("\(u.domain == NSOSStatusErrorDomain ? "OSStatus" : u.domain) \(u.code)")
+            next = u.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        let text = ns.localizedDescription.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        return "\(text) (\(codes.joined(separator: ", ")))"
+    }
+
     static func run(reader: AVAssetReader, writer: AVAssetWriter, pairs: [(AVAssetReaderOutput, AVAssetWriterInput)],
                     start: CMTime, duration: Double, sourceName: String, progress: @escaping ProgressSink) async throws {
         try Task.checkCancellation()
         guard reader.startReading() else {
-            throw ToolFailure("Couldn't read “\(sourceName)”: \(reader.error?.localizedDescription ?? "unknown error").")
+            throw ToolFailure("Couldn't read “\(sourceName)”: \(describe(reader.error)).")
         }
         guard writer.startWriting() else {
             reader.cancelReading()
-            throw ToolFailure("Couldn't start writing the result: \(writer.error?.localizedDescription ?? "unknown error").")
+            throw ToolFailure("Couldn't start writing the result: \(describe(writer.error)).")
         }
         writer.startSession(atSourceTime: start)
 
@@ -352,11 +446,11 @@ enum MediaPump {
         }
         if reader.status == .failed {
             writer.cancelWriting()
-            throw ToolFailure("Couldn't read “\(sourceName)”: \(reader.error?.localizedDescription ?? "unknown error").",
-                              suggestion: "The file may be damaged or use a format macOS can't decode.")
+            throw ToolFailure("Couldn't read “\(sourceName)”: \(describe(reader.error)).",
+                              suggestion: "Check it plays to the end in QuickTime Player. If it does, please send us this message.")
         }
         if writer.status == .failed {
-            throw ToolFailure("Encoding failed: \(writer.error?.localizedDescription ?? "unknown error").")
+            throw ToolFailure("Encoding failed: \(describe(writer.error)).")
         }
         await writer.finishWriting()
         guard writer.status == .completed else {
