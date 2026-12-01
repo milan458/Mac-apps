@@ -34,7 +34,8 @@ const CAT_FALLBACK = {
   images: { slug: "image-tools-mac", name: "Images" }, pdf: { slug: "pdf-tools-mac", name: "PDF" },
   files: { slug: "file-tools-mac", name: "Files" },
 };
-const catById = Object.fromEntries(CAT_ORDER.map((id) => [id, { id, ...CAT_FALLBACK[id], ...(categories.find((c) => c.id === id) || {}) }]));
+const CAT_LABEL = { video: "Video tools", audio: "Audio tools", images: "Image tools", pdf: "PDF tools", files: "File tools" };
+const catById = Object.fromEntries(CAT_ORDER.map((id) => [id, { id, ...CAT_FALLBACK[id], ...(categories.find((c) => c.id === id) || {}), label: CAT_LABEL[id] }]));
 const toolBySlug = Object.fromEntries(tools.map((t) => [t.slug, t]));
 const toolsIn = (id) => tools.filter((t) => t.category === id);
 
@@ -121,7 +122,7 @@ const footer = (root) => {
   const catCols = CAT_ORDER.map((id) => {
     const c = catById[id];
     const list = toolsIn(id);
-    return `<div><h2><a href="${root}${esc(c.slug)}/">${esc(c.name)} tools</a></h2><ul>${list.map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a></li>`).join("")}</ul></div>`;
+    return `<div><h2><a href="${root}${esc(c.slug)}/">${esc(c.label)}</a></h2><ul>${list.map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a></li>`).join("")}</ul></div>`;
   }).join("");
   return `<footer class="siteFoot band">
  <div class="wrap">
@@ -416,7 +417,7 @@ for (const t of tools) {
   const cat = catById[t.category] || { name: "", slug: "tools" };
   const related = arr(t.related).map((s) => toolBySlug[s]).filter(Boolean);
   const faq = arr(t.faq);
-  const crumbs = [[`${cat.name} tools`, `${cat.slug}/`], [t.name]];
+  const crumbs = [[cat.label || `${cat.name} tools`, `${cat.slug}/`], [t.name]];
   const body = (root) => `<section class="band" style="padding-top:clamp(24px,4vw,48px)">
  <div class="wrap">
   ${crumbsHtml(root, crumbs)}
@@ -457,7 +458,7 @@ for (const id of CAT_ORDER) {
   const list = toolsIn(id);
   const slugs = new Set(list.map((t) => t.slug));
   const relGuides = guides.filter((g) => arr(g.tools).some((s) => slugs.has(s)));
-  const crumbs = [[`${c.name} tools`]];
+  const crumbs = [[c.label]];
   const body = (root) => `<section class="band"><div class="wrap">
   ${crumbsHtml(root, crumbs)}
   <h1 class="page">${esc(c.h1 || `${c.name} tools for Mac`)}</h1>
@@ -465,9 +466,9 @@ for (const id of CAT_ORDER) {
   ${arr(c.highlights).length ? `<ul class="presets" style="margin-bottom:28px">${arr(c.highlights).map((h) => `<li class="glass"><span style="color:var(--ink)">${esc(h)}</span></li>`).join("")}</ul>` : ""}
   <div class="cards">${list.map((t) => toolCard(root, t)).join("")}</div>
   ${relGuides.length ? `<h2 style="margin-top:44px">Guides</h2><div class="cards">${relGuides.map((g) => `<a class="card glass" href="${root}guides/${esc(g.slug)}/"><h3>${esc(g.h1)}</h3><p>${esc(g.metaDescription || g.intro || "")}</p><span class="more">Read →</span></a>`).join("")}</div>` : ""}
- </div></section>${ctaBand(root, `web_c_${c.slug}`, `${c.name} tools, one app`, tryText())}`;
-  addPage({ path: `${c.slug}/`, title: `${c.name} tools`, summary: c.intro || `${list.length} ${c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
-    layout({ path: `${c.slug}/`, current: "tools", ct: `web_c_${c.slug}`, title: c.metaTitle || `${c.name} tools for Mac · ${site.name}`, description: c.metaDescription || c.intro || "", body, jsonld: [crumbsLd([[`${c.name} tools`, `${c.slug}/`]])] }));
+ </div></section>${ctaBand(root, `web_c_${c.slug}`, `${c.label}, one app`, tryText())}`;
+  addPage({ path: `${c.slug}/`, title: c.label, summary: c.intro || `${list.length} ${c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
+    layout({ path: `${c.slug}/`, current: "tools", ct: `web_c_${c.slug}`, title: c.metaTitle || `${c.name} tools for Mac · ${site.name}`, description: c.metaDescription || c.intro || "", body, jsonld: [crumbsLd([[c.label, `${c.slug}/`]])] }));
 }
 
 // Glossary
