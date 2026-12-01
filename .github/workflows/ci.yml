@@ -89,7 +89,8 @@ jobs:
   signed-dmg:
     name: Signed & notarized DMG
     runs-on: macos-15
-    timeout-minutes: 45
+    # A new developer account's first notarizations can sit in Apple's queue for an hour or more.
+    timeout-minutes: 150
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     env:
       HAS_SECRETS: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.NOTARY_KEY_P8_BASE64 != '' }}
@@ -157,15 +158,30 @@ jobs:
         run: |
           KEY="$RUNNER_TEMP/AuthKey.p8"
           echo "$KEY_P8" | base64 --decode > "$KEY"
-          NOTARY=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID" --wait)
+          AUTH=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID")
+          # Submit, then wait up to two hours; on anything but Accepted, print Apple's log and fail.
+          notarize() {
+            local out id status
+            out=$(xcrun notarytool submit "$1" "${AUTH[@]}" --output-format json)
+            echo "$out"
+            id=$(/usr/bin/plutil -extract id raw -o - - <<<"$out")
+            echo "Submission ID: $id (check later with: xcrun notarytool info $id ...)"
+            xcrun notarytool wait "$id" "${AUTH[@]}" --timeout 2h || true
+            status=$(xcrun notarytool info "$id" "${AUTH[@]}" --output-format json | /usr/bin/plutil -extract status raw -o - -)
+            echo "Notarization status: $status"
+            if [ "$status" != "Accepted" ]; then
+              xcrun notarytool log "$id" "${AUTH[@]}" || true
+              return 1
+            fi
+          }
           APP="$RUNNER_TEMP/export/FileCaddy.app"
           ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/FileCaddy-app.zip"
-          xcrun notarytool submit "$RUNNER_TEMP/FileCaddy-app.zip" "${NOTARY[@]}"
+          notarize "$RUNNER_TEMP/FileCaddy-app.zip"
           xcrun stapler staple "$APP"
           mkdir -p "$RUNNER_TEMP/dmg" && cp -R "$APP" "$RUNNER_TEMP/dmg/" && ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
           hdiutil create -volname FileCaddy -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO FileCaddy.dmg
           codesign --sign "Developer ID Application" --timestamp FileCaddy.dmg
-          xcrun notarytool submit FileCaddy.dmg "${NOTARY[@]}"
+          notarize FileCaddy.dmg
           xcrun stapler staple FileCaddy.dmg
           spctl --assess --type open --context context:primary-signature --verbose FileCaddy.dmg
           rm "$KEY"
