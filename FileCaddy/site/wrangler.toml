@@ -13,8 +13,7 @@ directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
 
-# Launch-list sign-ups. Create a KV namespace called WAITLIST (Workers & Pages › KV),
-# then put its ID below and uncomment. Until then the form says the list isn't set up yet.
-# [[kv_namespaces]]
-# binding = "WAITLIST"
-# id = "PASTE-ID-HERE"
+# Launch-list sign-ups: the WAITLIST KV namespace (one key per email: date and page token).
+[[kv_namespaces]]
+binding = "WAITLIST"
+id = "29f86a1d65354a2b86b6878d5799219d"
