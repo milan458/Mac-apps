@@ -169,6 +169,126 @@ public enum ToolForms {
                 OptionField("pdfTitle", "New PDF title", .text(placeholder: "Leave empty to clear it", optional: false), advanced: true),
                 OptionField("pdfAuthor", "New PDF author", .text(placeholder: "Leave empty to clear it", optional: false), advanced: true),
             ]
+        // Launch batch C
+        case "watermark":
+            return [
+                OptionField("kind", "Watermark", .choice([
+                    .init("text", "Text"),
+                    .init("logo", "Logo"),
+                ])),
+                OptionField("text", "Text", .text(placeholder: "e.g. © Jane Doe 2026", optional: false),
+                            visibleWhen: .init("kind", in: ["text"])),
+                OptionField("textSize", "Text size", .integer(range: 1...50, unit: "% of the shorter side", optional: false),
+                            visibleWhen: .init("kind", in: ["text"])),
+                OptionField("color", "Colour", .color, visibleWhen: .init("kind", in: ["text"])),
+                OptionField("logoPath", "Logo", .file(allowedExtensions: ["png", "jpg", "jpeg", "heic", "tiff", "webp"]),
+                            help: "A PNG with a transparent background looks best.", visibleWhen: .init("kind", in: ["logo"])),
+                OptionField("logoSize", "Logo size", .integer(range: 1...100, unit: "% of the shorter side", optional: false),
+                            visibleWhen: .init("kind", in: ["logo"])),
+                OptionField("position", "Position", .choice([
+                    .init("bottomRight", "Bottom right"),
+                    .init("bottomLeft", "Bottom left"),
+                    .init("topRight", "Top right"),
+                    .init("topLeft", "Top left"),
+                    .init("center", "Centre"),
+                    .init("tiled", "Tiled across"),
+                ])),
+                OptionField("opacity", "Opacity", .slider(range: 0.05...1, step: 0.05, lowLabel: "Faint", highLabel: "Solid")),
+                OptionField("margin", "Distance from the edge", .integer(range: 0...40, unit: "% of the shorter side", optional: false),
+                            advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC images.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "crop-images":
+            return [
+                OptionField("mode", "Crop by", .choice([
+                    .init("aspect", "Shape"),
+                    .init("customAspect", "Custom shape"),
+                    .init("edges", "Trim edges"),
+                    .init("trimBorders", "Remove plain borders"),
+                ])),
+                OptionField("aspect", "Shape", .choice([
+                    .init("1:1", "Square 1:1"),
+                    .init("4:5", "Portrait 4:5"),
+                    .init("16:9", "Widescreen 16:9"),
+                    .init("9:16", "Vertical 9:16"),
+                    .init("3:2", "Photo 3:2"),
+                    .init("4:3", "Classic 4:3"),
+                ]), visibleWhen: .init("mode", in: ["aspect"])),
+                OptionField("customRatio", "Width to height", .text(placeholder: "e.g. 1.91:1 or 2:3", optional: false),
+                            visibleWhen: .init("mode", in: ["customAspect"])),
+                OptionField("anchor", "Keep", .choice([
+                    .init("center", "Centre"),
+                    .init("top", "Top"),
+                    .init("bottom", "Bottom"),
+                    .init("left", "Left"),
+                    .init("right", "Right"),
+                ]), help: "Which part of each image to keep.", visibleWhen: .init("mode", in: ["aspect", "customAspect"])),
+                OptionField("unit", "Measure in", .choice([
+                    .init("pixels", "Pixels"),
+                    .init("percent", "Percent"),
+                ]), visibleWhen: .init("mode", in: ["edges"])),
+                OptionField("top", "Top", .integer(range: 0...20000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["edges"])),
+                OptionField("bottom", "Bottom", .integer(range: 0...20000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["edges"])),
+                OptionField("left", "Left", .integer(range: 0...20000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["edges"])),
+                OptionField("right", "Right", .integer(range: 0...20000, unit: nil, optional: false), visibleWhen: .init("mode", in: ["edges"])),
+                OptionField("tolerance", "Colour tolerance", .integer(range: 0...100, unit: "%", optional: false),
+                            help: "Higher also removes borders that aren't perfectly even, like on scans.",
+                            visibleWhen: .init("mode", in: ["trimBorders"])),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC, which are saved again. Other formats lose nothing.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "rotate-flip-images":
+            return [
+                OptionField("action", "Action", .choice([
+                    .init("rotateRight", "Rotate right 90°"),
+                    .init("rotateLeft", "Rotate left 90°"),
+                    .init("rotate180", "Rotate 180°"),
+                    .init("flipHorizontal", "Flip left to right"),
+                    .init("flipVertical", "Flip upside down"),
+                    .init("fixOrientation", "Fix sideways photos"),
+                ]), help: "Fix sideways photos makes the pixels upright, for apps and websites that ignore the orientation tag."),
+                OptionField("method", "How", .choice([
+                    .init("automatic", "Automatic"),
+                    .init("tagOnly", "Change the orientation tag only (lossless)"),
+                    .init("pixels", "Rotate the pixels"),
+                ]), help: "Automatic changes the tag for JPG and HEIC, which keeps their quality, and rotates the pixels of other formats.",
+                            visibleWhen: .init("action", in: ["rotateRight", "rotateLeft", "rotate180", "flipHorizontal", "flipVertical"])),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC when the pixels are rotated.", advanced: true),
+            ]
+        case "combine-images":
+            return [
+                OptionField("layout", "Layout", .choice([
+                    .init("sideBySide", "Side by side"),
+                    .init("stacked", "Stacked"),
+                    .init("grid", "Grid"),
+                ])),
+                OptionField("columns", "Columns", .integer(range: 1...20, unit: nil, optional: false),
+                            visibleWhen: .init("layout", in: ["grid"])),
+                OptionField("matchSize", "Make them the same size", .toggle,
+                            help: "Same height side by side, same width stacked or in a grid. Larger images are scaled down."),
+                OptionField("spacing", "Spacing", .integer(range: 0...500, unit: "px", optional: false)),
+                OptionField("background", "Background", .color),
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG"),
+                    .init("jpeg", "JPG"),
+                ])),
+                OptionField("order", "Order", .choice([
+                    .init("given", "As added"),
+                    .init("name", "By name"),
+                    .init("date", "By date"),
+                ]), advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true, visibleWhen: .init("format", in: ["jpeg"])),
+                OptionField("maxLongEdge", "Longest side at most", .integer(range: 0...20000, unit: "px (0 = keep)", optional: false),
+                            advanced: true),
+                OptionField("outputName", "File name", .text(placeholder: "e.g. before-after (empty = first image's name)", optional: false),
+                            advanced: true),
+            ]
 
         // MARK: PDF
         case "compress-pdf":

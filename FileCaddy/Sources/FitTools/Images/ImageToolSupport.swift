@@ -41,20 +41,25 @@ enum ImageToolSupport {
         return final
     }
 
-    /// "white", "black", "#RGB", "#RRGGBB" → colour. nil for "transparent" or anything unreadable.
+    /// "white", "black", "#RGB", "#RRGGBB" → colour in sRGB (so "#FF0000" comes out as exactly
+    /// that in an sRGB image). nil for "transparent" or anything unreadable.
     static func color(from text: String) -> CGColor? {
         let s = text.trimmingCharacters(in: .whitespaces).lowercased()
         switch s {
         case "", "transparent", "none": return nil
-        case "white": return CGColor(red: 1, green: 1, blue: 1, alpha: 1)
-        case "black": return CGColor(red: 0, green: 0, blue: 0, alpha: 1)
+        case "white": return srgb(1, 1, 1)
+        case "black": return srgb(0, 0, 0)
         default: break
         }
         var hex = s.hasPrefix("#") ? String(s.dropFirst()) : s
         if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }
         guard hex.count == 6, let v = UInt32(hex, radix: 16) else { return nil }
-        return CGColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
-                       blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+        return srgb(CGFloat((v >> 16) & 0xFF) / 255, CGFloat((v >> 8) & 0xFF) / 255, CGFloat(v & 0xFF) / 255)
+    }
+
+    static func srgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, alpha: CGFloat = 1) -> CGColor {
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        return CGColor(colorSpace: space, components: [r, g, b, alpha]) ?? CGColor(red: r, green: g, blue: b, alpha: alpha)
     }
 
     static func percent(_ q: Double) -> String { "\(Int((q * 100).rounded()))%" }

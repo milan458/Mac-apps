@@ -23,6 +23,11 @@ public enum ToolRegistry {
         AnyTool(RemoveBackgroundTool()),
         AnyTool(ExtractTextTool()),
         AnyTool(RemoveMetadataTool()),
+        // Launch batch C
+        AnyTool(WatermarkTool()),
+        AnyTool(CropImagesTool()),
+        AnyTool(RotateFlipImagesTool()),
+        AnyTool(CombineImagesTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
