@@ -108,6 +108,12 @@ struct ToolScreen: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer()
+            if descriptor.changesOriginals {
+                Label("Changes the original files", systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .help("This tool renames, re-dates or moves the files themselves. Turn on Preview only to see the changes first.")
+            }
             Text("⌘↩").font(.caption).foregroundStyle(.secondary)
             Button(RunLabel.text(for: descriptor, files: workspace.files)) {
                 model.run(workspace)
@@ -246,6 +252,11 @@ enum RunLabel {
         case "extract-text": return "Extract Text from \(n) \(FileSummary.noun(files))"
         case "remove-background": return "Remove \(n == 1 ? "Background" : "\(n) Backgrounds")"
         case "make-searchable": return "Make \(n) \(FileSummary.noun(files)) Searchable"
+        case "batch-rename": return "Rename \(n) \(FileSummary.noun(files))"
+        case "file-checksums": return "Get Checksums of \(n) \(FileSummary.noun(files))"
+        case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
+        case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
+        case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

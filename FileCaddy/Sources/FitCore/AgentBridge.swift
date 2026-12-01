@@ -45,7 +45,11 @@ public struct AgentTool: Sendable {
         var parts = [summary]
         parts.append("Accepts \(d.accepts.map { $0.title.lowercased() }.sorted().joined(separator: ", ")) files"
             + (d.mode == .combine ? " and combines them into one result." : "; each file gets its own result."))
-        parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved under a new name in outputFolder, or where FileCaddy's settings say (filecaddy_status shows where).")
+        if d.changesOriginals {
+            parts.append("Runs on this Mac; nothing is uploaded. Changes the original files in place (their names, dates or folders, never their contents): every change is checked before any is made, nothing is overwritten, and the result text lists each change. Set previewOnly to true to see the changes without making them.")
+        } else {
+            parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved under a new name in outputFolder, or where FileCaddy's settings say (filecaddy_status shows where).")
+        }
         if d.outputMustBeSmaller { parts.append("A result that isn't smaller than its original is not saved (reported as skipped).") }
         if let preset { parts.append("Uses the “\(preset)” preset of \(d.name).") }
         parts.append(d.isFree ? "Free tool." : "Needs FileCaddy's trial or a licence.")
@@ -76,6 +80,7 @@ public enum AgentBridge {
             "categories": .array(d.categories.map { .string($0.rawValue) }),
             "accepts": .array(d.accepts.map(\.rawValue).sorted().map { .string($0) }),
             "combinesFiles": .bool(d.mode == .combine), "free": .bool(d.isFree), "neverLarger": .bool(d.outputMustBeSmaller),
+            "changesOriginals": .bool(d.changesOriginals),
             "presets": .array(t.tool.presets.map { ["name": .string($0.name), "detail": .string($0.detail)] }),
             "defaults": t.defaults, "inputSchema": t.inputSchema,
         ]
@@ -84,7 +89,7 @@ public enum AgentBridge {
     public static func mcpTool(_ t: AgentTool) -> MCPTool {
         MCPTool(name: t.mcpName, title: t.title, description: t.aiDescription, inputSchema: t.inputSchema,
                 outputSchema: ToolSchema.runResultSchema,
-                annotations: ["title": .string(t.title), "readOnlyHint": false, "destructiveHint": false,
+                annotations: ["title": .string(t.title), "readOnlyHint": false, "destructiveHint": .bool(t.tool.descriptor.changesOriginals),
                               "idempotentHint": false, "openWorldHint": false])
     }
 
@@ -432,7 +437,9 @@ public struct FileCaddyMCPHost: MCPToolHost {
     public static let instructions = """
     FileCaddy's tools work on files on this Mac: compress video, PDFs and images under a size limit \
     (fitUnder: "discord", "email", "8 MB"…), convert, trim, merge and split PDFs, OCR, remove backgrounds, \
-    batch rename. Pass absolute paths. Originals are never changed; each result's path is returned. \
+    batch rename. Pass absolute paths. Originals are never changed, except by the tools marked destructive \
+    (batch rename, fix file dates, organize files), which change names, dates or folders in place and \
+    take previewOnly to show the changes first; each result's path is returned. \
     Call suggest_tools when unsure which tool fits, and filecaddy_status when something is missing.
     """
 }

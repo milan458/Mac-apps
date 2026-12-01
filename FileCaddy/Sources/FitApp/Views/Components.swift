@@ -83,6 +83,13 @@ enum ToolIcon {
         case "sign-pdf": return "signature"
         case "pdf-password": return "lock.doc"
         case "make-searchable": return "doc.text.magnifyingglass"
+        // Launch batch E
+        case "batch-rename": return "character.cursor.ibeam"
+        case "file-checksums": return "number.square"
+        case "split-join-files": return "square.split.2x1"
+        case "fix-file-dates": return "calendar.badge.clock"
+        case "organize-files": return "folder.badge.gearshape"
+        case "merge-csv": return "tablecells"
         default: return "wrench.and.screwdriver"
         }
     }

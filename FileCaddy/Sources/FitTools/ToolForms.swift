@@ -268,6 +268,117 @@ public enum ToolForms {
                             help: "Higher reads small print better but takes longer.", advanced: true),
                 OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
             ]
+
+        // MARK: Files (launch batch E)
+        case "batch-rename":
+            return [
+                OptionField("template", "New name", .text(placeholder: "{name}, e.g. Trip {n:3} or {date}-{name}", optional: false),
+                            help: "{name} current name, {n} number, {n:3} 001, {date} date taken or file date, {folder} folder name. The extension is kept."),
+                OptionField("find", "Find", .text(placeholder: "Text to find (optional)", optional: false)),
+                OptionField("replace", "Replace with", .text(placeholder: "Leave empty to delete it", optional: false)),
+                OptionField("caseStyle", "Letters", .choice([
+                    .init("unchanged", "Keep as is"),
+                    .init("lower", "lowercase"),
+                    .init("upper", "UPPERCASE"),
+                    .init("title", "Title Case"),
+                    .init("kebab", "words-with-dashes"),
+                    .init("snake", "words_with_underscores"),
+                ])),
+                OptionField("sortBy", "Number in order of", .choice([
+                    .init("name", "Name"),
+                    .init("date", "Date"),
+                    .init("given", "As added"),
+                ])),
+                OptionField("previewOnly", "Preview only (rename nothing)", .toggle,
+                            help: "Renaming changes the original files' names. Preview lists every new name first."),
+                OptionField("startNumber", "First number", .integer(range: 0...1_000_000, unit: nil, optional: false), advanced: true),
+                OptionField("numberStep", "Count up by", .integer(range: 1...1000, unit: nil, optional: false), advanced: true),
+                OptionField("useRegex", "Find is a regular expression", .toggle, advanced: true),
+                OptionField("matchCase", "Match upper and lower case", .toggle, advanced: true),
+                OptionField("lowercaseExtension", "Lowercase extensions (.JPG to .jpg)", .toggle, advanced: true),
+            ]
+        case "file-checksums":
+            return [
+                OptionField("sha256", "SHA-256", .toggle),
+                OptionField("sha1", "SHA-1", .toggle),
+                OptionField("md5", "MD5", .toggle),
+                OptionField("compareWith", "Compare with", .text(placeholder: "Paste the expected checksum (optional)", optional: false),
+                            help: "From the download page. A whole checksum file works too; each file is matched by name."),
+                OptionField("saveChecksumFile", "Save a checksum file", .toggle,
+                            help: "name.ext.sha256, which Terminal's shasum -c can check later."),
+            ]
+        case "split-join-files":
+            return [
+                OptionField("mode", "Action", .choice([
+                    .init("auto", "Automatic"),
+                    .init("split", "Split"),
+                    .init("join", "Join parts"),
+                ]), help: "Automatic joins numbered parts (.001, .002…) and splits everything else."),
+                OptionField("partSize", "Parts up to", .choice([
+                    .init("10mb", "10 MB"),
+                    .init("25mb", "25 MB"),
+                    .init("100mb", "100 MB"),
+                    .init("custom", "Custom"),
+                ]), visibleWhen: .init("mode", in: ["auto", "split"])),
+                OptionField("customSizeMB", "Custom size", .integer(range: 1...100_000, unit: "MB", optional: false),
+                            visibleWhen: .init("partSize", in: ["custom"])),
+                OptionField("writeChecksum", "Save a checksum file for checking the join", .toggle, advanced: true,
+                            visibleWhen: .init("mode", in: ["auto", "split"])),
+            ]
+        case "fix-file-dates":
+            return [
+                OptionField("source", "Use", .choice([
+                    .init("auto", "Date taken, else name"),
+                    .init("taken", "Date taken"),
+                    .init("fileName", "Date in the name"),
+                    .init("chosen", "A date I choose"),
+                ]), help: "Date taken comes from photos' EXIF and videos' metadata. Names like IMG_20240512_143015 or WhatsApp Image 2024-05-12 at 14.30.15 work."),
+                OptionField("chosenDate", "Date", .text(placeholder: "e.g. 2024-05-12 14:30", optional: false),
+                            visibleWhen: .init("source", in: ["chosen"])),
+                OptionField("setCreated", "Set the created date", .toggle),
+                OptionField("setModified", "Set the modified date", .toggle),
+                OptionField("previewOnly", "Preview only (change nothing)", .toggle,
+                            help: "This tool changes the dates on the original files. Preview lists old and new dates first."),
+                OptionField("addDateToPhotos", "Also save a copy of photos with the date taken inside", .toggle,
+                            help: "For photos with no date taken. The original image isn't rewritten.", advanced: true),
+            ]
+        case "organize-files":
+            return [
+                OptionField("organizeBy", "Sort into folders by", .choice([
+                    .init("kind", "Kind"),
+                    .init("date", "Date"),
+                    .init("extension", "Extension"),
+                ]), help: "Kind: Images, Videos, Documents, Audio, Archives, Other. Date: when a photo was taken, else the file's date."),
+                OptionField("dateFolders", "Folders", .choice([
+                    .init("yearMonth", "2024 / 05"),
+                    .init("yearMonthFlat", "2024-05"),
+                    .init("year", "2024"),
+                ]), visibleWhen: .init("organizeBy", in: ["date"])),
+                OptionField("previewOnly", "Preview only (move nothing)", .toggle,
+                            help: "This tool moves the original files into new folders next to them. Nothing is overwritten."),
+            ]
+        case "merge-csv":
+            return [
+                OptionField("matchHeaders", "Match columns", .choice([
+                    .init("loose", "By similar name"),
+                    .init("exact", "By exact name"),
+                ]), help: "Similar ignores case, spaces and punctuation, so First Name and first_name line up."),
+                OptionField("addSourceColumn", "Add a column with each row's file name", .toggle),
+                OptionField("sourceColumnName", "Column name", .text(placeholder: "Source file", optional: false),
+                            visibleWhen: .init("addSourceColumn", in: ["true"])),
+                OptionField("outputDelimiter", "Save with", .choice([
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                    .init("tab", "Tabs (.tsv)"),
+                ])),
+                OptionField("outputName", "File name", .text(placeholder: "Merged", optional: false)),
+                OptionField("delimiter", "Files use", .choice([
+                    .init("auto", "Detect"),
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                    .init("tab", "Tabs"),
+                ]), advanced: true),
+            ]
         default:
             return []
         }

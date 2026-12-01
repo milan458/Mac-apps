@@ -112,7 +112,7 @@ struct JobItemRow: View {
         case .done(let report):
             let lines = ([report.detail] + report.notes.map { Optional($0) }).compactMap { $0 }
             let savedName = report.saved.count == 1 ? report.saved[0].lastPathComponent : "\(report.saved.count) files"
-            Text((["→ \(savedName)"] + lines).joined(separator: " · "))
+            Text(((report.saved.isEmpty ? [] : ["→ \(savedName)"]) + lines).joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
