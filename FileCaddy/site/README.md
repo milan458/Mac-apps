@@ -36,22 +36,24 @@ Opening `public/index.html` directly also works for a quick look (links to folde
 `public/`. Sign-ups from the waitlist form appear under Forms › waitlist, with the `source` field.
 
 **Cloudflare Pages** (alternative): build command `node build.mjs`, output directory `public`, root
-directory `FileCaddy/site`. Bind a KV namespace `WAITLIST` for the form (see `functions/api/waitlist.js`).## Cloudflare Pages (connect the repo; redeploys on every push to main)
+directory `FileCaddy/site`. Bind a KV namespace `WAITLIST` for the form (see `functions/api/waitlist.js`).## Cloudflare (Worker with static assets; redeploys on every push to main)
 
-Workers & Pages › Create › Pages › Connect to Git › `milan458/Mac-apps`, then:
+`wrangler.toml` + `worker.js` deploy the built site as a Worker: static files from `public/` (with `_headers`
+and `_redirects`) and the waitlist at `POST /api/waitlist` (code in `functions/api/waitlist.js`).
 
-- Production branch: `main`
-- Framework preset: None
+Workers & Pages › Create › Import a repository › `milan458/Mac-apps`, then in the Worker's Settings › Build:
+
+- Root directory: `FileCaddy/site`
 - Build command: `node build.mjs`
-- Build output directory: `public`
-- Root directory (Advanced): `FileCaddy/site`
+- Deploy command: `npx wrangler deploy`
+- Production branch: `main`
 
-The waitlist runs as the Pages Function in `functions/api/waitlist.js` and stores sign-ups in a KV namespace.
-`wrangler.toml` is the source of truth for bindings, so: Workers & Pages › KV › Create namespace `WAITLIST`,
-copy its ID into the `[[kv_namespaces]]` block in `wrangler.toml`, push, and the next deploy picks it up.
-Until then the form answers "The launch list isn't set up yet".
+The Worker's name must match `name` in `wrangler.toml` (`filecaddy`).
 
-Domain: the Pages project › Custom domains › `filecaddy.app` and `www.filecaddy.app`.
+Waitlist: Workers & Pages › KV › Create namespace `WAITLIST`, put its ID in the `[[kv_namespaces]]` block in
+`wrangler.toml`, push. Until then the form answers "The launch list isn't set up yet".
+
+Domain: the Worker › Settings › Domains & Routes › Add › Custom domain › `filecaddy.app` (and `www.filecaddy.app`).
 
 ## Netlify (also supported)
 

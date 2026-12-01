@@ -1,12 +1,18 @@
-# Cloudflare Pages project for filecaddy.app.
-# Build first: node build.mjs (Pages dashboard: build command "node build.mjs", output "public").
-# Deploy from a Mac:  node build.mjs && npx wrangler pages deploy   (run inside FileCaddy/site)
+# Cloudflare Worker (static assets + waitlist) for filecaddy.app.
+# Dashboard › the Worker › Settings › Build:
+#   Root directory: FileCaddy/site   Build command: node build.mjs   Deploy command: npx wrangler deploy
+# The name below must match the Worker's name in the dashboard.
 name = "filecaddy"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2025-06-01"
 
-# Launch-list sign-ups. Create once with `npx wrangler kv namespace create WAITLIST`,
-# then put the id it prints here (or bind it in the dashboard instead).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+
+# Launch-list sign-ups. Create a KV namespace called WAITLIST (Workers & Pages › KV),
+# then put its ID below and uncomment. Until then the form says the list isn't set up yet.
 # [[kv_namespaces]]
 # binding = "WAITLIST"
 # id = "PASTE-ID-HERE"
