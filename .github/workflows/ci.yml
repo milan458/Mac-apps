@@ -45,6 +45,8 @@ jobs:
           swift run filecaddy list
           swift run filecaddy info compress-video
           swift run filecaddy targets
+      - name: AI access smoke test (CLI --json, MCP over stdio, connect)
+        run: python3 scripts/smoke_ai.py "$(swift build --show-bin-path)/filecaddy"
 
   app-bundle:
     name: App bundle (Xcode + Sparkle)
@@ -67,8 +69,10 @@ jobs:
       - name: Ad-hoc sign and zip
         run: |
           APP=build/Build/Products/Release/FileCaddy.app
+          test -x "$APP/Contents/Helpers/filecaddy"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict "$APP"
+          python3 scripts/smoke_ai.py "$APP/Contents/Helpers/filecaddy"
           ditto -c -k --keepParent "$APP" FileCaddy-test.zip
       - uses: actions/upload-artifact@v4
         with:

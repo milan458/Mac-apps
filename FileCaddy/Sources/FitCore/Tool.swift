@@ -235,7 +235,8 @@ public struct ToolSkip: Error, Sendable, Equatable {
 /// treat all tools alike.
 public struct AnyTool: Sendable, Identifiable {
     public let descriptor: ToolDescriptor
-    public let presetNames: [String]
+    public let presets: [PresetInfo]
+    public var presetNames: [String] { presets.map(\.name) }
     private let _defaultOptions: @Sendable () throws -> Data
     private let _preset: @Sendable (String) throws -> Data?
     private let _run: @Sendable ([URL], Data?, URL, @escaping ProgressSink) async throws -> ToolProduct
@@ -245,7 +246,7 @@ public struct AnyTool: Sendable, Identifiable {
 
     public init<T: FileTool>(_ tool: T) {
         descriptor = tool.descriptor
-        presetNames = T.Options.presets.map(\.name)
+        presets = T.Options.presets.map { PresetInfo(name: $0.name, detail: $0.detail) }
         _defaultOptions = { try OptionsCoding.encode(T.Options()) }
         _preset = { name in
             guard let p = T.Options.presets.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) else { return nil }

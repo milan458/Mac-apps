@@ -1,10 +1,9 @@
-import FitCore
 import Foundation
 
 /// Describes how to edit one option of a tool's JSON options in a form. Each tool's form is a
 /// short list of these (see ToolForms.swift); hero tools add custom panels on top.
-public struct OptionField: Identifiable {
-    public enum Kind {
+public struct OptionField: Identifiable, Sendable {
+    public enum Kind: Sendable {
         /// Checkbox.
         case toggle
         /// Segmented control (≤ 4 choices) or pop-up menu (more). Values are the JSON strings.
@@ -25,7 +24,7 @@ public struct OptionField: Identifiable {
         case color
     }
 
-    public struct Choice: Hashable {
+    public struct Choice: Hashable, Sendable {
         public let value: String
         public let label: String
         public init(_ value: String, _ label: String) {
@@ -35,7 +34,7 @@ public struct OptionField: Identifiable {
     }
 
     /// Shown only when another option has one of these values.
-    public struct Condition {
+    public struct Condition: Sendable {
         public let key: String
         public let values: [String]
         public init(_ key: String, in values: [String]) {

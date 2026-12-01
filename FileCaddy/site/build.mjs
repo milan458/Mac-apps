@@ -29,6 +29,7 @@ const guides = readJson("guides.json", []);
 const compare = readJson("compare.json", {});
 const roadmap = readJson("roadmap.json", {});
 const webtools = readJson("webtools.json", []);
+const aiPage = readJson("ai.json", null);
 // Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
 const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
 // A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
@@ -146,7 +147,8 @@ const footer = (root) => {
    ${catCols}
    <div><h2>Learn</h2><ul>
     <li><a href="${root}guides/">Guides</a></li>${guides.slice(0, 6).map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}
-    <li><a href="${root}glossary/">Glossary</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
+    <li><a href="${root}glossary/">Glossary</a></li>
+    <li><a href="${root}ai/">Use with AI apps</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
    </ul></div>
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
@@ -645,6 +647,27 @@ for (const w of webtools) {
   ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2><div class="cards">${relTools.map((t) => toolCard(root, t)).join("")}</div>` : ""}</div></section>
 ${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac needs`, tryText())}${madeLine(w)}
 <script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
+}
+
+// AI apps (MCP server and CLI): /ai/. The app's Settings › AI apps links here.
+if (aiPage) {
+  const a = aiPage, path = `${a.slug}/`, ct = "web_ai";
+  const text = [a.h1, a.intro, ...arr(a.prompts), ...arr(a.faq).flatMap((f) => [f.q, f.a])].join("\n");
+  addPage({ path, title: a.h1, summary: a.metaDescription, kind: "Page", keywords: "mcp, claude, chatgpt, codex, cursor, vs code, ai", text, index: indexable(a) },
+    layout({ path, noindex: !indexable(a), ct, title: a.metaTitle, description: a.metaDescription,
+      jsonld: [crumbsLd([[a.h1, path]]), pageLd(a, path, a.h1), ...(arr(a.faq).length ? [faqLd(a.faq)] : [])],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [[a.h1]])}
+  <article class="prose"><h1 class="page">${esc(a.h1)}</h1>${byline(root, a)}<p class="lead">${esc(a.intro)}</p>
+  <p><a class="btn main small" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : "Get FileCaddy"}</a></p>
+  <h2>Ask for things like</h2><ul>${arr(a.prompts).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+  <h2>Set it up in a minute</h2><ol class="guideSteps">${arr(a.setup).map(([x, y]) => `<li><b>${esc(x)}</b> ${esc(y)}</li>`).join("")}</ol>
+  <h2>Works with</h2>${arr(a.groups).map((g) => `<h3>${esc(g.name)}</h3><ul>${arr(g.apps).map(([n, w]) => `<li><b>${esc(n)}</b>: ${esc(w)}</li>`).join("")}</ul>`).join("")}
+  <h2>Any other MCP app</h2><p>${esc(a.manual)}</p><pre class="codeBlock"><code>${esc(a.snippet)}</code></pre>
+  <h2>Scripts and the command line</h2><p>${esc(a.cli)}</p><pre class="codeBlock"><code>${esc(a.cliExample)}</code></pre>
+  </article>
+  ${arr(a.faq).length ? `<h2>Questions</h2>${arr(a.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
+ </div></section>
+${testBox(a)}${sourcesHtml(a)}${ctaBand(root, ct, "Every file tool your Mac needs, for you and your AI", tryText())}${madeLine(a)}` }));
 }
 
 // Pricing

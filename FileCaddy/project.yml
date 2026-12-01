@@ -4,7 +4,8 @@
 #   open FileCaddy.xcodeproj
 #
 # The app's code lives in the Swift package (FitApp, FitTools, FitCore). This target adds the
-# bundle, Info.plist, icon, hardened runtime and Sparkle.
+# bundle, Info.plist, icon, hardened runtime and Sparkle, and embeds the `filecaddy` command
+# (CLI and MCP server for AI apps) at FileCaddy.app/Contents/Helpers/filecaddy.
 name: FileCaddy
 options:
   bundleIdPrefix: app.filecaddy
@@ -44,6 +45,13 @@ targets:
       - package: FileCaddyKit
         product: FitTools
       - package: Sparkle
+      # The CLI and MCP server, signed with the app.
+      - target: filecaddy
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
     entitlements:
       path: App/FileCaddy.entitlements
       properties: {}
@@ -101,3 +109,21 @@ targets:
               - public.image
               - com.adobe.pdf
               - public.folder
+
+  # `filecaddy`: CLI and MCP server (Sources/filecaddy), embedded in the app above.
+  filecaddy:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/filecaddy
+    dependencies:
+      - package: FileCaddyKit
+        product: FitCore
+      - package: FileCaddyKit
+        product: FitTools
+    settings:
+      base:
+        PRODUCT_NAME: filecaddy
+        PRODUCT_BUNDLE_IDENTIFIER: app.filecaddy.cli
+        SKIP_INSTALL: YES
+        ENABLE_HARDENED_RUNTIME: YES
