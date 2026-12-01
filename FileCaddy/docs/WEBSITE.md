@@ -26,7 +26,7 @@ Data: Semrush, US database, December 2026. Volume = monthly searches. KD = keywo
 - Every tool page **does the job in the browser, on the visitor's device**: nothing is uploaded,
   which is the same promise as the app.
 - The browser version has sensible limits; the app is the upgrade: batch, big files, every format,
-  fit-under presets for every tool, offline, 24 tools in one place.
+  fit-under presets for every tool, offline, 51 tools in one place.
 - Mac visitors see "Get FileCaddy for Mac". Everyone else gets the tool (and, later, a waitlist).
 - Page titles carry the keyword: "Discord Video Compressor (Free, No Upload) – FileCaddy".
 

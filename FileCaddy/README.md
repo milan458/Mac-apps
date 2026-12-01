@@ -1,6 +1,6 @@
 # FileCaddy
 
-A native macOS app with 24 file tools that people actually pay for: compress to a size limit,
+A native macOS app with 51 file tools that people actually pay for: compress to a size limit,
 convert, PDF work, OCR. **Fit any file under any limit. On your Mac, nothing uploaded, pay once.**
 
 > Product name **FileCaddy**, website [filecaddy.app](https://filecaddy.app), bundle ID `app.filecaddy.mac`.
