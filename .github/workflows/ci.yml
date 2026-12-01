@@ -56,8 +56,22 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
-      - name: Build (unsigned)
+      - name: Build (Release, universal)
         run: |
-          xcodebuild -project FileCaddy.xcodeproj -scheme FileCaddy -configuration Debug \
-            -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build | tail -50
+          xcodebuild -project FileCaddy.xcodeproj -scheme FileCaddy -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -50
           test ${PIPESTATUS[0]} -eq 0
+      # Test build for trying the app without Xcode. Ad-hoc signed (not notarized), so after
+      # downloading: unzip, then run `xattr -dr com.apple.quarantine FileCaddy.app` once and open it.
+      - name: Ad-hoc sign and zip
+        run: |
+          APP=build/Build/Products/Release/FileCaddy.app
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          ditto -c -k --keepParent "$APP" FileCaddy-test.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileCaddy-test-${{ github.sha }}
+          path: FileCaddy/FileCaddy-test.zip
+          retention-days: 14
