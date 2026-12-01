@@ -70,9 +70,15 @@ enum AVFixtures {
                 XCTAssertTrue(audioIn.append(try sineBuffer(startFrame: audioWritten, count: count, sampleRate: sampleRate)))
                 audioWritten += count
                 progressed = true
-            } else if frame < totalFrames, videoIn.isReadyForMoreMediaData, let pool = adaptor.pixelBufferPool {
+            } else if frame < totalFrames, videoIn.isReadyForMoreMediaData {
                 var buffer: CVPixelBuffer?
-                CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
+                if let pool = adaptor.pixelBufferPool {
+                    CVPixelBufferPoolCreatePixelBuffer(nil, pool, &buffer)
+                } else {
+                    // Some VMs never create the adaptor's pool; make the buffer directly.
+                    CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA,
+                                        [kCVPixelBufferIOSurfacePropertiesKey as String: [:]] as CFDictionary, &buffer)
+                }
                 guard let pb = buffer else { throw ToolFailure("fixture pixel buffer") }
                 fill(pb, frame: frame)
                 XCTAssertTrue(adaptor.append(pb, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: fps)))
