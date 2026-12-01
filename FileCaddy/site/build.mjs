@@ -426,7 +426,7 @@ for (const t of tools) {
     <h1 class="page">${esc(t.h1)}${badges(t)}</h1>
     ${byline(root, t)}
     <p class="lead">${esc(t.intro)}</p>
-    <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name.toLowerCase())} tools</a></div>
+    <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
     <p class="note">${t.free ? "Free forever, full batches, no watermark." : `${esc(site.trial)}, then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once.`} Runs on your Mac; nothing is uploaded.</p>
    </div>
    ${toolWindow(t, true)}
@@ -467,7 +467,7 @@ for (const id of CAT_ORDER) {
   <div class="cards">${list.map((t) => toolCard(root, t)).join("")}</div>
   ${relGuides.length ? `<h2 style="margin-top:44px">Guides</h2><div class="cards">${relGuides.map((g) => `<a class="card glass" href="${root}guides/${esc(g.slug)}/"><h3>${esc(g.h1)}</h3><p>${esc(g.metaDescription || g.intro || "")}</p><span class="more">Read →</span></a>`).join("")}</div>` : ""}
  </div></section>${ctaBand(root, `web_c_${c.slug}`, `${c.label}, one app`, tryText())}`;
-  addPage({ path: `${c.slug}/`, title: c.label, summary: c.intro || `${list.length} ${c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
+  addPage({ path: `${c.slug}/`, title: c.label, summary: c.intro || `${list.length} ${c.name === "PDF" ? "PDF" : c.name.toLowerCase()} tools`, kind: "Category", text: [c.h1, c.intro, ...arr(c.highlights)].filter(Boolean).join("\n") },
     layout({ path: `${c.slug}/`, current: "tools", ct: `web_c_${c.slug}`, title: c.metaTitle || `${c.name} tools for Mac · ${site.name}`, description: c.metaDescription || c.intro || "", body, jsonld: [crumbsLd([[c.label, `${c.slug}/`]])] }));
 }
 
