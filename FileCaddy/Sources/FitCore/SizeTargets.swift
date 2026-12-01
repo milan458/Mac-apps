@@ -1,6 +1,6 @@
 import Foundation
 
-/// A destination with an upload limit ("Discord 10 MB"). Presets are named by destination, not codec.
+/// A destination with an upload limit ("Discord 20 MB"). Presets are named by destination, not codec.
 public struct SizeTarget: Sendable, Hashable, Codable, Identifiable {
     public let id: String
     public let name: String
@@ -14,7 +14,7 @@ public struct SizeTarget: Sendable, Hashable, Codable, Identifiable {
         self.detail = detail
     }
 
-    /// Short label for menus: "Discord · 10 MB".
+    /// Short label for menus: "Discord · 20 MB".
     public var label: String { "\(name) · \(ByteSize.format(bytes))" }
 
     /// Bytes to actually aim for: a little under the limit so container overhead and
@@ -23,7 +23,7 @@ public struct SizeTarget: Sendable, Hashable, Codable, Identifiable {
 }
 
 public enum SizeTargets {
-    public static let discord = SizeTarget(id: "discord", name: "Discord", bytes: 10 * ByteSize.mb, detail: "Free accounts")
+    public static let discord = SizeTarget(id: "discord", name: "Discord", bytes: 20 * ByteSize.mb, detail: "Free accounts")
     public static let discordNitroBasic = SizeTarget(id: "discord-nitro-basic", name: "Discord Nitro Basic", bytes: 50 * ByteSize.mb)
     public static let email = SizeTarget(id: "email", name: "Email", bytes: 25 * ByteSize.mb, detail: "Gmail and Outlook attachments")
     public static let whatsapp = SizeTarget(id: "whatsapp", name: "WhatsApp", bytes: 16 * ByteSize.mb, detail: "Videos sent as media")

@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "discord-video-compressor",
+    "engine": "fit-video",
+    "name": "Discord Video Compressor",
+    "h1": "Discord Video Compressor",
+    "metaTitle": "Discord Video Compressor: Free, No Upload · FileCaddy",
+    "metaDescription": "Compress any video to fit Discord's 20 MB free limit (or 50 MB with Nitro Basic) right in your browser. Free, no sign-up, and the video never leaves your device.",
+    "searchTerms": ["video compressor for discord", "discord video compressor", "discord compressor", "compress video for discord", "8mb video"],
+    "intro": "Shrink any clip under Discord's 20 MB upload limit, right in your browser. Free, no sign-up, and your video never leaves your device.",
+    "badges": ["No upload", "No watermark", "Free", "MP4, MOV, WebM, MKV"],
+    "suffix": "discord",
+    "targets": [
+      { "id": "free", "label": "Discord", "detail": "Free · 20 MB", "bytes": 20000000, "default": true },
+      { "id": "basic", "label": "Nitro Basic", "detail": "50 MB", "bytes": 50000000 },
+      { "id": "small", "label": "Small", "detail": "10 MB", "bytes": 10000000 }
+    ],
+    "steps": [
+      ["Choose your video.", "Drop it on the box above. It opens on your device; nothing is uploaded."],
+      ["Pick the limit.", "20 MB for a free account, 50 MB with Nitro Basic, or any size you like."],
+      ["Download and send.", "You get an MP4 that's guaranteed to fit, ready to drop into Discord."]
+    ],
+    "table": {
+      "h2": "Discord's file size limits",
+      "head": ["Account", "Upload limit"],
+      "rows": [["Free", "20 MB"], ["Nitro Basic", "50 MB"], ["Nitro", "500 MB"]],
+      "note": "Discord raised the free limit from 10 MB to 20 MB in August 2026. Server boosts can raise the limit inside a boosted server."
+    },
+    "faq": [
+      { "q": "Is my video uploaded anywhere?", "a": "No. The compressor runs entirely in your browser using your device's own video encoder, the same way the FileCaddy Mac app works. Your video never leaves your device, so there's no queue and no file size cap on our side." },
+      { "q": "How long can a video be and still fit under 20 MB?", "a": "About a minute and a half at sharp 720p, or around three minutes at 480p. Longer clips still fit at a lower resolution. Past roughly 15 minutes there isn't enough room for a watchable picture, so trim the clip or pick a bigger limit. With Nitro Basic's 50 MB you get about two and a half times as long." },
+      { "q": "How does it make sure the file fits?", "a": "It works out the bitrate your clip can afford from its length, picks the sharpest resolution that bitrate supports, and caps 60 fps gameplay at 30 fps when that buys a clearer picture. If the encoder overshoots, it squeezes a little more and tries again, so the download is always under the limit you chose." },
+      { "q": "Will the video still play in Discord?", "a": "Yes. You get a standard MP4 (H.264 video, AAC audio where the browser supports it), which plays inline on Discord desktop, web and mobile." },
+      { "q": "Which formats work?", "a": "MP4, MOV, WebM and MKV. iPhone videos (HEVC) work in Safari, and in Chrome or Edge on Mac and Windows. Compression is fastest in Chrome, Edge and Safari on a computer." }
+    ],
+    "tools": ["compress-video-mac", "video-to-gif-mac", "trim-video-mac"],
+    "guides": ["send-large-video-discord"],
+    "sources": [
+      { "title": "Discord Support: File Attachments FAQ", "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ" },
+      { "title": "Dexerto: Discord raises free upload limit to 20MB", "url": "https://www.dexerto.com/entertainment/discord-raises-free-upload-limit-to-20mb-after-lowering-it-two-years-ago-3398251/" },
+      { "title": "MDN: WebCodecs API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API" }
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "test": {
+      "plan": "Inertia Projects will compress a phone clip and a 60 fps game clip in Chrome and Safari on a Mac, check each download is under the limit, and send it on Discord desktop and the iPhone app.",
+      "automated": "Headless Chromium, December 2026: 45 s 1080p60 (69 MB) to 18.9 MB at 1080p30; 20 s vertical MOV (38 MB) to 9.5 MB at 10 MB; 8 min 720p (188 MB) to 19.1 MB at 240p. Every output under its limit on the first pass, plays back, AAC audio kept.",
+      "result": null
+    },
+    "review": { "reviewed": false, "tested": false }
+  }
+]

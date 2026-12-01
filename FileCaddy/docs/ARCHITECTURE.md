@@ -27,7 +27,7 @@ identical whichever way a file comes in.
    - `descriptor`: id, name, summary, categories, accepted `FileKind`s, `mode` (`.eachFile` or
      `.combine`), `isFree`, `outputMustBeSmaller`, search keywords, picker rank.
    - `Options`: a `ToolOptions` struct whose `init()` holds good defaults, plus `presets` named by
-     destination ("Discord 10 MB", "Web 1600"), not codec.
+     destination ("Discord 20 MB", "Web 1600"), not codec.
    - `run(_ job:)`: read `job.inputs`, write results to `job.output(for:suffix:ext:)`, report
      `job.progress(0…1)`, throw `ToolFailure` (plain language + next step) or `ToolSkip`.
 2. Add one line to `ToolRegistry.all`.

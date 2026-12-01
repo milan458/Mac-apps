@@ -2,22 +2,21 @@ import FitCore
 import FitTools
 import Foundation
 
-// `filecaddy`: run any tool from Terminal. Same engine and job pipeline as the app.
+// `filecaddy`: every FileCaddy tool from Terminal, scripts and AI apps. Same engine, job pipeline
+// and guarantees as the app (originals never changed, never larger, never silent).
 //
-//   filecaddy list
-//   filecaddy info compress-video
-//   filecaddy run compress-video --fit-under discord ~/Movies/clip.mov
-//   filecaddy run convert-images --preset JPG --out ~/Desktop/jpgs ~/Pictures/*.heic
-//   filecaddy run resize-images --set longEdge=1600 photos/
-//   filecaddy rename --template "{date}-{n:3}" --apply ~/Pictures/trip
-//   filecaddy suggest file.pdf photo.png
+//   filecaddy list --json
+//   filecaddy describe compress-video --json
+//   filecaddy run compress-video --fit-under discord ~/Movies/clip.mov --json
+//   filecaddy mcp                      (MCP server over stdio for AI apps)
+//   filecaddy connect cursor           (add FileCaddy to an AI app's MCP settings)
 
 let usage = """
 filecaddy: fit any file under any limit, on your Mac.
 
 USAGE
   filecaddy list                         List tools (★ = free tier)
-  filecaddy info <tool>                  Presets and default options of a tool
+  filecaddy describe <tool>              Presets, defaults and the input schema of a tool (also: help <tool>)
   filecaddy targets                      Size targets usable with --fit-under
   filecaddy suggest <files…>             Tools that fit these files
   filecaddy run <tool> [options] <files or folders…>
@@ -35,35 +34,51 @@ USAGE
       --start <n>  --sort <name|date|given>  --lowercase-ext
       --apply                           Actually rename (default: preview only)
 
+AI APPS
+  filecaddy mcp                          Run the MCP server on stdin/stdout (AI apps start this)
+  filecaddy status                       Version, licence, AI access and where AI results are saved
+  filecaddy connect                      Which AI apps are on this Mac and connected
+  filecaddy connect <app> | --all        Add FileCaddy to an AI app's MCP settings
+  filecaddy disconnect <app>             Remove it again
+
+Add --json to any command for machine-readable output (one JSON value on stdout).
+Exit codes: 0 done, 1 a file or the command failed, 2 usage error, 3 needs FileCaddy's trial or a licence.
 Originals are never modified. Results that aren't smaller are not saved for compress tools.
 """
 
-struct UsageError: Error { let message: String }
+enum Exit {
+    static let ok: Int32 = 0
+    static let failed: Int32 = 1
+    static let usage: Int32 = 2
+    static let locked: Int32 = 3
+}
 
-func fail(_ message: String, code: Int32 = 2) -> Never {
-    FileHandle.standardError.write(Data("filecaddy: \(message)\n".utf8))
+var arguments = Array(CommandLine.arguments.dropFirst())
+let json = arguments.contains("--json")
+arguments.removeAll { $0 == "--json" }
+
+func emit(_ value: JSONValue) {
+    print(value.string())
+}
+
+func fail(_ message: String, suggestion: String? = nil, code: Int32 = Exit.usage) -> Never {
+    if json {
+        var o: [String: JSONValue] = ["ok": false, "error": .string(message)]
+        if let suggestion { o["suggestion"] = .string(suggestion) }
+        emit(.object(o))
+    } else {
+        FileHandle.standardError.write(Data("filecaddy: \(message)\(suggestion.map { " \($0)" } ?? "")\n".utf8))
+    }
     exit(code)
 }
 
-/// Expands folders (recursively, skipping hidden files) and keeps the given order for files.
 func expand(_ paths: [String], accepting accepts: ((URL) -> Bool)? = nil) -> [URL] {
-    let fm = FileManager.default
-    var out: [URL] = []
-    for path in paths {
-        let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
-        var isDir: ObjCBool = false
-        guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { fail("no such file: \(path)") }
-        if isDir.boolValue {
-            let items = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])?
-                .compactMap { $0 as? URL }
-                .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
-                .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending } ?? []
-            out += items.filter { accepts?($0) ?? true }
-        } else {
-            out.append(url)
-        }
+    do {
+        return try AgentBridge.expand(paths, accepting: accepts)
+    } catch {
+        let f = ToolFailure.from(error)
+        fail(f.message, suggestion: f.suggestion)
     }
-    return out
 }
 
 func number(_ text: String, for flag: String) -> Int {
@@ -71,53 +86,77 @@ func number(_ text: String, for flag: String) -> Int {
     return n
 }
 
-func toolOrFail(_ id: String?) -> AnyTool {
+func agentToolOrFail(_ id: String?) -> AgentTool {
     guard let id else { fail("which tool? Run `filecaddy list`.") }
-    guard let tool = ToolRegistry.tool(id: id) else {
+    guard let t = AgentCatalog.tool(named: id) else {
         let guesses = ToolSearch.search(id, tools: ToolRegistry.descriptors).prefix(3).map(\.id)
-        fail("unknown tool “\(id)”." + (guesses.isEmpty ? "" : " Did you mean: \(guesses.joined(separator: ", "))?"))
+        fail("unknown tool “\(id)”.", suggestion: guesses.isEmpty ? nil : "Did you mean: \(guesses.joined(separator: ", "))?")
     }
-    return tool
+    return t
 }
 
-func printJSON(_ data: Data) {
-    print(String(decoding: data, as: UTF8.self))
-}
+func pad(_ s: String, _ n: Int) -> String { s.padding(toLength: max(n, s.count), withPad: " ", startingAt: 0) }
 
 // MARK: - Commands
 
 func listTools() {
+    if json { return emit(AgentBridge.listJSON(AgentCatalog.tools)) }
     for category in ToolCategory.allCases {
         let tools = ToolRegistry.tools(in: category)
         guard !tools.isEmpty else { continue }
         print("\n\(category.title)")
         for t in tools {
             let d = t.descriptor
-            let star = d.isFree ? "★" : " "
-            print("  \(star) \(d.id.padding(toLength: 20, withPad: " ", startingAt: 0)) \(d.name): \(d.summary)")
+            print("  \(d.isFree ? "★" : " ") \(pad(d.id, 20)) \(d.name): \(d.summary)")
         }
     }
     print("\nShortcuts")
     for s in ToolRegistry.shortcuts {
-        print("    \(s.id.padding(toLength: 20, withPad: " ", startingAt: 0)) \(s.name) (\(s.toolID), preset “\(s.presetName)”)")
+        print("    \(pad(s.id, 20)) \(s.name) (\(s.toolID), preset “\(s.presetName)”)")
     }
 }
 
-func info(_ tool: AnyTool) throws {
-    let d = tool.descriptor
-    print("\(d.name) (\(d.id))\(d.isFree ? " ★ free" : "")")
-    print(d.summary)
+func describe(_ t: AgentTool) throws {
+    if json { return emit(AgentBridge.describeJSON(t)) }
+    let d = t.tool.descriptor
+    print("\(t.title) (\(t.name))\(d.isFree ? " ★ free" : "")")
+    print(t.summary)
     print("Accepts: \(d.accepts.map(\.title).sorted().joined(separator: ", "))\(d.mode == .combine ? " · combines all files into one result" : "")")
     if d.outputMustBeSmaller { print("Never larger: results that aren't smaller are not saved.") }
-    if !tool.presetNames.isEmpty { print("Presets: \(tool.presetNames.map { "“\($0)”" }.joined(separator: ", "))") }
+    if !t.tool.presets.isEmpty {
+        print("Presets:")
+        for p in t.tool.presets { print("  “\(p.name)”\(p.detail.isEmpty ? "" : ": \(p.detail)")") }
+    }
     print("Default options:")
-    printJSON(try tool.defaultOptionsJSON())
+    print(t.defaults.string(pretty: true))
+    print("Add --json for the full input schema.")
+}
+
+func targets() {
+    if json {
+        return emit(.array(SizeTargets.all.map {
+            ["id": .string($0.id), "name": .string($0.name), "bytes": .int(Int($0.bytes)), "label": .string($0.label), "detail": .string($0.detail)]
+        }))
+    }
+    for t in SizeTargets.all { print("  \(pad(t.id, 22)) \(t.label)\(t.detail.isEmpty ? "" : " (\(t.detail))")") }
+}
+
+func suggest(_ paths: [String]) {
+    if json {
+        let r = AgentBridge.suggest(["files": .array(paths.map { .string($0) })], tools: AgentCatalog.tools)
+        if r.isError { fail(r.text, code: Exit.failed) }
+        return emit(r.structured ?? [:])
+    }
+    let tools = ToolRegistry.suggestions(for: expand(paths))
+    if tools.isEmpty { print("No tool takes all of these files together.") }
+    for t in tools { print("  \(pad(t.id, 20)) \(t.descriptor.name)") }
 }
 
 func run(_ args: [String]) async throws -> Int32 {
     var rest = args[...]
-    let tool = toolOrFail(rest.popFirst())
-    var preset: String?
+    let agentTool = agentToolOrFail(rest.popFirst())
+    let tool = agentTool.tool
+    var preset: String? = agentTool.preset
     var fitUnder: String?
     var sets: [String] = []
     var optionsJSON: Data?
@@ -146,52 +185,58 @@ func run(_ args: [String]) async throws -> Int32 {
         case "--out": out = URL(fileURLWithPath: (value() as NSString).expandingTildeInPath, isDirectory: true)
         case "--jobs": jobs = number(value(), for: a)
         case "--print": printText = true
-        case "--help", "-h": print(usage); return 0
+        case "--help", "-h": print(usage); return Exit.ok
         default:
             if a.hasPrefix("--") { fail("unknown option \(a)") }
             paths.append(a)
         }
     }
 
+    let license = AgentCatalog.licenseState()
+    guard LicenseRules.canUse(tool.descriptor, in: license) else {
+        let f = LicenseRules.lockedReason(tool.descriptor, in: license)
+        fail(f.message, suggestion: f.suggestion, code: Exit.locked)
+    }
+
     var options: Data
     if let preset {
         guard let p = try tool.presetJSON(named: preset) else {
-            fail("\(tool.descriptor.name) has no preset “\(preset)”. Presets: \(tool.presetNames.joined(separator: ", "))")
+            fail("\(tool.descriptor.name) has no preset “\(preset)”.", suggestion: "Presets: \(tool.presetNames.joined(separator: ", ")).")
         }
-        options = p
-    } else if let shortcut = ToolRegistry.shortcuts.first(where: { $0.id == args.first?.lowercased() }),
-              let p = try tool.presetJSON(named: shortcut.presetName) {
         options = p
     } else {
         options = try tool.defaultOptionsJSON()
     }
     if let optionsJSON { options = try OptionsCoding.merge(options, with: optionsJSON) }
     if let fitUnder {
-        // Optional options are left out of the JSON when unset, so check by id rather than by key.
-        let fitTools: Set<String> = ["compress-video", "compress-pdf", "compress-images", "video-to-gif"]
-        guard fitTools.contains(tool.id) else { fail("\(tool.descriptor.name) doesn't have a fit-under option.") }
-        guard SizeTargets.resolve(fitUnder) != nil else { fail("“\(fitUnder)” isn't a size. Try 10MB, 500KB or a target from `filecaddy targets`.") }
+        guard ToolForms.fields(for: tool.id).contains(where: { $0.key == "fitUnder" }) else {
+            fail("\(tool.descriptor.name) doesn't have a fit-under option.")
+        }
+        guard SizeTargets.resolve(fitUnder) != nil else {
+            fail("“\(fitUnder)” isn't a size.", suggestion: "Try 10MB, 500KB or a target from `filecaddy targets`.")
+        }
         sets.insert("fitUnder=\"\(fitUnder)\"", at: 0)
     }
     if !sets.isEmpty { options = try OptionsCoding.overlay(options, assignments: sets) }
+    try tool.validateOptions(options)
 
     let inputs = expand(paths, accepting: tool.descriptor.accepts)
     guard !inputs.isEmpty else { fail("no \(tool.descriptor.accepts.map(\.title).sorted().joined(separator: "/")) files given.") }
+    if let out { try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true) }
 
     let location: OutputLocation = out.map { .folder($0) } ?? .nextToOriginal
-    let items = JobRunner.items(for: tool.descriptor, inputs: inputs)
     let start = Date()
-    let shouldPrintText = printText
-    let outcomes = await JobRunner().runToCompletion(tool: tool, inputs: inputs, options: options, location: location, maxParallel: jobs) { event in
-        guard case .finished(let i, let outcome) = event else { return }
-        let name = items[i].count == 1 ? items[i][0].lastPathComponent : "\(items[i].count) files"
+    let (result, summary) = await AgentBridge.execute(tool, name: agentTool.name, inputs: inputs, options: options,
+                                                       location: location, maxParallel: jobs) { _, items, outcome in
+        guard !json else { return }
+        let name = items.count == 1 ? items[0].lastPathComponent : "\(items.count) files"
         switch outcome {
         case .done(let r):
             print("✓ \(name)  \(r.sizeSummary)")
             for url in r.saved { print("    → \(url.path)") }
             if let d = r.detail { print("    \(d)") }
             for n in r.notes { print("    note: \(n)") }
-            if shouldPrintText, let t = r.text { print(t) }
+            if printText, let t = r.text { print(t) }
         case .skipped(let reason):
             print("– \(name)  skipped: \(reason)")
         case .failed(let f):
@@ -200,89 +245,224 @@ func run(_ args: [String]) async throws -> Int32 {
             print("· \(name)  cancelled")
         }
     }
-    let summary = JobSummary(outcomes)
-    print(String(format: "\n%@ in %.1fs", summary.headline, Date().timeIntervalSince(start)))
-    return summary.failed > 0 ? 1 : 0
+    if json {
+        emit(result)
+    } else {
+        print(String(format: "\n%@ in %.1fs", summary.headline, Date().timeIntervalSince(start)))
+    }
+    return summary.failed > 0 ? Exit.failed : Exit.ok
 }
 
-func rename(_ args: [String]) throws -> Int32 {
-    var o = RenameOptions()
-    var apply = false
+func rename(_ args: [String]) -> Int32 {
+    var a: [String: JSONValue] = [:]
     var paths: [String] = []
     var rest = args[...]
-    while let a = rest.popFirst() {
+    while let flag = rest.popFirst() {
         func value() -> String {
-            guard let v = rest.popFirst() else { fail("\(a) needs a value") }
+            guard let v = rest.popFirst() else { fail("\(flag) needs a value") }
             return v
         }
-        switch a {
-        case "--template": o.template = value()
-        case "--find": o.find = value()
-        case "--replace": o.replace = value()
-        case "--regex": o.useRegex = true
-        case "--match-case": o.matchCase = true
-        case "--case":
-            let v = value()
-            guard let c = RenameOptions.CaseStyle(rawValue: v) else { fail("unknown case style \(v)") }
-            o.caseStyle = c
-        case "--start": o.startNumber = number(value(), for: a)
-        case "--sort": o.sortBy = value()
-        case "--lowercase-ext": o.lowercaseExtension = true
-        case "--apply": apply = true
+        switch flag {
+        case "--template": a["template"] = .string(value())
+        case "--find": a["find"] = .string(value())
+        case "--replace": a["replace"] = .string(value())
+        case "--regex": a["regex"] = true
+        case "--match-case": a["matchCase"] = true
+        case "--case": a["case"] = .string(value())
+        case "--start": a["start"] = .int(number(value(), for: flag))
+        case "--sort": a["sort"] = .string(value())
+        case "--lowercase-ext": a["lowercaseExtension"] = true
+        case "--apply": a["apply"] = true
         default:
-            if a.hasPrefix("--") { fail("unknown option \(a)") }
-            paths.append(a)
+            if flag.hasPrefix("--") { fail("unknown option \(flag)") }
+            paths.append(flag)
         }
     }
-    let files = expand(paths)
-    guard !files.isEmpty else { fail("no files given") }
-    let plan = BatchRename.plan(files, options: o, dateFor: ImageIOSupport.captureDate)
-    for e in plan.entries {
-        let mark = e.problem != nil ? "✗" : (e.isChange ? "→" : "=")
-        print("\(mark) \(e.source.lastPathComponent)  \(e.isChange ? e.newName : "")" + (e.problem.map { "  (\($0))" } ?? ""))
+    guard !paths.isEmpty else { fail("no files given") }
+    a["files"] = .array(paths.map { .string($0) })
+    let r = AgentBridge.rename(a, dateFor: { ImageIOSupport.captureDate($0) })
+    guard !r.isError, let s = r.structured else { fail(r.text, code: Exit.failed) }
+    if json { emit(s); return Exit.ok }
+    for e in s["entries"]?.arrayValue ?? [] {
+        let from = URL(fileURLWithPath: e["from"]?.stringValue ?? "").lastPathComponent
+        let to = URL(fileURLWithPath: e["to"]?.stringValue ?? "").lastPathComponent
+        let problem = e["problem"]?.stringValue
+        let mark = problem != nil ? "✗" : (e["change"] == true ? "→" : "=")
+        print("\(mark) \(from)  \(e["change"] == true ? to : "")" + (problem.map { "  (\($0))" } ?? ""))
     }
-    guard apply else {
-        print("\nPreview only: \(plan.changes.count) of \(plan.entries.count) would be renamed. Add --apply to rename.")
-        return plan.problems.isEmpty ? 0 : 1
+    if s["applied"] == true {
+        print("\nRenamed \(s["renamed"]?.intValue ?? 0) file\(s["renamed"]?.intValue == 1 ? "" : "s").")
+    } else {
+        print("\nPreview only: \(s["wouldRename"]?.intValue ?? 0) would be renamed. Add --apply to rename.")
     }
-    let record = try BatchRename.apply(plan)
-    print("\nRenamed \(record.moves.count) file\(record.moves.count == 1 ? "" : "s").")
-    return 0
+    return Exit.ok
+}
+
+// MARK: - AI apps
+
+func mcpHost() -> FileCaddyMCPHost {
+    let home = AgentCatalog.home
+    return FileCaddyMCPHost(tools: AgentCatalog.tools, license: { AgentCatalog.licenseState() },
+                            dateFor: { ImageIOSupport.captureDate($0) },
+                            settings: { AgentSettings.load(home: home) }, home: home,
+                            about: { (AgentCatalog.version(), AgentCatalog.commandPath()) })
+}
+
+func serveMCP() async -> Never {
+    let stdout = FileHandle.standardOutput
+    let host = mcpHost()
+    let server = MCPServer(info: .init(name: "filecaddy", title: "FileCaddy", version: AgentCatalog.version(),
+                                       instructions: FileCaddyMCPHost.instructions),
+                           host: host, send: { stdout.write(Data(($0 + "\n").utf8)) })
+    do {
+        for try await line in FileHandle.standardInput.bytes.lines {
+            await server.receive(line)
+        }
+    } catch {
+        FileHandle.standardError.write(Data("filecaddy mcp: \(error.localizedDescription)\n".utf8))
+    }
+    await server.drain()
+    exit(Exit.ok)
+}
+
+func statusWord(_ s: AIClients.Status) -> String {
+    switch s {
+    case .connected: return "connected"
+    case .notConnected: return "not connected"
+    case .outdated: return "connected to an old FileCaddy path"
+    case .manualOnly: return "set up in the app's own settings"
+    case .unsupported: return "can't use local MCP servers"
+    }
+}
+
+func connect(_ args: [String], remove: Bool) -> Int32 {
+    let home = AgentCatalog.home
+    let command = AgentCatalog.commandPath()
+    let all = args.contains("--all")
+    let ids = args.filter { !$0.hasPrefix("--") }
+
+    if ids.isEmpty && !all {
+        let rows = AIClients.all.map { c -> JSONValue in
+            [
+                "id": .string(c.id), "name": .string(c.name), "group": .string(c.group.rawValue),
+                "present": .bool(AIClients.isPresent(c, home: home)),
+                "status": .string("\(AIClients.status(c, command: command, home: home))"),
+                "config": AIClients.configPath(c, home: home).map { .string($0.path) } ?? .null,
+            ]
+        }
+        if json { emit(["command": .string(command), "apps": .array(rows)]); return Exit.ok }
+        print("FileCaddy's MCP command: \(command) mcp\n")
+        for group in AIClient.Group.allCases {
+            print(group.rawValue)
+            for c in AIClients.all where c.group == group {
+                let here = AIClients.isPresent(c, home: home) ? "●" : "○"
+                print("  \(here) \(pad(c.id, 18)) \(pad(c.name, 30)) \(statusWord(AIClients.status(c, command: command, home: home)))")
+            }
+        }
+        print("\n● on this Mac. Connect one with `filecaddy connect <id>`, or every app found with `filecaddy connect --all`.")
+        return Exit.ok
+    }
+
+    var targets: [AIClient] = []
+    if all {
+        targets = AIClients.all.filter { $0.canConnectAutomatically && AIClients.isPresent($0, home: home) }
+    }
+    for id in ids {
+        guard let c = AIClients.client(id: id) else {
+            fail("unknown app “\(id)”.", suggestion: "Run `filecaddy connect` to see the list.")
+        }
+        targets.append(c)
+    }
+
+    var results: [JSONValue] = []
+    var failed = false
+    for c in targets {
+        var row: [String: JSONValue] = ["id": .string(c.id), "name": .string(c.name)]
+        switch c.setup {
+        case .unsupported(let why):
+            row["result"] = "unsupported"; row["message"] = .string(why)
+        case .manual(let steps):
+            row["result"] = "manual"; row["message"] = .string(steps)
+            row["snippet"] = .string(AIClients.snippet(for: c, command: command))
+        case .file:
+            do {
+                if remove {
+                    try AIClients.disconnect(c, home: home)
+                    row["result"] = "removed"
+                } else {
+                    switch try AIClients.connect(c, command: command, home: home) {
+                    case .added(let path, let backup):
+                        row["result"] = "added"; row["config"] = .string(path)
+                        if let backup { row["backup"] = .string(backup) }
+                    case .alreadyConnected(let path):
+                        row["result"] = "already connected"; row["config"] = .string(path)
+                    }
+                }
+                if let note = c.note { row["message"] = .string(note) }
+            } catch {
+                failed = true
+                let f = ToolFailure.from(error)
+                row["result"] = "failed"; row["message"] = .string(f.message)
+                if let s = f.suggestion { row["snippet"] = .string(s) }
+            }
+        }
+        results.append(.object(row))
+    }
+
+    if json {
+        emit(["command": .string(command), "results": .array(results)])
+    } else {
+        if targets.isEmpty { print("No AI apps that FileCaddy can set up automatically were found on this Mac.") }
+        for r in results {
+            print("\(r["name"]?.stringValue ?? ""): \(r["result"]?.stringValue ?? "")\(r["config"]?.stringValue.map { " (\($0))" } ?? "")")
+            if let m = r["message"]?.stringValue { print("  \(m)") }
+            if let s = r["snippet"]?.stringValue { print(s.split(separator: "\n").map { "    \($0)" }.joined(separator: "\n")) }
+        }
+    }
+    return failed ? Exit.failed : Exit.ok
 }
 
 // MARK: - Main
 
-var arguments = Array(CommandLine.arguments.dropFirst())
 let command = arguments.isEmpty ? "--help" : arguments.removeFirst()
 
 do {
     switch command {
     case "list":
         listTools()
-    case "info":
-        try info(toolOrFail(arguments.first))
+    case "describe", "info":
+        try describe(agentToolOrFail(arguments.first))
+    case "status":
+        let r = await mcpHost().callTool(name: "filecaddy_status", arguments: [:], progress: { _, _ in })
+        if json { emit(r.structured ?? [:]) } else { print(r.structured?.string(pretty: true) ?? r.text) }
     case "targets":
-        for t in SizeTargets.all { print("  \(t.id.padding(toLength: 22, withPad: " ", startingAt: 0)) \(t.label)\(t.detail.isEmpty ? "" : " (\(t.detail))")") }
+        targets()
     case "suggest":
-        let files = expand(arguments)
-        let tools = ToolRegistry.suggestions(for: files)
-        if tools.isEmpty { print("No tool takes all of these files together.") }
-        for t in tools { print("  \(t.id.padding(toLength: 20, withPad: " ", startingAt: 0)) \(t.descriptor.name)") }
+        suggest(arguments)
     case "run":
         exit(try await run(arguments))
     case "rename":
-        exit(try rename(arguments))
+        exit(rename(arguments))
+    case "mcp":
+        await serveMCP()
+    case "connect":
+        exit(connect(arguments, remove: false))
+    case "disconnect":
+        exit(connect(arguments, remove: true))
+    case "version", "--version":
+        if json { emit(["version": .string(AgentCatalog.version()), "command": .string(AgentCatalog.commandPath())]) } else { print(AgentCatalog.version()) }
     case "--help", "-h", "help":
-        print(usage)
+        if let id = arguments.first { try describe(agentToolOrFail(id)) } else { print(usage) }
     default:
         // `filecaddy compress-video file.mov` works as a shorthand for `run`.
-        if ToolRegistry.tool(id: command) != nil {
+        if AgentCatalog.tool(named: command) != nil {
             exit(try await run([command] + arguments))
         }
-        fail("unknown command “\(command)”.\n\n\(usage)")
+        fail("unknown command “\(command)”.", suggestion: json ? nil : "\n\n\(usage)")
     }
 } catch let f as ToolFailure {
-    fail(f.description, code: 1)
+    fail(f.message, suggestion: f.suggestion, code: Exit.failed)
 } catch {
-    fail(ToolFailure.from(error).description, code: 1)
+    let f = ToolFailure.from(error)
+    fail(f.message, suggestion: f.suggestion, code: Exit.failed)
 }

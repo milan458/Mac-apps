@@ -34,8 +34,8 @@ public struct CompressVideoTool: FileTool {
             screen.maxShortSide = 1080
             screen.maxFrameRate = 30
             return [
-                ToolPreset("Discord 10 MB", detail: "Free Discord upload limit", target("discord")),
-                ToolPreset("Discord 25 MB", detail: "", target("25mb")),
+                ToolPreset("Discord 20 MB", detail: "Free Discord upload limit", target("discord")),
+                ToolPreset("Discord 50 MB", detail: "Nitro Basic upload limit", target("discord-nitro-basic")),
                 ToolPreset("Email 25 MB", detail: "Gmail and Outlook attachments", target("email")),
                 ToolPreset("WhatsApp", detail: "16 MB video limit", target("whatsapp")),
                 ToolPreset("iMessage", detail: "100 MB", target("imessage")),

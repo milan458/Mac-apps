@@ -1,7 +1,7 @@
 import FitCore
 import SwiftUI
 
-/// The Settings window (⌘,): General, Licence, Privacy.
+/// The Settings window (⌘,): General, Licence, Privacy, AI apps.
 public struct SettingsView: View {
     let model: AppModel
 
@@ -17,6 +17,8 @@ public struct SettingsView: View {
                 .tabItem { Label("Licence", systemImage: "key") }
             PrivacySettings()
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
+            AIAppsSettings()
+                .tabItem { Label("AI apps", systemImage: "sparkles") }
         }
         .environment(model)
         .frame(width: 560)
@@ -190,6 +192,8 @@ private struct PrivacySettings: View {
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
                 NetworkRow(symbol: "waveform", title: "Speech model download",
                            detail: "Only the first time you use Transcribe, after you confirm. Your audio is never sent anywhere.")
+                NetworkRow(symbol: "sparkles", title: "AI apps you connect",
+                           detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
                 NetworkRow(symbol: "nosign", title: "Everything else",
                            detail: "Nothing. No file names, sizes, tool usage or crash logs ever leave your Mac.")
             }

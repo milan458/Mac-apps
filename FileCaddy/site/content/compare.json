@@ -3,7 +3,7 @@
     {
       "job": "Compress a video to fit a size limit",
       "macos": "QuickTime Player exports at 1080p, 720p or 480p, but you can't ask for a size, so it's trial and error.",
-      "fileCaddy": "Pick Discord 10 MB, email 25 MB, WhatsApp or any size, and it works out the settings and checks the result.",
+      "fileCaddy": "Pick Discord 20 MB, email 25 MB, WhatsApp or any size, and it works out the settings and checks the result.",
       "slug": "compress-video-mac"
     },
     {

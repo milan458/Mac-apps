@@ -1,4 +1,5 @@
 import FitCore
+import FitTools
 import Foundation
 import Observation
 import Security
@@ -17,9 +18,9 @@ public final class LicenseManager {
         case licensed(maskedKey: String)
     }
 
-    public static let trialDays = 7
-    public static let offlineGraceDays = 30
-    public static let revalidateAfterDays = 30
+    public static let trialDays = LicenseRules.trialDays
+    public static let offlineGraceDays = LicenseRules.offlineGraceDays
+    public static let revalidateAfterDays = LicenseRules.revalidateAfterDays
 
     public private(set) var state: State = .trialEnded
     public private(set) var isWorking = false
@@ -110,25 +111,18 @@ public final class LicenseManager {
 
     // MARK: State
 
+    /// Same rules as the CLI and MCP server (LicenseRules); the app always has a trial start.
     func recompute() {
-        if let key = store.get(.licenseKey) {
-            let last = store.get(.lastValidated).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) ?? now()
-            let offlineDays = now().timeIntervalSince(last) / 86_400
-            if offlineDays <= Double(Self.revalidateAfterDays + Self.offlineGraceDays) {
-                state = .licensed(maskedKey: Self.mask(key))
-                return
-            }
+        let date = { (key: SecureKey) in self.store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
+        switch LicenseRules.state(trialStart: date(.trialStart) ?? now(), licenseKey: store.get(.licenseKey),
+                                  lastValidated: date(.lastValidated), now: now()) {
+        case .licensed(let masked): state = .licensed(maskedKey: masked)
+        case .trial(let days): state = .trial(daysLeft: days)
+        case .trialEnded, .notStarted: state = .trialEnded
         }
-        let start = store.get(.trialStart).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) ?? now()
-        let elapsed = now().timeIntervalSince(start) / 86_400
-        let left = Self.trialDays - Int(elapsed.rounded(.down))
-        state = left > 0 ? .trial(daysLeft: min(left, Self.trialDays)) : .trialEnded
     }
 
-    static func mask(_ key: String) -> String {
-        let tail = key.suffix(4)
-        return key.count > 4 ? "••••\(tail)" : key
-    }
+    static func mask(_ key: String) -> String { LicenseRules.mask(key) }
 }
 
 // MARK: - Licence server
@@ -196,64 +190,4 @@ public struct DodoLicenseService: LicenseService {
             throw ToolFailure("Couldn't reach the licence server.", suggestion: "Check your internet connection and try again.")
         }
     }
-}
-
-// MARK: - Storage
-
-public enum SecureKey: String, CaseIterable, Sendable {
-    case trialStart, licenseKey, instanceID, lastValidated
-}
-
-public protocol SecureStore: Sendable {
-    func get(_ key: SecureKey) -> String?
-    func set(_ key: SecureKey, _ value: String)
-    func remove(_ key: SecureKey)
-}
-
-/// Keychain storage, so the trial start survives deleting and reinstalling the app.
-public struct KeychainStore: SecureStore {
-    let service: String
-
-    public init(service: String = "app.filecaddy.license") {
-        self.service = service
-    }
-
-    private func query(_ key: SecureKey) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccount as String: key.rawValue]
-    }
-
-    public func get(_ key: SecureKey) -> String? {
-        var q = query(key)
-        q[kSecReturnData as String] = true
-        q[kSecMatchLimit as String] = kSecMatchLimitOne
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    public func set(_ key: SecureKey, _ value: String) {
-        let data = Data(value.utf8)
-        let status = SecItemUpdate(query(key) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var add = query(key)
-            add[kSecValueData as String] = data
-            SecItemAdd(add as CFDictionary, nil)
-        }
-    }
-
-    public func remove(_ key: SecureKey) {
-        SecItemDelete(query(key) as CFDictionary)
-    }
-}
-
-/// In-memory store for tests and previews.
-public final class MemoryStore: SecureStore, @unchecked Sendable {
-    private var values: [SecureKey: String] = [:]
-    private let lock = NSLock()
-    public init(_ initial: [SecureKey: String] = [:]) { values = initial }
-    public func get(_ key: SecureKey) -> String? { lock.lock(); defer { lock.unlock() }; return values[key] }
-    public func set(_ key: SecureKey, _ value: String) { lock.lock(); values[key] = value; lock.unlock() }
-    public func remove(_ key: SecureKey) { lock.lock(); values[key] = nil; lock.unlock() }
 }

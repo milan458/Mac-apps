@@ -17,15 +17,15 @@
       "compress screen recording mac"
     ],
     "summary": "Shrink videos, or fit them under Discord, email or WhatsApp limits.",
-    "intro": "To compress a video on a Mac to a size limit, pick the limit and let the app work out the bitrate: FileCaddy fits videos under Discord's 10 MB free upload limit or Gmail's 25 MB attachment limit, lowering the resolution only when it must. It's for anyone sending screen recordings, demos or phone videos through apps that reject big files. FileCaddy is the Mac app we make.",
+    "intro": "To compress a video on a Mac to a size limit, pick the limit and let the app work out the bitrate: FileCaddy fits videos under Discord's 20 MB free upload limit or Gmail's 25 MB attachment limit, lowering the resolution only when it must. It's for anyone sending screen recordings, demos or phone videos through apps that reject big files. FileCaddy is the Mac app we make.",
     "presets": [
       {
-        "name": "Discord 10 MB",
+        "name": "Discord 20 MB",
         "detail": "Free Discord upload limit"
       },
       {
-        "name": "Discord 25 MB",
-        "detail": ""
+        "name": "Discord 50 MB",
+        "detail": "Discord Nitro Basic upload limit"
       },
       {
         "name": "Email 25 MB",
@@ -58,7 +58,7 @@
     ],
     "steps": [
       "Drop one video or a whole folder on FileCaddy.",
-      "Pick where it's going, like Discord 10 MB, or a quality level.",
+      "Pick where it's going, like Discord 20 MB, or a quality level.",
       "Get each result next to the original, with the size before and after."
     ],
     "features": [
@@ -82,7 +82,7 @@
     "builtIn": {
       "app": "QuickTime Player",
       "does": "Exports a video at fixed resolutions like 1080p or 720p, one file at a time.",
-      "fileCaddyAdds": "Size targets such as Discord 10 MB, batches of files, a before and after report, and a guarantee the result is never bigger."
+      "fileCaddyAdds": "Size targets such as Discord 20 MB, batches of files, a before and after report, and a guarantee the result is never bigger."
     },
     "limits": [
       "MKV, WebM and AVI files need the next update, which bundles a video decoder.",
@@ -91,7 +91,7 @@
     "faq": [
       {
         "q": "How do I compress a video for Discord on Mac?",
-        "a": "Drop it on FileCaddy and choose Discord 10 MB. The app picks the bitrate, lowers the resolution only if it has to, and saves a copy that fits."
+        "a": "Drop it on FileCaddy and choose Discord 20 MB. The app picks the bitrate, lowers the resolution only if it has to, and saves a copy that fits."
       },
       {
         "q": "Does it upload my video anywhere?",
@@ -129,7 +129,7 @@
           "after": "9.6 MB"
         }
       ],
-      "preset": "Discord · 10 MB"
+      "preset": "Discord · 20 MB"
     },
     "sources": [
       {
@@ -150,7 +150,7 @@
       }
     ],
     "test": {
-      "plan": "Inertia Projects will compress a 4-minute 1440p 60 fps screen recording to Discord 10 MB on macOS 15 (Apple silicon); record time taken, output size and resolution, and check it uploads to Discord.",
+      "plan": "Inertia Projects will compress a 4-minute 1440p 60 fps screen recording to Discord 20 MB on macOS 15 (Apple silicon); record time taken, output size and resolution, and check it uploads to Discord.",
       "result": null
     },
     "published": "2026-12-01",
@@ -565,7 +565,7 @@
         "detail": "Smallest"
       },
       {
-        "name": "Discord 10 MB",
+        "name": "Discord 20 MB",
         "detail": "Fit under Discord's limit"
       }
     ],
@@ -581,7 +581,7 @@
       },
       {
         "title": "Fit under a limit",
-        "body": "The Discord 10 MB preset shrinks the GIF until it fits."
+        "body": "The Discord 20 MB preset shrinks the GIF until it fits."
       },
       {
         "title": "No runaway files",
@@ -599,7 +599,7 @@
       },
       {
         "q": "Why is my GIF so large?",
-        "a": "GIF is an old format. Use a smaller width or 10 fps, or choose Discord 10 MB to fit a size."
+        "a": "GIF is an old format. Use a smaller width or 10 fps, or choose Discord 20 MB to fit a size."
       },
       {
         "q": "Can I use just part of the video?",
@@ -633,7 +633,7 @@
       }
     ],
     "test": {
-      "plan": "Inertia Projects will convert a 20-second 1080p screen recording to GIF with Small and with Discord 10 MB on macOS 15; record output sizes and frame rate, and confirm the GIF loops in a browser.",
+      "plan": "Inertia Projects will convert a 20-second 1080p screen recording to GIF with Small and with Discord 20 MB on macOS 15; record output sizes and frame rate, and confirm the GIF loops in a browser.",
       "result": null
     },
     "published": "2026-12-01",

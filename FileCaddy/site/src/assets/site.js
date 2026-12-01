@@ -82,7 +82,7 @@ if (fig) {
     { name: "bug.mp4", mb: 31.5 }, { name: "spinner.mp4", mb: 6.1 },
   ];
   const targets = [
-    { id: "discord", label: "Discord · 10 MB", mb: 10 }, { id: "whatsapp", label: "WhatsApp · 16 MB", mb: 16 },
+    { id: "whatsapp", label: "WhatsApp · 16 MB", mb: 16 }, { id: "discord", label: "Discord · 20 MB", mb: 20 },
     { id: "email", label: "Email · 25 MB", mb: 25 }, { id: "claude", label: "Claude upload · 30 MB", mb: 30 },
   ];
   let pick = "discord";

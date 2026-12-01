@@ -1,5 +1,4 @@
 import FitCore
-import FitTools
 import Foundation
 
 /// The options form of every tool: which option keys appear, how they're edited, and in what

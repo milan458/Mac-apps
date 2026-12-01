@@ -14,9 +14,9 @@ the **SwiftUI app** built on it, and a command-line runner. It's sold directly f
 
 | Module | What it is | Platforms |
 |---|---|---|
-| `FitCore` | Tool protocol, job pipeline, output policy, fit-under search, page ranges, time codes, subtitles, batch rename, search | macOS + Linux (plain Foundation) |
+| `FitCore` | Tool protocol, job pipeline, output policy, fit-under search, page ranges, time codes, subtitles, batch rename, search; tool schemas, the MCP server and the AI app catalog | macOS + Linux (plain Foundation) |
 | `FitTools` | The tools themselves (ImageIO, PDFKit, AVFoundation, Vision) and the registry | macOS 14+ |
-| `filecaddy` | CLI that runs any tool through the same pipeline | macOS 14+ |
+| `filecaddy` | CLI (`--json` everywhere) and MCP server for AI apps; shipped inside the app | macOS 14+ |
 | `FitApp` | The app: screens, tool forms, job centre (Dock progress, keep-awake, notifications), licensing and trial | macOS 14+ |
 | `FileCaddyApp` + `project.yml` | App entry point; XcodeGen spec for the signed bundle with Sparkle | macOS 14+ |
 
@@ -79,6 +79,20 @@ swift run filecaddy rename --template "{date}-{n:3}" ~/Pictures/trip
 ```
 
 `filecaddy info <tool>` prints a tool's presets and default options; any option can be overridden with `--set key=value`.
+
+## AI apps and scripts
+
+Every tool works from AI apps over MCP and from scripts, with the same guarantees (see
+[docs/AI.md](docs/AI.md)). Settings › AI apps, or `filecaddy connect`, adds FileCaddy to Claude,
+ChatGPT/Codex, Cursor, VS Code + Copilot, Windsurf, Zed, Gemini CLI, Claude Code and about 20 more.
+
+```bash
+swift run filecaddy describe compress-video --json
+```
+
+```bash
+swift run filecaddy connect
+```
 
 ## Tests
 
