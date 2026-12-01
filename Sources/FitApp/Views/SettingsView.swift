@@ -1,0 +1,217 @@
+import FitCore
+import SwiftUI
+
+/// The Settings window (⌘,): General, Licence, Privacy.
+public struct SettingsView: View {
+    let model: AppModel
+
+    public init(model: AppModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        TabView {
+            GeneralSettings()
+                .tabItem { Label("General", systemImage: "gearshape") }
+            LicenseSettings()
+                .tabItem { Label("Licence", systemImage: "key") }
+            PrivacySettings()
+                .tabItem { Label("Privacy", systemImage: "hand.raised") }
+        }
+        .environment(model)
+        .frame(width: 560)
+    }
+}
+
+// MARK: - General
+
+private struct GeneralSettings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var prefs = model.preferences
+        Form {
+            Section("Saving results") {
+                Picker("Save results", selection: locationChoice) {
+                    Text("Next to the originals").tag(0)
+                    Text("In a folder I choose").tag(1)
+                }
+                .pickerStyle(.radioGroup)
+                if case .folder(let url) = prefs.outputLocation {
+                    HStack {
+                        Image(systemName: "folder")
+                        Text(url.path).lineLimit(1).truncationMode(.middle)
+                        Spacer()
+                        Button("Change…") { chooseFolder() }
+                    }
+                }
+                Text("Originals are never changed. A result that isn't smaller is never saved by the compress tools.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section("When a batch finishes") {
+                Toggle("Notify me with the space saved", isOn: $prefs.notifyWhenDone)
+                Toggle("Show the results in Finder", isOn: $prefs.revealWhenDone)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.vertical, 8)
+    }
+
+    private var locationChoice: Binding<Int> {
+        Binding(
+            get: { model.preferences.outputLocation == .nextToOriginal ? 0 : 1 },
+            set: { choice in
+                if choice == 0 {
+                    model.preferences.outputLocation = .nextToOriginal
+                } else {
+                    chooseFolder()
+                }
+            }
+        )
+    }
+
+    private func chooseFolder() {
+        if let url = OpenPanel.chooseFolder(message: "Choose where FitUnder saves results") {
+            model.preferences.outputLocation = .folder(url)
+        }
+    }
+}
+
+// MARK: - Licence
+
+private struct LicenseSettings: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+    @State private var key = ""
+
+    var body: some View {
+        let license = model.license
+        Form {
+            Section("Status") {
+                switch license.state {
+                case .licensed(let masked):
+                    LabeledContent("Licensed", value: masked)
+                    Button("Deactivate This Mac") {
+                        Task { await license.deactivate() }
+                    }
+                    .disabled(license.isWorking)
+                    Text("Frees this Mac's activation so you can use your key on another Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                case .trial(let days):
+                    LabeledContent("Free trial", value: "\(days) day\(days == 1 ? "" : "s") left")
+                    Text("Every tool is unlocked during the trial. Afterwards, the five free tools keep working forever.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                case .trialEnded:
+                    LabeledContent("Trial", value: "Ended")
+                    Text("The five free tools keep working. A licence unlocks everything else.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if !license.isLicensed {
+                Section("Activate") {
+                    HStack {
+                        TextField("Licence key", text: $key, prompt: Text("Paste the key from your receipt email"))
+                            .textFieldStyle(.roundedBorder)
+                            .onSubmit(activate)
+                        Button("Activate", action: activate)
+                            .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || license.isWorking)
+                        if license.isWorking { ProgressView().controlSize(.small) }
+                    }
+                }
+                Section("Buy") {
+                    LabeledContent("1 Mac", value: "$19 once")
+                    LabeledContent("3 Macs", value: "$29 once")
+                    LabeledContent("5 Macs", value: "$39 once")
+                    Text("All 1.x updates included. 30-day refund, no questions asked.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("Buy FitUnder…") { openURL(Links.buy) }
+                }
+            }
+
+            if let error = license.lastError {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.vertical, 8)
+    }
+
+    private func activate() {
+        let k = key
+        Task {
+            await model.license.activate(key: k)
+            if model.license.isLicensed { key = "" }
+        }
+    }
+}
+
+// MARK: - Privacy
+
+private struct PrivacySettings: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Your files never leave this Mac.").font(.title3.weight(.semibold))
+                    Text("Every tool runs on-device. There's no account, no analytics and no crash reporting. These are the only times FitUnder goes online:")
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
+                NetworkRow(symbol: "key", title: "Licence check",
+                           detail: "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Keeps working offline for 30 days.")
+                NetworkRow(symbol: "arrow.clockwise", title: "Update check",
+                           detail: "Once a day. Sends the app version and macOS version, nothing else.")
+                NetworkRow(symbol: "waveform", title: "Speech model download",
+                           detail: "Only the first time you use Transcribe, after you confirm. Your audio is never sent anywhere.")
+                NetworkRow(symbol: "nosign", title: "Everything else",
+                           detail: "Nothing. No file names, sizes, tool usage or crash logs ever leave your Mac.")
+            }
+            Section {
+                Text("Check it yourself: a network monitor such as LuLu or Little Snitch will show only the connections above.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("How FitUnder handles your data") { openURL(Links.privacy) }
+                    .buttonStyle(.link)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.vertical, 8)
+    }
+}
+
+private struct NetworkRow: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .frame(width: 20)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).fontWeight(.semibold)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}

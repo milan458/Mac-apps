@@ -1,0 +1,264 @@
+import FitCore
+import FitTools
+import Foundation
+import Observation
+import SwiftUI
+
+/// One tool's screen state: the files waiting to run and the options being edited.
+/// Kept per tool, so switching tools and coming back loses nothing.
+@MainActor
+@Observable
+public final class ToolWorkspace: Identifiable {
+    public let tool: AnyTool
+    public private(set) var files: [URL] = []
+    public let options: OptionsDocument
+    /// Files that were dropped here but this tool can't take (shown once, then cleared).
+    public var rejectedNotice: String?
+
+    public nonisolated var id: String { tool.id }
+    public var descriptor: ToolDescriptor { tool.descriptor }
+
+    init(tool: AnyTool, savedOptions: Data?) {
+        self.tool = tool
+        let defaults = (try? tool.defaultOptionsJSON()) ?? Data("{}".utf8)
+        // Saved options are merged over today's defaults, so options added in an update get their defaults.
+        let start = savedOptions.flatMap { try? OptionsCoding.merge(defaults, with: $0) } ?? defaults
+        options = OptionsDocument(data: start)
+    }
+
+    public var totalBytes: Int64 { files.reduce(0) { $0 + ByteSize.of($1) } }
+
+    /// Adds files this tool accepts; remembers how many were turned away.
+    public func add(_ urls: [URL]) {
+        var accepted: [URL] = []
+        var rejected: [URL] = []
+        for url in urls {
+            if descriptor.accepts(url) { accepted.append(url) } else { rejected.append(url) }
+        }
+        let existing = Set(files)
+        files += accepted.filter { !existing.contains($0) }
+        if rejected.isEmpty {
+            rejectedNotice = nil
+        } else {
+            let kinds = descriptor.accepts.map(\.title).sorted().joined(separator: ", ").lowercased()
+            rejectedNotice = rejected.count == 1
+                ? "“\(rejected[0].lastPathComponent)” wasn't added: \(descriptor.name) takes \(kinds) files."
+                : "\(rejected.count) files weren't added: \(descriptor.name) takes \(kinds) files."
+        }
+    }
+
+    public func remove(_ url: URL) { files.removeAll { $0 == url } }
+    public func removeAll() { files.removeAll() }
+    public func move(fromOffsets: IndexSet, toOffset: Int) { files.move(fromOffsets: fromOffsets, toOffset: toOffset) }
+
+    public func applyPreset(_ name: String) {
+        guard let data = try? tool.presetJSON(named: name) else { return }
+        options.replace(with: data, presetName: name)
+    }
+
+    public func resetOptions() {
+        if let data = try? tool.defaultOptionsJSON() { options.replace(with: data, presetName: nil) }
+    }
+
+    /// Short description of the chosen settings for the results header.
+    public var settingsLabel: String? {
+        if let p = options.presetName { return p }
+        let fit = options.string("fitUnder")
+        if !fit.isEmpty, let t = SizeTargets.resolve(fit) { return "Fit under \(t.label)" }
+        return nil
+    }
+}
+
+/// A search hit in the sidebar or launcher: a tool, or a shortcut that opens a tool with a preset.
+public struct ToolHit: Identifiable, Hashable {
+    public let id: String
+    public let name: String
+    public let toolID: String
+    public let presetName: String?
+    public let descriptor: ToolDescriptor
+}
+
+/// The app's state: where the user is, what they dropped, and every tool's workspace.
+@MainActor
+@Observable
+public final class AppModel {
+    public enum Route: Hashable {
+        case home
+        case dropped
+        case tool(String)
+    }
+
+    public var route: Route = .home
+    /// Files dropped on Home (or the Dock) waiting for the user to pick a tool.
+    public private(set) var dropped: [URL] = []
+    public var searchText = ""
+    /// Presented as a sheet when a locked tool is run after the trial.
+    public var showingPurchase = false
+
+    public let preferences: Preferences
+    public let license: LicenseManager
+    public let jobs: JobCenter
+    public let system: SystemIntegration
+
+    @ObservationIgnored private var workspaces: [String: ToolWorkspace] = [:]
+
+    public init(preferences: Preferences? = nil, license: LicenseManager? = nil) {
+        let prefs = preferences ?? Preferences()
+        let system = SystemIntegration()
+        self.preferences = prefs
+        self.system = system
+        self.license = license ?? LicenseManager()
+        self.jobs = JobCenter(system: system, preferences: prefs)
+    }
+
+    // MARK: Tools
+
+    public var tools: [AnyTool] { ToolRegistry.all }
+
+    public func tool(_ id: String) -> AnyTool? { ToolRegistry.tool(id: id) }
+
+    public func workspace(for toolID: String) -> ToolWorkspace? {
+        guard let tool = ToolRegistry.all.first(where: { $0.id == toolID }) else { return nil }
+        if let w = workspaces[toolID] { return w }
+        let w = ToolWorkspace(tool: tool, savedOptions: preferences.savedOptions(for: toolID))
+        workspaces[toolID] = w
+        return w
+    }
+
+    public var currentWorkspace: ToolWorkspace? {
+        if case .tool(let id) = route { return workspace(for: id) }
+        return nil
+    }
+
+    /// Every tool and shortcut, for search and the launcher.
+    public var allHits: [ToolHit] {
+        let tools = ToolRegistry.all.map { ToolHit(id: $0.id, name: $0.descriptor.name, toolID: $0.id, presetName: nil, descriptor: $0.descriptor) }
+        let shortcuts = ToolRegistry.shortcuts.compactMap { s -> ToolHit? in
+            guard let t = ToolRegistry.all.first(where: { $0.id == s.toolID }) else { return nil }
+            return ToolHit(id: s.id, name: s.name, toolID: s.toolID, presetName: s.presetName, descriptor: t.descriptor)
+        }
+        return tools + shortcuts
+    }
+
+    public func search(_ query: String) -> [ToolHit] {
+        let shortcuts = Dictionary(uniqueKeysWithValues: ToolRegistry.shortcuts.map { ($0.id, $0) })
+        return allHits.compactMap { hit -> (ToolHit, Int)? in
+            let keywords = shortcuts[hit.id]?.keywords ?? hit.descriptor.keywords
+            guard let score = ToolSearch.score(query, name: hit.name, keywords: keywords) else { return nil }
+            return (hit, score)
+        }
+        .sorted { ($1.1, $0.0.name) < ($0.1, $1.0.name) }
+        .map(\.0)
+    }
+
+    // MARK: Navigation
+
+    /// Opens a tool (or a shortcut id like "heic-to-jpg"), optionally adding files and a preset.
+    public func open(_ id: String, files: [URL] = [], preset: String? = nil) {
+        var toolID = id
+        var presetName = preset
+        if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) {
+            toolID = s.toolID
+            presetName = presetName ?? s.presetName
+        }
+        guard let w = workspace(for: toolID) else { return }
+        if let presetName { w.applyPreset(presetName) }
+        if !files.isEmpty { w.add(files) }
+        route = .tool(toolID)
+    }
+
+    public func open(_ hit: ToolHit) {
+        open(hit.toolID, preset: hit.presetName)
+    }
+
+    /// Files arriving from a drop anywhere, the Dock icon, Open With or ⌘O.
+    /// On a tool screen they join that tool; elsewhere they go to the smart picker.
+    public func receive(_ urls: [URL]) {
+        let files = FileIntake.expand(urls)
+        guard !files.isEmpty else { return }
+        if case .tool(let id) = route, let w = workspace(for: id) {
+            w.add(files)
+            return
+        }
+        dropped = files
+        route = .dropped
+    }
+
+    /// Files dropped on a "Fit under" card on Home: each kind goes to its compress tool with that target.
+    public func fitUnder(_ target: SizeTarget, files urls: [URL]) {
+        let files = FileIntake.expand(urls)
+        let groups: [(FileKind, String)] = [(.video, "compress-video"), (.pdf, "compress-pdf"), (.image, "compress-images")]
+        var firstTool: String?
+        for (kind, toolID) in groups {
+            let matching = files.filter { FileKind.of($0) == kind }
+            guard !matching.isEmpty, let w = workspace(for: toolID) else { continue }
+            w.add(matching)
+            w.options.set("fitUnder", .string(target.id == "custom" ? ByteSize.format(target.bytes) : target.id))
+            firstTool = firstTool ?? toolID
+        }
+        if let firstTool { route = .tool(firstTool) }
+    }
+
+    /// Opens the right compress tool for a "Fit under" card that was clicked rather than dropped on.
+    public func openFitUnder(_ target: SizeTarget, toolID: String) {
+        guard let w = workspace(for: toolID) else { return }
+        w.options.set("fitUnder", .string(target.id))
+        route = .tool(toolID)
+    }
+
+    public func clearDropped() {
+        dropped = []
+        route = .home
+    }
+
+    /// Smart picker suggestions for the dropped files.
+    public var suggestions: [AnyTool] { ToolRegistry.suggestions(for: dropped) }
+
+    // MARK: Running
+
+    public func canRun(_ w: ToolWorkspace) -> Bool { license.canUse(w.descriptor) }
+
+    /// Runs the workspace's files. Returns nil (and asks to buy) when the tool is locked.
+    @discardableResult
+    public func run(_ w: ToolWorkspace) -> JobSession? {
+        guard !w.files.isEmpty else { return nil }
+        guard canRun(w) else {
+            showingPurchase = true
+            return nil
+        }
+        guard let data = try? w.options.data() else { return nil }
+        preferences.saveOptions(data, for: w.id)
+        preferences.noteUsed(w.id)
+        let session = jobs.start(tool: w.tool, inputs: w.files, options: data, settingsLabel: w.settingsLabel)
+        w.removeAll()
+        return session
+    }
+}
+
+/// Turns dropped items into a flat list of files: folders are expanded (hidden files skipped),
+/// duplicates removed, order kept.
+public enum FileIntake {
+    public static func expand(_ urls: [URL]) -> [URL] {
+        let fm = FileManager.default
+        var out: [URL] = []
+        var seen = Set<String>()
+        func add(_ url: URL) {
+            let key = url.standardizedFileURL.path
+            if seen.insert(key).inserted { out.append(url.standardizedFileURL) }
+        }
+        for url in urls {
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            if isDir.boolValue && url.pathExtension.lowercased() != "app" {
+                let items = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles, .skipsPackageDescendants])?
+                    .compactMap { $0 as? URL }
+                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+                    .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending } ?? []
+                items.forEach(add)
+            } else {
+                add(url)
+            }
+        }
+        return out
+    }
+}

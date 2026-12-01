@@ -1,0 +1,54 @@
+import FitCore
+import FitTools
+import SwiftUI
+
+/// Menu bar: File › Open… (⌘O), a Tools menu with ⌘1–⌘9 for the top tools, Go › Home (⇧⌘H).
+public struct AppCommands: Commands {
+    let model: AppModel
+
+    /// The nine tools that get ⌘1…⌘9, in order.
+    public static let topTools = ["compress-video", "compress-pdf", "compress-images", "convert-images", "merge-pdfs",
+                                  "trim", "convert-video", "extract-text", "resize-images"]
+
+    public init(model: AppModel) {
+        self.model = model
+    }
+
+    public var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("Open…") {
+                let urls = OpenPanel.chooseFiles()
+                if !urls.isEmpty { model.receive(urls) }
+            }
+            .keyboardShortcut("o", modifiers: .command)
+        }
+
+        CommandMenu("Tools") {
+            ForEach(Array(Self.topTools.enumerated()), id: \.element) { index, id in
+                Button(ToolNames.name(for: id)) { model.open(id) }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+            }
+            Divider()
+            ForEach(ToolCategory.allCases, id: \.self) { category in
+                let tools = ToolRegistry.tools(in: category)
+                if !tools.isEmpty {
+                    Menu(category.title) {
+                        ForEach(tools) { tool in
+                            Button(tool.descriptor.name) { model.open(tool.id) }
+                        }
+                        if category == .images {
+                            ForEach(ToolRegistry.shortcuts) { shortcut in
+                                Button(shortcut.name) { model.open(shortcut.id) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        CommandMenu("Go") {
+            Button("Home") { model.route = .home }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
+        }
+    }
+}

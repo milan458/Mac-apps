@@ -1,0 +1,257 @@
+import FitCore
+import FitTools
+import SwiftUI
+
+/// The screen for one tool: its files, its options (ToolOptionsPanel), the latest results, and Run.
+struct ToolScreen: View {
+    @Environment(AppModel.self) private var model
+    let workspace: ToolWorkspace
+    @State private var dismissedSessions: Set<UUID> = []
+
+    private var descriptor: ToolDescriptor { workspace.descriptor }
+    private var isCombine: Bool { descriptor.mode == .combine }
+
+    /// Drag to reorder only matters for tools that combine files in order (Merge PDFs, Images to PDF).
+    private var moveAction: ((IndexSet, Int) -> Void)? {
+        guard isCombine else { return nil }
+        let w = workspace
+        return { from, to in w.move(fromOffsets: from, toOffset: to) }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if !model.canRun(workspace) {
+                        LockedBanner()
+                    }
+                    if let session = model.jobs.latest(for: workspace.id), !dismissedSessions.contains(session.id) {
+                        JobSessionView(session: session) {
+                            dismissedSessions.insert(session.id)
+                        }
+                    }
+                    if let notice = workspace.rejectedNotice {
+                        RejectedNotice(text: notice) { workspace.rejectedNotice = nil }
+                    }
+                    if workspace.files.isEmpty {
+                        EmptyFilesArea(descriptor: descriptor) { addFiles() }
+                    } else {
+                        fileList
+                    }
+                    ToolOptionsPanel(workspace: workspace)
+                }
+                .padding(.horizontal, 28)
+                .padding(.vertical, 20)
+                .frame(maxWidth: 1000, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            Divider()
+            runBar
+        }
+        .navigationTitle(descriptor.name)
+        .navigationSubtitle(workspace.files.isEmpty ? descriptor.summary : FileSummary.countText(workspace.files))
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    model.preferences.toggleFavourite(workspace.id)
+                } label: {
+                    Image(systemName: model.preferences.isFavourite(workspace.id) ? "star.fill" : "star")
+                }
+                .help(model.preferences.isFavourite(workspace.id) ? "Remove from Favourites" : "Add to Favourites")
+                .accessibilityLabel(model.preferences.isFavourite(workspace.id) ? "Remove from Favourites" : "Add to Favourites")
+
+                Button("Add Files…") { addFiles() }
+            }
+        }
+    }
+
+    // MARK: Files
+
+    private var fileList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(isCombine ? "Files, in order" : "Files").font(.headline)
+                if isCombine {
+                    Text("Drag to reorder").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Remove All") { workspace.removeAll() }
+                    .buttonStyle(.link)
+                    .font(.caption)
+            }
+            List {
+                ForEach(workspace.files, id: \.self) { url in
+                    FileRow(url: url) { workspace.remove(url) }
+                }
+                .onMove(perform: moveAction)
+            }
+            .listStyle(.bordered(alternatesRowBackgrounds: false))
+            .frame(height: CGFloat(min(workspace.files.count, 6)) * 40 + 10)
+        }
+    }
+
+    private func addFiles() {
+        let urls = OpenPanel.chooseFiles()
+        guard !urls.isEmpty else { return }
+        workspace.add(FileIntake.expand(urls))
+    }
+
+    // MARK: Run bar
+
+    private var runBar: some View {
+        HStack(spacing: 12) {
+            Text(workspace.files.isEmpty ? "Drop files here or use Add Files…" : FileSummary.describe(workspace.files))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer()
+            Text("⌘↩").font(.caption).foregroundStyle(.secondary)
+            Button(RunLabel.text(for: descriptor, files: workspace.files)) {
+                model.run(workspace)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .keyboardShortcut(.return, modifiers: .command)
+            .disabled(workspace.files.isEmpty)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+}
+
+/// One file waiting to run.
+struct FileRow: View {
+    let url: URL
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            FileThumbnail(url: url)
+            Text(url.lastPathComponent)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+            Text(ByteSize.format(ByteSize.of(url)))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+            Button(action: onRemove) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .frame(width: 20, height: 20)
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
+            .help("Remove")
+            .accessibilityLabel("Remove \(url.lastPathComponent)")
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// Shown instead of the file list when nothing has been added yet.
+private struct EmptyFilesArea: View {
+    let descriptor: ToolDescriptor
+    let onAdd: () -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray.and.arrow.down")
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(Color.accentColor)
+            Text("Drop \(acceptedText) here").font(.headline)
+            Button("Choose Files…", action: onAdd)
+        }
+        .frame(maxWidth: .infinity, minHeight: 130)
+        .background(Color.accentColor.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.accentColor.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+        )
+    }
+
+    private var acceptedText: String {
+        let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
+            switch kind {
+            case .video: return "videos"
+            case .image: return "images"
+            case .pdf: return "PDFs"
+            case .audio: return "audio"
+            case .other: return "files"
+            }
+        }.sorted()
+        switch words.count {
+        case 0: return "files"
+        case 1: return words[0]
+        default: return words.dropLast().joined(separator: ", ") + " or " + words[words.count - 1]
+        }
+    }
+}
+
+/// Inline, non-modal note that the trial ended and this tool is in the full version.
+private struct LockedBanner: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "lock")
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            (Text("Your free trial has ended. ").bold()
+                + Text("This tool is in the full version: $19 once, no subscription. The five free tools keep working."))
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Buy for $19") { openURL(Links.buy) }
+                .buttonStyle(.borderedProminent)
+            Button("I Have a Key") { model.showingPurchase = true }
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.orange.opacity(0.35)))
+    }
+}
+
+/// "2 files weren't added: …", dismissible.
+private struct RejectedNotice: View {
+    let text: String
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "info.circle").foregroundStyle(.secondary)
+            Text(text).font(.callout)
+            Spacer()
+            Button(action: onDismiss) { Image(systemName: "xmark") }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Dismiss")
+        }
+        .padding(10)
+        .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+/// Button text that says what will happen: "Compress 3 Videos", "Merge 4 Files".
+enum RunLabel {
+    static func text(for tool: ToolDescriptor, files: [URL]) -> String {
+        let n = files.count
+        if n == 0 { return verb(for: tool) ?? "Run" }
+        switch tool.id {
+        case "merge-pdfs": return "Merge \(n) File\(n == 1 ? "" : "s")"
+        case "images-to-pdf": return "Make PDF from \(n) Image\(n == 1 ? "" : "s")"
+        case "extract-text": return "Extract Text from \(n) \(FileSummary.noun(files))"
+        case "remove-background": return "Remove \(n == 1 ? "Background" : "\(n) Backgrounds")"
+        case "make-searchable": return "Make \(n) \(FileSummary.noun(files)) Searchable"
+        default:
+            guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
+            return "\(verb) \(n) \(FileSummary.noun(files))"
+        }
+    }
+
+    private static func verb(for tool: ToolDescriptor) -> String? {
+        let known = ["Compress", "Convert", "Trim", "Resize", "Extract", "Remove", "Merge", "Split", "Organize", "Sign"]
+        let first = tool.name.split(separator: " ").first.map(String.init) ?? ""
+        return known.contains(first) ? first : nil
+    }
+}

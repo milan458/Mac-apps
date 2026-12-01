@@ -167,8 +167,9 @@ func run(_ args: [String]) async throws -> Int32 {
     }
     if let optionsJSON { options = try OptionsCoding.merge(options, with: optionsJSON) }
     if let fitUnder {
-        let keys = (try JSONSerialization.jsonObject(with: options) as? [String: Any]) ?? [:]
-        guard keys.keys.contains("fitUnder") else { fail("\(tool.descriptor.name) doesn't have a fit-under option.") }
+        // Optional options are left out of the JSON when unset, so check by id rather than by key.
+        let fitTools: Set<String> = ["compress-video", "compress-pdf", "compress-images", "video-to-gif"]
+        guard fitTools.contains(tool.id) else { fail("\(tool.descriptor.name) doesn't have a fit-under option.") }
         guard SizeTargets.resolve(fitUnder) != nil else { fail("“\(fitUnder)” isn't a size. Try 10MB, 500KB or a target from `fitunder targets`.") }
         sets.insert("fitUnder=\"\(fitUnder)\"", at: 0)
     }

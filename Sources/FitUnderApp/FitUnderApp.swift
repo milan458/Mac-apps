@@ -1,0 +1,146 @@
+import AppKit
+import Combine
+import FitApp
+import FitTools
+import SwiftUI
+#if canImport(Sparkle)
+import Sparkle
+#endif
+
+/// The app entry point. Built two ways:
+/// - Xcode project (project.yml): a signed .app bundle with Sparkle updates, Dock, notifications.
+/// - `swift run FitUnderApp`: unbundled, for quick UI checks (no notifications or updates).
+@main
+struct FitUnderMain: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    #if canImport(Sparkle)
+    private let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    #endif
+
+    var body: some Scene {
+        Window("FitUnder", id: AppDelegate.mainWindowID) {
+            RootView(model: delegate.model)
+                .frame(minWidth: 880, minHeight: 600)
+                .background(WindowReopener { delegate.reopenMainWindow = $0 })
+        }
+        .defaultSize(width: 1180, height: 780)
+        .commands {
+            AppCommands(model: delegate.model)
+            #if canImport(Sparkle)
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesView(updater: updaterController.updater)
+            }
+            #endif
+        }
+
+        Settings {
+            SettingsView(model: delegate.model)
+                .environment(delegate.model)
+        }
+    }
+}
+
+/// Hands the app delegate a way to reopen the main window (clicking the Dock icon after
+/// closing it), since only views can use `openWindow`.
+private struct WindowReopener: View {
+    @Environment(\.openWindow) private var openWindow
+    let install: (@escaping () -> Void) -> Void
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .onAppear { install { openWindow(id: AppDelegate.mainWindowID) } }
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static let mainWindowID = "main"
+
+    let model = AppModel()
+    var reopenMainWindow: (() -> Void)?
+
+    /// Tools offered in the Dock menu (the Dock menu is always available, per Apple's guidelines).
+    private let dockTools = ["compress-video", "compress-pdf", "compress-images", "convert-images", "merge-pdfs", "trim"]
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Task { await model.license.refreshIfNeeded() }
+    }
+
+    /// Files dropped on the Dock icon or opened with "Open With › FitUnder".
+    func application(_ application: NSApplication, open urls: [URL]) {
+        model.receive(urls)
+        showMainWindow()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { showMainWindow() }
+        return true
+    }
+
+    /// Jobs keep running with the window closed, so closing the last window doesn't quit.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard model.jobs.isBusy else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = "Files are still being processed."
+        alert.informativeText = "If you quit now, unfinished files are stopped and nothing half-done is saved. Your originals are untouched either way."
+        alert.addButton(withTitle: "Keep Working")
+        alert.addButton(withTitle: "Quit Anyway")
+        return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        for id in dockTools {
+            guard let tool = ToolRegistry.tool(id: id) else { continue }
+            let item = NSMenuItem(title: tool.descriptor.name, action: #selector(openToolFromMenu(_:)), keyEquivalent: "")
+            item.representedObject = id
+            item.target = self
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    @objc private func openToolFromMenu(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        model.open(id)
+        showMainWindow()
+    }
+
+    private func showMainWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(Self.mainWindowID) == true && $0.canBecomeMain }) {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            reopenMainWindow?()
+        }
+    }
+}
+
+#if canImport(Sparkle)
+/// "Check for Updates…" menu item, following Sparkle's SwiftUI guide.
+final class CheckForUpdatesViewModel: ObservableObject {
+    @Published var canCheckForUpdates = false
+
+    init(updater: SPUUpdater) {
+        updater.publisher(for: \.canCheckForUpdates).assign(to: &$canCheckForUpdates)
+    }
+}
+
+struct CheckForUpdatesView: View {
+    @ObservedObject private var viewModel: CheckForUpdatesViewModel
+    private let updater: SPUUpdater
+
+    init(updater: SPUUpdater) {
+        self.updater = updater
+        self.viewModel = CheckForUpdatesViewModel(updater: updater)
+    }
+
+    var body: some View {
+        Button("Check for Updates…", action: updater.checkForUpdates)
+            .disabled(!viewModel.canCheckForUpdates)
+    }
+}
+#endif

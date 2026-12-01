@@ -23,11 +23,18 @@ var targets: [Target] = [
 products += [
     .library(name: "FitTools", targets: ["FitTools"]),
     .executable(name: "fitunder", targets: ["fitunder"]),
+    .library(name: "FitApp", targets: ["FitApp"]),
+    .executable(name: "FitUnderApp", targets: ["FitUnderApp"]),
 ]
 targets += [
     .target(name: "FitTools", dependencies: ["FitCore"], swiftSettings: swift5),
     .executableTarget(name: "fitunder", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
     .testTarget(name: "FitToolsTests", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
+    // The SwiftUI app: all screens and app services. The Xcode project (project.yml) wraps it
+    // in a real .app bundle with Sparkle; `swift run FitUnderApp` runs it unbundled for quick checks.
+    .target(name: "FitApp", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
+    .executableTarget(name: "FitUnderApp", dependencies: ["FitApp", "FitTools"], swiftSettings: swift5),
+    .testTarget(name: "FitAppTests", dependencies: ["FitApp", "FitTools", "FitCore"], swiftSettings: swift5),
 ]
 #endif
 

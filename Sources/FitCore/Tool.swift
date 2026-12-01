@@ -239,6 +239,7 @@ public struct AnyTool: Sendable, Identifiable {
     private let _defaultOptions: @Sendable () throws -> Data
     private let _preset: @Sendable (String) throws -> Data?
     private let _run: @Sendable ([URL], Data?, URL, @escaping ProgressSink) async throws -> ToolProduct
+    private let _validate: @Sendable (Data) throws -> Void
 
     public var id: String { descriptor.id }
 
@@ -251,6 +252,13 @@ public struct AnyTool: Sendable, Identifiable {
             return try OptionsCoding.encode(p.options)
         }
         let toolName = tool.descriptor.name
+        _validate = { data in
+            do {
+                _ = try JSONDecoder().decode(T.Options.self, from: data)
+            } catch {
+                throw ToolFailure("These settings aren't valid for \(toolName).", suggestion: OptionsCoding.explain(error))
+            }
+        }
         _run = { inputs, data, work, progress in
             let options: T.Options
             if let data {
@@ -268,6 +276,8 @@ public struct AnyTool: Sendable, Identifiable {
     }
 
     public func defaultOptionsJSON() throws -> Data { try _defaultOptions() }
+    /// Throws a plain-language ToolFailure if `data` doesn't decode as this tool's options.
+    public func validateOptions(_ data: Data) throws { try _validate(data) }
     public func presetJSON(named name: String) throws -> Data? { try _preset(name) }
 
     public func run(inputs: [URL], options: Data?, workDirectory: URL, progress: @escaping ProgressSink = { _ in }) async throws -> ToolProduct {
