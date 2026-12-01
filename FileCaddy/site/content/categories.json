@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "video-tools-mac",
+    "id": "video",
+    "name": "Video",
+    "h1": "Video tools for Mac",
+    "metaTitle": "Video Tools for Mac: Compress, Convert, Trim · FileCaddy",
+    "metaDescription": "Compress a video to fit Discord, email or WhatsApp, convert to MP4, trim without re-encoding and make GIFs. All on your Mac, nothing uploaded.",
+    "intro": "Five video tools that run on your Mac's hardware encoder. Pick where the video is going and FileCaddy works out the settings, then shows you the size before and after.",
+    "highlights": [
+      "Compress to a size limit: Discord, email, WhatsApp, iMessage or a size you type.",
+      "Trim without re-encoding, so the part you keep looks exactly like the original.",
+      "Convert to an MP4 that plays everywhere, or rewrap it in seconds when no re-encode is needed.",
+      "Crop to 9:16, 1:1, 16:9 or 4:5 and turn short clips into GIFs."
+    ]
+  },
+  {
+    "slug": "audio-tools-mac",
+    "id": "audio",
+    "name": "Audio",
+    "h1": "Audio tools for Mac",
+    "metaTitle": "Audio Tools for Mac: Convert and Extract Audio · FileCaddy",
+    "metaDescription": "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless, pull the soundtrack out of a video and trim audio. Offline on your Mac.",
+    "intro": "Convert audio between the formats Macs use every day, take the sound out of a video, and trim recordings without losing quality. Convert Audio is in the free tier.",
+    "highlights": [
+      "Convert Audio is free: M4A, WAV, AIFF, FLAC and Apple Lossless, in batches.",
+      "Extract the audio track from a video as M4A, WAV or AIFF.",
+      "Trim WAV and AIFF to the exact sample, and other formats without re-encoding.",
+      "Transcribe, with subtitles out, is coming in a later update."
+    ]
+  },
+  {
+    "slug": "image-tools-mac",
+    "id": "images",
+    "name": "Images",
+    "h1": "Image tools for Mac",
+    "metaTitle": "Image Tools for Mac: Compress, Convert, HEIC to JPG · FileCaddy",
+    "metaDescription": "Compress, convert and resize images in batches, turn iPhone HEIC photos into JPG, remove backgrounds and strip location data. On your Mac.",
+    "intro": "The image jobs that come up every week, done to a whole folder at once. Four of these tools are free forever: Compress, Convert, Resize and HEIC to JPG.",
+    "highlights": [
+      "HEIC to JPG for a whole folder of iPhone photos, keeping the date taken.",
+      "Compress to a quality level or under a size like 2 MB or 500 KB.",
+      "Remove backgrounds in batches with Apple's on-device Vision framework.",
+      "Read text from images, and strip GPS location before you share."
+    ]
+  },
+  {
+    "slug": "pdf-tools-mac",
+    "id": "pdf",
+    "name": "PDF",
+    "h1": "PDF tools for Mac",
+    "metaTitle": "PDF Tools for Mac: Compress, Merge, Split, Sign · FileCaddy",
+    "metaDescription": "Compress a PDF under any upload limit, merge, split, reorder, sign, password-protect and OCR PDFs on your Mac. No uploads, no subscription.",
+    "intro": "Nine PDF tools that never write over your original. Compress PDF shows Light, Medium and Strong results side by side with their real sizes, and Merge PDFs is free.",
+    "highlights": [
+      "Compress a PDF under 25, 10, 5 or 2 MB, or a size you type, without Ghostscript.",
+      "Merge PDFs and images in the order you drag them, with a bookmark per file.",
+      "Make scanned PDFs searchable with on-device text recognition.",
+      "Split, reorder, sign and add or remove a password, saved as a new file."
+    ]
+  },
+  {
+    "slug": "file-tools-mac",
+    "id": "files",
+    "name": "Files",
+    "h1": "File tools for Mac",
+    "metaTitle": "File Tools for Mac: Batch Rename with Preview · FileCaddy",
+    "metaDescription": "Batch rename files on your Mac with find and replace, numbering, dates from photos and a live preview, with undo if you change your mind.",
+    "intro": "Batch Rename handles the naming jobs Finder's own rename can't: dates from a photo's capture time, regular expressions, and a live preview that warns about clashes before anything changes.",
+    "highlights": [
+      "Live preview of every new name before anything is renamed.",
+      "Numbering, find and replace, regular expressions and case changes.",
+      "Use the date a photo was taken, read from its EXIF data.",
+      "Undo the last rename in one step."
+    ]
+  }
+]
