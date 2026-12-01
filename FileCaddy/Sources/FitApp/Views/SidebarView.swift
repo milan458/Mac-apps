@@ -22,7 +22,8 @@ enum SidebarItem: Hashable {
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var searchFocused: Bool
-    @State private var expanded: Set<ToolCategory> = [.video]
+    /// Open categories, remembered between launches (comma-separated raw values).
+    @AppStorage("sidebar.expandedCategories") private var expandedRaw = ToolCategory.video.rawValue
     @State private var lastClicked: SidebarItem?
 
     var body: some View {
@@ -82,12 +83,14 @@ struct SidebarView: View {
         ForEach(ToolCategory.allCases, id: \.self) { category in
             let tools = ToolRegistry.tools(in: category)
             if !tools.isEmpty {
-                Section(isExpanded: expandedBinding(category)) {
-                    ForEach(tools) { tool in
-                        row(id: tool.id).tag(SidebarItem.tool(tool.id))
+                Section {
+                    if expanded.contains(category) {
+                        ForEach(tools) { tool in
+                            row(id: tool.id).tag(SidebarItem.tool(tool.id))
+                        }
                     }
                 } header: {
-                    Label(category.title, systemImage: ToolIcon.symbol(for: category))
+                    categoryHeader(category, count: tools.count)
                 }
             }
         }
@@ -159,18 +162,58 @@ struct SidebarView: View {
         }
         if case .tool(let toolID) = route(for: item),
            let category = ToolRegistry.tool(id: toolID)?.descriptor.categories.first {
-            expanded.insert(category)
+            setExpanded(category, true)
         }
         if case .search = item { model.searchText = "" }
     }
 
-    private func expandedBinding(_ category: ToolCategory) -> Binding<Bool> {
-        Binding(
-            get: { expanded.contains(category) },
-            set: { open in
-                if open { expanded.insert(category) } else { expanded.remove(category) }
+    // MARK: Collapsible categories
+
+    private var expanded: Set<ToolCategory> {
+        Set(expandedRaw.split(separator: ",").compactMap { ToolCategory(rawValue: String($0)) })
+    }
+
+    private func setExpanded(_ category: ToolCategory, _ open: Bool) {
+        var set = expanded
+        if open { set.insert(category) } else { set.remove(category) }
+        expandedRaw = ToolCategory.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
+    }
+
+    /// Category header: an always-visible disclosure arrow, the name and a tool count.
+    /// Click anywhere on it to collapse or expand; right-click for Expand All / Collapse All.
+    private func categoryHeader(_ category: ToolCategory, count: Int) -> some View {
+        let open = expanded.contains(category)
+        return Button {
+            withAnimation(.easeInOut(duration: 0.18)) { setExpanded(category, !open) }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                    .frame(width: 12)
+                Label(category.title, systemImage: ToolIcon.symbol(for: category))
+                Spacer(minLength: 4)
+                Text("\(count)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
-        )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(open ? "Collapse \(category.title)" : "Expand \(category.title)")
+        .accessibilityLabel("\(category.title), \(count) tools")
+        .accessibilityValue(open ? "Expanded" : "Collapsed")
+        .accessibilityHint(open ? "Collapses this category" : "Expands this category")
+        .contextMenu {
+            Button("Expand All") {
+                withAnimation { expandedRaw = ToolCategory.allCases.map(\.rawValue).joined(separator: ",") }
+            }
+            Button("Collapse All") {
+                withAnimation { expandedRaw = "" }
+            }
+        }
     }
 
     private func openFirstResult() {
@@ -209,6 +252,7 @@ struct LicenseBox: View {
             Button("Buy FileCaddy · $19 once") { openURL(Links.buy) }
                 .buttonStyle(.link)
                 .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.accent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)

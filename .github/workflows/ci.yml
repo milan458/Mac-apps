@@ -75,3 +75,95 @@ jobs:
           name: FileCaddy-test-${{ github.sha }}
           path: FileCaddy/FileCaddy-test.zip
           retention-days: 14
+
+  # Signed, notarized DMG for beta testers. Runs only on main (and tags) once the signing
+  # secrets exist; see FileCaddy/docs/RELEASING.md › "Signed builds in CI".
+  signed-dmg:
+    name: Signed & notarized DMG
+    runs-on: macos-15
+    timeout-minutes: 45
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    env:
+      HAS_SECRETS: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.NOTARY_KEY_P8_BASE64 != '' }}
+    steps:
+      - name: Signing secrets not set yet
+        if: env.HAS_SECRETS != 'true'
+        working-directory: .
+        run: echo "::notice::Add the signing secrets (see FileCaddy/docs/RELEASING.md) to get a signed DMG."
+      - uses: actions/checkout@v4
+        if: env.HAS_SECRETS == 'true'
+      - name: Import Developer ID certificate into a temporary keychain
+        if: env.HAS_SECRETS == 'true'
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN" | grep "Developer ID Application"
+      - name: Archive (Developer ID, hardened runtime)
+        if: env.HAS_SECRETS == 'true'
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project FileCaddy.xcodeproj -scheme FileCaddy -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/FileCaddy.xcarchive" archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp" | tail -40
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Export the app
+        if: env.HAS_SECRETS == 'true'
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>developer-id</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Developer ID Application</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/FileCaddy.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" | tail -20
+          test ${PIPESTATUS[0]} -eq 0
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/export/FileCaddy.app"
+      - name: Notarize, staple and package the DMG
+        if: env.HAS_SECRETS == 'true'
+        env:
+          KEY_P8: ${{ secrets.NOTARY_KEY_P8_BASE64 }}
+          KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          echo "$KEY_P8" | base64 --decode > "$KEY"
+          NOTARY=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID" --wait)
+          APP="$RUNNER_TEMP/export/FileCaddy.app"
+          ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/FileCaddy-app.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/FileCaddy-app.zip" "${NOTARY[@]}"
+          xcrun stapler staple "$APP"
+          mkdir -p "$RUNNER_TEMP/dmg" && cp -R "$APP" "$RUNNER_TEMP/dmg/" && ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
+          hdiutil create -volname FileCaddy -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO FileCaddy.dmg
+          codesign --sign "Developer ID Application" --timestamp FileCaddy.dmg
+          xcrun notarytool submit FileCaddy.dmg "${NOTARY[@]}"
+          xcrun stapler staple FileCaddy.dmg
+          spctl --assess --type open --context context:primary-signature --verbose FileCaddy.dmg
+          rm "$KEY"
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_SECRETS == 'true'
+        with:
+          name: FileCaddy-dmg-${{ github.sha }}
+          path: FileCaddy/FileCaddy.dmg
+          retention-days: 30
