@@ -1,0 +1,156 @@
+// FileCaddy site script: theme switch, ⌘K search, the home fit-under gauge, and the waitlist form.
+{
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---- Theme: system / light / dark, remembered per viewer ----
+const themeBtn = $("#themeBtn");
+const themes = ["system", "light", "dark"];
+const labels = { system: "Theme: system", light: "Theme: light", dark: "Theme: dark" };
+const applyTheme = (t) => {
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  if (themeBtn) {
+    themeBtn.setAttribute("aria-label", labels[t] + " (change)");
+    themeBtn.dataset.theme = t;
+    const l = themeBtn.querySelector(".lbl"); if (l) l.textContent = t[0].toUpperCase() + t.slice(1);
+  }
+};
+let theme = "system";
+try { theme = localStorage.getItem("fc-theme") || "system"; } catch {}
+applyTheme(theme);
+themeBtn?.addEventListener("click", () => {
+  theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+  applyTheme(theme);
+  try { localStorage.setItem("fc-theme", theme); } catch {}
+});
+
+// ---- Search dialog ----
+const dlg = $("#searchDialog");
+const input = $("#searchInput");
+const list = $("#searchResults");
+let index = null, hits = [], sel = 0;
+const loadIndex = async () => {
+  if (index) return index;
+  try {
+    const base = document.documentElement.dataset.root || "/";
+    const res = await fetch(base + "search-index.json");
+    index = await res.json();
+  } catch { index = []; }
+  return index;
+};
+const score = (q, item) => {
+  const t = item.title.toLowerCase(), s = (item.summary || "").toLowerCase(), k = (item.keywords || "").toLowerCase();
+  if (t.startsWith(q)) return 100;
+  if (t.split(/\s+/).some((w) => w.startsWith(q))) return 80;
+  if (t.includes(q)) return 60;
+  if (k.includes(q)) return 50;
+  if (s.includes(q)) return 30;
+  return 0;
+};
+const render = () => {
+  if (!hits.length) { list.innerHTML = `<li><p class="empty">Nothing matches. Try “compress”, “pdf” or “heic”.</p></li>`; return; }
+  list.innerHTML = hits.map((h, i) => `<li role="option" id="sr-${i}" aria-selected="${i === sel}"><a href="${esc(h.url)}">${esc(h.title)}<span>${esc(h.kind)} · ${esc(h.summary || "")}</span></a></li>`).join("");
+  input.setAttribute("aria-activedescendant", "sr-" + sel);
+  list.children[sel]?.scrollIntoView({ block: "nearest" });
+};
+const runSearch = async () => {
+  const items = await loadIndex();
+  const q = input.value.trim().toLowerCase();
+  hits = q ? items.map((it) => [it, q.split(/\s+/).reduce((a, w) => a + score(w, it), 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 12)
+           : items.filter((it) => it.kind === "Tool").slice(0, 8);
+  sel = 0; render();
+};
+const openSearch = () => { if (!dlg) return; if (!dlg.open) dlg.showModal(); input.value = ""; runSearch(); input.focus(); };
+document.querySelectorAll("[data-open-search]").forEach((b) => b.addEventListener("click", openSearch));
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+});
+input?.addEventListener("input", runSearch);
+input?.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, hits.length - 1); render(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); render(); }
+  else if (e.key === "Enter" && hits[sel]) { e.preventDefault(); location.href = hits[sel].url; }
+});
+dlg?.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+// ---- Fit-under gauge (home only) ----
+const fig = $("#fig");
+if (fig) {
+  const files = [
+    { name: "standup.mov", mb: 412 }, { name: "lease.pdf", mb: 48.3 }, { name: "demo.mov", mb: 58.2 },
+    { name: "bug.mp4", mb: 31.5 }, { name: "spinner.mp4", mb: 6.1 },
+  ];
+  const targets = [
+    { id: "discord", label: "Discord · 10 MB", mb: 10 }, { id: "whatsapp", label: "WhatsApp · 16 MB", mb: 16 },
+    { id: "email", label: "Email · 25 MB", mb: 25 }, { id: "claude", label: "Claude upload · 30 MB", mb: 30 },
+  ];
+  let pick = "discord";
+  const fmt = (mb) => mb >= 100 ? Math.round(mb) + " MB" : mb.toFixed(1).replace(/\.0$/, "") + " MB";
+  const chips = $("#chips");
+  chips.innerHTML = targets.map((t) => `<button type="button" class="chip" data-id="${t.id}" aria-pressed="${t.id === pick}">${t.label}</button>`).join("");
+  const draw = () => {
+    const t = targets.find((x) => x.id === pick);
+    const W = fig.clientWidth, H = fig.clientHeight;
+    const narrow = W < 520;
+    const gutter = narrow ? 92 : 112, right = narrow ? 64 : 84, top = 34, bottom = 30;
+    const lo = Math.log10(3), hi = Math.log10(600);
+    const x = (mb) => gutter + (Math.log10(mb) - lo) / (hi - lo) * (W - gutter - right);
+    const rowH = (H - top - bottom) / files.length;
+    let saved = 0;
+    const rows = files.map((f, i) => {
+      const fits = f.mb <= t.mb;
+      const out = fits ? f.mb : Math.min(f.mb * 0.9, t.mb * 0.96);
+      if (!fits) saved += f.mb - out;
+      const y = top + rowH * i + rowH * 0.6;
+      return `<g><text x="0" y="${y + 5}">${f.name}</text>
+        <line class="seg" x1="${x(out)}" x2="${x(f.mb)}" y1="${y}" y2="${y}" stroke="var(--track)" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="${x(f.mb)}" cy="${y}" r="6" fill="var(--track)"/>
+        <text x="${x(f.mb) + 12}" y="${y + 5}" fill-opacity="${fits ? 1 : .7}">${fmt(f.mb)}${fits ? " · fits" : ""}</text>
+        <circle class="dot" cx="${x(out)}" cy="${y}" r="8" fill="${fits ? "var(--track)" : "var(--green)"}"/>
+        ${fits ? "" : `<text x="${x(out) - 6}" y="${y - 13}" text-anchor="end" font-weight="700">${fmt(out)}</text>`}</g>`;
+    }).join("");
+    const lx = x(t.mb);
+    const ticks = [10, 100, 500].map((v) => `<text x="${x(v)}" y="${H - 8}" text-anchor="middle" fill-opacity=".55" style="font-size:12px">${v} MB</text>`).join("");
+    fig.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      <rect x="${gutter}" y="${top - 24}" width="${Math.max(0, lx - gutter)}" height="${H - top - bottom + 24}" fill="var(--green)" fill-opacity=".07" rx="6"/>
+      <line x1="${lx}" x2="${lx}" y1="${top - 24}" y2="${H - bottom}" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <text x="${lx + 8}" y="${top - 10}" fill="var(--green)" font-weight="700">${t.label.split(" · ")[1]} limit</text>
+      ${rows}${ticks}</svg>`;
+    $("#saved").textContent = fmt(saved);
+  };
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    pick = b.dataset.id;
+    chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.id === pick)));
+    draw();
+  });
+  const ro = new ResizeObserver(draw); ro.observe(fig);
+}
+
+// ---- Waitlist (Netlify Forms, posted in the background) ----
+document.querySelectorAll("form.waitlist").forEach((form) => {
+  const msg = form.querySelector(".formMsg");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const h = location.hostname;
+    if (!location.protocol.startsWith("http") || h.endsWith("claude.ai") || h.includes("claudeusercontent") || h === "localhost" || h === "127.0.0.1") {
+      msg.textContent = "This is a preview, so nothing was sent. On the live site this adds you to the launch list.";
+      return;
+    }
+    const button = form.querySelector("button");
+    button.disabled = true;
+    msg.textContent = "Adding you…";
+    try {
+      const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                     body: new URLSearchParams(new FormData(form)).toString() });
+      msg.textContent = res.ok ? "You're on the list. One email on launch day, then nothing." : "That didn't work. Please try again in a minute.";
+      if (res.ok) form.reset();
+    } catch {
+      msg.textContent = "Couldn't reach the server. Check your connection and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+}
