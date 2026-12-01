@@ -8,7 +8,7 @@
     "status": "ready",
     "h1": "Compress video on Mac to any size",
     "metaTitle": "Compress Video on Mac to Any Size, Offline · FileCaddy",
-    "metaDescription": "Shrink videos on your Mac to fit Discord, email or WhatsApp limits. Hardware-fast, batch, nothing uploaded, and never a bigger file.",
+    "metaDescription": "Shrink videos on your Mac to fit Discord, email or WhatsApp upload limits. Hardware encoding, batches, nothing uploaded, never a bigger file.",
     "searchTerms": [
       "compress video mac",
       "compress video for discord",
@@ -17,7 +17,7 @@
       "compress screen recording mac"
     ],
     "summary": "Shrink videos, or fit them under Discord, email or WhatsApp limits.",
-    "intro": "Pick where the video is going and FileCaddy makes it fit: Discord's 10 MB, a 25 MB email attachment, WhatsApp's 16 MB. It works out the bitrate, lowers the resolution only when it has to, and uses your Mac's hardware encoder.",
+    "intro": "To compress a video on a Mac to a size limit, pick the limit and let the app work out the bitrate: FileCaddy fits videos under Discord's 10 MB free upload limit or Gmail's 25 MB attachment limit, lowering the resolution only when it must. It's for anyone sending screen recordings, demos or phone videos through apps that reject big files. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Discord 10 MB",
@@ -29,15 +29,15 @@
       },
       {
         "name": "Email 25 MB",
-        "detail": "Gmail and Outlook attachments"
+        "detail": "Gmail's attachment limit"
       },
       {
         "name": "WhatsApp",
-        "detail": "16 MB video limit"
+        "detail": "WhatsApp's video limit"
       },
       {
         "name": "iMessage",
-        "detail": "100 MB"
+        "detail": "Larger videos for Messages"
       },
       {
         "name": "Light",
@@ -63,11 +63,11 @@
     ],
     "features": [
       {
-        "title": "Fit under a limit",
+        "title": "How do I fit a video under a limit?",
         "body": "Choose a destination or type a size such as 8 MB. Each attempt starts from the original, so quality loss never stacks."
       },
       {
-        "title": "Never a bigger file",
+        "title": "Will it ever make a file bigger?",
         "body": "If the result wouldn't be smaller, FileCaddy keeps your original and tells you instead of saving a worse copy."
       },
       {
@@ -90,7 +90,7 @@
     ],
     "faq": [
       {
-        "q": "How do I make a video small enough for Discord?",
+        "q": "How do I compress a video for Discord on Mac?",
         "a": "Drop it on FileCaddy and choose Discord 10 MB. The app picks the bitrate, lowers the resolution only if it has to, and saves a copy that fits."
       },
       {
@@ -130,6 +130,34 @@
         }
       ],
       "preset": "Discord · 10 MB"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      },
+      {
+        "title": "Discord Help Center (file upload limits)",
+        "url": "https://support.discord.com/hc/en-us"
+      },
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      },
+      {
+        "title": "WhatsApp Help Center (media and file limits)",
+        "url": "https://faq.whatsapp.com/"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will compress a 4-minute 1440p 60 fps screen recording to Discord 10 MB on macOS 15 (Apple silicon); record time taken, output size and resolution, and check it uploads to Discord.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -149,7 +177,7 @@
       "make video compatible windows"
     ],
     "summary": "Turn videos into MP4 or MOV, re-wrapped losslessly or re-encoded to play anywhere.",
-    "intro": "Most MOV files from an iPhone or a screen recording can become MP4 without re-encoding at all, which takes seconds and loses nothing. When a video needs to play on any device, choose Make compatible and FileCaddy re-encodes it to H.264 MP4.",
+    "intro": "To convert a MOV to MP4 on a Mac without losing quality, re-wrap it: FileCaddy copies the video and audio into an MP4 container without re-encoding. If the MP4 must play on any device, its Make compatible preset re-encodes to H.264. It's for anyone whose iPhone or screen-recording videos won't open on Windows, Android or a website. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Fast (no re-encode)",
@@ -232,6 +260,26 @@
         }
       ],
       "preset": "Fast · no re-encode"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      },
+      {
+        "title": "Apple Support: macOS User Guide",
+        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert an iPhone HEVC MOV and a QuickTime screen recording with Fast and with Make compatible on macOS 15; confirm both MP4s play in a Windows browser and note time and size.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -252,7 +300,7 @@
       "lossless video cutter mac"
     ],
     "summary": "Cut the start or end off videos and audio, without re-encoding.",
-    "intro": "Set a start and an end and FileCaddy keeps just that part, without re-encoding, so it's quick and the quality doesn't change. It also trims whole batches, such as the first 5 seconds of every clip in a folder.",
+    "intro": "To trim a video on a Mac without re-encoding, cut on keyframes and copy the original data: FileCaddy's Lossless preset does that, so it's quick and the picture doesn't change. It also cuts the same seconds off many files at once. It's for people cleaning up recordings, interviews and clips in bulk. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Lossless",
@@ -332,6 +380,26 @@
         }
       ],
       "preset": "Lossless"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will trim the first 5 seconds off ten 1080p clips with the Lossless preset on macOS 15; check durations, compare file sizes to the originals and confirm no visible quality change.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -352,7 +420,7 @@
       "square video mac"
     ],
     "summary": "Make videos vertical, square or smaller: 9:16, 1:1, 16:9, 4:5, 1080p, 720p.",
-    "intro": "Turn a landscape clip into a vertical 9:16 for Reels, TikTok or Shorts, a square for feeds, or simply bring a 4K file down to 1080p. FileCaddy centre-crops to the shape you pick and keeps the picture upright.",
+    "intro": "To make a horizontal video vertical on a Mac, crop it to 9:16: FileCaddy centre-crops each clip to the shape you pick, such as 9:16 for Reels and Shorts or 1:1 for feeds, and can bring 4K down to 1080p. It's for creators reformatting the same video for different platforms. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Vertical 9:16",
@@ -443,6 +511,22 @@
         }
       ],
       "preset": "Vertical 9:16"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will crop a 4K landscape clip to Vertical 9:16 and a 1080p clip to Square 1:1 on macOS 15; check output dimensions, orientation and that nothing is stretched.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -462,7 +546,7 @@
       "make gif mac"
     ],
     "summary": "Turn a clip into a looping GIF at a sensible size.",
-    "intro": "Turn a short clip or screen recording into a looping GIF for a bug ticket, a README or a chat. Choose a width and frame rate, or let FileCaddy fit the GIF under Discord's 10 MB.",
+    "intro": "To turn a video into a GIF on a Mac, pick a width and frame rate and convert: FileCaddy saves a looping GIF at a sensible size, or fits it under a limit. It's for developers and support teams adding short clips to tickets, READMEs and chats. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Small (480 px, 15 fps)",
@@ -541,6 +625,22 @@
         }
       ],
       "preset": "Small · 480 px, 15 fps"
+    },
+    "sources": [
+      {
+        "title": "Discord Help Center (file upload limits)",
+        "url": "https://support.discord.com/hc/en-us"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert a 20-second 1080p screen recording to GIF with Small and with Discord 10 MB on macOS 15; record output sizes and frame rate, and confirm the GIF loops in a browser.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -560,7 +660,7 @@
       "get sound from video mac"
     ],
     "summary": "Save the soundtrack of a video as M4A, WAV or AIFF.",
-    "intro": "Pull the soundtrack out of a video as its own file. M4A keeps the original audio untouched when it can; WAV and AIFF give you uncompressed files for editing.",
+    "intro": "To extract audio from a video on a Mac, save the soundtrack as its own file: FileCaddy writes M4A, copying AAC audio without re-encoding when it can, or WAV and AIFF for editing. It's for people pulling audio out of lectures, interviews and recordings. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "M4A",
@@ -636,6 +736,22 @@
         }
       ],
       "preset": "M4A"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: QuickTime Player User Guide",
+        "url": "https://support.apple.com/guide/quicktime-player/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will extract audio from an MP4 lecture and a MOV interview as M4A and WAV on macOS 15; confirm the M4A matches the source codec and the WAV opens in GarageBand.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -656,7 +772,7 @@
       "audio converter mac free"
     ],
     "summary": "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless.",
-    "intro": "Turn big WAV recordings into small M4A files, or lossless audio into the format your app wants. It handles whole folders and keeps the sample rate and channels sensible.",
+    "intro": "To convert audio files on a Mac, drop them and pick a format: FileCaddy converts to M4A, WAV, AIFF, FLAC or Apple Lossless, a whole folder at a time, and the tool is free. It's for musicians, podcasters and anyone tidying up recordings. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "M4A 256 kbps",
@@ -743,6 +859,26 @@
         }
       ],
       "preset": "M4A · 256 kbps"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Music User Guide for Mac",
+        "url": "https://support.apple.com/guide/music/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert a folder of 24-bit WAV files to M4A 256 kbps and to FLAC on macOS 15; check the files play in Music and note the size change for each.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -762,7 +898,7 @@
       "speech to text mac offline"
     ],
     "summary": "Turn speech into text, SRT or VTT subtitles, on your Mac. Coming soon.",
-    "intro": "Transcribe is coming to FileCaddy in an update after launch. It will turn recordings and videos into plain text, SRT or VTT subtitles with speech recognition that runs on your Mac, so your audio never leaves it.",
+    "intro": "Transcribe isn't available yet: it's coming to FileCaddy in an update after launch. It will turn audio and video into text, SRT or VTT with speech recognition that runs on your Mac. It's for people who need transcripts or subtitles without uploading recordings. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Plain text",
@@ -834,6 +970,22 @@
         }
       ],
       "preset": "SRT subtitles"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: macOS User Guide",
+        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will when Transcribe ships: transcribe a 10-minute two-speaker interview to SRT on macOS 15; record time taken and count errors in a 2-minute sample.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -854,7 +1006,7 @@
       "compress photos for email mac"
     ],
     "summary": "Make photos and images smaller without visible loss.",
-    "intro": "Drop photos or a whole folder and FileCaddy makes them smaller while keeping them looking the same. Need a hard limit for a form or a website? Fit every image under 2 MB or 500 KB.",
+    "intro": "To compress images on a Mac without visible loss, re-save them at a tuned quality: FileCaddy's Balanced preset does that for a whole folder, and its Fit under presets get every image below 2 MB or 500 KB. It's for anyone uploading photos to forms, websites or email. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Light",
@@ -892,7 +1044,7 @@
         "body": "Compress Images stays free after the trial, with full batches and no watermark."
       },
       {
-        "title": "Fit under a size",
+        "title": "How do I get an image under 500 KB?",
         "body": "Upload forms often cap images at 2 MB or 500 KB; pick the limit and every file lands under it."
       },
       {
@@ -955,6 +1107,26 @@
         }
       ],
       "preset": "Balanced"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will compress a folder of 50 iPhone HEIC and JPG photos with Balanced and with Fit under 500 KB on macOS 15; record total size before and after and compare a few at 100% zoom.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -964,18 +1136,18 @@
     "category": "images",
     "free": true,
     "status": "ready",
-    "h1": "Convert images on Mac: JPG, PNG, HEIC, WebP",
-    "metaTitle": "Convert Images on Mac: JPG, PNG, HEIC, WebP · FileCaddy",
-    "metaDescription": "Convert photos and images on your Mac to JPG, PNG, HEIC, WebP or TIFF, in batch. Resize in the same step. Free, nothing uploaded.",
+    "h1": "Convert images to PNG, WebP, TIFF or JPG on Mac",
+    "metaTitle": "Convert Images to PNG, WebP, TIFF or JPG on Mac",
+    "metaDescription": "Choose the right image format on your Mac: PNG for transparency, WebP for the web, TIFF for print. Batch, quality control, nothing uploaded.",
     "searchTerms": [
       "convert images mac",
       "png to jpg mac",
       "webp to jpg mac",
-      "convert photos to jpg mac",
-      "image converter mac free"
+      "jpg to webp mac",
+      "convert to tiff mac"
     ],
     "summary": "Change images to JPG, PNG, HEIC, WebP or TIFF.",
-    "intro": "Convert any number of images to the format you need, from iPhone HEIC to JPG, PNG to WebP for a website, or anything to TIFF for print. You can resize in the same run.",
+    "intro": "To convert images to another format on a Mac, choose the format that fits the job: JPG for sharing, PNG to keep transparency, WebP for websites, TIFF for print, HEIC to save space on Apple devices. FileCaddy converts whole folders and handles quality and transparency for you. It's for designers, web builders and anyone with a folder in the wrong format. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "JPG",
@@ -1005,8 +1177,8 @@
     ],
     "features": [
       {
-        "title": "Free forever",
-        "body": "Convert Images stays free after the trial."
+        "title": "Which format should I choose?",
+        "body": "JPG works everywhere, PNG keeps transparency, WebP is small for websites, TIFF is lossless for print, HEIC is compact on Apple devices."
       },
       {
         "title": "Resize in the same run",
@@ -1027,16 +1199,20 @@
     ],
     "faq": [
       {
-        "q": "Is it free?",
-        "a": "Yes. Convert Images is one of the five free-forever tools."
+        "q": "How do I convert PNG to JPG on Mac without a black background?",
+        "a": "FileCaddy fills transparent areas with white when the format has no transparency, so there's no black background."
       },
       {
-        "q": "Can I convert PNG to JPG without a black background?",
-        "a": "Yes. Transparent areas are filled with white when the format has no transparency."
+        "q": "How do I convert images to WebP on Mac?",
+        "a": "Choose the WebP preset. If your macOS version can't write WebP, FileCaddy tells you instead of failing silently."
       },
       {
-        "q": "Can I convert to WebP?",
-        "a": "Yes, on macOS versions that support writing WebP. FileCaddy tells you clearly if yours doesn't."
+        "q": "Which image format is best for printing?",
+        "a": "TIFF is lossless and widely accepted by print shops; high-quality JPG also works for most prints."
+      },
+      {
+        "q": "Is Convert Images free?",
+        "a": "Yes. It's one of the five tools that stay free after the trial."
       }
     ],
     "related": [
@@ -1058,6 +1234,26 @@
         }
       ],
       "preset": "WebP"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert transparent PNGs to JPG and WebP and a set of JPGs to TIFF on macOS 15; check transparency is filled with white, WebP opens in Safari and sizes are reported.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1067,8 +1263,8 @@
     "category": "images",
     "free": true,
     "status": "ready",
-    "h1": "Convert HEIC to JPG on Mac",
-    "metaTitle": "Convert HEIC to JPG on Mac, Free and in Batch · FileCaddy",
+    "h1": "Convert iPhone HEIC photos to JPG on Mac",
+    "metaTitle": "Convert iPhone HEIC Photos to JPG on Mac",
     "metaDescription": "Turn iPhone HEIC photos into JPG on your Mac, a whole folder at once. Keeps the date and details. Free, nothing uploaded.",
     "searchTerms": [
       "heic to jpg mac",
@@ -1077,7 +1273,7 @@
       "iphone photos to jpg mac"
     ],
     "summary": "Turn iPhone HEIC photos into JPG, a whole folder at once.",
-    "intro": "iPhones save photos as HEIC, which some websites, forms and Windows PCs still won't open. Drop the photos or a folder and FileCaddy saves JPG copies, keeping the date the photo was taken.",
+    "intro": "To convert iPhone HEIC photos to JPG on a Mac, make JPG copies: FileCaddy turns a whole folder of HEIC photos into JPGs and keeps the date each photo was taken. It's for anyone whose iPhone photos won't upload to a website or open on a Windows PC. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "JPG",
@@ -1110,6 +1306,10 @@
     },
     "limits": [],
     "faq": [
+      {
+        "q": "Why are my iPhone photos HEIC?",
+        "a": "iPhones save photos as HEIC by default because the files are smaller. Some websites and Windows PCs still expect JPG."
+      },
       {
         "q": "Is converting HEIC to JPG free?",
         "a": "Yes. It's part of Convert Images, which stays free after the trial."
@@ -1146,6 +1346,26 @@
         }
       ],
       "preset": "JPG · 90%"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      },
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will convert a folder of 100 HEIC photos exported from an iPhone to JPG on macOS 15; record time taken and check the capture dates survive in the JPGs.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1165,7 +1385,7 @@
       "make image smaller dimensions mac"
     ],
     "summary": "Make images a set width, height or percentage.",
-    "intro": "Resize a folder of photos for the web, email or a slide deck. Set the long edge, a percentage, a box to fit inside, or an exact size cropped to fill.",
+    "intro": "To resize many images at once on a Mac, set a size and drop the folder: FileCaddy resizes by long edge, percentage, a box to fit inside, or an exact size cropped to fill, and never enlarges small images by default. It's for anyone preparing photos for the web, email or slides. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Web 1600",
@@ -1250,6 +1470,22 @@
         }
       ],
       "preset": "Web 1600"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will resize a folder of 40 mixed photos with Web 1600 and Square 1080 on macOS 15; check every output's dimensions and that smaller images weren't enlarged.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1269,7 +1505,7 @@
       "product photo white background mac"
     ],
     "summary": "Cut out the subject of photos, in batch.",
-    "intro": "Lift the subject out of photos with Apple's on-device Vision framework, then save it on transparency, on white for product photos, or on any colour. FileCaddy does a whole folder at once.",
+    "intro": "To remove the background from photos on a Mac, cut out the subject with Apple's on-device Vision framework: FileCaddy does that for a whole folder and saves each cut-out as a transparent PNG, on white, or on a colour you choose. It's for sellers, designers and anyone preparing product or profile photos. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Transparent PNG",
@@ -1344,6 +1580,26 @@
         }
       ],
       "preset": "Transparent PNG"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will remove backgrounds from 20 product photos with Transparent PNG and White background on macOS 15; note how many need touching up and the time taken.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1364,11 +1620,11 @@
       "scanned pdf to text mac"
     ],
     "summary": "Copy the text out of images, screenshots and scanned PDFs.",
-    "intro": "Get the words out of screenshots, photos of documents and scanned PDFs. FileCaddy reads them on your Mac, saves a text file for each, and lets you copy the text straight away.",
+    "intro": "To copy text out of images and scanned PDFs on a Mac, run on-device text recognition: FileCaddy reads screenshots, photos of documents and scanned pages, then lets you copy the text and saves a text file for each. It's for anyone digitising receipts, notes or old documents. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Accurate",
-        "detail": "Best results"
+        "detail": "Most accurate"
       },
       {
         "name": "Fast",
@@ -1439,6 +1695,26 @@
         }
       ],
       "preset": "Accurate"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will extract text from 10 receipts photographed on an iPhone and a 12-page scanned PDF on macOS 15; count recognition errors in 200 words.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1458,7 +1734,7 @@
       "remove pdf author metadata"
     ],
     "summary": "Strip location, camera and author details before sharing.",
-    "intro": "Photos carry where they were taken and with which camera; PDFs carry who made them. FileCaddy removes those details before you share, without re-compressing the picture when it can.",
+    "intro": "To remove location and other metadata from photos on a Mac, strip it before sharing: FileCaddy removes GPS position, camera details and dates from images, and author details from PDFs, without re-compressing when it can. It's for anyone posting photos or sending documents publicly. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Remove everything",
@@ -1529,6 +1805,26 @@
         }
       ],
       "preset": "Remove everything"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Photos User Guide for Mac",
+        "url": "https://support.apple.com/guide/photos/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will remove metadata from 10 iPhone photos with Location only and Remove everything on macOS 15; inspect the results in Preview's Inspector and confirm GPS is gone and dates kept where expected.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1549,7 +1845,7 @@
       "pdf under 2mb"
     ],
     "summary": "Shrink PDFs, or fit them under an upload limit.",
-    "intro": "See how small your PDF can get before you save: FileCaddy shows Light, Medium and Strong results side by side with their real sizes. Or pick a limit, like 10 MB for a portal or 30 MB for an AI upload, and it fits the file under it.",
+    "intro": "To compress a PDF on a Mac, re-save its images smaller: FileCaddy shows Light, Medium and Strong results side by side with their real sizes, or fits the PDF under a limit such as 10 MB, and never saves a bigger file. It's for anyone emailing PDFs or uploading them to portals and AI tools with size limits. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Light",
@@ -1581,7 +1877,7 @@
       },
       {
         "name": "Fit under Claude upload",
-        "detail": "30 MB"
+        "detail": "Claude's file upload limit"
       }
     ],
     "steps": [
@@ -1591,7 +1887,7 @@
     ],
     "features": [
       {
-        "title": "See the sizes first",
+        "title": "How small will my PDF get?",
         "body": "Each strength is measured on your file, so you pick knowing the result."
       },
       {
@@ -1653,6 +1949,30 @@
         }
       ],
       "preset": "Medium"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Gmail Help: Attachment size limits",
+        "url": "https://support.google.com/mail/answer/6584"
+      },
+      {
+        "title": "Claude Help Center (file uploads)",
+        "url": "https://support.anthropic.com/"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will compress a 48 MB scanned contract and a 20 MB photo-heavy portfolio on macOS 15; record Light, Medium and Strong sizes, check text stays selectable, and compare with Preview's Reduce File Size.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1673,7 +1993,7 @@
       "combine pdf and images"
     ],
     "summary": "Combine PDFs and images into one PDF, in the order you choose.",
-    "intro": "Drop PDFs and images, drag them into order, and get one PDF with a bookmark for each original file. It's free forever, with no daily limits.",
+    "intro": "To merge PDF files on a Mac, drop them in order and save one file: FileCaddy combines PDFs and images into a single PDF with a bookmark for each original, free and without daily limits. It's for anyone combining invoices, forms, scans or receipts. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Bookmarks on",
@@ -1751,6 +2071,26 @@
         }
       ],
       "preset": "3 files → 1 PDF · 6 pages"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will merge 5 PDFs and 2 JPGs on macOS 15; check page order, bookmarks per file and that the merged PDF opens in Preview and Acrobat Reader.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1770,7 +2110,7 @@
       "save one page of pdf mac"
     ],
     "summary": "Pull pages out of a PDF, or split it into several files.",
-    "intro": "Save just the pages you need, or break a long PDF into parts. Type ranges the way you'd say them, like 1-3, 7, or split every few pages.",
+    "intro": "To split a PDF or extract pages on a Mac, type the pages you want: FileCaddy saves ranges such as 1-3, 7 as separate PDFs, or splits every page or every few pages. It's for anyone pulling one statement, form or chapter out of a long document. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "One file per page",
@@ -1847,6 +2187,22 @@
         }
       ],
       "preset": "Ranges · 1-3, 7"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will split a 24-page PDF with ranges 1-3, 7 and with One file per page on macOS 15; check page counts and file names of every output.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1866,7 +2222,7 @@
       "rearrange pdf mac"
     ],
     "summary": "Reorder, rotate and delete pages, saved as a new PDF.",
-    "intro": "Put pages in a new order, rotate the ones scanned sideways and drop the ones you don't need. FileCaddy saves the result as a new PDF and leaves the original alone.",
+    "intro": "To reorder, rotate or delete pages in a PDF on a Mac, list the changes and save a new copy: FileCaddy applies the new order, rotations and deletions and leaves your original untouched. It's for anyone fixing scans that came out sideways or in the wrong order. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Reorder",
@@ -1941,6 +2297,22 @@
         }
       ],
       "preset": "Delete 4, 9 · rotate 2:90"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will reorder, rotate and delete pages in a 14-page scanned PDF on macOS 15; check the result's page count, order and rotation, and that the original is unchanged.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -1961,7 +2333,7 @@
       "heic to pdf mac"
     ],
     "summary": "Turn photos and scans into one PDF.",
-    "intro": "Turn a set of photos or phone scans into a single PDF. Choose A4, Letter or a page the size of each image, add margins, and order pages by name or date.",
+    "intro": "To convert JPG photos to a PDF on a Mac, put each image on a page and save one file: FileCaddy builds the PDF at A4, Letter or each image's own size, with margins and the order you choose. It's for anyone turning phone scans, receipts or photos into one document. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Fit to image",
@@ -2038,6 +2410,26 @@
         }
       ],
       "preset": "A4 · 2 pages · 1.2 MB"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will turn 10 iPhone document photos into an A4 PDF on macOS 15; check page order, margins and file size with and without Full quality.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2057,7 +2449,7 @@
       "save pdf page as image mac"
     ],
     "summary": "Save PDF pages as JPG, PNG or HEIC.",
-    "intro": "Turn PDF pages into images for slides, websites or chats. Pick the format and the sharpness, choose the pages, and get one image per page.",
+    "intro": "To convert PDF pages to JPG on a Mac, export each page as an image: FileCaddy saves the pages you choose as JPG, PNG or HEIC at 72, 150 or 300 DPI. It's for anyone putting PDF pages into slides, websites or chats. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "JPG 150 DPI",
@@ -2134,6 +2526,22 @@
         }
       ],
       "preset": "JPG · 150 DPI"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will export an 18-page slide PDF at JPG 150 DPI and PNG 300 DPI on macOS 15; check pixel sizes, page order and that rotated pages come out upright.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2153,7 +2561,7 @@
       "electronic signature pdf mac"
     ],
     "summary": "Place your signature on a PDF and save a signed copy.",
-    "intro": "Add your signature to a PDF and save a signed copy with it flattened into the page, so it can't be moved or lifted out. Your signature is stored only on your Mac.",
+    "intro": "To sign a PDF on a Mac, place a signature image on the page and save a flattened copy: FileCaddy stamps your signature into the page so it can't be moved, and keeps the unsigned original. It's for anyone signing offers, contracts and forms. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Last page",
@@ -2224,6 +2632,22 @@
         }
       ],
       "preset": "Last page"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will sign the last page of a 3-page PDF with a transparent PNG signature on macOS 15; confirm the signature is flattened, positioned correctly and the original is unchanged.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2243,7 +2667,7 @@
       "encrypt pdf mac"
     ],
     "summary": "Lock a PDF with a password, or unlock one you have the password for.",
-    "intro": "Lock a PDF so it needs a password to open, or save an unlocked copy of a PDF you have the password for. FileCaddy checks the result opens the way it should before saving.",
+    "intro": "To add or remove a PDF password on a Mac, save a new copy: FileCaddy locks a PDF so it needs a password to open, or saves an unlocked copy of one you have the password for, and checks the result. It's for anyone sending or storing private documents. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Add password",
@@ -2314,6 +2738,22 @@
         }
       ],
       "preset": "Remove password"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will add a password to a PDF and remove one from a bank statement you can open on macOS 15; confirm the locked copy asks for the password and the unlocked copy doesn't.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2333,7 +2773,7 @@
       "scanned pdf to text mac"
     ],
     "summary": "Recognise text in scanned PDFs so you can search and copy it.",
-    "intro": "Scanned PDFs are pictures of pages, so you can't search them. FileCaddy recognises the text on your Mac and adds it as an invisible layer, so the page looks the same but Spotlight, Preview and search can find the words.",
+    "intro": "To make a scanned PDF searchable on a Mac, add a text layer: FileCaddy recognises the words on each scanned page and adds them invisibly, so the page looks the same but search, select and copy work. It's for anyone with scanned contracts, receipts or archives. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Skip pages that have text",
@@ -2401,6 +2841,26 @@
         }
       ],
       "preset": "Skip pages with text"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Preview User Guide",
+        "url": "https://support.apple.com/guide/preview/welcome/mac"
+      },
+      {
+        "title": "Apple Support: macOS User Guide",
+        "url": "https://support.apple.com/guide/mac-help/welcome/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will make a 12-page scanned PDF searchable on macOS 15; search for 5 words in Preview and Spotlight and note pages where recognition missed text.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2420,7 +2880,7 @@
       "bulk rename mac"
     ],
     "summary": "Rename many files at once, with a live preview and undo.",
-    "intro": "Rename a folder of photos by the date they were taken, number a set of scans, or clean up names for a website. You see every new name before anything changes, and you can undo.",
+    "intro": "To rename many files at once on a Mac, build the new name once and preview it: FileCaddy applies find and replace, numbering, photo dates and case changes to every file, catches clashes before renaming, and can undo. It's for anyone organising photos, scans or downloads. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Date first",
@@ -2497,6 +2957,22 @@
         }
       ],
       "preset": "Date first"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Rename files, folders and disks on Mac",
+        "url": "https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-mchlp1144/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects will rename 200 iPhone photos with Date first on macOS 15; confirm names use the capture date, clashes are flagged, and Undo restores the originals.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   }
 ]

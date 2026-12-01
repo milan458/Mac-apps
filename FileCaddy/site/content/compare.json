@@ -64,19 +64,23 @@
   "instead": [
     {
       "kind": "A video compressor",
-      "typical": "typically $15–$49"
+      "note": "Covered by Compress Video, including fit-under-a-size presets."
     },
     {
       "kind": "A media converter",
-      "typical": "typically $10–$15"
+      "note": "Covered by Convert Video, Convert Audio and Convert Images."
     },
     {
       "kind": "An image optimiser",
-      "typical": "typically $10–$39"
+      "note": "Covered by Compress Images and Resize Images, both free."
     },
     {
-      "kind": "A PDF editor for merging and signing",
-      "typical": "up to about $140 one-time, or a subscription"
+      "kind": "A PDF compressor",
+      "note": "Covered by Compress PDF, with Light, Medium and Strong shown side by side."
+    },
+    {
+      "kind": "A PDF editor for merging, signing and passwords",
+      "note": "Covered by Merge PDFs (free), Sign PDF, Add / Remove Password and Organize Pages."
     }
   ]
 }
