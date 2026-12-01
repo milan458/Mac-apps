@@ -116,9 +116,16 @@ public struct SplitVideoTool: FileTool {
                 }
             }
             // Equal parts by count must not lose a sliver to rounding: compute exact boundaries.
-            let ranges: [(Double, Double)] = o.mode == .count
-                ? (0..<o.parts).map { (duration * Double($0) / Double(o.parts), duration * Double($0 + 1) / Double(o.parts)) }
-                : Self.ranges(duration: duration, partLength: length)
+            let ranges: [(Double, Double)]
+            if o.mode == .count {
+                let n = Double(o.parts)
+                ranges = (0..<o.parts).map { i -> (Double, Double) in
+                    let k = Double(i)
+                    return (duration * k / n, duration * (k + 1) / n)
+                }
+            } else {
+                ranges = Self.ranges(duration: duration, partLength: length)
+            }
             guard ranges.count <= Self.maxParts else {
                 throw ToolFailure("That would make \(ranges.count) parts.", suggestion: "Choose a longer length for each part.")
             }

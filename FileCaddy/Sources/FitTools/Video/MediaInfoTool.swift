@@ -103,7 +103,8 @@ public struct MediaInfoTool: FileTool {
         var why: String?
 
         for track in tracks {
-            let (type, formats, dataRate) = try await track.load(.mediaType, .formatDescriptions, .estimatedDataRate)
+            let type = track.mediaType
+            let (formats, dataRate) = try await track.load(.formatDescriptions, .estimatedDataRate)
             let fourCC = formats.first.map { CMFormatDescriptionGetMediaSubType($0) }
             let codec = fourCC.map(codecName) ?? "Unknown"
             let bitrate = Double(dataRate)
