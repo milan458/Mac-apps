@@ -12,6 +12,8 @@ workers_dev = true
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
+# Let worker.js answer Search Console verification files directly (no .html redirect).
+run_worker_first = ["/google*.html"]
 
 # Launch-list sign-ups: the WAITLIST KV namespace (one key per email: date and page token).
 [[kv_namespaces]]
