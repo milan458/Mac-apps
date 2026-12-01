@@ -36,4 +36,32 @@ Opening `public/index.html` directly also works for a quick look (links to folde
 `public/`. Sign-ups from the waitlist form appear under Forms › waitlist, with the `source` field.
 
 **Cloudflare Pages** (alternative): build command `node build.mjs`, output directory `public`, root
-directory `FileCaddy/site`. Bind a KV namespace `WAITLIST` for the form (see `functions/api/waitlist.js`).
+directory `FileCaddy/site`. Bind a KV namespace `WAITLIST` for the form (see `functions/api/waitlist.js`).## Cloudflare Pages (connect the repo; redeploys on every push to main)
+
+Workers & Pages › Create › Pages › Connect to Git › `milan458/Mac-apps`, then:
+
+- Production branch: `main`
+- Framework preset: None
+- Build command: `node build.mjs`
+- Build output directory: `public`
+- Root directory (Advanced): `FileCaddy/site`
+
+The waitlist runs as the Pages Function in `functions/api/waitlist.js` and stores sign-ups in a KV namespace.
+`wrangler.toml` is the source of truth for bindings, so: Workers & Pages › KV › Create namespace `WAITLIST`,
+copy its ID into the `[[kv_namespaces]]` block in `wrangler.toml`, push, and the next deploy picks it up.
+Until then the form answers "The launch list isn't set up yet".
+
+Domain: the Pages project › Custom domains › `filecaddy.app` and `www.filecaddy.app`.
+
+## Netlify (also supported)
+
+`netlify.toml` at the repo root builds the same site (`node build.mjs`, publish `public`); the form falls back
+to Netlify Forms there.
+
+## Build locally
+
+```bash
+node build.mjs
+```
+
+Then open `public/index.html`, or serve it: `npx serve public`.

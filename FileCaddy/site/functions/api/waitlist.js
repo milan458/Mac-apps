@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/waitlist
 // Saves launch-list sign-ups to the WAITLIST KV namespace (bind it in the Pages project:
 // Settings › Functions › KV namespace bindings › Variable name WAITLIST).
-// Key = lower-cased email, value = JSON with the sign-up time. Nothing else is stored.
+// Key = lower-cased email, value = JSON with the sign-up time and the page token. Nothing else is stored.
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
@@ -29,9 +29,11 @@ export async function onRequestPost({ request, env }) {
   if (!EMAIL.test(email) || email.length > 254) {
     return json({ error: "That email address doesn't look right." }, 400);
   }
+  // Which page brought the sign-up (campaign token like web_t_compress-video-mac), kept short.
+  const source = (form.get("source") || "").toString().replace(/[^\w.-]/g, "").slice(0, 80);
   const existing = await env.WAITLIST.get(email);
   if (!existing) {
-    await env.WAITLIST.put(email, JSON.stringify({ at: new Date().toISOString() }));
+    await env.WAITLIST.put(email, JSON.stringify({ at: new Date().toISOString(), source }));
   }
   return json({ ok: true });
 }

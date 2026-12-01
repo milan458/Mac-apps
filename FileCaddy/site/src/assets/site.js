@@ -148,9 +148,15 @@ document.querySelectorAll("form.waitlist").forEach((form) => {
     button.disabled = true;
     msg.textContent = "Adding you…";
     try {
-      const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                                     body: new URLSearchParams(new FormData(form)).toString() });
-      msg.textContent = res.ok ? "You're on the list. One email on launch day, then nothing." : "That didn't work. Please try again in a minute.";
+      // Cloudflare Pages: the /api/waitlist function. Netlify has no such route (404), so fall back to Netlify Forms.
+      let res = await fetch("/api/waitlist", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      if (res.status === 404 || res.status === 405) {
+        res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                 body: new URLSearchParams(new FormData(form)).toString() });
+      }
+      const data = await res.json().catch(() => ({}));
+      msg.textContent = res.ok ? "You're on the list: the launch link first, then one short email per weekly drop."
+                               : (data.error || "That didn't work. Please try again in a minute.");
       if (res.ok) form.reset();
     } catch {
       msg.textContent = "Couldn't reach the server. Check your connection and try again.";
