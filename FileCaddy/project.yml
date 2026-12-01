@@ -1,0 +1,81 @@
+# XcodeGen spec for the signed, notarized app bundle (direct download, not the Mac App Store).
+#   brew install xcodegen      # developer tool only; users never install anything
+#   xcodegen generate          # creates FileCaddy.xcodeproj (git-ignored)
+#   open FileCaddy.xcodeproj
+#
+# The app's code lives in the Swift package (FitApp, FitTools, FitCore). This target adds the
+# bundle, Info.plist, icon, hardened runtime and Sparkle.
+name: FileCaddy
+options:
+  bundleIdPrefix: app.filecaddy
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  FileCaddyKit:
+    path: .
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.6.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    # Set your team (Xcode › Settings › Accounts) for Developer ID signing and notarization.
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  FileCaddy:
+    type: application
+    platform: macOS
+    scheme: {}
+    sources:
+      - path: Sources/FileCaddyApp
+      - path: App/Resources
+    dependencies:
+      - package: FileCaddyKit
+        product: FitApp
+      - package: FileCaddyKit
+        product: FitTools
+      - package: Sparkle
+    entitlements:
+      path: App/FileCaddy.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.filecaddy.mac
+        PRODUCT_NAME: FileCaddy
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Sparkle: replace before the first release (see docs/RELEASING.md).
+        SPARKLE_FEED_URL: "https://filecaddy.app/appcast.xml"
+        SPARKLE_PUBLIC_KEY: "REPLACE-WITH-generate_keys-OUTPUT"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: FileCaddy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: ""
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: true
+        # "Open With › FileCaddy" for the file types the tools take. Rank Alternate: FileCaddy
+        # never makes itself the default app for anything.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Media and documents
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.movie
+              - public.audio
+              - public.image
+              - com.adobe.pdf
+              - public.folder

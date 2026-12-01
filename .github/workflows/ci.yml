@@ -2,7 +2,7 @@ name: CI
 
 defaults:
   run:
-    working-directory: FitUnder
+    working-directory: FileCaddy
 
 on:
   push:
@@ -42,9 +42,9 @@ jobs:
         run: swift test
       - name: CLI smoke test
         run: |
-          swift run fitunder list
-          swift run fitunder info compress-video
-          swift run fitunder targets
+          swift run filecaddy list
+          swift run filecaddy info compress-video
+          swift run filecaddy targets
 
   app-bundle:
     name: App bundle (Xcode + Sparkle)
@@ -58,6 +58,6 @@ jobs:
           xcodegen generate
       - name: Build (unsigned)
         run: |
-          xcodebuild -project FitUnder.xcodeproj -scheme FitUnder -configuration Debug \
+          xcodebuild -project FileCaddy.xcodeproj -scheme FileCaddy -configuration Debug \
             -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build | tail -50
           test ${PIPESTATUS[0]} -eq 0
