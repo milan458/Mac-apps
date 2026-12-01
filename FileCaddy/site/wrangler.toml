@@ -1,0 +1,11 @@
+# Cloudflare Pages project for filecaddy.app.
+# Deploy from a Mac:  npx wrangler pages deploy   (run inside FileCaddy/site)
+name = "filecaddy"
+pages_build_output_dir = "public"
+compatibility_date = "2025-06-01"
+
+# Launch-list sign-ups. Create once with `npx wrangler kv namespace create WAITLIST`,
+# then put the id it prints here (or bind it in the dashboard instead).
+# [[kv_namespaces]]
+# binding = "WAITLIST"
+# id = "PASTE-ID-HERE"
