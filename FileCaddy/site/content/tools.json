@@ -1,0 +1,2502 @@
+[
+  {
+    "slug": "compress-video-mac",
+    "toolId": "compress-video",
+    "name": "Compress Video",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Compress video on Mac to any size",
+    "metaTitle": "Compress Video on Mac to Any Size, Offline · FileCaddy",
+    "metaDescription": "Shrink videos on your Mac to fit Discord, email or WhatsApp limits. Hardware-fast, batch, nothing uploaded, and never a bigger file.",
+    "searchTerms": [
+      "compress video mac",
+      "compress video for discord",
+      "reduce video file size mac",
+      "make video smaller mac",
+      "compress screen recording mac"
+    ],
+    "summary": "Shrink videos, or fit them under Discord, email or WhatsApp limits.",
+    "intro": "Pick where the video is going and FileCaddy makes it fit: Discord's 10 MB, a 25 MB email attachment, WhatsApp's 16 MB. It works out the bitrate, lowers the resolution only when it has to, and uses your Mac's hardware encoder.",
+    "presets": [
+      {
+        "name": "Discord 10 MB",
+        "detail": "Free Discord upload limit"
+      },
+      {
+        "name": "Discord 25 MB",
+        "detail": ""
+      },
+      {
+        "name": "Email 25 MB",
+        "detail": "Gmail and Outlook attachments"
+      },
+      {
+        "name": "WhatsApp",
+        "detail": "16 MB video limit"
+      },
+      {
+        "name": "iMessage",
+        "detail": "100 MB"
+      },
+      {
+        "name": "Light",
+        "detail": "Barely visible change"
+      },
+      {
+        "name": "Balanced",
+        "detail": "Good quality, much smaller"
+      },
+      {
+        "name": "Strong",
+        "detail": "Smallest, HEVC"
+      },
+      {
+        "name": "Screen recording",
+        "detail": "Up to 1080p and 30 fps, HEVC"
+      }
+    ],
+    "steps": [
+      "Drop one video or a whole folder on FileCaddy.",
+      "Pick where it's going, like Discord 10 MB, or a quality level.",
+      "Get each result next to the original, with the size before and after."
+    ],
+    "features": [
+      {
+        "title": "Fit under a limit",
+        "body": "Choose a destination or type a size such as 8 MB. Each attempt starts from the original, so quality loss never stacks."
+      },
+      {
+        "title": "Never a bigger file",
+        "body": "If the result wouldn't be smaller, FileCaddy keeps your original and tells you instead of saving a worse copy."
+      },
+      {
+        "title": "Hardware encoding",
+        "body": "H.264 and HEVC run on your Mac's media engine, and the app tells you when they do."
+      },
+      {
+        "title": "Batch, in parallel",
+        "body": "Drop a folder of screen recordings. One bad file doesn't stop the rest, and you get one summary at the end."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Exports a video at fixed resolutions like 1080p or 720p, one file at a time.",
+      "fileCaddyAdds": "Size targets such as Discord 10 MB, batches of files, a before and after report, and a guarantee the result is never bigger."
+    },
+    "limits": [
+      "MKV, WebM and AVI files need the next update, which bundles a video decoder.",
+      "HDR clips are saved as standard dynamic range for now."
+    ],
+    "faq": [
+      {
+        "q": "How do I make a video small enough for Discord?",
+        "a": "Drop it on FileCaddy and choose Discord 10 MB. The app picks the bitrate, lowers the resolution only if it has to, and saves a copy that fits."
+      },
+      {
+        "q": "Does it upload my video anywhere?",
+        "a": "No. Compression runs on your Mac, and the video never leaves it."
+      },
+      {
+        "q": "What if the video can't get under the limit?",
+        "a": "FileCaddy saves the smallest result it could make and tells you how far over it is, so you can trim the clip or pick a bigger target."
+      },
+      {
+        "q": "Will my original be changed?",
+        "a": "Never. Results are saved next to the original with -compressed in the name."
+      }
+    ],
+    "related": [
+      "trim-video-mac",
+      "video-to-gif-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "standup.mov",
+          "before": "412 MB",
+          "after": "9.6 MB"
+        },
+        {
+          "name": "demo.mov",
+          "before": "58.2 MB",
+          "after": "9.6 MB"
+        },
+        {
+          "name": "bug.mp4",
+          "before": "31.5 MB",
+          "after": "9.6 MB"
+        }
+      ],
+      "preset": "Discord · 10 MB"
+    }
+  },
+  {
+    "slug": "convert-video-to-mp4-mac",
+    "toolId": "convert-video",
+    "name": "Convert Video",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Convert video to MP4 on Mac",
+    "metaTitle": "Convert Video to MP4 on Mac, No Uploads · FileCaddy",
+    "metaDescription": "Turn MOV and other videos into MP4 on your Mac. Re-wrap losslessly in seconds, or re-encode to H.264 so it plays everywhere. Batch, offline.",
+    "searchTerms": [
+      "mov to mp4 mac",
+      "convert video to mp4 mac",
+      "convert mov to mp4",
+      "make video compatible windows"
+    ],
+    "summary": "Turn videos into MP4 or MOV, re-wrapped losslessly or re-encoded to play anywhere.",
+    "intro": "Most MOV files from an iPhone or a screen recording can become MP4 without re-encoding at all, which takes seconds and loses nothing. When a video needs to play on any device, choose Make compatible and FileCaddy re-encodes it to H.264 MP4.",
+    "presets": [
+      {
+        "name": "Fast (no re-encode)",
+        "detail": "Lossless re-wrap to MP4"
+      },
+      {
+        "name": "Make compatible (H.264 MP4)",
+        "detail": "Plays everywhere"
+      },
+      {
+        "name": "HEVC",
+        "detail": "Smaller files for Apple devices"
+      },
+      {
+        "name": "MOV",
+        "detail": "QuickTime movie, no re-encode"
+      },
+      {
+        "name": "Remove audio",
+        "detail": "Same video, silent"
+      }
+    ],
+    "steps": [
+      "Drop your videos on FileCaddy.",
+      "Choose Fast to re-wrap, or Make compatible to re-encode.",
+      "Find the MP4 next to each original."
+    ],
+    "features": [
+      {
+        "title": "Lossless when it can be",
+        "body": "Fast mode copies the video and audio as they are into a new container, so there's no quality loss."
+      },
+      {
+        "title": "Plays everywhere",
+        "body": "Make compatible re-encodes to H.264 MP4, which Windows, Android and web players all open."
+      },
+      {
+        "title": "Mute in the same step",
+        "body": "Remove audio is a switch, not a separate tool."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Exports MOV files and can save a movie at set resolutions.",
+      "fileCaddyAdds": "MP4 output, lossless re-wrapping, whole folders at once, and a choice of H.264 or HEVC."
+    },
+    "limits": [
+      "MKV, WebM and AVI input needs the next update, which bundles a video decoder."
+    ],
+    "faq": [
+      {
+        "q": "Can I convert MOV to MP4 without losing quality?",
+        "a": "Yes. The Fast preset re-wraps the video into MP4 without re-encoding, so the picture is identical."
+      },
+      {
+        "q": "Why won't my MP4 play on a Windows PC?",
+        "a": "It may use HEVC. Convert it with Make compatible (H.264 MP4) and it will play almost anywhere."
+      },
+      {
+        "q": "Can it remove the sound from a video?",
+        "a": "Yes. Turn on Remove audio, or use the Remove audio preset."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "extract-audio-from-video-mac",
+      "resize-crop-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_4021.MOV",
+          "before": "148 MB",
+          "after": "147 MB"
+        },
+        {
+          "name": "screen-2026.mov",
+          "before": "92 MB",
+          "after": "91 MB"
+        }
+      ],
+      "preset": "Fast · no re-encode"
+    }
+  },
+  {
+    "slug": "trim-video-mac",
+    "toolId": "trim",
+    "name": "Trim Video & Audio",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Trim video and audio on Mac without re-encoding",
+    "metaTitle": "Trim Video on Mac Without Re-encoding · FileCaddy",
+    "metaDescription": "Cut the start or end off videos and audio on your Mac, losslessly. Trim many files at once, like the first 5 seconds of every clip.",
+    "searchTerms": [
+      "trim video mac",
+      "cut video mac",
+      "trim mp4 mac",
+      "trim audio mac",
+      "lossless video cutter mac"
+    ],
+    "summary": "Cut the start or end off videos and audio, without re-encoding.",
+    "intro": "Set a start and an end and FileCaddy keeps just that part, without re-encoding, so it's quick and the quality doesn't change. It also trims whole batches, such as the first 5 seconds of every clip in a folder.",
+    "presets": [
+      {
+        "name": "Lossless",
+        "detail": "No re-encode"
+      },
+      {
+        "name": "Remove first 5 seconds",
+        "detail": "Every file in the batch"
+      },
+      {
+        "name": "Remove last 5 seconds",
+        "detail": "Every file in the batch"
+      },
+      {
+        "name": "Frame-exact",
+        "detail": "Re-encodes video"
+      }
+    ],
+    "steps": [
+      "Drop videos or audio files on FileCaddy.",
+      "Type a start and end, like 0:12 and 1:30, or pick a batch preset.",
+      "Save the trimmed copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "No re-encode",
+        "body": "Lossless trims copy the original data, so they're fast and look the same."
+      },
+      {
+        "title": "Batch trimming",
+        "body": "Cut the same seconds off the start or end of every file you drop."
+      },
+      {
+        "title": "Frame-exact when you need it",
+        "body": "The Frame-exact preset re-encodes the video so the cut lands on the exact frame."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Trims one video at a time with handles, and Finder's Trim Quick Action does the same.",
+      "fileCaddyAdds": "Batch trims across many files, typed start and end times, and audio files too."
+    },
+    "limits": [
+      "Lossless cuts snap to the nearest keyframe; use Frame-exact for a cut on an exact frame.",
+      "Trimmed MP3 files are saved as M4A until MP3 export arrives in the next update."
+    ],
+    "faq": [
+      {
+        "q": "Does trimming reduce video quality?",
+        "a": "Not with the Lossless preset. It copies the original video and audio without re-encoding."
+      },
+      {
+        "q": "Can I trim the same part off many videos?",
+        "a": "Yes. Use Remove first 5 seconds or Remove last 5 seconds, or type your own times, and drop as many files as you like."
+      },
+      {
+        "q": "Can it trim audio files?",
+        "a": "Yes. M4A, WAV and AIFF trims are exact; MP3 trims are saved as M4A for now."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "video-to-gif-mac",
+      "convert-audio-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "interview.mov",
+          "before": "1:12:40",
+          "after": "58:05"
+        },
+        {
+          "name": "clip-01.mp4",
+          "before": "0:45",
+          "after": "0:40"
+        }
+      ],
+      "preset": "Lossless"
+    }
+  },
+  {
+    "slug": "resize-crop-video-mac",
+    "toolId": "resize-crop-video",
+    "name": "Resize & Crop Video",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Resize and crop video on Mac",
+    "metaTitle": "Resize and Crop Video on Mac: 9:16, 1:1, 4:5 · FileCaddy",
+    "metaDescription": "Make videos vertical for Reels and Shorts, square for feeds, or smaller at 1080p or 720p. Batch, on your Mac, nothing uploaded.",
+    "searchTerms": [
+      "crop video mac",
+      "resize video mac",
+      "make video vertical mac",
+      "9:16 video mac",
+      "square video mac"
+    ],
+    "summary": "Make videos vertical, square or smaller: 9:16, 1:1, 16:9, 4:5, 1080p, 720p.",
+    "intro": "Turn a landscape clip into a vertical 9:16 for Reels, TikTok or Shorts, a square for feeds, or simply bring a 4K file down to 1080p. FileCaddy centre-crops to the shape you pick and keeps the picture upright.",
+    "presets": [
+      {
+        "name": "Vertical 9:16",
+        "detail": "Reels, TikTok, Shorts"
+      },
+      {
+        "name": "Square 1:1",
+        "detail": "Feeds"
+      },
+      {
+        "name": "Widescreen 16:9",
+        "detail": "YouTube"
+      },
+      {
+        "name": "Portrait 4:5",
+        "detail": "Instagram feed"
+      },
+      {
+        "name": "1080p",
+        "detail": "Full HD"
+      },
+      {
+        "name": "720p",
+        "detail": "HD"
+      },
+      {
+        "name": "480p",
+        "detail": "Small"
+      }
+    ],
+    "steps": [
+      "Drop your videos on FileCaddy.",
+      "Pick a shape like Vertical 9:16, or a size like 720p.",
+      "Get the resized copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Shapes named by platform",
+        "body": "Pick Vertical 9:16 or Portrait 4:5 instead of working out pixel sizes."
+      },
+      {
+        "title": "Never upscaled",
+        "body": "Resizing only makes videos smaller, never blurrier copies at a bigger size."
+      },
+      {
+        "title": "Hardware encoding",
+        "body": "Resized videos are encoded with your Mac's media engine."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Exports at a few fixed resolutions and can rotate or flip a clip.",
+      "fileCaddyAdds": "Aspect-ratio crops like 9:16 and 1:1, batches of files, and a choice of H.264 or HEVC."
+    },
+    "limits": [
+      "Crops are centred for now; choosing the crop area by dragging comes with the next app update."
+    ],
+    "faq": [
+      {
+        "q": "How do I make a horizontal video vertical?",
+        "a": "Drop it on FileCaddy and choose Vertical 9:16. It crops the centre of the frame to a vertical shape."
+      },
+      {
+        "q": "Will it stretch my video?",
+        "a": "No. It crops to the new shape and scales evenly, so nothing is squashed."
+      },
+      {
+        "q": "Can I make a 4K video 1080p?",
+        "a": "Yes. Choose the 1080p preset; smaller videos are left at their size."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "convert-video-to-mp4-mac",
+      "video-to-gif-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "drone.mov",
+          "before": "3840×2160",
+          "after": "1080×1920"
+        },
+        {
+          "name": "talk.mp4",
+          "before": "1920×1080",
+          "after": "1080×1080"
+        }
+      ],
+      "preset": "Vertical 9:16"
+    }
+  },
+  {
+    "slug": "video-to-gif-mac",
+    "toolId": "video-to-gif",
+    "name": "Video to GIF",
+    "category": "video",
+    "free": false,
+    "status": "ready",
+    "h1": "Convert video to GIF on Mac",
+    "metaTitle": "Convert Video to GIF on Mac, Small and Sharp · FileCaddy",
+    "metaDescription": "Turn a screen recording or clip into a looping GIF for tickets, READMEs and chats. Pick a width and frame rate, or fit it under 10 MB.",
+    "searchTerms": [
+      "video to gif mac",
+      "mov to gif mac",
+      "screen recording to gif mac",
+      "make gif mac"
+    ],
+    "summary": "Turn a clip into a looping GIF at a sensible size.",
+    "intro": "Turn a short clip or screen recording into a looping GIF for a bug ticket, a README or a chat. Choose a width and frame rate, or let FileCaddy fit the GIF under Discord's 10 MB.",
+    "presets": [
+      {
+        "name": "Small (480 px, 15 fps)",
+        "detail": "Chats and tickets"
+      },
+      {
+        "name": "Medium (640 px, 15 fps)",
+        "detail": "READMEs"
+      },
+      {
+        "name": "Large (800 px, 24 fps)",
+        "detail": "Smooth, bigger file"
+      },
+      {
+        "name": "Choppy & tiny (480 px, 10 fps)",
+        "detail": "Smallest"
+      },
+      {
+        "name": "Discord 10 MB",
+        "detail": "Fit under Discord's limit"
+      }
+    ],
+    "steps": [
+      "Drop a video on FileCaddy.",
+      "Pick a size, or set a start and end to use part of the clip.",
+      "Get a looping GIF next to the original."
+    ],
+    "features": [
+      {
+        "title": "Sizes that make sense",
+        "body": "Presets for chats, READMEs and smooth playback, instead of guessing pixel widths."
+      },
+      {
+        "title": "Fit under a limit",
+        "body": "The Discord 10 MB preset shrinks the GIF until it fits."
+      },
+      {
+        "title": "No runaway files",
+        "body": "GIFs are capped at 900 frames, so a long clip can't fill your disk."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "GIFs stop at 900 frames; trim the clip or lower the frame rate for longer ones."
+    ],
+    "faq": [
+      {
+        "q": "How do I turn a screen recording into a GIF?",
+        "a": "Drop the recording on FileCaddy, choose Small or Medium, and it saves a looping GIF next to the original."
+      },
+      {
+        "q": "Why is my GIF so large?",
+        "a": "GIF is an old format. Use a smaller width or 10 fps, or choose Discord 10 MB to fit a size."
+      },
+      {
+        "q": "Can I use just part of the video?",
+        "a": "Yes. Set a start and end time before you convert."
+      }
+    ],
+    "related": [
+      "compress-video-mac",
+      "trim-video-mac",
+      "resize-crop-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "bug-repro.mov",
+          "before": "31.5 MB",
+          "after": "4.2 MB"
+        },
+        {
+          "name": "feature.mov",
+          "before": "18 MB",
+          "after": "2.9 MB"
+        }
+      ],
+      "preset": "Small · 480 px, 15 fps"
+    }
+  },
+  {
+    "slug": "extract-audio-from-video-mac",
+    "toolId": "extract-audio",
+    "name": "Extract Audio",
+    "category": "audio",
+    "free": false,
+    "status": "ready",
+    "h1": "Extract audio from video on Mac",
+    "metaTitle": "Extract Audio from Video on Mac: M4A, WAV · FileCaddy",
+    "metaDescription": "Save the soundtrack of any video as M4A, WAV or AIFF on your Mac. Original quality when possible, whole folders at once, nothing uploaded.",
+    "searchTerms": [
+      "extract audio from video mac",
+      "video to audio mac",
+      "mp4 to m4a mac",
+      "get sound from video mac"
+    ],
+    "summary": "Save the soundtrack of a video as M4A, WAV or AIFF.",
+    "intro": "Pull the soundtrack out of a video as its own file. M4A keeps the original audio untouched when it can; WAV and AIFF give you uncompressed files for editing.",
+    "presets": [
+      {
+        "name": "M4A",
+        "detail": "Original quality when possible"
+      },
+      {
+        "name": "WAV",
+        "detail": "Uncompressed, for editing"
+      },
+      {
+        "name": "AIFF",
+        "detail": "Uncompressed, Apple apps"
+      }
+    ],
+    "steps": [
+      "Drop your videos on FileCaddy.",
+      "Choose M4A, WAV or AIFF.",
+      "Find the audio files next to the videos."
+    ],
+    "features": [
+      {
+        "title": "Original quality",
+        "body": "When the video's audio is already AAC, M4A output copies it as is, with no re-encoding."
+      },
+      {
+        "title": "Ready for editing",
+        "body": "WAV and AIFF give uncompressed audio for Logic, GarageBand and other editors."
+      },
+      {
+        "title": "Whole folders",
+        "body": "Drop a folder of recordings and get every soundtrack in one go."
+      }
+    ],
+    "builtIn": {
+      "app": "QuickTime Player",
+      "does": "Exports a movie's audio as M4A, one file at a time.",
+      "fileCaddyAdds": "WAV and AIFF output, batches of videos, and lossless copying when possible."
+    },
+    "limits": [
+      "MP3 output arrives in the next update; use M4A for now.",
+      "MKV, WebM and AVI input needs the next update."
+    ],
+    "faq": [
+      {
+        "q": "Can I get an MP3 from a video?",
+        "a": "Not yet: MP3 export comes in the next update. M4A plays on all Apple devices and most others."
+      },
+      {
+        "q": "Does extracting audio lose quality?",
+        "a": "M4A output copies AAC audio without re-encoding when the video already uses it, so there's no loss."
+      },
+      {
+        "q": "Can it extract audio from many videos at once?",
+        "a": "Yes. Drop a folder and each video gets its own audio file."
+      }
+    ],
+    "related": [
+      "convert-audio-mac",
+      "trim-video-mac",
+      "transcribe-audio-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "lecture.mp4",
+          "before": "820 MB",
+          "after": "48 MB"
+        },
+        {
+          "name": "podcast-ep12.mov",
+          "before": "1.2 GB",
+          "after": "62 MB"
+        }
+      ],
+      "preset": "M4A"
+    }
+  },
+  {
+    "slug": "convert-audio-mac",
+    "toolId": "convert-audio",
+    "name": "Convert Audio",
+    "category": "audio",
+    "free": true,
+    "status": "ready",
+    "h1": "Convert audio files on Mac",
+    "metaTitle": "Convert Audio on Mac: M4A, WAV, FLAC, AIFF · FileCaddy",
+    "metaDescription": "Convert audio on your Mac to M4A, WAV, AIFF, FLAC or Apple Lossless. Free tool, batch, nothing uploaded, no account.",
+    "searchTerms": [
+      "convert audio mac",
+      "wav to m4a mac",
+      "flac to m4a mac",
+      "convert wav mac",
+      "audio converter mac free"
+    ],
+    "summary": "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless.",
+    "intro": "Turn big WAV recordings into small M4A files, or lossless audio into the format your app wants. It handles whole folders and keeps the sample rate and channels sensible.",
+    "presets": [
+      {
+        "name": "M4A 256 kbps",
+        "detail": "High quality AAC"
+      },
+      {
+        "name": "M4A 128 kbps",
+        "detail": "Small files, voice and podcasts"
+      },
+      {
+        "name": "WAV",
+        "detail": "Uncompressed"
+      },
+      {
+        "name": "AIFF",
+        "detail": "Uncompressed, Apple apps"
+      },
+      {
+        "name": "FLAC",
+        "detail": "Lossless, smaller than WAV"
+      },
+      {
+        "name": "Apple Lossless",
+        "detail": "Lossless M4A for Music"
+      }
+    ],
+    "steps": [
+      "Drop your audio files or a folder on FileCaddy.",
+      "Pick a format, like M4A 256 kbps or FLAC.",
+      "Find the converted files next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Free forever",
+        "body": "Convert Audio is one of the five tools that stay free after the trial."
+      },
+      {
+        "title": "Lossless options",
+        "body": "FLAC and Apple Lossless keep every detail at a smaller size than WAV."
+      },
+      {
+        "title": "Batches",
+        "body": "Convert a whole album or a folder of voice memos at once."
+      }
+    ],
+    "builtIn": {
+      "app": "Music and Finder",
+      "does": "Music can convert songs in your library, and Finder's Encode Selected Audio Files makes AAC copies.",
+      "fileCaddyAdds": "FLAC, WAV and AIFF output, any files rather than only your library, and a size report."
+    },
+    "limits": [
+      "MP3 export arrives in the next update, which bundles an MP3 encoder; use M4A for now."
+    ],
+    "faq": [
+      {
+        "q": "Is it really free?",
+        "a": "Yes. Convert Audio stays free after the 7-day trial, with no watermark or limits."
+      },
+      {
+        "q": "Can I convert WAV to MP3?",
+        "a": "MP3 export comes in the next update. M4A at 256 kbps sounds as good and plays almost everywhere."
+      },
+      {
+        "q": "Which format should I pick?",
+        "a": "M4A 256 kbps for listening, M4A 128 kbps for speech, FLAC or Apple Lossless to keep every detail."
+      }
+    ],
+    "related": [
+      "extract-audio-from-video-mac",
+      "trim-video-mac",
+      "transcribe-audio-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "session-01.wav",
+          "before": "412 MB",
+          "after": "38 MB"
+        },
+        {
+          "name": "voice-memo.wav",
+          "before": "64 MB",
+          "after": "5.9 MB"
+        }
+      ],
+      "preset": "M4A · 256 kbps"
+    }
+  },
+  {
+    "slug": "transcribe-audio-mac",
+    "toolId": "transcribe",
+    "name": "Transcribe",
+    "category": "audio",
+    "free": false,
+    "status": "coming",
+    "h1": "Transcribe audio and video on Mac, offline",
+    "metaTitle": "Transcribe Audio on Mac, Offline (Coming Soon) · FileCaddy",
+    "metaDescription": "Transcribe audio and video to text, SRT or VTT on your Mac, with nothing uploaded. Coming to FileCaddy in an update after launch.",
+    "searchTerms": [
+      "transcribe audio mac",
+      "offline transcription mac",
+      "video to srt mac",
+      "speech to text mac offline"
+    ],
+    "summary": "Turn speech into text, SRT or VTT subtitles, on your Mac. Coming soon.",
+    "intro": "Transcribe is coming to FileCaddy in an update after launch. It will turn recordings and videos into plain text, SRT or VTT subtitles with speech recognition that runs on your Mac, so your audio never leaves it.",
+    "presets": [
+      {
+        "name": "Plain text",
+        "detail": "For notes and documents"
+      },
+      {
+        "name": "SRT subtitles",
+        "detail": "For video players and editors"
+      },
+      {
+        "name": "VTT subtitles",
+        "detail": "For the web"
+      }
+    ],
+    "steps": [
+      "Drop audio or video files on FileCaddy.",
+      "Choose text, SRT or VTT, and the language or Automatic.",
+      "Get the transcript next to each file."
+    ],
+    "features": [
+      {
+        "title": "Runs on your Mac",
+        "body": "The speech model is downloaded once, after you confirm, and your audio stays on your Mac."
+      },
+      {
+        "title": "Subtitles included",
+        "body": "SRT and VTT files have timestamps, ready for video editors and players."
+      },
+      {
+        "title": "Accepts video",
+        "body": "Drop a video directly; no need to extract the audio first."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "Not available yet: Transcribe arrives in an update after launch.",
+      "The speech model is a one-time download the first time you use it."
+    ],
+    "faq": [
+      {
+        "q": "When will Transcribe be available?",
+        "a": "In an update after launch. It's included in the one-time price, and all 1.x updates are free."
+      },
+      {
+        "q": "Will my recordings be uploaded?",
+        "a": "No. Recognition runs on your Mac. Only the speech model is downloaded, once, after you confirm."
+      },
+      {
+        "q": "Which formats will it export?",
+        "a": "Plain text, SRT and VTT subtitles."
+      }
+    ],
+    "related": [
+      "extract-audio-from-video-mac",
+      "convert-audio-mac",
+      "extract-text-from-image-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "interview.m4a",
+          "before": "58:05",
+          "after": "SRT · 412 lines"
+        },
+        {
+          "name": "lecture.mp4",
+          "before": "1:12:40",
+          "after": "TXT · 9,800 words"
+        }
+      ],
+      "preset": "SRT subtitles"
+    }
+  },
+  {
+    "slug": "compress-images-mac",
+    "toolId": "compress-images",
+    "name": "Compress Images",
+    "category": "images",
+    "free": true,
+    "status": "ready",
+    "h1": "Compress images on Mac without visible loss",
+    "metaTitle": "Compress Images on Mac, Free and Offline · FileCaddy",
+    "metaDescription": "Make JPG, HEIC and PNG images smaller on your Mac, or fit them under 2 MB or 500 KB. Free, batch, never a bigger file, nothing uploaded.",
+    "searchTerms": [
+      "compress images mac",
+      "reduce image size mac",
+      "compress jpg mac",
+      "make photo smaller mac",
+      "compress photos for email mac"
+    ],
+    "summary": "Make photos and images smaller without visible loss.",
+    "intro": "Drop photos or a whole folder and FileCaddy makes them smaller while keeping them looking the same. Need a hard limit for a form or a website? Fit every image under 2 MB or 500 KB.",
+    "presets": [
+      {
+        "name": "Light",
+        "detail": "Barely visible change"
+      },
+      {
+        "name": "Balanced",
+        "detail": "Good default"
+      },
+      {
+        "name": "Strong",
+        "detail": "Smallest files"
+      },
+      {
+        "name": "Web",
+        "detail": "Max 2048 px, balanced"
+      },
+      {
+        "name": "Fit under 2 MB",
+        "detail": ""
+      },
+      {
+        "name": "Fit under 500 KB",
+        "detail": ""
+      }
+    ],
+    "steps": [
+      "Drop images or a folder on FileCaddy.",
+      "Choose Balanced, or a limit like Fit under 500 KB.",
+      "See each photo's size before and after."
+    ],
+    "features": [
+      {
+        "title": "Free forever",
+        "body": "Compress Images stays free after the trial, with full batches and no watermark."
+      },
+      {
+        "title": "Fit under a size",
+        "body": "Upload forms often cap images at 2 MB or 500 KB; pick the limit and every file lands under it."
+      },
+      {
+        "title": "Never bigger",
+        "body": "Files that are already as small as they'll get are left alone and marked Already optimised."
+      },
+      {
+        "title": "Privacy by default",
+        "body": "Location and camera details are removed from the compressed copies unless you turn that off."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Can export one image at a lower JPEG quality or a smaller size.",
+      "fileCaddyAdds": "Whole folders at once, size targets like 500 KB, a before and after report, and metadata removal."
+    },
+    "limits": [
+      "PNG compression is lossless only for now, so PNGs shrink less than JPG and HEIC.",
+      "Animated GIFs are skipped so their animation isn't lost."
+    ],
+    "faq": [
+      {
+        "q": "Is Compress Images free?",
+        "a": "Yes. It's one of the five tools that stay free after the trial, with no limits or watermark."
+      },
+      {
+        "q": "Will my photos look worse?",
+        "a": "Balanced is tuned to look the same at normal viewing sizes. Use Light if you want the smallest possible change."
+      },
+      {
+        "q": "How do I get a photo under 500 KB?",
+        "a": "Choose Fit under 500 KB. FileCaddy lowers quality first, then size, until it fits."
+      },
+      {
+        "q": "Does it keep my originals?",
+        "a": "Yes. Compressed copies are saved next to the originals."
+      }
+    ],
+    "related": [
+      "resize-images-mac",
+      "convert-images-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_2041.HEIC",
+          "before": "4.1 MB",
+          "after": "1.3 MB"
+        },
+        {
+          "name": "beach.jpg",
+          "before": "8.6 MB",
+          "after": "2.2 MB"
+        },
+        {
+          "name": "logo.png",
+          "before": "412 KB",
+          "after": "Already optimised"
+        }
+      ],
+      "preset": "Balanced"
+    }
+  },
+  {
+    "slug": "convert-images-mac",
+    "toolId": "convert-images",
+    "name": "Convert Images",
+    "category": "images",
+    "free": true,
+    "status": "ready",
+    "h1": "Convert images on Mac: JPG, PNG, HEIC, WebP",
+    "metaTitle": "Convert Images on Mac: JPG, PNG, HEIC, WebP · FileCaddy",
+    "metaDescription": "Convert photos and images on your Mac to JPG, PNG, HEIC, WebP or TIFF, in batch. Resize in the same step. Free, nothing uploaded.",
+    "searchTerms": [
+      "convert images mac",
+      "png to jpg mac",
+      "webp to jpg mac",
+      "convert photos to jpg mac",
+      "image converter mac free"
+    ],
+    "summary": "Change images to JPG, PNG, HEIC, WebP or TIFF.",
+    "intro": "Convert any number of images to the format you need, from iPhone HEIC to JPG, PNG to WebP for a website, or anything to TIFF for print. You can resize in the same run.",
+    "presets": [
+      {
+        "name": "JPG",
+        "detail": "Works everywhere"
+      },
+      {
+        "name": "PNG",
+        "detail": "Lossless, keeps transparency"
+      },
+      {
+        "name": "HEIC",
+        "detail": "Smaller than JPG, Apple devices"
+      },
+      {
+        "name": "WebP",
+        "detail": "For websites"
+      },
+      {
+        "name": "TIFF",
+        "detail": "Lossless, for print"
+      }
+    ],
+    "steps": [
+      "Drop images or a folder on FileCaddy.",
+      "Pick a format like JPG or WebP.",
+      "Find the converted copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Free forever",
+        "body": "Convert Images stays free after the trial."
+      },
+      {
+        "title": "Resize in the same run",
+        "body": "Set a maximum size so converted images are also web-ready."
+      },
+      {
+        "title": "Transparency handled",
+        "body": "When a format has no transparency, like JPG, images are placed on white instead of black."
+      }
+    ],
+    "builtIn": {
+      "app": "Finder",
+      "does": "Finder's Convert Image Quick Action converts selected images to JPEG, PNG or HEIF at a few sizes.",
+      "fileCaddyAdds": "WebP and TIFF, quality control, metadata choices, whole folders and a report of what changed."
+    },
+    "limits": [
+      "WebP export depends on your macOS version; FileCaddy tells you if your Mac can't save WebP."
+    ],
+    "faq": [
+      {
+        "q": "Is it free?",
+        "a": "Yes. Convert Images is one of the five free-forever tools."
+      },
+      {
+        "q": "Can I convert PNG to JPG without a black background?",
+        "a": "Yes. Transparent areas are filled with white when the format has no transparency."
+      },
+      {
+        "q": "Can I convert to WebP?",
+        "a": "Yes, on macOS versions that support writing WebP. FileCaddy tells you clearly if yours doesn't."
+      }
+    ],
+    "related": [
+      "heic-to-jpg-mac",
+      "resize-images-mac",
+      "compress-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "screenshot.png",
+          "before": "2.4 MB",
+          "after": "610 KB"
+        },
+        {
+          "name": "banner.png",
+          "before": "1.1 MB",
+          "after": "180 KB"
+        }
+      ],
+      "preset": "WebP"
+    }
+  },
+  {
+    "slug": "heic-to-jpg-mac",
+    "toolId": "convert-images",
+    "name": "HEIC to JPG",
+    "category": "images",
+    "free": true,
+    "status": "ready",
+    "h1": "Convert HEIC to JPG on Mac",
+    "metaTitle": "Convert HEIC to JPG on Mac, Free and in Batch · FileCaddy",
+    "metaDescription": "Turn iPhone HEIC photos into JPG on your Mac, a whole folder at once. Keeps the date and details. Free, nothing uploaded.",
+    "searchTerms": [
+      "heic to jpg mac",
+      "convert heic to jpg mac",
+      "batch convert heic to jpg",
+      "iphone photos to jpg mac"
+    ],
+    "summary": "Turn iPhone HEIC photos into JPG, a whole folder at once.",
+    "intro": "iPhones save photos as HEIC, which some websites, forms and Windows PCs still won't open. Drop the photos or a folder and FileCaddy saves JPG copies, keeping the date the photo was taken.",
+    "presets": [
+      {
+        "name": "JPG",
+        "detail": "90% quality, keeps date and details"
+      }
+    ],
+    "steps": [
+      "Drop HEIC photos or a whole folder on FileCaddy.",
+      "HEIC to JPG is already set up.",
+      "Find the JPG copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Free forever",
+        "body": "HEIC to JPG is part of the free Convert Images tool."
+      },
+      {
+        "title": "Keeps the photo's date",
+        "body": "Capture date and camera details stay in the JPG, so it sorts correctly in other apps."
+      },
+      {
+        "title": "Folders at once",
+        "body": "Convert a whole export from Photos in one go."
+      }
+    ],
+    "builtIn": {
+      "app": "Finder and Photos",
+      "does": "Finder's Convert Image Quick Action can save JPEG copies, and Photos can export as JPEG.",
+      "fileCaddyAdds": "Whole folders including subfolders, a quality you control, dates kept, and a report of every file."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "Is converting HEIC to JPG free?",
+        "a": "Yes. It's part of Convert Images, which stays free after the trial."
+      },
+      {
+        "q": "Will the JPGs keep the date the photo was taken?",
+        "a": "Yes. The capture date and camera details are copied into the JPG."
+      },
+      {
+        "q": "Can I convert hundreds of photos?",
+        "a": "Yes. Drop a folder and FileCaddy converts every HEIC in it, in parallel."
+      },
+      {
+        "q": "Are my photos uploaded?",
+        "a": "No. Everything happens on your Mac."
+      }
+    ],
+    "related": [
+      "convert-images-mac",
+      "compress-images-mac",
+      "resize-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_3310.HEIC",
+          "before": "2.9 MB",
+          "after": "3.4 MB JPG"
+        },
+        {
+          "name": "IMG_3311.HEIC",
+          "before": "3.1 MB",
+          "after": "3.6 MB JPG"
+        }
+      ],
+      "preset": "JPG · 90%"
+    }
+  },
+  {
+    "slug": "resize-images-mac",
+    "toolId": "resize-images",
+    "name": "Resize Images",
+    "category": "images",
+    "free": true,
+    "status": "ready",
+    "h1": "Resize images on Mac in batch",
+    "metaTitle": "Resize Images on Mac in Batch, Free · FileCaddy",
+    "metaDescription": "Resize photos on your Mac to a set width, percentage or exact size, a folder at a time. Never upscales by default. Free, nothing uploaded.",
+    "searchTerms": [
+      "resize images mac",
+      "batch resize photos mac",
+      "resize image to 1080x1080",
+      "make image smaller dimensions mac"
+    ],
+    "summary": "Make images a set width, height or percentage.",
+    "intro": "Resize a folder of photos for the web, email or a slide deck. Set the long edge, a percentage, a box to fit inside, or an exact size cropped to fill.",
+    "presets": [
+      {
+        "name": "Web 1600",
+        "detail": "Long edge 1600 px"
+      },
+      {
+        "name": "Email 1024",
+        "detail": "Long edge 1024 px"
+      },
+      {
+        "name": "Retina 2x",
+        "detail": "Half size, for @2x screenshots"
+      },
+      {
+        "name": "Full HD",
+        "detail": "Fit inside 1920×1080"
+      },
+      {
+        "name": "Square 1080",
+        "detail": "1080×1080, cropped"
+      },
+      {
+        "name": "Thumbnail",
+        "detail": "Long edge 400 px"
+      }
+    ],
+    "steps": [
+      "Drop images or a folder on FileCaddy.",
+      "Choose a preset like Web 1600 or Square 1080.",
+      "Find the resized copies next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Free forever",
+        "body": "Resize Images stays free after the trial."
+      },
+      {
+        "title": "Four ways to resize",
+        "body": "Long edge, percentage, fit inside a box, or fill an exact size by cropping."
+      },
+      {
+        "title": "No accidental upscaling",
+        "body": "Images smaller than the target are left as they are unless you allow upscaling."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Adjust Size resizes the images you open, one setting at a time.",
+      "fileCaddyAdds": "Whole folders, presets like Square 1080, crop-to-fill, and no upscaling by default."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "Is Resize Images free?",
+        "a": "Yes, it's one of the five free-forever tools."
+      },
+      {
+        "q": "How do I make images square for Instagram?",
+        "a": "Choose Square 1080. Each image is resized and centre-cropped to 1080×1080."
+      },
+      {
+        "q": "Will small images get blurry?",
+        "a": "No. FileCaddy doesn't enlarge images unless you turn on upscaling."
+      }
+    ],
+    "related": [
+      "compress-images-mac",
+      "convert-images-mac",
+      "jpg-to-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "P1000231.jpg",
+          "before": "6000×4000",
+          "after": "1600×1067"
+        },
+        {
+          "name": "team.png",
+          "before": "3024×4032",
+          "after": "1200×1600"
+        }
+      ],
+      "preset": "Web 1600"
+    }
+  },
+  {
+    "slug": "remove-background-mac",
+    "toolId": "remove-background",
+    "name": "Remove Background",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Remove the background from photos on Mac",
+    "metaTitle": "Remove Image Background on Mac, in Batch · FileCaddy",
+    "metaDescription": "Cut out the subject of photos on your Mac, a folder at a time. Transparent PNG, white background or a custom colour. Nothing uploaded.",
+    "searchTerms": [
+      "remove background mac",
+      "remove background from image mac",
+      "transparent png mac",
+      "product photo white background mac"
+    ],
+    "summary": "Cut out the subject of photos, in batch.",
+    "intro": "Lift the subject out of photos with Apple's on-device Vision framework, then save it on transparency, on white for product photos, or on any colour. FileCaddy does a whole folder at once.",
+    "presets": [
+      {
+        "name": "Transparent PNG",
+        "detail": "Cut-out with no background"
+      },
+      {
+        "name": "White background",
+        "detail": "JPG on white, for product photos"
+      },
+      {
+        "name": "Sticker",
+        "detail": "Transparent, cropped to the subject"
+      }
+    ],
+    "steps": [
+      "Drop photos or a folder on FileCaddy.",
+      "Choose Transparent PNG, White background or Sticker.",
+      "Find the cut-outs next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Whole folders",
+        "body": "Cut out every product photo in a folder in one go."
+      },
+      {
+        "title": "Background of your choice",
+        "body": "Transparent, white, or any colour you type in."
+      },
+      {
+        "title": "Crop to the subject",
+        "body": "The Sticker preset trims the empty space around the cut-out."
+      }
+    ],
+    "builtIn": {
+      "app": "Finder and Preview",
+      "does": "Finder's Remove Background Quick Action and Preview cut out the subject of an image you select.",
+      "fileCaddyAdds": "Batches of photos, white or coloured backgrounds, JPG output and cropping to the subject."
+    },
+    "limits": [
+      "Works best on a clear subject such as a person, pet or product; busy scenes may need a touch-up."
+    ],
+    "faq": [
+      {
+        "q": "Can I remove backgrounds from many photos at once?",
+        "a": "Yes. Drop a folder and every photo gets its own cut-out."
+      },
+      {
+        "q": "Can I put products on a white background?",
+        "a": "Yes. The White background preset saves a JPG with the subject on white."
+      },
+      {
+        "q": "Are my photos uploaded?",
+        "a": "No. Background removal runs on your Mac."
+      }
+    ],
+    "related": [
+      "compress-images-mac",
+      "convert-images-mac",
+      "resize-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "mug.jpg",
+          "before": "3.2 MB",
+          "after": "PNG · cut out"
+        },
+        {
+          "name": "shoe.jpg",
+          "before": "2.8 MB",
+          "after": "PNG · cut out"
+        }
+      ],
+      "preset": "Transparent PNG"
+    }
+  },
+  {
+    "slug": "extract-text-from-image-mac",
+    "toolId": "extract-text",
+    "name": "Extract Text (OCR)",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Extract text from images on Mac (OCR)",
+    "metaTitle": "Extract Text from Images and PDFs on Mac (OCR) · FileCaddy",
+    "metaDescription": "Copy the text out of screenshots, photos and scanned PDFs on your Mac. On-device OCR, many files at once, saved as text files.",
+    "searchTerms": [
+      "extract text from image mac",
+      "ocr mac",
+      "copy text from screenshot mac",
+      "image to text mac",
+      "scanned pdf to text mac"
+    ],
+    "summary": "Copy the text out of images, screenshots and scanned PDFs.",
+    "intro": "Get the words out of screenshots, photos of documents and scanned PDFs. FileCaddy reads them on your Mac, saves a text file for each, and lets you copy the text straight away.",
+    "presets": [
+      {
+        "name": "Accurate",
+        "detail": "Best results"
+      },
+      {
+        "name": "Fast",
+        "detail": "Quicker, for clean screenshots"
+      },
+      {
+        "name": "OCR every page",
+        "detail": "Ignore text already in the PDF"
+      }
+    ],
+    "steps": [
+      "Drop images or PDFs on FileCaddy.",
+      "Choose Accurate, or Fast for clean screenshots.",
+      "Copy the text, or open the text file saved next to each one."
+    ],
+    "features": [
+      {
+        "title": "Images and PDFs",
+        "body": "Works on screenshots, photos and scanned PDF pages."
+      },
+      {
+        "title": "Uses real text when it's there",
+        "body": "PDF pages that already have text are read directly; only image pages are recognised."
+      },
+      {
+        "title": "Many files at once",
+        "body": "Drop a folder of scans and get a text file for each."
+      }
+    ],
+    "builtIn": {
+      "app": "Live Text in Preview and Photos",
+      "does": "Lets you select and copy text in one image you have open.",
+      "fileCaddyAdds": "Whole folders and multi-page PDFs at once, with a text file saved for each."
+    },
+    "limits": [
+      "Language is detected automatically; choosing languages by hand comes with the next app update."
+    ],
+    "faq": [
+      {
+        "q": "Does OCR happen on my Mac?",
+        "a": "Yes. FileCaddy uses Apple's on-device text recognition; nothing is uploaded."
+      },
+      {
+        "q": "Can it read scanned PDFs?",
+        "a": "Yes. Each page without text is recognised, and the text is saved to a file."
+      },
+      {
+        "q": "Can I make the PDF itself searchable?",
+        "a": "Yes, with Make PDF Searchable, which adds an invisible text layer to the PDF."
+      }
+    ],
+    "related": [
+      "ocr-pdf-mac",
+      "pdf-to-jpg-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "receipt.jpg",
+          "before": "1.8 MB",
+          "after": "62 words"
+        },
+        {
+          "name": "scan-contract.pdf",
+          "before": "12 pages",
+          "after": "4,210 words"
+        }
+      ],
+      "preset": "Accurate"
+    }
+  },
+  {
+    "slug": "remove-metadata-mac",
+    "toolId": "remove-metadata",
+    "name": "Remove Metadata",
+    "category": "images",
+    "free": false,
+    "status": "ready",
+    "h1": "Remove metadata and location from photos on Mac",
+    "metaTitle": "Remove EXIF and Location Data on Mac · FileCaddy",
+    "metaDescription": "Strip GPS location, camera and author details from photos and PDFs on your Mac before you share them. Lossless when possible, in batch.",
+    "searchTerms": [
+      "remove exif data mac",
+      "remove location from photo mac",
+      "strip metadata mac",
+      "remove pdf author metadata"
+    ],
+    "summary": "Strip location, camera and author details before sharing.",
+    "intro": "Photos carry where they were taken and with which camera; PDFs carry who made them. FileCaddy removes those details before you share, without re-compressing the picture when it can.",
+    "presets": [
+      {
+        "name": "Remove everything",
+        "detail": "Location, camera, dates, author"
+      },
+      {
+        "name": "Location only",
+        "detail": "Keep camera and date details"
+      }
+    ],
+    "steps": [
+      "Drop photos or PDFs on FileCaddy.",
+      "Choose Remove everything or Location only.",
+      "Share the cleaned copies saved next to the originals."
+    ],
+    "features": [
+      {
+        "title": "Lossless when possible",
+        "body": "Metadata is removed without re-encoding the image, so quality doesn't change."
+      },
+      {
+        "title": "Checked, not assumed",
+        "body": "FileCaddy reads each result back to confirm the location is really gone."
+      },
+      {
+        "title": "PDFs too",
+        "body": "Removes the author, creator app, dates and keywords from PDFs, and can set a new title."
+      }
+    ],
+    "builtIn": {
+      "app": "Photos",
+      "does": "Lets you leave location out when sharing or exporting from your library.",
+      "fileCaddyAdds": "Any image files and PDFs, whole folders, a Location only mode, and a check that the data is gone."
+    },
+    "limits": [
+      "Some formats can't be edited losslessly; those are re-saved at maximum quality, and the app says so."
+    ],
+    "faq": [
+      {
+        "q": "How do I remove the location from a photo?",
+        "a": "Drop it on FileCaddy and choose Location only. Camera and date details stay, the GPS position goes."
+      },
+      {
+        "q": "Does removing metadata lower photo quality?",
+        "a": "Usually not: the image data is copied as is. When a format can't be edited that way, it's re-saved at maximum quality and you're told."
+      },
+      {
+        "q": "Can it clean PDF author details?",
+        "a": "Yes. It removes the author, creator, dates and keywords from PDFs."
+      }
+    ],
+    "related": [
+      "compress-images-mac",
+      "convert-images-mac",
+      "pdf-password-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_0412.HEIC",
+          "before": "GPS · camera",
+          "after": "Clean"
+        },
+        {
+          "name": "report.pdf",
+          "before": "Author · dates",
+          "after": "Clean"
+        }
+      ],
+      "preset": "Remove everything"
+    }
+  },
+  {
+    "slug": "compress-pdf-mac",
+    "toolId": "compress-pdf",
+    "name": "Compress PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Compress a PDF on Mac",
+    "metaTitle": "Compress a PDF on Mac to Any Size, Offline · FileCaddy",
+    "metaDescription": "Shrink PDFs on your Mac and see Light, Medium and Strong sizes side by side, or fit under 25, 10, 5 or 2 MB. No uploads, never bigger.",
+    "searchTerms": [
+      "compress pdf mac",
+      "reduce pdf size mac",
+      "make pdf smaller mac",
+      "compress pdf to 10mb",
+      "pdf under 2mb"
+    ],
+    "summary": "Shrink PDFs, or fit them under an upload limit.",
+    "intro": "See how small your PDF can get before you save: FileCaddy shows Light, Medium and Strong results side by side with their real sizes. Or pick a limit, like 10 MB for a portal or 30 MB for an AI upload, and it fits the file under it.",
+    "presets": [
+      {
+        "name": "Light",
+        "detail": "Re-saves images as JPEG; looks the same"
+      },
+      {
+        "name": "Medium",
+        "detail": "Also scales images to screen resolution"
+      },
+      {
+        "name": "Strong",
+        "detail": "Also re-scans image-only pages at low resolution"
+      },
+      {
+        "name": "Fit under 25 MB",
+        "detail": ""
+      },
+      {
+        "name": "Fit under 10 MB",
+        "detail": ""
+      },
+      {
+        "name": "Fit under 5 MB",
+        "detail": ""
+      },
+      {
+        "name": "Fit under 2 MB",
+        "detail": ""
+      },
+      {
+        "name": "Fit under Claude upload",
+        "detail": "30 MB"
+      }
+    ],
+    "steps": [
+      "Drop one or more PDFs on FileCaddy.",
+      "Compare Light, Medium and Strong, or pick a size limit.",
+      "Save the smaller copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "See the sizes first",
+        "body": "Each strength is measured on your file, so you pick knowing the result."
+      },
+      {
+        "title": "Fit under an upload limit",
+        "body": "Portals and email often cap PDFs at 10 MB or less. Choose the limit and FileCaddy works down to it."
+      },
+      {
+        "title": "Never bigger",
+        "body": "If a PDF can't get smaller, your original is kept and you're told why."
+      },
+      {
+        "title": "Nothing to install",
+        "body": "No Ghostscript or Terminal; the engine is built into the app."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Export with the Reduce File Size filter, which applies one fixed, often heavy setting.",
+      "fileCaddyAdds": "Three strengths with real sizes, size targets like 10 MB, batches, and a guarantee the file never gets bigger."
+    },
+    "limits": [
+      "Text-only PDFs are already small and often can't shrink much; those are marked Already optimised.",
+      "To fit very small limits, scanned pages may be re-rendered at lower resolution; the app notes when that happens."
+    ],
+    "faq": [
+      {
+        "q": "How do I make a PDF smaller on a Mac?",
+        "a": "Drop it on FileCaddy and choose Medium, or pick a limit such as Fit under 10 MB."
+      },
+      {
+        "q": "Will the text still be selectable?",
+        "a": "Yes for Light and Medium. Strong and very small limits can turn scanned pages into lower-resolution images; text pages stay text."
+      },
+      {
+        "q": "Is my PDF uploaded?",
+        "a": "No. Compression runs entirely on your Mac."
+      },
+      {
+        "q": "Why didn't my PDF get smaller?",
+        "a": "Text-only PDFs are usually already compact. FileCaddy keeps the original rather than saving a bigger copy."
+      }
+    ],
+    "related": [
+      "merge-pdf-mac",
+      "compress-images-mac",
+      "compress-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "lease-signed.pdf",
+          "before": "48.3 MB",
+          "after": "9.8 MB"
+        },
+        {
+          "name": "portfolio.pdf",
+          "before": "22.1 MB",
+          "after": "4.6 MB"
+        }
+      ],
+      "preset": "Medium"
+    }
+  },
+  {
+    "slug": "merge-pdf-mac",
+    "toolId": "merge-pdfs",
+    "name": "Merge PDFs",
+    "category": "pdf",
+    "free": true,
+    "status": "ready",
+    "h1": "Merge PDF files on Mac",
+    "metaTitle": "Merge PDF Files on Mac, Free and Offline · FileCaddy",
+    "metaDescription": "Combine PDFs and images into one PDF on your Mac. Drag to set the order, get a bookmark per file. Free, unlimited, nothing uploaded.",
+    "searchTerms": [
+      "merge pdf mac",
+      "combine pdf mac",
+      "join pdf files mac",
+      "merge pdf free mac",
+      "combine pdf and images"
+    ],
+    "summary": "Combine PDFs and images into one PDF, in the order you choose.",
+    "intro": "Drop PDFs and images, drag them into order, and get one PDF with a bookmark for each original file. It's free forever, with no daily limits.",
+    "presets": [
+      {
+        "name": "Bookmarks on",
+        "detail": "One bookmark per merged file"
+      },
+      {
+        "name": "Images fit to page",
+        "detail": "Photos become pages at their own size"
+      }
+    ],
+    "steps": [
+      "Drop PDFs and images on FileCaddy.",
+      "Drag them into the order you want.",
+      "Save the merged PDF."
+    ],
+    "features": [
+      {
+        "title": "Free, no limits",
+        "body": "Merge as many files as you like, as often as you like."
+      },
+      {
+        "title": "Images welcome",
+        "body": "Photos and scans become pages alongside your PDFs."
+      },
+      {
+        "title": "Bookmarks per file",
+        "body": "Each original becomes a bookmark, so the merged PDF is easy to navigate."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Merges PDFs by dragging pages between thumbnails in the sidebar.",
+      "fileCaddyAdds": "Merging many files in one step, images as pages, bookmarks per file, and originals left untouched."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "Is merging PDFs free?",
+        "a": "Yes. Merge PDFs stays free after the trial, with no daily or size limits."
+      },
+      {
+        "q": "Can I change the order?",
+        "a": "Yes. Drag the files into order before merging."
+      },
+      {
+        "q": "Can I add photos to the PDF?",
+        "a": "Yes. Images become pages in the merged PDF."
+      },
+      {
+        "q": "Are my files uploaded?",
+        "a": "No. Merging happens on your Mac."
+      }
+    ],
+    "related": [
+      "split-pdf-mac",
+      "jpg-to-pdf-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "invoice-oct.pdf",
+          "before": "2 pages",
+          "after": "merged"
+        },
+        {
+          "name": "invoice-nov.pdf",
+          "before": "3 pages",
+          "after": "merged"
+        },
+        {
+          "name": "receipt.jpg",
+          "before": "1 image",
+          "after": "merged"
+        }
+      ],
+      "preset": "3 files → 1 PDF · 6 pages"
+    }
+  },
+  {
+    "slug": "split-pdf-mac",
+    "toolId": "split-pdf",
+    "name": "Split / Extract Pages",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Split a PDF or extract pages on Mac",
+    "metaTitle": "Split a PDF or Extract Pages on Mac · FileCaddy",
+    "metaDescription": "Pull pages out of a PDF on your Mac, or split it into several files: one per page, every N pages, or ranges like 1-3, 7. Nothing uploaded.",
+    "searchTerms": [
+      "split pdf mac",
+      "extract pages from pdf mac",
+      "separate pdf pages mac",
+      "save one page of pdf mac"
+    ],
+    "summary": "Pull pages out of a PDF, or split it into several files.",
+    "intro": "Save just the pages you need, or break a long PDF into parts. Type ranges the way you'd say them, like 1-3, 7, or split every few pages.",
+    "presets": [
+      {
+        "name": "One file per page",
+        "detail": ""
+      },
+      {
+        "name": "Every 2 pages",
+        "detail": ""
+      },
+      {
+        "name": "First page only",
+        "detail": ""
+      },
+      {
+        "name": "Ranges",
+        "detail": "Like 1-3, 7 or 8-last"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Type the pages, or choose One file per page.",
+      "Find the new PDFs next to the original."
+    ],
+    "features": [
+      {
+        "title": "Ranges in plain words",
+        "body": "1-3, 7, 8-last: one file per range, in the order you type."
+      },
+      {
+        "title": "Clear names",
+        "body": "Files are named like contract-pages-1-3.pdf so you know what's inside."
+      },
+      {
+        "title": "Clear errors",
+        "body": "Ask for page 12 of a 10-page PDF and you're told exactly that."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "You can drag pages out of the sidebar to make new files, one selection at a time.",
+      "fileCaddyAdds": "Typed ranges, splitting every N pages, one file per page, and batches of PDFs."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I save one page of a PDF?",
+        "a": "Drop it on FileCaddy, type the page number, and it saves that page as its own PDF."
+      },
+      {
+        "q": "Can I split a PDF into single pages?",
+        "a": "Yes. Choose One file per page."
+      },
+      {
+        "q": "Does the original change?",
+        "a": "No. New files are saved alongside it."
+      }
+    ],
+    "related": [
+      "merge-pdf-mac",
+      "organize-pdf-pages-mac",
+      "pdf-to-jpg-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "contract.pdf",
+          "before": "24 pages",
+          "after": "pages 1-3"
+        },
+        {
+          "name": "contract.pdf",
+          "before": "24 pages",
+          "after": "page 7"
+        }
+      ],
+      "preset": "Ranges · 1-3, 7"
+    }
+  },
+  {
+    "slug": "organize-pdf-pages-mac",
+    "toolId": "organize-pages",
+    "name": "Organize Pages",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Reorder, rotate and delete PDF pages on Mac",
+    "metaTitle": "Reorder, Rotate and Delete PDF Pages on Mac · FileCaddy",
+    "metaDescription": "Reorder, rotate and delete pages in a PDF on your Mac and save a new copy. Your original is never changed. Nothing uploaded.",
+    "searchTerms": [
+      "delete pages from pdf mac",
+      "reorder pdf pages mac",
+      "rotate pdf pages mac",
+      "rearrange pdf mac"
+    ],
+    "summary": "Reorder, rotate and delete pages, saved as a new PDF.",
+    "intro": "Put pages in a new order, rotate the ones scanned sideways and drop the ones you don't need. FileCaddy saves the result as a new PDF and leaves the original alone.",
+    "presets": [
+      {
+        "name": "Reorder",
+        "detail": "Like 3, 1-2"
+      },
+      {
+        "name": "Delete",
+        "detail": "Like 4, 9-10"
+      },
+      {
+        "name": "Rotate",
+        "detail": "Like 1:90, 3:180"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Set the order, the pages to delete and any rotations.",
+      "Save the new PDF next to the original."
+    ],
+    "features": [
+      {
+        "title": "Saves a new file",
+        "body": "Editing in place can lose work; FileCaddy always writes a new copy."
+      },
+      {
+        "title": "Rotate scans",
+        "body": "Turn sideways or upside-down pages the right way up."
+      },
+      {
+        "title": "Checked before saving",
+        "body": "The result is reopened and its page count checked before it's saved."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Reorders, rotates and deletes pages by dragging thumbnails and saves over the file.",
+      "fileCaddyAdds": "A new copy every time, page changes typed in one place, and a check of the result."
+    },
+    "limits": [
+      "Pages are arranged by typing page numbers for now; a thumbnail grid you drag comes with the next app update."
+    ],
+    "faq": [
+      {
+        "q": "How do I delete pages from a PDF on Mac?",
+        "a": "Drop the PDF on FileCaddy, type the pages to delete, and save the new copy."
+      },
+      {
+        "q": "Will it overwrite my PDF?",
+        "a": "No. A new PDF is saved next to the original."
+      },
+      {
+        "q": "Can I rotate one page only?",
+        "a": "Yes. Rotate just the pages you list, like 3:90."
+      }
+    ],
+    "related": [
+      "split-pdf-mac",
+      "merge-pdf-mac",
+      "sign-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "scan.pdf",
+          "before": "14 pages",
+          "after": "12 pages"
+        },
+        {
+          "name": "scan.pdf",
+          "before": "2 sideways",
+          "after": "rotated"
+        }
+      ],
+      "preset": "Delete 4, 9 · rotate 2:90"
+    }
+  },
+  {
+    "slug": "jpg-to-pdf-mac",
+    "toolId": "images-to-pdf",
+    "name": "Images to PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Convert JPG to PDF on Mac",
+    "metaTitle": "Convert JPG and Images to PDF on Mac · FileCaddy",
+    "metaDescription": "Turn photos, scans and screenshots into one PDF on your Mac. A4, Letter or fit to image, margins, sorted by name or date. Nothing uploaded.",
+    "searchTerms": [
+      "jpg to pdf mac",
+      "images to pdf mac",
+      "convert photos to pdf mac",
+      "combine jpg into pdf",
+      "heic to pdf mac"
+    ],
+    "summary": "Turn photos and scans into one PDF.",
+    "intro": "Turn a set of photos or phone scans into a single PDF. Choose A4, Letter or a page the size of each image, add margins, and order pages by name or date.",
+    "presets": [
+      {
+        "name": "Fit to image",
+        "detail": "Each page matches its photo"
+      },
+      {
+        "name": "A4",
+        "detail": ""
+      },
+      {
+        "name": "Letter",
+        "detail": ""
+      },
+      {
+        "name": "Full quality",
+        "detail": "Keeps images exactly as they are"
+      }
+    ],
+    "steps": [
+      "Drop images on FileCaddy.",
+      "Choose a page size and the order.",
+      "Save one PDF with every image as a page."
+    ],
+    "features": [
+      {
+        "title": "Page sizes for printing",
+        "body": "A4 and Letter with margins, or pages that match each image."
+      },
+      {
+        "title": "Small by default",
+        "body": "Large photos are compressed so the PDF is easy to email; Full quality keeps them as they are."
+      },
+      {
+        "title": "Sorted your way",
+        "body": "Order by file name, date taken, or the order you dropped them."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview and Finder",
+      "does": "Preview can print or export images as a PDF, and Finder's Create PDF Quick Action combines selected files.",
+      "fileCaddyAdds": "Page sizes and margins, image compression, ordering by name or date, and HEIC and PNG mixed in."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I combine photos into one PDF?",
+        "a": "Drop them on FileCaddy, choose a page size, and save. Every image becomes a page."
+      },
+      {
+        "q": "Can I make the PDF A4 for printing?",
+        "a": "Yes. Choose A4 or Letter; images are fitted inside the margins."
+      },
+      {
+        "q": "Will the PDF be huge?",
+        "a": "No. Photos are compressed by default. Choose Full quality if you need them untouched."
+      }
+    ],
+    "related": [
+      "pdf-to-jpg-mac",
+      "merge-pdf-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "scan-1.jpg",
+          "before": "3.4 MB",
+          "after": "page 1"
+        },
+        {
+          "name": "scan-2.jpg",
+          "before": "3.1 MB",
+          "after": "page 2"
+        }
+      ],
+      "preset": "A4 · 2 pages · 1.2 MB"
+    }
+  },
+  {
+    "slug": "pdf-to-jpg-mac",
+    "toolId": "pdf-to-images",
+    "name": "PDF to Images",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Convert PDF to JPG on Mac",
+    "metaTitle": "Convert PDF to JPG or PNG on Mac · FileCaddy",
+    "metaDescription": "Save PDF pages as JPG, PNG or HEIC images on your Mac, at 72, 150 or 300 DPI. Choose the pages, get one image per page. Nothing uploaded.",
+    "searchTerms": [
+      "pdf to jpg mac",
+      "pdf to png mac",
+      "convert pdf to image mac",
+      "save pdf page as image mac"
+    ],
+    "summary": "Save PDF pages as JPG, PNG or HEIC.",
+    "intro": "Turn PDF pages into images for slides, websites or chats. Pick the format and the sharpness, choose the pages, and get one image per page.",
+    "presets": [
+      {
+        "name": "JPG 150 DPI",
+        "detail": "Good for sharing"
+      },
+      {
+        "name": "PNG 300 DPI",
+        "detail": "Sharp, for print"
+      },
+      {
+        "name": "Screen 72 DPI",
+        "detail": "Small previews"
+      },
+      {
+        "name": "HEIC 150 DPI",
+        "detail": "Smallest files"
+      }
+    ],
+    "steps": [
+      "Drop a PDF on FileCaddy.",
+      "Choose a preset and the pages, or all of them.",
+      "Find the images named page-01, page-02 and so on."
+    ],
+    "features": [
+      {
+        "title": "The right sharpness",
+        "body": "72 DPI for previews, 150 for sharing, 300 for print."
+      },
+      {
+        "title": "Pick the pages",
+        "body": "Type ranges like 1-3, 7 to export only what you need."
+      },
+      {
+        "title": "Rotation handled",
+        "body": "Pages turned in the PDF come out the right way up."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Exports the page you're viewing as an image.",
+      "fileCaddyAdds": "Every page or a range at once, a choice of DPI, and batches of PDFs."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "How do I turn a PDF page into a JPG?",
+        "a": "Drop the PDF on FileCaddy, choose JPG 150 DPI, and type the page or leave All."
+      },
+      {
+        "q": "What DPI should I use?",
+        "a": "150 for sharing on screen, 300 for printing, 72 for small previews."
+      },
+      {
+        "q": "Can I export every page?",
+        "a": "Yes. Each page becomes its own image, numbered in order."
+      }
+    ],
+    "related": [
+      "jpg-to-pdf-mac",
+      "split-pdf-mac",
+      "compress-images-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "slides.pdf",
+          "before": "18 pages",
+          "after": "18 JPGs"
+        },
+        {
+          "name": "menu.pdf",
+          "before": "2 pages",
+          "after": "2 JPGs"
+        }
+      ],
+      "preset": "JPG · 150 DPI"
+    }
+  },
+  {
+    "slug": "sign-pdf-mac",
+    "toolId": "sign-pdf",
+    "name": "Sign PDF",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Sign a PDF on Mac",
+    "metaTitle": "Sign a PDF on Mac and Save a Signed Copy · FileCaddy",
+    "metaDescription": "Place your signature on a PDF on your Mac and save a signed copy with the signature flattened in. Your signature stays on your Mac.",
+    "searchTerms": [
+      "sign pdf mac",
+      "add signature to pdf mac",
+      "sign document mac",
+      "electronic signature pdf mac"
+    ],
+    "summary": "Place your signature on a PDF and save a signed copy.",
+    "intro": "Add your signature to a PDF and save a signed copy with it flattened into the page, so it can't be moved or lifted out. Your signature is stored only on your Mac.",
+    "presets": [
+      {
+        "name": "Last page",
+        "detail": "Where most documents are signed"
+      },
+      {
+        "name": "Any page",
+        "detail": "Choose the page number"
+      }
+    ],
+    "steps": [
+      "Drop the PDF on FileCaddy.",
+      "Choose your signature image and where it goes.",
+      "Save the signed copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "Flattened in",
+        "body": "The signature becomes part of the page, not a loose annotation."
+      },
+      {
+        "title": "Stays on your Mac",
+        "body": "Your signature isn't uploaded or synced anywhere."
+      },
+      {
+        "title": "Original kept",
+        "body": "The unsigned PDF is left untouched."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Creates a signature from your trackpad or camera and adds it as an annotation.",
+      "fileCaddyAdds": "A flattened signature that can't be moved, and the original kept as it was."
+    },
+    "limits": [
+      "For now the signature is an image you choose, such as a PNG; drawing or typing a signature in the app comes with the next update."
+    ],
+    "faq": [
+      {
+        "q": "Is a flattened signature legally binding?",
+        "a": "A typed or drawn signature is accepted for many everyday documents, but rules vary; check what the recipient needs."
+      },
+      {
+        "q": "Where is my signature stored?",
+        "a": "Only on your Mac."
+      },
+      {
+        "q": "Can the signature be moved after saving?",
+        "a": "No. It's flattened into the page."
+      }
+    ],
+    "related": [
+      "pdf-password-mac",
+      "merge-pdf-mac",
+      "organize-pdf-pages-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "offer-letter.pdf",
+          "before": "unsigned",
+          "after": "signed"
+        },
+        {
+          "name": "nda.pdf",
+          "before": "unsigned",
+          "after": "signed"
+        }
+      ],
+      "preset": "Last page"
+    }
+  },
+  {
+    "slug": "pdf-password-mac",
+    "toolId": "pdf-password",
+    "name": "Add / Remove Password",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Add or remove a PDF password on Mac",
+    "metaTitle": "Password-Protect or Unlock a PDF on Mac · FileCaddy",
+    "metaDescription": "Lock a PDF with a password on your Mac, or remove the password from one you can open. Checked before saving. Nothing uploaded.",
+    "searchTerms": [
+      "password protect pdf mac",
+      "remove password from pdf mac",
+      "unlock pdf mac",
+      "encrypt pdf mac"
+    ],
+    "summary": "Lock a PDF with a password, or unlock one you have the password for.",
+    "intro": "Lock a PDF so it needs a password to open, or save an unlocked copy of a PDF you have the password for. FileCaddy checks the result opens the way it should before saving.",
+    "presets": [
+      {
+        "name": "Add password",
+        "detail": "Needs a password to open"
+      },
+      {
+        "name": "Remove password",
+        "detail": "With the password you know"
+      }
+    ],
+    "steps": [
+      "Drop the PDF on FileCaddy.",
+      "Choose Add or Remove and type the password.",
+      "Save the new copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "Checked before saving",
+        "body": "A removed password is confirmed gone, and a locked file confirmed locked."
+      },
+      {
+        "title": "Passwords aren't stored",
+        "body": "FileCaddy never saves the passwords you type."
+      },
+      {
+        "title": "Original kept",
+        "body": "The new copy is saved alongside the original."
+      }
+    ],
+    "builtIn": {
+      "app": "Preview",
+      "does": "Can add a password when exporting a PDF.",
+      "fileCaddyAdds": "Removing passwords from PDFs you can open, checking the result, and batches."
+    },
+    "limits": [
+      "Removing a password needs the password; FileCaddy doesn't crack PDFs."
+    ],
+    "faq": [
+      {
+        "q": "How do I remove a password from a PDF I can open?",
+        "a": "Drop it on FileCaddy, choose Remove password, type it, and save an unlocked copy."
+      },
+      {
+        "q": "Can it unlock a PDF without the password?",
+        "a": "No. You need the password."
+      },
+      {
+        "q": "Are passwords saved?",
+        "a": "No. They're used for the job and never stored."
+      }
+    ],
+    "related": [
+      "sign-pdf-mac",
+      "remove-metadata-mac",
+      "compress-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "statement.pdf",
+          "before": "locked",
+          "after": "unlocked"
+        },
+        {
+          "name": "payslip.pdf",
+          "before": "open",
+          "after": "locked"
+        }
+      ],
+      "preset": "Remove password"
+    }
+  },
+  {
+    "slug": "ocr-pdf-mac",
+    "toolId": "make-searchable",
+    "name": "Make PDF Searchable",
+    "category": "pdf",
+    "free": false,
+    "status": "ready",
+    "h1": "Make a scanned PDF searchable on Mac (OCR)",
+    "metaTitle": "Make a Scanned PDF Searchable on Mac (OCR) · FileCaddy",
+    "metaDescription": "Add an invisible text layer to scanned PDFs on your Mac so you can search, select and copy the text. On-device OCR, pages with text skipped.",
+    "searchTerms": [
+      "ocr pdf mac",
+      "make pdf searchable mac",
+      "searchable pdf mac",
+      "scanned pdf to text mac"
+    ],
+    "summary": "Recognise text in scanned PDFs so you can search and copy it.",
+    "intro": "Scanned PDFs are pictures of pages, so you can't search them. FileCaddy recognises the text on your Mac and adds it as an invisible layer, so the page looks the same but Spotlight, Preview and search can find the words.",
+    "presets": [
+      {
+        "name": "Skip pages that have text",
+        "detail": "Only scanned pages are processed"
+      },
+      {
+        "name": "300 DPI recognition",
+        "detail": "Accurate on small print"
+      }
+    ],
+    "steps": [
+      "Drop scanned PDFs on FileCaddy.",
+      "FileCaddy finds the pages that need text.",
+      "Save a searchable copy next to the original."
+    ],
+    "features": [
+      {
+        "title": "Looks the same",
+        "body": "The text layer is invisible; only search and copy change."
+      },
+      {
+        "title": "Skips what's done",
+        "body": "Pages that already have text are left alone, and fully searchable PDFs are skipped."
+      },
+      {
+        "title": "On-device",
+        "body": "Recognition uses Apple's on-device engine; nothing is uploaded."
+      }
+    ],
+    "builtIn": null,
+    "limits": [
+      "Pages that get a text layer lose clickable links on that page.",
+      "Language is detected automatically; choosing languages by hand comes with the next app update."
+    ],
+    "faq": [
+      {
+        "q": "What does making a PDF searchable do?",
+        "a": "It adds the recognised words as an invisible layer, so you can search, select and copy text in a scan."
+      },
+      {
+        "q": "Does it change how the PDF looks?",
+        "a": "No. The page image stays exactly the same."
+      },
+      {
+        "q": "Will Spotlight find words in it afterwards?",
+        "a": "Yes, once the searchable copy is saved."
+      }
+    ],
+    "related": [
+      "extract-text-from-image-mac",
+      "compress-pdf-mac",
+      "merge-pdf-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "scan-2026.pdf",
+          "before": "12 scanned pages",
+          "after": "searchable"
+        },
+        {
+          "name": "receipts.pdf",
+          "before": "4 scanned pages",
+          "after": "searchable"
+        }
+      ],
+      "preset": "Skip pages with text"
+    }
+  },
+  {
+    "slug": "batch-rename-files-mac",
+    "toolId": "batch-rename",
+    "name": "Batch Rename",
+    "category": "files",
+    "free": false,
+    "status": "ready",
+    "h1": "Batch rename files on Mac",
+    "metaTitle": "Batch Rename Files on Mac with Live Preview · FileCaddy",
+    "metaDescription": "Rename many files at once on your Mac: find and replace, numbering, dates from photos, case changes. Live preview, clash checks and undo.",
+    "searchTerms": [
+      "batch rename files mac",
+      "rename multiple files mac",
+      "rename photos by date mac",
+      "bulk rename mac"
+    ],
+    "summary": "Rename many files at once, with a live preview and undo.",
+    "intro": "Rename a folder of photos by the date they were taken, number a set of scans, or clean up names for a website. You see every new name before anything changes, and you can undo.",
+    "presets": [
+      {
+        "name": "Date first",
+        "detail": "2026-11-30-IMG_1234.jpg"
+      },
+      {
+        "name": "Numbered",
+        "detail": "photo-001.jpg"
+      },
+      {
+        "name": "Web friendly",
+        "detail": "my-holiday-photo.jpg"
+      }
+    ],
+    "steps": [
+      "Drop files or a folder on FileCaddy.",
+      "Build the new name with find and replace, numbers, dates and case.",
+      "Check the live preview, then rename."
+    ],
+    "features": [
+      {
+        "title": "Live preview",
+        "body": "Every new name is shown before anything is renamed."
+      },
+      {
+        "title": "No clashes",
+        "body": "Duplicate names and names already in the folder are caught before renaming."
+      },
+      {
+        "title": "Undo",
+        "body": "The last rename can be undone in one step."
+      },
+      {
+        "title": "Photo dates",
+        "body": "{date} uses the date a photo was taken, not when the file was copied."
+      }
+    ],
+    "builtIn": {
+      "app": "Finder",
+      "does": "Rename Items replaces text, adds text or formats names with a counter.",
+      "fileCaddyAdds": "Dates taken from photos, regular expressions, case styles, clash checks and undo."
+    },
+    "limits": [],
+    "faq": [
+      {
+        "q": "Can I rename photos by the date they were taken?",
+        "a": "Yes. Use the {date} token or the Date first preset; it reads the date from the photo."
+      },
+      {
+        "q": "What if two files would get the same name?",
+        "a": "FileCaddy shows the clash in the preview and won't rename until it's fixed."
+      },
+      {
+        "q": "Can I undo a rename?",
+        "a": "Yes. The last batch rename can be undone."
+      }
+    ],
+    "related": [
+      "convert-images-mac",
+      "heic-to-jpg-mac",
+      "remove-metadata-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "IMG_1234.JPG",
+          "before": "IMG_1234.JPG",
+          "after": "2026-07-14-001.jpg"
+        },
+        {
+          "name": "IMG_1235.JPG",
+          "before": "IMG_1235.JPG",
+          "after": "2026-07-14-002.jpg"
+        }
+      ],
+      "preset": "Date first"
+    }
+  }
+]

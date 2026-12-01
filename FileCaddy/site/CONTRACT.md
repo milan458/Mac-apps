@@ -52,6 +52,7 @@
    "instead": [{ "kind": "A video compressor", "typical": "$15–$49" }] }`
 
 ## Writing rules
+The maker is **Inertia Projects** everywhere (byline, about page, footer, copyright, "how it was made"). Never a personal name.
 Plain, specific, honest. Never invent testimonials, user counts, ratings, or features the app doesn't have
 (check Sources/FitTools and docs/TOOLS.md). No competitor brand names (Apple's built-in apps are fine).
 Name presets by destination. Sentence case. No emoji.
@@ -74,11 +75,11 @@ Name presets by destination. Sentence case. No emoji.
    (`web_t_<slug>` tool pages, `web_g_<slug>` guides, `web_c_<slug>` categories, `web_home`). `/go/` is blocked in
    robots.txt. Pre-launch `/go/download` leads to the waitlist, which records the token.
 10. **Links:** 3–5 to related pages, plus one link in from a page that already gets traffic (the home page).
-11. **Byline and dates:** "Milan", linking to `/about/` (who builds FileCaddy). Visible "Published" and "Last updated"
+11. **Byline and dates:** "Inertia Projects", linking to `/about/` (the studio that builds FileCaddy). Visible "Published" and "Last updated"
     that match the JSON-LD. `updated` changes only when the content does.
-12. **How it was made:** one line at the end. Before review: "Drafted with AI help. Testing and review by Milan in
-    progress." After: "Drafted with AI help, tested and checked by Milan."
-13. **Review before publishing:** Milan reads each page in its PR, checks facts against sources, runs the test.
+12. **How it was made:** one line at the end. Before review: "Drafted with AI help. Testing and review by Inertia Projects in
+    progress." After: "Drafted with AI help, tested and checked by Inertia Projects."
+13. **Review before publishing:** Inertia Projects reads each page in its PR, checks facts against sources, runs the test.
 14. **Not in bulk:** at launch only home, tools index, category hubs, pricing, download, privacy, security and about are
     indexable. Each tool, guide and glossary page becomes indexable only when `review.reviewed` and `review.tested` are
     true, about 2 a week. Noindexed pages are left out of sitemap.xml and llms*.txt.
@@ -87,7 +88,7 @@ Name presets by destination. Sentence case. No emoji.
 ```json
 "published": "2026-12-01", "updated": "2026-12-01",
 "sources": [{ "title": "Apple Support: Merge PDFs in Preview on Mac", "url": "https://support.apple.com/…" }],
-"test": { "plan": "What Milan will run on a Mac to back this page", "result": null },
+"test": { "plan": "The test Inertia Projects will run on a Mac to back this page", "result": null },
 "review": { "reviewed": false, "tested": false }
 ```
 compare.json `instead` items: `{ "kind": "A video compressor", "note": "…" }` — no prices unless each has a dated source.
