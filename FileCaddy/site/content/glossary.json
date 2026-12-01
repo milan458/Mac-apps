@@ -1,0 +1,490 @@
+[
+  {
+    "slug": "bitrate",
+    "term": "Bitrate",
+    "short": "How much data a video or audio stream uses per second, usually written in megabits (Mbps) or kilobits (kbps) per second.",
+    "body": [
+      "Bitrate is the main thing that decides a video's file size. Size is roughly bitrate multiplied by duration: a 2-minute clip at 8 Mbps is about 120 MB, and the same clip at 0.6 Mbps is about 9 MB.",
+      "That is why fitting a video under a limit is really a bitrate calculation. FileCaddy divides the size you want by the length of the video, leaves room for the audio and the file's own overhead, and encodes at that rate.",
+      "Lower bitrate means less detail. When the rate gets too low for the resolution, the picture turns blocky, so FileCaddy lowers the resolution as well, for example 1440p to 720p, because a sharp smaller picture looks better than a smeared large one."
+    ],
+    "tools": [
+      "compress-video-mac",
+      "video-to-gif-mac",
+      "convert-audio-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects exports a 2-minute 1080p screen recording at three bitrates with FileCaddy on macOS 15 and records each file size next to the bitrate-times-duration estimate.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "codec",
+    "term": "Codec",
+    "short": "The method used to compress and decompress video or audio, such as H.264, HEVC, AAC or FLAC.",
+    "body": [
+      "A codec decides how a picture or sound is squeezed into fewer bytes. H.264 and HEVC are video codecs; AAC, FLAC and Apple Lossless are audio codecs.",
+      "The codec is separate from the file extension. An .mp4 or .mov file is a container that can hold different codecs, which is why one MP4 plays on every device and another one doesn't.",
+      "Newer codecs give the same quality at a smaller size but need newer hardware to play smoothly. On a Mac, H.264 and HEVC are encoded in hardware, so FileCaddy uses them and shows which encoder it used."
+    ],
+    "tools": [
+      "convert-video-to-mp4-mac",
+      "compress-video-mac",
+      "convert-audio-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects converts the same 1-minute 1080p clip to H.264 and HEVC at the same quality preset on macOS 15 and records both file sizes and encode times.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "container-format",
+    "term": "Container format",
+    "short": "The file type that wraps video, audio, subtitles and metadata together, such as MP4, MOV or MKV.",
+    "body": [
+      "A container is the box, and the codecs are what's inside it. MP4 and MOV are the containers Apple's software handles natively. MKV, WebM and AVI are common elsewhere.",
+      "Changing the container without touching the streams inside is called rewrapping or remuxing. It takes seconds and loses nothing, which is what FileCaddy's Fast (no re-encode) option does when the codecs inside are already compatible.",
+      "If a file won't play or upload, the codec inside is often the problem rather than the container. Converting to H.264 in an MP4 is the safest choice for sharing."
+    ],
+    "tools": [
+      "convert-video-to-mp4-mac",
+      "trim-video-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects rewraps a MOV to MP4 with Convert Video's Fast option on macOS 15 and records the time taken and that the streams are unchanged.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "hevc-h265",
+    "term": "HEVC (H.265)",
+    "short": "A video codec that keeps similar quality to H.264 in less space, used by iPhones for recorded video.",
+    "body": [
+      "HEVC, also called H.265, is the codec iPhones use when the camera is set to High Efficiency. Apple describes it as giving better compression than H.264, so the same picture takes less space.",
+      "Every Mac that runs macOS 14 can play HEVC, and recent Macs encode it in hardware. Some older Windows PCs, smart TVs and websites still struggle with it.",
+      "Use HEVC when you want the smallest file that still looks good, for example to fit under an upload limit. Use H.264 when you aren't sure what the other person will play it on."
+    ],
+    "tools": [
+      "compress-video-mac",
+      "convert-video-to-mp4-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses one 1080p clip to the same size target with H.264 and with HEVC on macOS 15 and compares sharpness in side-by-side stills.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "h264",
+    "term": "H.264 (AVC)",
+    "short": "The most widely supported video codec, playable on almost every phone, browser, TV and computer.",
+    "body": [
+      "H.264, also called AVC, has been the default for online video for well over a decade. If a video has to play everywhere, H.264 in an MP4 file is the safe choice.",
+      "It needs more data than HEVC for the same quality, so an H.264 file is usually larger. The difference matters most when you are squeezing a video under a tight limit.",
+      "FileCaddy's Make compatible (H.264 MP4) preset in Convert Video is meant for exactly this: a file that someone on any device can open."
+    ],
+    "tools": [
+      "convert-video-to-mp4-mac",
+      "compress-video-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects converts an iPhone HEVC video with Make compatible (H.264 MP4) on macOS 15 and checks it plays in Chrome and in a Windows test machine's default player.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "heic",
+    "term": "HEIC",
+    "short": "The image format iPhones and iPads save photos in by default, usually smaller than JPG at similar quality.",
+    "body": [
+      "HEIC (High Efficiency Image Container) is Apple's name for photos stored in the HEIF format, compressed with the same family of technology as HEVC video. Apple describes it as giving better compression than JPEG, so iPhone photos take less space.",
+      "Macs, iPhones and recent versions of Windows open HEIC, but many websites, upload forms and older programs still only accept JPG or PNG. That is the usual reason people convert.",
+      "Converting HEIC to JPG makes the file larger, not smaller. FileCaddy's HEIC to JPG keeps the date the photo was taken so converted photos still sort correctly."
+    ],
+    "tools": [
+      "heic-to-jpg-mac",
+      "convert-images-mac",
+      "compress-images-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      },
+      {
+        "title": "Apple Support: Convert image file types in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/convert-image-file-types-prvw1012/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects converts 50 iPhone HEIC photos to JPG with FileCaddy on macOS 15 and records total size before and after and that the date taken is kept.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "lossless-vs-lossy",
+    "term": "Lossless vs lossy",
+    "short": "Lossless compression keeps every bit of the original; lossy compression throws away detail you are unlikely to notice to make files much smaller.",
+    "body": [
+      "PNG, FLAC, Apple Lossless and ZIP are lossless: decompress them and you get back exactly what you started with. JPG, HEIC, AAC, MP3, H.264 and HEVC are lossy: they discard detail to save space.",
+      "Lossy compression is why a phone video can be shared at all, but repeating it stacks the damage. Each time a lossy file is re-encoded it loses a little more, which is why FileCaddy's fit-under search always starts again from your original rather than recompressing its own previous attempt.",
+      "Some edits can be done without re-encoding at all, such as trimming a video at keyframes or removing metadata from a JPG. FileCaddy uses these lossless paths where it can and tells you when it couldn't."
+    ],
+    "tools": [
+      "compress-images-mac",
+      "trim-video-mac",
+      "convert-audio-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Convert image file types in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/convert-image-file-types-prvw1012/mac"
+      },
+      {
+        "title": "Apple Support: Trim a movie or clip in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/trim-a-movie-or-clip-qtpf2115f6fd/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects trims a video losslessly and re-encodes the same cut on macOS 15, then records file sizes and checks the lossless cut's frames match the original.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "dpi-ppi",
+    "term": "DPI and PPI",
+    "short": "Dots or pixels per inch: how many pixels are used for each inch when an image is printed or a PDF page is rendered.",
+    "body": [
+      "A PDF page is measured in inches, not pixels. When you turn a page into an image, the DPI decides how many pixels you get: a US Letter page at 72 DPI is 612 × 792 pixels, at 150 DPI about 1275 × 1650, and at 300 DPI about 2550 × 3300.",
+      "Use 72 to 150 DPI for screens and email, and 300 DPI for printing or for text you want to stay crisp. Higher DPI means a much larger file.",
+      "For a photo, DPI is only a label for printing; the pixel dimensions are what matter. Changing the DPI number alone doesn't change the file size."
+    ],
+    "tools": [
+      "pdf-to-jpg-mac",
+      "jpg-to-pdf-mac",
+      "compress-pdf-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Export PDFs and images in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/export-pdfs-and-images-prvw0e8da223/mac"
+      },
+      {
+        "title": "Apple Support: Reduce the size of a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects exports a 10-page Letter PDF at 72, 150 and 300 DPI with PDF to Images on macOS 15 and records pixel sizes and total file sizes.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "ocr",
+    "term": "OCR (optical character recognition)",
+    "short": "Reading the text in a picture or scanned page so it can be selected, searched and copied.",
+    "body": [
+      "A scanned document or a photo of a page is just an image: you can't search it or copy the words. OCR finds the letters in the image and turns them into real text.",
+      "macOS has Live Text, which lets you select text in photos and many images. It doesn't save that text into a PDF, so the file itself stays unsearchable in other apps.",
+      "FileCaddy uses Apple's on-device Vision text recognition. Extract Text saves the text as a file or copies it, and Make PDF Searchable adds an invisible text layer behind each scanned page so the PDF can be searched anywhere."
+    ],
+    "tools": [
+      "extract-text-from-image-mac",
+      "ocr-pdf-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Interact with text in a photo in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/interact-with-text-in-a-photo-prvw625a5b2c/mac"
+      },
+      {
+        "title": "Apple Support: If you can't select or copy text in a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/if-you-cant-select-or-copy-text-in-a-pdf-prvw1499/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects runs Make PDF Searchable on a 5-page scanned letter on macOS 15 and records how many words Spotlight and Preview can find afterwards.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "exif-metadata",
+    "term": "EXIF and metadata",
+    "short": "Information stored inside a photo or document besides the picture itself, such as the camera, the date taken and often the GPS location.",
+    "body": [
+      "Photos from phones usually carry EXIF data: the device model, the exact time the photo was taken and, unless location is turned off for the camera, where it was taken. PDFs carry their own metadata such as author, creator app and dates.",
+      "Sharing a photo with its GPS location can reveal where you live or work. Removing only the location keeps the useful parts, like the date, which photo apps use for sorting.",
+      "FileCaddy's Remove Metadata can strip only the location or everything, checks the result before saving, and does it without re-encoding the image whenever the format allows."
+    ],
+    "tools": [
+      "remove-metadata-mac",
+      "compress-images-mac",
+      "batch-rename-files-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Find photos and videos by location in Photos on Mac",
+        "url": "https://support.apple.com/guide/photos/find-photos-and-videos-by-location-pht4c00b8ddc/mac"
+      },
+      {
+        "title": "Apple Support: Export photos, videos, slideshows and memories in Photos on Mac",
+        "url": "https://support.apple.com/guide/photos/export-photos-videos-slideshows-and-memories-pht6e157c5f/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects strips location only from 20 iPhone photos on macOS 15 and confirms in Preview's inspector that GPS is gone and the date taken remains.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "compression-ratio",
+    "term": "Compression ratio",
+    "short": "How much smaller a file becomes, often shown as a percentage saved, such as 412 MB to 9.6 MB, or 98% smaller.",
+    "body": [
+      "The compression ratio compares the original size with the result. Phone videos and screen recordings usually shrink a lot, because they are recorded at a high bitrate. Files that are already compressed, like a small JPG, may barely shrink at all.",
+      "A tool that reports a ratio without checking it can quietly make things worse: re-saving an already compressed file sometimes produces a larger file.",
+      "FileCaddy shows before and after sizes for every file, and if a compress result isn't smaller, it keeps your original and tells you it was already optimised."
+    ],
+    "tools": [
+      "compress-video-mac",
+      "compress-pdf-mac",
+      "compress-images-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Reduce the size of a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses 10 mixed files (screen recordings, PDFs, JPGs) on macOS 15 and publishes each before and after size.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "frame-rate",
+    "term": "Frame rate",
+    "short": "How many still pictures a video shows per second, written as fps, such as 24, 30 or 60.",
+    "body": [
+      "Higher frame rates look smoother but need more data. A 60 fps screen recording carries twice as many frames as the same recording at 30 fps.",
+      "For screen recordings and talking-head videos, 30 fps is usually plenty, and dropping from 60 fps is an easy way to save space. For fast sport or games, keeping 60 fps matters more.",
+      "GIFs use much lower frame rates than video, because every frame is stored as a full image and the file grows quickly. FileCaddy's Video to GIF offers 10, 15 and 24 fps."
+    ],
+    "tools": [
+      "compress-video-mac",
+      "video-to-gif-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 60 fps screen recording at 60 and 30 fps to the same quality on macOS 15 and records both sizes.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "resolution",
+    "term": "Resolution",
+    "short": "The number of pixels in an image or video frame, written as width × height (1920 × 1080) or as the shorter side (1080p).",
+    "body": [
+      "More pixels means more detail and bigger files. 4K is 3840 × 2160, 1080p is 1920 × 1080 and 720p is 1280 × 720. A 720p frame has a quarter of the pixels of 4K.",
+      "Lowering resolution is one of the most effective ways to make a video or image smaller, and on a phone screen the difference is often hard to see.",
+      "FileCaddy never enlarges an image by default, and when compressing a video to a tight limit it picks a lower resolution only when the bitrate would otherwise be too low to look good."
+    ],
+    "tools": [
+      "resize-images-mac",
+      "resize-crop-video-mac",
+      "compress-video-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Convert image file types in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/convert-image-file-types-prvw1012/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 4K clip to 10 MB on macOS 15 and records which resolution FileCaddy chose and the resulting size.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "pdf-image-downsampling",
+    "term": "PDF image downsampling",
+    "short": "Reducing the resolution of the pictures inside a PDF, the main way a PDF's file size is brought down.",
+    "body": [
+      "Most of a large PDF's size is usually its images: scanned pages and photos embedded at full camera or scanner resolution. Text and vector drawings take very little space.",
+      "Downsampling re-saves those images at a lower resolution, often as JPEG. Done gently, the pages look the same on screen. Done too aggressively, as some one-size-fits-all filters do, text in scans gets blurry.",
+      "FileCaddy's Compress PDF offers Light, Medium and Strong and shows the real resulting size of each before you save. Strong re-renders scanned pages at about 110 DPI and keeps pages that contain real text as text."
+    ],
+    "tools": [
+      "compress-pdf-mac",
+      "jpg-to-pdf-mac"
+    ],
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "sources": [
+      {
+        "title": "Apple Support: Reduce the size of a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac"
+      },
+      {
+        "title": "Apple Support: Export PDFs and images in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/export-pdfs-and-images-prvw0e8da223/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 40-page scanned PDF with Light, Medium and Strong on macOS 15 and records each size and whether body text stays readable at 100% zoom.",
+      "result": null
+    },
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  }
+]

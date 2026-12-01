@@ -46,3 +46,21 @@ on the Mac App Store, so it is not sandboxed; it is signed with Developer ID and
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
 | Update check (daily, can be turned off) | your appcast host | app and macOS version (Sparkle) |
 | Transcribe, first use only (not built yet) | model host | nothing about the user's audio |
+
+## Signed builds in CI
+
+Every push to `main` builds a **signed, notarized DMG** (job "Signed & notarized DMG", artifact
+`FileCaddy-dmg-<commit>`), once these repository secrets exist (GitHub › repo › Settings › Secrets and
+variables › Actions › New repository secret). Never paste their values anywhere else.
+
+| Secret | How to get it |
+|---|---|
+| `APPLE_TEAM_ID` | developer.apple.com › Account › Membership details › Team ID (10 characters) |
+| `MACOS_CERTIFICATE_P12_BASE64` | On your Mac: Xcode › Settings › Accounts › your team › Manage Certificates › **+** › *Developer ID Application*. Then Keychain Access › My Certificates › right-click "Developer ID Application: …" › Export › `.p12` with a password. Then `base64 -i DeveloperID.p12 \| pbcopy` and paste as the value. |
+| `MACOS_CERTIFICATE_PASSWORD` | The password you chose when exporting the `.p12` |
+| `NOTARY_KEY_P8_BASE64` | App Store Connect › Users and Access › Integrations › App Store Connect API › Team Keys › **+** (access: *Developer*). Download the `AuthKey_XXXX.p8` (only downloadable once), then `base64 -i AuthKey_XXXX.p8 \| pbcopy` |
+| `NOTARY_KEY_ID` | The key's ID shown next to it (e.g. `ABCD123456`) |
+| `NOTARY_ISSUER_ID` | The Issuer ID shown above the keys list |
+
+Delete the local `.p12` and `.p8` copies once the secrets are saved (or keep them in a password manager).
+Testers download the DMG artifact, open it and drag FileCaddy to Applications: no warnings, no Terminal.

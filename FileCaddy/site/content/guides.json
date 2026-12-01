@@ -1,0 +1,657 @@
+[
+  {
+    "slug": "send-large-video-discord",
+    "h1": "How to send a large video on Discord from a Mac",
+    "metaTitle": "How to Send a Large Video on Discord from a Mac",
+    "metaDescription": "Discord limits uploads on free accounts. Here's how to fit a longer video under the limit on a Mac, offline, without trial and error.",
+    "intro": "To send a video that's too large for Discord, make it smaller than your account's upload limit before you attach it: lower its bitrate, and its resolution if needed, then send the smaller copy. This guide is for Mac users with a phone video, a game clip or a screen recording that Discord refuses.",
+    "sections": [
+      {
+        "h2": "What is Discord's upload limit?",
+        "body": [
+          "Discord sets a maximum file size per upload, and the number depends on your plan: free accounts get a much smaller limit than paid Nitro plans. Discord publishes the current figures in its File Attachments FAQ, and it has changed them more than once, so check that page if a file you expected to fit is refused.",
+          "The limit applies to the file as it is on your Mac. A 30-second clip from a phone or a screen recorder can easily be several times larger than the free limit, because those apps record at a high bitrate so the video looks perfect while you edit it. Chat doesn't need that much data per second, and that's the room you have to work with."
+        ]
+      },
+      {
+        "h2": "Why is my video so big?",
+        "body": [
+          "A video's size is roughly its bitrate multiplied by its length. Bitrate is how much data each second of video uses. If you halve the bitrate, the file is about half the size; if you halve the length, it's also about half the size.",
+          "Resolution and frame rate matter too. A 1440p or 4K screen recording at 60 frames per second needs far more data to look sharp than a 720p clip at 30 frames per second. When the target is small, dropping the resolution is often what keeps the picture clean, because a sharp smaller picture looks better than a smeared large one.",
+          "The codec matters as well. HEVC, which iPhones use in High Efficiency mode, needs less data than H.264 for similar quality, which helps when every megabyte counts. H.264 plays on more devices, which helps if your friends watch on older computers."
+        ]
+      },
+      {
+        "h2": "Can I make a video smaller with what's already on my Mac?",
+        "body": [
+          "Yes, partly. QuickTime Player can export a video at a lower resolution: open the video, choose File › Export As, and pick 1080p, 720p or 480p. A lower resolution produces a smaller file, and for short clips that's sometimes enough.",
+          "What QuickTime can't do is aim for a size. You choose a resolution and get whatever size comes out, so for longer clips you may export several times and still land above the limit. QuickTime Player and Finder can also trim a clip, which is the simplest way to save space if you only need part of it."
+        ]
+      },
+      {
+        "h2": "How do I fit a video under the limit with FileCaddy?",
+        "body": [
+          "FileCaddy is our app, made by Inertia Projects. Its Compress Video tool works the other way round from QuickTime: you tell it the size you need, and it works out the bitrate from the length of the video, encodes on your Mac's hardware encoder, and checks the result before saving it. Nothing is uploaded.",
+          "Each attempt starts again from your original, so quality loss doesn't build up if it has to try twice to land under the limit."
+        ],
+        "steps": [
+          "Open FileCaddy and drop the video onto the window, or onto the Discord card on the Home screen.",
+          "In Compress Video, choose Fit under a size and pick Discord. If your plan allows more, choose Custom and type the size, for example 50 MB.",
+          "Click Compress. The result is saved next to the original with -compressed in its name, and the row shows the size before and after.",
+          "Drag the result from FileCaddy straight into the Discord message box, or into a channel."
+        ]
+      },
+      {
+        "h2": "What if the video still won't fit?",
+        "body": [
+          "There's a point below which a video can't look good at all. A long video squeezed into a small limit would need such a low bitrate that the picture turns to mush. FileCaddy tells you when it couldn't reach the target and shows the smallest size it reached, rather than quietly saving something that's still too big.",
+          "When that happens, shorten the video first. Trim Video & Audio cuts the part you want without re-encoding it, so the trimmed clip looks exactly like the original. Then compress the shorter clip. Removing the audio track is another option for clips where sound doesn't matter, such as a screen recording of a bug; Compress Video has a Remove audio checkbox for this.",
+          "If you have Nitro, the larger limit gives you more room, and the same steps apply with a custom size."
+        ]
+      },
+      {
+        "h2": "Which settings look best on Discord?",
+        "body": [
+          "For most clips, let FileCaddy choose the resolution: it lowers it only when the bitrate would otherwise be too low. For screen recordings, 30 frames per second is usually plenty and keeps text readable. For fast games, keeping 60 frames per second looks smoother but leaves less data for each frame, so a shorter clip may look better than a longer one at the same size.",
+          "If friends say the video won't play, open Advanced in Compress Video and choose H.264 instead of HEVC. The file is a little larger for the same quality, but it plays almost everywhere."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Why does Discord say my file is too powerful?",
+        "a": "That's Discord's message for a file over your plan's upload limit. Compress it below the limit, or trim it, and try again."
+      },
+      {
+        "q": "Does compressing a video for Discord change the original?",
+        "a": "Not with FileCaddy. It saves a new file next to the original and never writes over the one you started with."
+      },
+      {
+        "q": "Is it safe to use an online video compressor instead?",
+        "a": "Online tools upload your video to someone else's server and often limit size or add watermarks. Compressing on your Mac keeps the file private and has no size cap beyond your disk."
+      },
+      {
+        "q": "Should I use H.264 or HEVC for Discord?",
+        "a": "HEVC gives a smaller file for similar quality. H.264 plays on more devices. If you aren't sure what your friends use, choose H.264."
+      },
+      {
+        "q": "Can I compress several videos for Discord at once?",
+        "a": "Yes. Drop them all in; FileCaddy works through them in parallel and shows each file's size before and after."
+      }
+    ],
+    "tools": [
+      "compress-video-mac",
+      "trim-video-mac",
+      "convert-video-to-mp4-mac"
+    ],
+    "sources": [
+      {
+        "title": "Discord Support: File Attachments FAQ",
+        "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Trim a movie or clip in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/trim-a-movie-or-clip-qtpf2115f6fd/mac"
+      },
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 3-minute 1080p screen recording and a 1-minute 4K iPhone clip for Discord's free limit on macOS 15, records output size, resolution chosen and time taken, and confirms both upload to a test server.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "email-large-video",
+    "h1": "How to email a video that's too large to attach",
+    "metaTitle": "How to Email a Video That's Too Large to Attach (Mac)",
+    "metaDescription": "Email providers cap attachment sizes. Send a large video from a Mac with Mail Drop, or compress it to fit as a normal attachment.",
+    "intro": "To email a video that's too large, either send it as a link with Apple Mail's Mail Drop, or compress it below your email provider's attachment limit so it arrives as a normal attachment. This guide is for Mac users sending a phone video, a presentation recording or a screen capture by email.",
+    "sections": [
+      {
+        "h2": "How big can an email attachment be?",
+        "body": [
+          "Each email provider sets its own limit on the total size of a message, and the limit on the receiving side matters too: a message that your provider accepts can still bounce if the recipient's provider allows less. Gmail, for example, documents its attachment limit in its help pages, and larger files are offered as a Google Drive link instead.",
+          "Keep in mind that attachments grow slightly when they're encoded for sending, so a file that's just under the stated limit can still be refused. Leaving a little headroom avoids that."
+        ]
+      },
+      {
+        "h2": "Option 1: send it as a link with Mail Drop",
+        "body": [
+          "If you use Apple Mail and have iCloud, Mail Drop can send large attachments as a download link stored in iCloud rather than inside the message. Apple's Mail Drop limits page lists how large these files can be and how long the links last.",
+          "Mail Drop is the right choice for very large videos where quality matters, such as raw footage for an editor. The downside is that the recipient has to download the file from a link that eventually expires, and the video doesn't play inside the email."
+        ]
+      },
+      {
+        "h2": "Option 2: compress the video to fit as an attachment",
+        "body": [
+          "If you want the video to arrive as an ordinary attachment that plays in the recipient's mail app, make it smaller than the limit. For a talking-head video or a screen recording, the drop in quality is usually hard to notice on a laptop or phone screen.",
+          "FileCaddy is our app, made by Inertia Projects. Compress Video lets you pick an email-sized target and works out the settings for you."
+        ],
+        "steps": [
+          "Drop the video on FileCaddy and open Compress Video.",
+          "Choose Fit under a size, then Email. If your provider's limit is lower, choose Custom and type a size a little below it.",
+          "Click Compress. The smaller copy is saved next to the original, with the size before and after shown in its row.",
+          "Drag the result into your email, or right-click it and use Share."
+        ]
+      },
+      {
+        "h2": "Can I do it with QuickTime Player instead?",
+        "body": [
+          "QuickTime Player can export a video at 1080p, 720p or 480p (File › Export As). Exporting at 720p or 480p often makes a short clip small enough. It can't target a size, though, so for longer videos you may need to trim first or export more than once."
+        ]
+      },
+      {
+        "h2": "Which format plays for everyone?",
+        "body": [
+          "An MP4 with H.264 video and AAC audio is the safest choice for email, because it plays on Windows, Android, older Macs and in webmail previews. In FileCaddy, open Advanced in Compress Video and choose H.264, or use Convert Video's Make compatible (H.264 MP4) preset before compressing.",
+          "If the recipient is on a recent iPhone or Mac, HEVC gives a smaller file for similar quality, which leaves more room under the limit."
+        ]
+      },
+      {
+        "h2": "Will zipping the video make it small enough?",
+        "body": [
+          "Usually not. Video files are already compressed, so putting one in a ZIP archive barely changes its size. Zipping helps with documents and folders of mixed files, not with video. To make a video meaningfully smaller you have to re-encode it at a lower bitrate or resolution, which is what Compress Video does.",
+          "Splitting a video into several emails is possible but awkward for the recipient. A trimmed, compressed single file, or a link, is easier to watch."
+        ]
+      },
+      {
+        "h2": "What if it still doesn't fit?",
+        "body": [
+          "Trim the video to the part that matters with Trim Video & Audio, which cuts without re-encoding, then compress the shorter clip. For screen recordings where sound isn't needed, the Remove audio checkbox saves a little more. Beyond that, a link (Mail Drop or a cloud folder) is the better tool than an attachment."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Why does my email bounce when the video is under the limit?",
+        "a": "Attachments grow when they're encoded for sending, and the recipient's provider may allow less than yours. Aim a little below the limit."
+      },
+      {
+        "q": "How do I send a video too large for Gmail?",
+        "a": "Compress it below Gmail's attachment limit so it sends as an attachment, or let Gmail offer it as a Google Drive link."
+      },
+      {
+        "q": "Does Mail Drop reduce video quality?",
+        "a": "No. Mail Drop sends the original file as a download link, so quality is unchanged."
+      },
+      {
+        "q": "What's the best video format to email?",
+        "a": "MP4 with H.264 video plays almost everywhere, including in webmail previews."
+      }
+    ],
+    "tools": [
+      "compress-video-mac",
+      "convert-video-to-mp4-mac",
+      "trim-video-mac"
+    ],
+    "sources": [
+      {
+        "title": "Gmail Help: Attach files to Gmail messages",
+        "url": "https://support.google.com/mail/answer/6584"
+      },
+      {
+        "title": "Apple Support: Mail Drop limits",
+        "url": "https://support.apple.com/en-us/108329"
+      },
+      {
+        "title": "Apple Support: Export movies in QuickTime Player on Mac",
+        "url": "https://support.apple.com/guide/quicktime-player/export-movies-qtp20e395859/mac"
+      },
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 2-minute 1080p iPhone video to the Email preset on macOS 15, records the output size and time, and sends it from Gmail and from iCloud Mail to a test inbox.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "pdf-under-10mb",
+    "h1": "How to make a PDF smaller than 10 MB on a Mac",
+    "metaTitle": "How to Make a PDF Smaller Than 10 MB on a Mac",
+    "metaDescription": "Upload portals and AI tools often cap PDF size. Shrink a PDF to fit on your Mac, keep its text readable, and see the size before you save.",
+    "intro": "To get a PDF under 10 MB, or under any upload limit, re-save the images inside it at a lower resolution, because images are almost always what makes a PDF large. This guide is for Mac users filling in job, visa, court or university portals, or uploading documents to an AI assistant, who keep hitting a size limit.",
+    "sections": [
+      {
+        "h2": "Why is my PDF so large?",
+        "body": [
+          "Text and vector drawings take very little space in a PDF. The weight comes from images: scanned pages, photos of documents taken with a phone, or pictures embedded at full camera resolution. A scanned contract can be large even though it holds only a few hundred words, because every page is a photograph.",
+          "That's why shrinking a PDF is mostly about re-saving its images at a sensible resolution. Done gently, nothing visible changes on screen. Done too aggressively, the text in scanned pages gets blurry and hard to read."
+        ]
+      },
+      {
+        "h2": "Can Preview make a PDF smaller?",
+        "body": [
+          "Yes. In Preview, choose File › Export, then choose Reduce File Size from the Quartz Filter menu. Apple documents this in the Preview guide. It's free and quick, and for some PDFs it's all you need.",
+          "Its limits are that it applies one strong setting to every PDF, so scanned text can become hard to read, and you can't ask for a size. You export, check the size in Finder, and if it's still too big there isn't another level to try."
+        ]
+      },
+      {
+        "h2": "How do I shrink a PDF to a size with FileCaddy?",
+        "body": [
+          "FileCaddy is our app, made by Inertia Projects. Compress PDF runs three strengths on your file and shows the real resulting size of each side by side with the original, so you choose with the numbers in front of you. It doesn't use Ghostscript and nothing is uploaded."
+        ],
+        "steps": [
+          "Drop the PDF on FileCaddy and open Compress PDF.",
+          "Wait a moment while it measures Light, Medium and Strong on your file. Each card shows its size and how much smaller it is.",
+          "Pick the strength you want, or choose Fit under and a target such as 10 MB, 5 MB or a custom size.",
+          "Save. The smaller copy goes next to the original with -compressed in its name. If no setting makes the file smaller, FileCaddy keeps your original and says so."
+        ]
+      },
+      {
+        "h2": "What do Light, Medium and Strong do?",
+        "body": [
+          "Light re-saves the PDF's images as high-quality JPEG; on screen it looks the same. Medium also sizes images for screens, which suits email and web uploads. Strong goes further: pages that are only a scan are re-rendered at about 110 DPI, while pages that contain real text keep that text as text.",
+          "If you choose a size and even Strong is too large, FileCaddy can re-render every page as an image to get under it. It tells you when it does this, because text on those pages is then no longer selectable."
+        ]
+      },
+      {
+        "h2": "How do I keep the text readable?",
+        "body": [
+          "Start with the lightest setting that meets the limit. Open the result and zoom to 100% on a page of small print before you upload; if it's hard to read, go back a step.",
+          "If the original is a scan, run Make PDF Searchable afterwards. Many portals and AI tools read the text inside a PDF, and a scan has none until it's recognised."
+        ]
+      },
+      {
+        "h2": "What if the portal still says the file is too large?",
+        "body": [
+          "Some portals measure in different units or count a little overhead, so aim slightly below the stated limit. If a single PDF is very long, check whether the portal accepts several files: Split / Extract Pages can divide it into parts by page range, and each part will be smaller."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I reduce a PDF's size without losing quality?",
+        "a": "Use the lightest compression that meets your limit. Re-saving images as high-quality JPEG often shrinks a PDF a lot with no visible change on screen."
+      },
+      {
+        "q": "Why is my scanned PDF so big?",
+        "a": "Each scanned page is a full-resolution image. Re-rendering scans at a lower resolution is what brings the size down."
+      },
+      {
+        "q": "Can I compress a PDF on a Mac without uploading it?",
+        "a": "Yes. Preview's Reduce File Size filter and FileCaddy both work entirely on your Mac."
+      },
+      {
+        "q": "Will compressing a PDF remove its text?",
+        "a": "Not normally. FileCaddy keeps real text as text and only turns pages into images when you ask it to fit under a size that requires it, and it tells you when that happens."
+      },
+      {
+        "q": "Does compressing a PDF keep signatures and form fields?",
+        "a": "Visible signatures stay, because they're part of the page. Interactive form fields and links may not survive heavy compression, so check the result before submitting."
+      }
+    ],
+    "tools": [
+      "compress-pdf-mac",
+      "ocr-pdf-mac",
+      "split-pdf-mac"
+    ],
+    "sources": [
+      {
+        "title": "Apple Support: Reduce the size of a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac"
+      },
+      {
+        "title": "Apple Support: If you can't select or copy text in a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/if-you-cant-select-or-copy-text-in-a-pdf-prvw1499/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects compresses a 40-page scanned PDF and a 12-page photo-heavy brochure to 10 MB on macOS 15, records the size from Light, Medium, Strong and Preview's Reduce File Size, and checks small print is readable at 100% zoom.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "heic-to-jpg-batch",
+    "h1": "How to convert HEIC photos to JPG on a Mac in bulk",
+    "metaTitle": "How to Convert HEIC Photos to JPG on a Mac in Bulk",
+    "metaDescription": "Turn a whole folder of iPhone HEIC photos into JPG on your Mac, keep the date taken, and strip location if you're sharing them.",
+    "intro": "To convert a folder of iPhone HEIC photos to JPG on a Mac, select them and use Finder's Convert Image quick action, or use a batch tool that converts whole folders and keeps each photo's date taken. This guide is for anyone whose website, form or Windows-using friend won't accept HEIC.",
+    "sections": [
+      {
+        "h2": "What is HEIC and why won't sites accept it?",
+        "body": [
+          "HEIC is the format iPhones and iPads use for photos when the camera is set to High Efficiency. Apple explains that it gives better compression than JPEG, so photos take less space on the phone.",
+          "Macs, iPhones and many newer devices open HEIC without trouble, but plenty of websites, upload forms, print shops and older apps still only accept JPG or PNG. Converting to JPG is the fix, at the cost of slightly larger files."
+        ]
+      },
+      {
+        "h2": "How do I convert HEIC to JPG with Finder?",
+        "body": [
+          "Finder has a built-in quick action for this. Select the photos, Control-click, choose Quick Actions › Convert Image, then pick JPEG and a size. Apple's guide to Finder quick actions describes it. It's quick and needs no app, and it's the right tool for a few photos."
+        ],
+        "steps": [
+          "Select the HEIC files in Finder.",
+          "Control-click and choose Quick Actions › Convert Image.",
+          "Choose JPEG as the format and an image size, then click Convert."
+        ]
+      },
+      {
+        "h2": "Can Photos or Preview do it?",
+        "body": [
+          "Yes. In Photos, select the pictures and choose File › Export › Export Photos, then pick JPEG. In Preview, you can open one or more images and export them in another format. Both work well, though Photos only exports photos that are in your library."
+        ]
+      },
+      {
+        "h2": "How do I convert a whole folder with FileCaddy?",
+        "body": [
+          "FileCaddy is our app, made by Inertia Projects. Its HEIC to JPG shortcut is part of the free tier and is meant for big batches: drop a folder, including folders inside it, and every photo is converted next to its original. The date the photo was taken is kept, so converted photos still sort correctly."
+        ],
+        "steps": [
+          "Open HEIC to JPG from the sidebar, or search for it.",
+          "Drop a folder of photos onto the window.",
+          "Click Convert. Each JPG is saved next to its HEIC original, which stays untouched, and the list shows each file's size before and after."
+        ]
+      },
+      {
+        "h2": "Should I remove location data before sharing?",
+        "body": [
+          "iPhone photos usually record where they were taken, unless location is turned off for the Camera. Photos can show your pictures on a map for exactly this reason. That's handy in your own library but not something you always want to send to strangers.",
+          "Before posting converted photos publicly, run Remove Metadata with Location only. It removes the GPS position and keeps the date taken and other details, and it does this without re-encoding the image where the format allows."
+        ]
+      },
+      {
+        "h2": "Will converting make the files bigger?",
+        "body": [
+          "Usually yes. JPG is less efficient than HEIC, so the same photo at similar quality takes more space. If size matters, for example for an upload limit, run the JPGs through Compress Images or Resize Images afterwards; both are free."
+        ]
+      },
+      {
+        "h2": "Will the JPGs look the same as the HEIC photos?",
+        "body": [
+          "At high quality settings, yes for practical purposes. The JPG is saved upright, so photos that your iPhone recorded sideways with an orientation flag still display the right way round in apps that ignore that flag.",
+          "Two things can differ. Live Photos become still images, because JPG can't hold the short video part. And very wide-colour or HDR photos may look slightly flatter as JPG on displays that show the extra range. Keep the HEIC originals if those matter to you."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I change HEIC to JPG on a Mac?",
+        "a": "Select the photos in Finder, Control-click, and choose Quick Actions › Convert Image, then JPEG. For whole folders, use a batch tool such as FileCaddy's free HEIC to JPG."
+      },
+      {
+        "q": "Can I stop my iPhone from taking HEIC photos?",
+        "a": "Yes. On the iPhone, go to Settings › Camera › Formats and choose Most Compatible. New photos are then saved as JPG."
+      },
+      {
+        "q": "Does converting HEIC to JPG lose quality?",
+        "a": "A little, as any JPG save does, but at high quality settings it's hard to see. Keep the HEIC originals if you want the best copy."
+      },
+      {
+        "q": "Is HEIC to JPG free in FileCaddy?",
+        "a": "Yes. It's one of the free-forever tools, with unlimited batches and no watermark."
+      }
+    ],
+    "tools": [
+      "heic-to-jpg-mac",
+      "convert-images-mac",
+      "remove-metadata-mac"
+    ],
+    "sources": [
+      {
+        "title": "Apple Support: Using HEIF or HEVC media on Apple devices",
+        "url": "https://support.apple.com/en-us/116944"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac"
+      },
+      {
+        "title": "Apple Support: Export photos, videos, slideshows and memories in Photos on Mac",
+        "url": "https://support.apple.com/guide/photos/export-photos-videos-slideshows-and-memories-pht6e157c5f/mac"
+      },
+      {
+        "title": "Apple Support: Convert image file types in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/convert-image-file-types-prvw1012/mac"
+      },
+      {
+        "title": "Apple Support: Find photos and videos by location in Photos on Mac",
+        "url": "https://support.apple.com/guide/photos/find-photos-and-videos-by-location-pht4c00b8ddc/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects converts a folder of 200 iPhone HEIC photos with Finder's Convert Image and with FileCaddy on macOS 15, recording total time, output size and whether the date taken is preserved.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "merge-pdfs-in-order",
+    "h1": "How to merge PDFs on a Mac in the right order",
+    "metaTitle": "How to Merge PDFs on a Mac in the Right Order",
+    "metaDescription": "Combine several PDFs and images into one PDF on your Mac in the order you choose, without changing the originals. Built-in and free options.",
+    "intro": "To merge PDFs on a Mac, open the first one in Preview and drag the others into its thumbnail sidebar, or use a merge tool that lets you put the files in order and saves a new PDF. This guide is for anyone assembling application packs, expense receipts or signed paperwork into a single file.",
+    "sections": [
+      {
+        "h2": "How do I combine PDFs in Preview?",
+        "body": [
+          "Preview can combine PDFs, and Apple's Preview guide walks through it. Open the first PDF, choose View › Thumbnails to show the sidebar, then drag other PDFs or pages from Finder into the sidebar where you want them to go."
+        ],
+        "steps": [
+          "Open the first PDF in Preview.",
+          "Choose View › Thumbnails.",
+          "Drag the next PDF from Finder into the thumbnail sidebar, dropping it where it should appear.",
+          "Choose File › Export as PDF to save the combined file under a new name."
+        ]
+      },
+      {
+        "h2": "What goes wrong when merging in Preview?",
+        "body": [
+          "Two things trip people up. First, it's easy to drop a document onto a page rather than between pages, which puts it in the wrong place, and the sidebar gets crowded with many files. Second, Preview edits the PDF you opened; if you save rather than export, the original file changes. Duplicating the first PDF before you start avoids that."
+        ]
+      },
+      {
+        "h2": "Can Finder merge files into a PDF?",
+        "body": [
+          "Yes. Select several files in Finder, Control-click, and choose Quick Actions › Create PDF. Apple documents this as combining files into a PDF. The order follows the order of the selection, so name or sort the files first if order matters."
+        ]
+      },
+      {
+        "h2": "How do I keep files in the right order?",
+        "body": [
+          "Name the files so they sort correctly before you start, for example 01-cover.pdf, 02-cv.pdf, 03-references.pdf. Leading zeros stop 10 from sorting before 2. Finder's Create PDF and most merge tools then pick them up in that order.",
+          "If the names come from somewhere else, such as scanner output, Batch Rename can number them in the order you choose, with a live preview before anything changes."
+        ]
+      },
+      {
+        "h2": "How do I merge PDFs with FileCaddy?",
+        "body": [
+          "FileCaddy is our app, made by Inertia Projects. Merge PDFs is in its free tier. It always saves a new file, never changes the PDFs you started with, and lets you drag files into order in a plain list before merging. Images can be mixed in and become pages."
+        ],
+        "steps": [
+          "Open Merge PDFs and drop the PDFs, and any images, onto the window.",
+          "Drag the files in the list into the order you want.",
+          "Click Merge. The new PDF is saved next to the first file and gets a bookmark for each original, so each part is easy to find in the sidebar of any PDF reader."
+        ]
+      },
+      {
+        "h2": "How do I fix the order of pages after merging?",
+        "body": [
+          "If a page is upside down or in the wrong place, Organize Pages reorders, rotates and deletes pages and saves the result as a new file. Split / Extract Pages pulls out a range, such as pages 3 to 7, if you need part of the merged document on its own."
+        ]
+      },
+      {
+        "h2": "The merged PDF is too large to send. What now?",
+        "body": [
+          "Merged scans add up quickly. Run the result through Compress PDF and choose a size limit, or pick Light, Medium or Strong after seeing each one's real size."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I combine PDF files into one on a Mac for free?",
+        "a": "Use Preview's thumbnail sidebar, Finder's Create PDF quick action, or FileCaddy's Merge PDFs, which is free."
+      },
+      {
+        "q": "Why did merging in Preview change my original PDF?",
+        "a": "Preview edits the file you opened. Use File › Export as PDF to save a new file, or duplicate the PDF first."
+      },
+      {
+        "q": "Can I merge images and PDFs together?",
+        "a": "Yes. Finder's Create PDF quick action and FileCaddy's Merge PDFs both turn images into pages alongside your PDFs."
+      },
+      {
+        "q": "Can I merge password-protected PDFs?",
+        "a": "Remove the password first with the known password, then merge. FileCaddy's Add / Remove Password does this as a separate step."
+      }
+    ],
+    "tools": [
+      "merge-pdf-mac",
+      "organize-pdf-pages-mac",
+      "compress-pdf-mac",
+      "batch-rename-files-mac"
+    ],
+    "sources": [
+      {
+        "title": "Apple Support: Combine PDFs in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/combine-pdfs-prvw43696/mac"
+      },
+      {
+        "title": "Apple Support: Combine files into a PDF on Mac",
+        "url": "https://support.apple.com/guide/mac-help/combine-files-into-a-pdf-mchl21ac2368/mac"
+      },
+      {
+        "title": "Apple Support: Perform quick actions in the Finder on Mac",
+        "url": "https://support.apple.com/guide/mac-help/perform-quick-actions-in-the-finder-on-mac-mchl97ff9142/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects merges 6 PDFs and 2 JPGs in a set order with Preview, Finder's Create PDF and FileCaddy on macOS 15, and checks page order, bookmarks and that the originals are unchanged.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
+    "slug": "make-scanned-pdf-searchable",
+    "h1": "How to make a scanned PDF searchable on a Mac",
+    "metaTitle": "How to Make a Scanned PDF Searchable on a Mac",
+    "metaDescription": "Add a hidden text layer to scanned PDFs on your Mac so you can search, select and copy their text. Text recognition runs on-device.",
+    "intro": "To make a scanned PDF searchable, run text recognition (OCR) on it and save the recognised words into the PDF as an invisible text layer behind each page. This guide is for anyone with scanned letters, receipts or contracts they need to search, quote from or upload to a system that reads text.",
+    "sections": [
+      {
+        "h2": "Why can't I search or copy text in my PDF?",
+        "body": [
+          "A scanned PDF is a stack of pictures of pages. It looks like text, but to your Mac every page is a photograph, so Find, Spotlight and copy and paste have nothing to work with. Apple's Preview guide describes this case: if you can't select text, the PDF may be a scanned image."
+        ]
+      },
+      {
+        "h2": "Doesn't Live Text already do this?",
+        "body": [
+          "Partly. Live Text lets you select and copy text in many images and scans while you're looking at them in Preview, and Apple documents how to use it. That's very handy for copying a phone number or an address.",
+          "The recognised text isn't saved into the PDF, though. Spotlight, other apps, document systems and upload portals still see only images. To make the file itself searchable everywhere, the text has to be written into the PDF."
+        ]
+      },
+      {
+        "h2": "How do I make a scanned PDF searchable with FileCaddy?",
+        "body": [
+          "FileCaddy is our app, made by Inertia Projects. Make PDF Searchable reads each scanned page with Apple's on-device text recognition and adds the words as an invisible layer behind the page image. The page looks exactly as before, but its text can now be searched, selected and copied in any PDF app. Nothing is uploaded."
+        ],
+        "steps": [
+          "Open Make PDF Searchable and drop the scanned PDF.",
+          "Leave the language on automatic detection, or choose the document's language if it's mixed or unusual.",
+          "Click Run. Pages that already contain real text are skipped, and the result is saved as a new PDF next to the original.",
+          "Open the result and use Find to check a word you can see on a page."
+        ]
+      },
+      {
+        "h2": "How do I get the best results?",
+        "body": [
+          "Recognition works best on clear, straight, well-lit scans. Scan at 300 DPI if you can, and use your scanner's document mode rather than photo mode. Pages photographed at an angle, or with shadows, recognise less reliably.",
+          "Handwriting and decorative fonts are harder than printed text. If a document matters, spot-check a few searches after running it."
+        ]
+      },
+      {
+        "h2": "What changes on the rebuilt pages?",
+        "body": [
+          "To add the text layer, FileCaddy rebuilds each scanned page. Links on those pages aren't kept. Pages that already had text are left untouched. Your original PDF is never changed."
+        ]
+      },
+      {
+        "h2": "What if I only need the text, not a searchable PDF?",
+        "body": [
+          "Use Extract Text instead. It recognises the text in images and PDF pages and saves it as a plain text file, or copies it so you can paste it elsewhere."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How do I OCR a PDF on a Mac for free?",
+        "a": "Live Text lets you copy text from a scan in Preview without saving it into the PDF. To save a text layer into the file, you need a tool such as FileCaddy's Make PDF Searchable."
+      },
+      {
+        "q": "Does OCR on a Mac send my documents to the cloud?",
+        "a": "Not with Apple's built-in text recognition, which FileCaddy uses. Recognition runs on your Mac."
+      },
+      {
+        "q": "Will making a PDF searchable make it bigger?",
+        "a": "Slightly. The text layer adds a little data; the page images stay the same. If size matters, compress it afterwards."
+      },
+      {
+        "q": "Can OCR read handwriting?",
+        "a": "Sometimes, if it's neat. Printed text is far more reliable."
+      }
+    ],
+    "tools": [
+      "ocr-pdf-mac",
+      "extract-text-from-image-mac",
+      "compress-pdf-mac"
+    ],
+    "sources": [
+      {
+        "title": "Apple Support: If you can't select or copy text in a PDF in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/if-you-cant-select-or-copy-text-in-a-pdf-prvw1499/mac"
+      },
+      {
+        "title": "Apple Support: Interact with text in a photo in Preview on Mac",
+        "url": "https://support.apple.com/guide/preview/interact-with-text-in-a-photo-prvw625a5b2c/mac"
+      }
+    ],
+    "test": {
+      "plan": "Inertia Projects runs Make PDF Searchable on a 10-page 300 DPI scan and a 3-page phone-photo scan on macOS 15, records the time taken and counts how many of 20 chosen words Preview's Find locates afterwards.",
+      "result": null
+    },
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  }
+]
