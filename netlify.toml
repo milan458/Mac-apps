@@ -1,0 +1,5 @@
+# filecaddy.app on Netlify: a static site, no build step. The waitlist uses Netlify Forms.
+# (FileCaddy/site also has a wrangler.toml and functions/ for Cloudflare Pages; Netlify ignores them.)
+[build]
+  base = "FileCaddy/site"
+  publish = "public"

@@ -201,7 +201,8 @@ footer div{display:flex;gap:18px;flex-wrap:wrap}
   <div class="wrap cta glass">
    <h2 id="dl-h">Out on 15 December.</h2>
    <p class="lead" style="margin:0">Leave your email and you'll get the download link and the $15 launch price on day one. One email, then nothing.</p>
-   <form id="waitlist" name="waitlist" method="POST" action="/api/waitlist">
+   <form id="waitlist" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
+    <input type="hidden" name="form-name" value="waitlist">
     <p hidden><label>Company <input name="company"></label></p>
     <label class="sr" for="email">Email address</label>
     <input type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
@@ -294,7 +295,7 @@ const form = document.getElementById("waitlist");
 const formMsg = document.getElementById("formMsg");
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  // Only the live site (Cloudflare Pages) has the /api/waitlist function; say so instead of pretending elsewhere.
+  // Only the live site can store sign-ups; in the preview, say so instead of pretending.
   if (!location.protocol.startsWith("http") || location.hostname.endsWith("claude.ai") || location.hostname.includes("claudeusercontent")) {
     formMsg.textContent = "This is a preview, so nothing was sent. On the live site this adds you to the launch list.";
     return;
@@ -303,9 +304,10 @@ form.addEventListener("submit", async (e) => {
   button.disabled = true;
   formMsg.textContent = "Adding you…";
   try {
-    const res = await fetch("/api/waitlist", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-    const data = await res.json().catch(() => ({}));
-    formMsg.textContent = res.ok ? "You're on the list. One email on launch day, then nothing." : (data.error || "That didn't work. Please try again in a minute.");
+    // Netlify Forms: post the fields to "/" in the background.
+    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                   body: new URLSearchParams(new FormData(form)).toString() });
+    formMsg.textContent = res.ok ? "You're on the list. One email on launch day, then nothing." : "That didn't work. Please try again in a minute.";
     if (res.ok) form.reset();
   } catch {
     formMsg.textContent = "Couldn't reach the server. Check your connection and try again.";
