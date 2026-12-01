@@ -366,7 +366,6 @@ const pricing = (root, withHeading = true) => `<section class="band${withHeading
 const networkCalls = [
   ["Licence check", "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Works offline for 30 days."],
   ["Update check", "Once a day, and you can turn it off. Sends the app and macOS version."],
-  ["Speech model", "The first time you use Transcribe in a language, macOS may need to download Apple's speech model for it. FileCaddy asks first. Your audio stays on your Mac."],
   ["Web Page to PDF", "Loads the page you give it, only when you run that tool, and nothing else."],
   ["Everything else", "Nothing. No file names, sizes or usage ever leave your Mac."],
 ];
@@ -398,7 +397,7 @@ const homeFaq = [
   ]],
   ["Privacy", [
     { q: "Are my files uploaded?", a: "No. Every tool runs on your Mac. There's no account and no analytics." },
-    { q: "When does the app go online?", a: "Only for the licence check, the update check (which you can turn off), loading the page you give Web Page to PDF, and, if your Mac doesn't have it yet, a one-time download of Apple's speech model for Transcribe." },
+    { q: "When does the app go online?", a: "Only for the licence check, the update check (which you can turn off), and loading the page you give Web Page to PDF. Transcribe runs on your Mac with Apple's on-device speech recognition." },
   ]],
 ];
 const faqHtml = (groups) => `<div class="faqbox glass">${groups.map(([g, items]) => `<div class="faqGroup">${g ? `<h3>${esc(g)}</h3>` : ""}${items.map((f, i) => `<details${!g && i === 0 ? " open" : ""}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>`).join("")}</div>`;
@@ -746,7 +745,7 @@ addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDa
   <p class="lead">${site.downloadUrl ? "Free to try for 7 days, no card." : "The download link goes to everyone on the launch list on day one."}</p>
   ${site.downloadUrl ? `<p><a class="btn main" href="${esc(site.downloadUrl)}">Download for Mac</a></p>` : ""}
   <div class="prose">
-   <h2>Requirements</h2><p>${esc(site.requirements)}. About the size of a typical Mac utility; no extra downloads, except Apple's speech model, which macOS may need the first time you use Transcribe.</p>
+   <h2>Requirements</h2><p>${esc(site.requirements)}. About the size of a typical Mac utility; no extra downloads. Transcribe uses the speech model macOS installs for Dictation.</p>
    <h2>Installing</h2>
    <ol class="guideSteps"><li>Open the downloaded FileCaddy.dmg.</li><li>Drag FileCaddy into Applications.</li><li>Open it from Applications. The app is signed with an Apple Developer ID and notarized by Apple, so macOS opens it normally.</li><li>If macOS asks whether to open an app downloaded from the internet, choose Open.</li></ol>
    <h2>Updating</h2><p>FileCaddy checks for updates once a day and asks before installing. You can turn this off in Settings.</p>

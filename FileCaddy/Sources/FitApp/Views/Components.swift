@@ -75,6 +75,12 @@ enum ToolIcon {
         case "images-to-gif": return "play.rectangle.on.rectangle"
         case "extract-audio": return "waveform.badge.plus"
         case "convert-audio": return "waveform"
+        // Launch batch B
+        case "compress-audio": return "waveform.path"
+        case "merge-audio": return "waveform.path.badge.plus"
+        case "transcribe": return "text.bubble"
+        case "convert-subtitles": return "captions.bubble"
+        case "shift-subtitles": return "clock.arrow.2.circlepath"
         case "compress-images": return "photo"
         case "convert-images", "heic-to-jpg": return "photo.on.rectangle"
         case "resize-images": return "arrow.up.left.and.arrow.down.right"

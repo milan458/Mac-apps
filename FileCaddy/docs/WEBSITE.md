@@ -72,7 +72,7 @@ trim video mac 170 · sign pdf mac 260 (KD 14) · batch rename files mac 320.
 
 - **MP3 export**: unlocks ~280,000 searches (mp4/video/m4a/wav to mp3).
 - **GIF compressor**: 27,100 + 14,800; the app already writes GIFs.
-- **Transcribe**: "transcribe audio to text" 22,200, CPC $3.08 (planned, WhisperKit).
+- **Transcribe**: "transcribe audio to text" 22,200, CPC $3.08 (on-device, Apple Speech framework).
 - **AVIF to JPG**: 33,100; ImageIO already reads AVIF.
 - PDF to Word (450,000) is big but hard to do well; not now.
 

@@ -233,8 +233,6 @@ private struct PrivacySettings: View {
                            detail: "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Keeps working offline for 30 days.")
                 NetworkRow(symbol: "arrow.clockwise", title: "Update check",
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
-                NetworkRow(symbol: "waveform", title: "Speech model download",
-                           detail: "Only the first time you use Transcribe, after you confirm. Your audio is never sent anywhere.")
                 NetworkRow(symbol: "sparkles", title: "AI apps you connect",
                            detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
                 NetworkRow(symbol: "nosign", title: "Everything else",

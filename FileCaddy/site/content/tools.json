@@ -1786,7 +1786,7 @@
       "fileCaddyAdds": "Transcribes recordings you already have, audio or video, into a text file and timed SRT subtitles."
     },
     "limits": [
-      "The first time you transcribe in a language, macOS may need to download Apple's speech model for it. FileCaddy asks first, and your audio stays on your Mac.",
+      "Transcribe uses the speech model macOS installs for Dictation. If a language isn't on your Mac yet, FileCaddy tells you how to add it in System Settings › Keyboard › Dictation; macOS downloads it, not FileCaddy. Your audio stays on your Mac.",
       "It works in the languages Apple's on-device speech recognition supports on your Mac.",
       "Accuracy depends on the recording. Check names, jargon and places where people talk over each other."
     ],
@@ -1797,7 +1797,7 @@
       },
       {
         "q": "Will my recordings be uploaded?",
-        "a": "No. Transcribe uses Apple's on-device speech recognition. The only download is Apple's speech model, if your Mac doesn't have it yet, and FileCaddy asks first."
+        "a": "No. Transcribe uses Apple's on-device speech recognition, and FileCaddy never sends your audio anywhere. If a language's speech model isn't on your Mac yet, macOS downloads it when you add that language in Dictation settings."
       },
       {
         "q": "How do I make SRT subtitles from a video on Mac?",

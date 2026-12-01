@@ -3,8 +3,6 @@ import FitCore
 
 /// Every v1 tool, in sidebar order. Adding a tool = one file implementing `FileTool`, plus one line here.
 ///
-/// Not yet here (see docs/TOOLS.md): Transcribe (needs WhisperKit).
-///
 /// Batch Rename, Fix File & Photo Dates and Organize Files change the originals in place
 /// (`ToolDescriptor.changesOriginals`). They still run through the job runner: each checks every
 /// change before making any, refuses or renames around clashes so nothing is overwritten, undoes
@@ -23,9 +21,16 @@ public enum ToolRegistry {
         AnyTool(RotateFlipVideoTool()),
         AnyTool(ExtractFramesTool()),
         AnyTool(MediaInfoTool()),
+        // Launch batch B
+        AnyTool(ConvertSubtitlesTool()),
+        AnyTool(ShiftSubtitlesTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
+        // Launch batch B
+        AnyTool(CompressAudioTool()),
+        AnyTool(MergeAudioTool()),
+        AnyTool(TranscribeTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),

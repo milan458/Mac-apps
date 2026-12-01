@@ -12,7 +12,7 @@ Status as of 30 Nov 2026. **Written** = engine and tests in the repo, **not yet 
 | 5 | Video to GIF | `video-to-gif` | AVAssetImageGenerator → CGImageDestination GIF; frame cap | Small, Medium, Large, Choppy & tiny, Discord 20 MB | Written |
 | 6 | Extract Audio | `extract-audio` | Audio-only passthrough to M4A, else re-encode; WAV/AIFF | M4A, WAV, AIFF | Written |
 | 7 | Convert Audio ★ | `convert-audio` | AVAudioFile + AVAudioConverter | M4A 256/128, WAV, AIFF, FLAC, Apple Lossless | Written; **MP3 needs bundled LAME** |
-| 8 | Transcribe | — | WhisperKit (planned) | — | **Not started** (SRT/VTT writers are in FitCore) |
+| 8 | Transcribe | `transcribe` | Apple Speech framework, on-device only (`requiresOnDeviceRecognition`); audio decoded to 16 kHz mono and recognised in pieces of up to 60 s cut at the quietest moment; cue layout in FitCore (`Transcript`) | Text and subtitles, Text only, Subtitles, Text with times | Written; needs `NSSpeechRecognitionUsageDescription` (in project.yml), so it runs in the app only, not the CLI |
 | 9 | Compress Images ★ | `compress-images` | ImageIO re-encode; fit-under over quality, then scale | Light, Balanced, Strong, Web, Fit under 2 MB, Fit under 500 KB | Written; PNG is lossless-only (no quantiser yet) |
 | 10 | Convert Images ★ (+ HEIC to JPG) | `convert-images`, `heic-to-jpg` | ImageIO | JPG, PNG, HEIC, WebP, TIFF | Written; WebP export depends on macOS support (checked at runtime) |
 | 11 | Resize Images ★ | `resize-images` | ImageIO decode-time downsampling | Web 1600, Email 1024, Retina 2x, Full HD, Square 1080, Thumbnail | Written |
@@ -42,6 +42,6 @@ Tools marked `changesOriginals` (Batch Rename, Fix File & Photo Dates, Organize 
 - **ffmpeg**: LGPL dylib without x264/x265 for MKV/WebM/AVI input. Not bundled yet.
 - **LAME** for MP3 export. Not bundled yet; MP3 currently fails with a clear message.
 - **WebP export on macOS 14**: checked at runtime via `CGImageDestinationCopyTypeIdentifiers`; bundle libwebp if missing.
-- **WhisperKit** model size and first-use download UX: Transcribe not started.
+- **Speech models**: Transcribe uses Apple's on-device recogniser, not WhisperKit (not bundled for launch). If a language's model isn't on the Mac, it explains how to add it (System Settings › Keyboard › Dictation); macOS downloads it, FileCaddy doesn't.
 - **PNG lossy compression**: needs a colour quantiser (our own; libimagequant is GPL).
 - **HDR video**: the transcoder outputs 8-bit SDR; HDR iPhone clips need a check.
