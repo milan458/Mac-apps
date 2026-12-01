@@ -41,6 +41,10 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
     public let pickerRank: Int
     /// Upper bound on parallel items (video encoders saturate quickly). nil = one per core.
     public let maxParallel: Int?
+    /// Changes the original files in place (their names, dates or folders) instead of saving new
+    /// files. Such tools check every change before making any, never overwrite, offer a preview,
+    /// and list each change in their result text. The app and AI apps say so before running.
+    public let changesOriginals: Bool
 
     public init(
         id: String,
@@ -53,7 +57,8 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         outputMustBeSmaller: Bool = false,
         keywords: [String] = [],
         pickerRank: Int = 50,
-        maxParallel: Int? = nil
+        maxParallel: Int? = nil,
+        changesOriginals: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -66,6 +71,7 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         self.keywords = keywords
         self.pickerRank = pickerRank
         self.maxParallel = maxParallel
+        self.changesOriginals = changesOriginals
     }
 
     public func accepts(_ url: URL) -> Bool { accepts.contains(FileKind.of(url)) }

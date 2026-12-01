@@ -3,8 +3,12 @@ import FitCore
 
 /// Every v1 tool, in sidebar order. Adding a tool = one file implementing `FileTool`, plus one line here.
 ///
-/// Not yet here (see docs/TOOLS.md): Transcribe (needs WhisperKit) and Batch Rename, which renames
-/// in place with a live preview and undo, so it uses `BatchRename` directly instead of the job runner.
+/// Not yet here (see docs/TOOLS.md): Transcribe (needs WhisperKit).
+///
+/// Batch Rename, Fix File & Photo Dates and Organize Files change the originals in place
+/// (`ToolDescriptor.changesOriginals`). They still run through the job runner: each checks every
+/// change before making any, refuses or renames around clashes so nothing is overwritten, undoes
+/// its changes if one fails, has a Preview only option, and returns old → new as its result text.
 public enum ToolRegistry {
     public static let all: [AnyTool] = [
         // Video
@@ -54,6 +58,14 @@ public enum ToolRegistry {
         AnyTool(GrayscalePDFTool()),
         AnyTool(WebToPDFTool()),
         AnyTool(ExtractPDFImagesTool()),
+        // Files
+        // Launch batch E
+        AnyTool(BatchRenameTool()),
+        AnyTool(FileChecksumsTool()),
+        AnyTool(SplitJoinFilesTool()),
+        AnyTool(FixFileDatesTool()),
+        AnyTool(OrganizeFilesTool()),
+        AnyTool(MergeCSVTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

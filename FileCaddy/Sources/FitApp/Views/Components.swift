@@ -103,6 +103,13 @@ enum ToolIcon {
         case "grayscale-pdf": return "circle.lefthalf.filled"
         case "web-to-pdf": return "globe"
         case "extract-pdf-images": return "photo.artframe"
+        // Launch batch E
+        case "batch-rename": return "character.cursor.ibeam"
+        case "file-checksums": return "number.square"
+        case "split-join-files": return "square.split.2x1"
+        case "fix-file-dates": return "calendar.badge.clock"
+        case "organize-files": return "folder.badge.gearshape"
+        case "merge-csv": return "tablecells"
         default: return "wrench.and.screwdriver"
         }
     }

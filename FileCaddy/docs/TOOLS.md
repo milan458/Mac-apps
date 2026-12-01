@@ -28,7 +28,14 @@ Status as of 30 Nov 2026. **Written** = engine and tests in the repo, **not yet 
 | 21 | Sign PDF | `sign-pdf` | Signature image flattened onto one page | — | Written (engine only; draw/type signature UI is app work) |
 | 22 | Add / Remove Password | `pdf-password` | PDFKit write options; verified decryption with rebuild fallback | — | Written |
 | 23 | Make PDF Searchable | `make-searchable` | Vision OCR + invisible text layer, skips pages with text | — | Written |
-| 24 | Batch Rename | `filecaddy rename` | `BatchRename` in FitCore: find/replace, regex, template tokens, case, conflicts, two-phase apply, undo | Date first, Numbered, Web friendly | Written (FitCore, tested on Linux) |
+| 24 | Batch Rename | `batch-rename` (+ `filecaddy rename`) | `BatchRename` in FitCore: find/replace, regex, template tokens, case, conflicts, two-phase apply with rollback. Renames in place (combine mode, so numbering is in order); refuses the whole batch if any new name is invalid, duplicated or taken; Preview only; old → new in the result text | Date first, Numbered, Web friendly | Written |
+| E1 | File Checksums | `file-checksums` | CryptoKit MD5 / SHA-1 / SHA-256, streamed in 4 MB chunks; compare with a pasted hash or checksum list (mismatch fails the file); writes `name.ext.sha256` | SHA-256, MD5 SHA-1 and SHA-256, Just show | Written |
+| E2 | Split & Join Files | `split-join-files` | FileHandle streaming into `name.ext.001…` plus a `name.ext.sha256` manifest (size, part count, SHA-256); join finds sibling parts, checks count, size and checksum | Email (25 MB), 10 MB, 100 MB, Join parts | Written |
+| E3 | Fix File & Photo Dates | `fix-file-dates` | Created/modified dates in place from EXIF date taken (ImageIO), a video's creation date (AVFoundation), the date in the name (`FileNameDate` in FitCore) or a typed date; optional lossless copy with the EXIF date added; Preview only | From date taken or name, From the file name, Messaged photos, Preview only | Written |
+| E4 | Organize Files into Folders | `organize-files` | `FileOrganizer` in FitCore: moves into subfolders by kind, date (Year/Month) or extension inside the files' own folder; Finder-style names on clashes, never overwrites, rolls back on failure, leaves subfolders of a dropped folder alone; Preview only | By kind, By year and month, By extension, Preview only | Written |
+| E5 | Merge CSV Files | `merge-csv` | `CSV` / `CSVMerge` in FitCore: quotes, line breaks in quotes, BOM, Windows Latin 1, `,` `;` tab detection; columns matched by (similar) header name, union with blanks, optional source-file column | Spreadsheet, With file names, Semicolons, Tab separated | Written |
+
+Tools marked `changesOriginals` (Batch Rename, Fix File & Photo Dates, Organize Files) are the only ones that change the user's files in place, and only names, dates or folders, never contents. They run through the normal job runner and return their changes as result text instead of new files; the app shows "Changes the original files" next to Run, and AI apps see them as destructive.
 
 ## Engine checks still open (from the plan)
 
