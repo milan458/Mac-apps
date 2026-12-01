@@ -1,8 +1,8 @@
 import AppKit
 import FitCore
 
-/// Finder right-click › Services: "Compress with FitUnder", "Convert Images with FitUnder",
-/// "Merge PDFs with FitUnder", "Open in FitUnder". Declared under NSServices in Info.plist
+/// Finder right-click › Services: "Compress with FileCaddy", "Convert Images with FileCaddy",
+/// "Merge PDFs with FileCaddy", "Open in FileCaddy". Declared under NSServices in Info.plist
 /// (project.yml); each NSMessage names one of these methods.
 @MainActor
 public final class FinderServices: NSObject {

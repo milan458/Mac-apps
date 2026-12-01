@@ -1,0 +1,5 @@
+# filecaddy.app: the static marketing site. Netlify publishes FileCaddy/site as-is
+# (no build step); the waitlist form uses Netlify Forms.
+[build]
+  base = "FileCaddy/site"
+  publish = "."

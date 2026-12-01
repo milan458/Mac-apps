@@ -224,19 +224,19 @@ enum ToolNames {
 /// whatever accent colour the user picked in System Settings.
 enum Theme {
     /// Buttons, selection, links. Dark enough for white text on it (about 5:1 in light mode).
-    static let accent = Color(nsColor: NSColor(name: "FitUnderGreen") { appearance in
+    static let accent = Color(nsColor: NSColor(name: "FileCaddyGreen") { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0.16, green: 0.66, blue: 0.36, alpha: 1)   // #29A85C
             : NSColor(srgbRed: 0.08, green: 0.50, blue: 0.24, alpha: 1)   // #15803D
     })
     /// Soft mint used for the backdrop glow and tinted fills.
-    static let mint = Color(nsColor: NSColor(name: "FitUnderMint") { appearance in
+    static let mint = Color(nsColor: NSColor(name: "FileCaddyMint") { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0.10, green: 0.38, blue: 0.22, alpha: 1)
             : NSColor(srgbRed: 0.80, green: 0.95, blue: 0.86, alpha: 1)
     })
     /// The window ground behind the glass: near-white with a hint of green (near-black at night).
-    static let ground = Color(nsColor: NSColor(name: "FitUnderGround") { appearance in
+    static let ground = Color(nsColor: NSColor(name: "FileCaddyGround") { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(srgbRed: 0.05, green: 0.08, blue: 0.07, alpha: 1)
             : NSColor(srgbRed: 0.97, green: 0.99, blue: 0.98, alpha: 1)

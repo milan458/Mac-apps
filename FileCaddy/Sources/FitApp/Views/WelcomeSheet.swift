@@ -8,14 +8,14 @@ struct WelcomeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Welcome to FitUnder")
+                Text("Welcome to FileCaddy")
                     .font(.system(size: 28, weight: .semibold))
                 Text(trialLine)
                     .foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 16) {
                 row("tray.and.arrow.down", "Drop files anywhere",
-                    "On the window, the Dock icon, or a “Fit under” card. FitUnder suggests the right tool.")
+                    "On the window, the Dock icon, or a “Fit under” card. FileCaddy suggests the right tool.")
                 row("paperplane", "Pick where it's going",
                     "Discord, email, WhatsApp or a size you type. No codecs to learn.")
                 row("checkmark.shield", "Your originals are safe",
@@ -42,7 +42,7 @@ struct WelcomeSheet: View {
     private var trialLine: String {
         switch model.license.state {
         case .trial(let days): return "Every tool is unlocked for \(days) day\(days == 1 ? "" : "s"). No card, no account."
-        case .licensed: return "Thanks for buying FitUnder."
+        case .licensed: return "Thanks for buying FileCaddy."
         case .trialEnded: return "Five tools are free forever. The rest are $19, once."
         }
     }
