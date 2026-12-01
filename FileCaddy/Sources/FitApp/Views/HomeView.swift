@@ -38,7 +38,7 @@ struct HomeView: View {
         VStack(spacing: 10) {
             Image(systemName: "tray.and.arrow.down")
                 .font(.system(size: 36, weight: .light))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
             Text("Drop files or a folder")
                 .font(.title2.weight(.semibold))
             Text("Videos, images, PDFs and audio. FileCaddy suggests the right tool. Nothing leaves your Mac.")
@@ -58,10 +58,10 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 210)
         .padding(24)
-        .background(Color.accentColor.opacity(dropTargeted ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 14))
+        .glassCard(radius: 18, tint: dropTargeted ? Theme.accent : nil)
         .overlay(
             RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(Color.accentColor.opacity(dropTargeted ? 0.8 : 0.35), style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
+                .strokeBorder(Theme.accent.opacity(dropTargeted ? 0.8 : 0.35), style: StrokeStyle(lineWidth: 2, dash: [7, 5]))
         )
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
@@ -129,10 +129,10 @@ struct FitUnderCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(targeted ? Color.accentColor.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+            .glassCard(radius: 14, tint: targeted ? Theme.accent : nil)
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(targeted ? Color.accentColor : Color.secondary.opacity(0.45),
+                    .strokeBorder(targeted ? Theme.accent : Color.secondary.opacity(0.45),
                                   style: StrokeStyle(lineWidth: targeted ? 2 : 1, dash: [5, 4]))
             )
             .contentShape(RoundedRectangle(cornerRadius: 10))
@@ -177,7 +177,7 @@ struct ToolTile: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+            .glassCard(radius: 14)
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)

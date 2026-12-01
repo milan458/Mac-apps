@@ -217,3 +217,89 @@ enum ToolNames {
         ToolRegistry.shortcuts.first(where: { $0.id == id })?.toolID ?? id
     }
 }
+
+// MARK: - Theme: white and green, glass
+
+/// Brand colours. Green is used explicitly (not the system accent) so the app stays green
+/// whatever accent colour the user picked in System Settings.
+enum Theme {
+    /// Buttons, selection, links. Dark enough for white text on it (about 5:1 in light mode).
+    static let accent = Color(nsColor: NSColor(name: "FileCaddyGreen") { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.16, green: 0.66, blue: 0.36, alpha: 1)   // #29A85C
+            : NSColor(srgbRed: 0.08, green: 0.50, blue: 0.24, alpha: 1)   // #15803D
+    })
+    /// Soft mint used for the backdrop glow and tinted fills.
+    static let mint = Color(nsColor: NSColor(name: "FileCaddyMint") { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.10, green: 0.38, blue: 0.22, alpha: 1)
+            : NSColor(srgbRed: 0.80, green: 0.95, blue: 0.86, alpha: 1)
+    })
+    /// The window ground behind the glass: near-white with a hint of green (near-black at night).
+    static let ground = Color(nsColor: NSColor(name: "FileCaddyGround") { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.05, green: 0.08, blue: 0.07, alpha: 1)
+            : NSColor(srgbRed: 0.97, green: 0.99, blue: 0.98, alpha: 1)
+    })
+}
+
+/// The soft white-and-mint field the glass panels float on. Glass needs something behind it.
+struct GlassBackdrop: View {
+    var body: some View {
+        ZStack {
+            Theme.ground
+            Circle()
+                .fill(Theme.mint.opacity(0.9))
+                .frame(width: 520, height: 520)
+                .blur(radius: 120)
+                .offset(x: 260, y: -260)
+            Circle()
+                .fill(Theme.accent.opacity(0.12))
+                .frame(width: 420, height: 420)
+                .blur(radius: 140)
+                .offset(x: -300, y: 320)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+}
+
+/// A frosted glass panel: translucent material, a bright top edge like light catching glass,
+/// a soft shadow. On macOS 26, when built with Xcode 26, it uses Apple's Liquid Glass instead.
+struct GlassCard: ViewModifier {
+    var radius: CGFloat = 16
+    var tint: Color? = nil
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(tint.map { Glass.regular.tint($0.opacity(0.25)) } ?? .regular, in: shape)
+        } else {
+            fallback(content, shape)
+        }
+        #else
+        fallback(content, shape)
+        #endif
+    }
+
+    private func fallback(_ content: Content, _ shape: RoundedRectangle) -> some View {
+        content
+            .background((tint ?? .clear).opacity(0.10), in: shape)
+            .background(.ultraThinMaterial, in: shape)
+            .overlay(
+                shape.strokeBorder(
+                    LinearGradient(colors: [Color.white.opacity(0.75), Color.white.opacity(0.12)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 1
+                )
+            )
+            .shadow(color: Color.black.opacity(0.07), radius: 18, x: 0, y: 8)
+    }
+}
+
+extension View {
+    /// Frosted glass panel (see GlassCard).
+    func glassCard(radius: CGFloat = 16, tint: Color? = nil) -> some View {
+        modifier(GlassCard(radius: radius, tint: tint))
+    }
+}

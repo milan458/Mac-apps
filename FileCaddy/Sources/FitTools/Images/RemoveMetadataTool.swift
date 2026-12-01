@@ -89,13 +89,19 @@ public struct RemoveMetadataTool: FileTool {
         var lossless = false
         if let dest = CGImageDestinationCreateWithURL(out as CFURL, type, CGImageSourceGetCount(source), nil) {
             var opts: [CFString: Any] = [kCGImageMetadataShouldExcludeGPS: true]
+            if mode != .stripAll, let meta = CGImageSourceCopyMetadataAtIndex(source, 0, nil) {
+                // Hand the original metadata over explicitly so only GPS is dropped.
+                opts[kCGImageDestinationMetadata] = meta
+                opts[kCGImageDestinationMergeMetadata] = false
+            }
             if mode == .stripAll {
                 opts[kCGImageDestinationMetadata] = CGImageMetadataCreateMutable()
                 opts[kCGImageDestinationMergeMetadata] = false
                 if orientation != 1 { opts[kCGImageDestinationOrientation] = orientation }
             }
             if CGImageDestinationCopyImageSource(dest, source, opts as CFDictionary, nil) {
-                lossless = Self.leftovers(ImageIOSupport.properties(out), mode: mode).isEmpty
+                let after = ImageIOSupport.properties(out)
+                lossless = Self.leftovers(after, mode: mode).isEmpty && (mode == .stripAll || Self.keptCaptureDate(before, after))
             }
         }
         job.progress(0.5)
@@ -118,6 +124,13 @@ public struct RemoveMetadataTool: FileTool {
             return ToolProduct(file: reencoded, notes: notes, detail: "Removed \(Self.leftovers(before, mode: mode).joined(separator: ", "))")
         }
         return ToolProduct(file: out, detail: "Removed \(Self.leftovers(before, mode: mode).joined(separator: ", ")) · lossless")
+    }
+
+    /// "Location only" must not lose anything else; the capture date is the part people notice.
+    static func keptCaptureDate(_ before: [CFString: Any], _ after: [CFString: Any]) -> Bool {
+        let had = (before[kCGImagePropertyExifDictionary] as? [CFString: Any])?[kCGImagePropertyExifDateTimeOriginal]
+        let has = (after[kCGImagePropertyExifDictionary] as? [CFString: Any])?[kCGImagePropertyExifDateTimeOriginal]
+        return had == nil || has != nil
     }
 
     // MARK: PDFs

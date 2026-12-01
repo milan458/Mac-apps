@@ -271,7 +271,7 @@ struct OptionChipStyle: ButtonStyle {
             .foregroundStyle(selected ? Color.white : Color.primary)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
+                    .fill(selected ? Theme.accent : Color(nsColor: .controlBackgroundColor))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)

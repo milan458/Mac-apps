@@ -87,7 +87,7 @@ struct DroppedView: View {
             }
         }
         .padding(6)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary))
+        .glassCard(radius: 14)
         .focusable()
         .focused($listFocused)
         .focusEffectDisabled()
@@ -166,7 +166,7 @@ private struct SuggestionRow: View {
             .foregroundStyle(isSelected ? Color.white : Color.primary)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
-            .background(isSelected ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+            .background(isSelected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 8))
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)

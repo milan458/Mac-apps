@@ -67,6 +67,28 @@ targets:
         SUFeedURL: $(SPARKLE_FEED_URL)
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         SUEnableAutomaticChecks: true
+        # Finder right-click › Services. NSMessage names a method on FinderServices.
+        NSServices:
+          - NSMenuItem: { default: Compress with FileCaddy }
+            NSMessage: compressFiles
+            NSPortName: FileCaddy
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.movie, public.image, com.adobe.pdf, public.folder]
+          - NSMenuItem: { default: Convert Images with FileCaddy }
+            NSMessage: convertImages
+            NSPortName: FileCaddy
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.image]
+          - NSMenuItem: { default: Merge PDFs with FileCaddy }
+            NSMessage: mergePDFs
+            NSPortName: FileCaddy
+            NSRequiredContext: {}
+            NSSendFileTypes: [com.adobe.pdf, public.image]
+          - NSMenuItem: { default: Open in FileCaddy }
+            NSMessage: openFiles
+            NSPortName: FileCaddy
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.movie, public.audio, public.image, com.adobe.pdf, public.folder]
         # "Open With › FileCaddy" for the file types the tools take. Rank Alternate: FileCaddy
         # never makes itself the default app for anything.
         CFBundleDocumentTypes:

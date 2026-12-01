@@ -203,11 +203,11 @@ struct CompressVideoPanel: View {
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.12) : Color(nsColor: .controlBackgroundColor))
+                    .fill(selected ? Theme.accent.opacity(0.12) : Color(nsColor: .controlBackgroundColor))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.16), lineWidth: selected ? 1.5 : 1)
+                    .strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.16), lineWidth: selected ? 1.5 : 1)
             )
             .contentShape(Rectangle())
         }
@@ -351,7 +351,7 @@ struct CompressPDFPanel: View {
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                            .background(Capsule().fill(Theme.accent.opacity(0.15)))
                     }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -385,11 +385,11 @@ struct CompressPDFPanel: View {
             .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.10) : Color(nsColor: .controlBackgroundColor))
+                    .fill(selected ? Theme.accent.opacity(0.10) : Color(nsColor: .controlBackgroundColor))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.16), lineWidth: selected ? 2 : 1)
+                    .strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.16), lineWidth: selected ? 2 : 1)
             )
             .contentShape(Rectangle())
         }

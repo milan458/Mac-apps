@@ -17,7 +17,9 @@ public struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 340)
         } detail: {
             DetailView()
+                .background(GlassBackdrop())
         }
+        .tint(Theme.accent)
         .environment(model)
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
@@ -27,6 +29,13 @@ public struct RootView: View {
         .sheet(isPresented: $bindable.showingPurchase) {
             PurchaseSheet()
                 .environment(model)
+                .tint(Theme.accent)
+        }
+        .sheet(isPresented: Binding(get: { !model.preferences.hasSeenWelcome },
+                                    set: { if !$0 { model.preferences.hasSeenWelcome = true } })) {
+            WelcomeSheet()
+                .environment(model)
+                .tint(Theme.accent)
         }
         .task {
             await model.license.refreshIfNeeded()

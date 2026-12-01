@@ -13,7 +13,7 @@ struct JobSessionView: View {
             header
             ProgressView(value: session.overallProgress)
                 .progressViewStyle(.linear)
-                .tint(session.isRunning ? Color.accentColor : Color.green)
+                .tint(session.isRunning ? Theme.accent : Color.green)
                 .accessibilityLabel("Batch progress")
             VStack(spacing: 2) {
                 ForEach(session.items) { item in
@@ -22,8 +22,7 @@ struct JobSessionView: View {
                 }
             }
             .padding(.vertical, 4)
-            .background(.background, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+            .glassCard(radius: 14)
             footer
         }
     }

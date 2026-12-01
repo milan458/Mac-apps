@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Observation
 import FitApp
 import FitTools
 import SwiftUI
@@ -59,12 +60,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let model = AppModel()
     var reopenMainWindow: (() -> Void)?
+    private var launcher: LauncherController?
+    private var services: FinderServices?
 
     /// Tools offered in the Dock menu (the Dock menu is always available, per Apple's guidelines).
     private let dockTools = ["compress-video", "compress-pdf", "compress-images", "convert-images", "merge-pdfs", "trim"]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Task { await model.license.refreshIfNeeded() }
+
+        // Finder right-click › Services.
+        let services = FinderServices(model: model) { [weak self] in self?.showMainWindow() }
+        NSApp.servicesProvider = services
+        NSUpdateDynamicServices()
+        self.services = services
+
+        // ⌃⌥Space quick launcher, following the Settings switch.
+        launcher = LauncherController(model: model) { [weak self] in self?.showMainWindow() }
+        followLauncherSetting()
+    }
+
+    private func followLauncherSetting() {
+        withObservationTracking {
+            launcher?.syncHotKey()
+            _ = model.preferences.launcherEnabled
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followLauncherSetting() }
+        }
     }
 
     /// Files dropped on the Dock icon or opened with "Open With › FileCaddy".
