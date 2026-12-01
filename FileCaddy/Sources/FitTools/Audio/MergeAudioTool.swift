@@ -44,6 +44,8 @@ public struct MergeAudioTool: FileTool {
 
     struct Part {
         let url: URL
+        /// Kept so the track stays valid: an AVAssetTrack doesn't keep its asset alive.
+        let asset: AVURLAsset
         let track: AVAssetTrack
         let range: CMTimeRange
     }
@@ -67,7 +69,7 @@ public struct MergeAudioTool: FileTool {
             try source.requireDuration()
             let range = try await track.load(.timeRange)
             guard range.duration.seconds > 0.01 else { throw ToolFailure("“\(url.lastPathComponent)” has no playable length.") }
-            parts.append(Part(url: url, track: track, range: range))
+            parts.append(Part(url: url, asset: source.asset, track: track, range: range))
         }
         job.progress(0.05)
 
@@ -143,7 +145,7 @@ public struct MergeAudioTool: FileTool {
         do {
             try track.insertTimeRange(part.range, of: part.track, at: time)
         } catch {
-            throw ToolFailure("Couldn't add “\(part.url.lastPathComponent)” to the merged file.",
+            throw ToolFailure("Couldn't add “\(part.url.lastPathComponent)” to the merged file: \(error.localizedDescription)",
                               suggestion: "Check it plays in QuickTime Player, or convert it to M4A first.")
         }
     }

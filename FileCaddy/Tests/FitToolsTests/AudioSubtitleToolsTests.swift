@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import FitCore
 import FitTools
+import Speech
 import XCTest
 
 /// Launch batch B: Compress Audio, Merge Audio, Transcribe, Convert Subtitles, Shift Subtitle Timing.
@@ -250,6 +251,12 @@ final class AudioSubtitleToolsTests: XCTestCase {
     /// Test runners have no speech-recognition usage description (and CI Macs no speech model), so
     /// Transcribe must fail with a plain reason instead of crashing. Real recognition is checked in the app.
     func testTranscribeFailsClearlyWhereSpeechIsUnavailable() async throws {
+        // A runner that declares speech use but isn't authorised would show a permission prompt
+        // nobody can answer on CI; don't wait on it.
+        if Bundle.main.object(forInfoDictionaryKey: "NSSpeechRecognitionUsageDescription") != nil
+            && SFSpeechRecognizer.authorizationStatus() != .authorized {
+            throw XCTSkip("Speech recognition would ask for permission here (status \(SFSpeechRecognizer.authorizationStatus().rawValue)).")
+        }
         let input = try AVFixtures.wav(in: dir)
         let outcomes = try await runTool("transcribe", [input], into: dir)
         guard let outcome = outcomes.first else { return XCTFail("no outcome") }
