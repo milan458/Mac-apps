@@ -6,9 +6,21 @@ import SwiftUI
 
 /// Web addresses used by the app. Placeholders until the product name and domain are chosen.
 public enum Links {
-    public static let buy = URL(string: "https://filecaddy.app/buy")!
-    public static let support = URL(string: "https://filecaddy.app/support")!
-    public static let privacy = URL(string: "https://filecaddy.app/privacy")!
+    /// The website forwards /buy/<plan>/ to the current checkout, so prices and the payment
+    /// provider can change without an app update. /buy/ is the 1-Mac licence.
+    public static let buy = URL(string: "https://filecaddy.app/buy/")!
+    public static func buy(plan: LicensePlan) -> URL { URL(string: "https://filecaddy.app/buy/\(plan.rawValue)/")! }
+    public static let pricing = URL(string: "https://filecaddy.app/pricing/")!
+    public static let support = URL(string: "https://filecaddy.app/support/")!
+    public static let privacy = URL(string: "https://filecaddy.app/privacy/")!
+}
+
+/// The licences on sale; the raw value is the website's /buy/<plan>/ path.
+public enum LicensePlan: String, CaseIterable, Identifiable, Sendable {
+    case oneMac = "1-mac", threeMacs = "3-macs", fiveMacs = "5-macs"
+    public var id: String { rawValue }
+    public var title: String { switch self { case .oneMac: "1 Mac"; case .threeMacs: "3 Macs"; case .fiveMacs: "5 Macs" } }
+    public var price: String { switch self { case .oneMac: "$19"; case .threeMacs: "$29"; case .fiveMacs: "$39" } }
 }
 
 /// Small green "Free" capsule for tools in the free-forever tier.

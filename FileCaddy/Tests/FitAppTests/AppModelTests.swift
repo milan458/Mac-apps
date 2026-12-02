@@ -146,6 +146,20 @@ final class AppModelTests: XCTestCase {
                  history: FileHistory(defaults: defaults, directory: dir))
     }
 
+    func testActivationLinkAsksFirstThenActivates() async {
+        let m = model()
+        XCTAssertFalse(m.handleLink(URL(string: "https://filecaddy.app/activate?key=x")!))
+        XCTAssertFalse(m.handleLink(URL(string: "filecaddy://activate")!))
+        XCTAssertNil(m.pendingLicenseKey)
+        XCTAssertTrue(m.handleLink(URL(string: "filecaddy://activate?key=ABCD-1234%2CEFGH-5678")!))
+        XCTAssertEqual(m.pendingLicenseKey, "ABCD-1234")
+        XCTAssertFalse(m.license.isLicensed, "nothing is activated until the person confirms")
+        await m.activatePendingKey()
+        XCTAssertNil(m.pendingLicenseKey)
+        XCTAssertTrue(m.license.isLicensed)
+        XCTAssertNotNil(m.licenseNotice)
+    }
+
     func testDropOnHomeGoesToPickerWithSuggestions() throws {
         let m = model()
         m.receive([try file("a.mov"), try file("b.mp4")])

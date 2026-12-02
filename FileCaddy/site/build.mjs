@@ -97,6 +97,16 @@ const fmtDate = (d) => {
   return isNaN(t) ? String(d) : t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 };
 const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
+// Paid plans link to /buy/<id>/, which redirects to that plan's checkout (see _redirects below).
+// Before checkout links exist, the buttons go to the launch list instead.
+const paidPlans = () => arr(site.plans).filter((p) => p.price && p.id);
+const buyHref = (root, p, ct) => (p && p.checkout ? `${root}buy/${p.id}/` : go(root, ct));
+const checkoutUrl = (p) => {
+  const u = new URL(p.checkout);
+  if (!u.searchParams.has("quantity")) u.searchParams.set("quantity", "1");
+  if (!u.searchParams.has("redirect_url")) u.searchParams.set("redirect_url", `${URL_BASE}/thanks/`);
+  return u.toString();
+};
 const byline = (root, item) => {
   const pub = item.published, upd = item.updated || item.published;
   return `<p class="byline">By <a href="${root}about/">${MAKER}</a>${pub ? ` · Published <time datetime="${esc(pub)}">${esc(fmtDate(pub))}</time>` : ""}${upd ? ` · Last updated <time datetime="${esc(upd)}">${esc(fmtDate(upd))}</time>` : ""}</p>`;
@@ -357,7 +367,7 @@ const pricing = (root, withHeading = true) => `<section class="band${withHeading
   ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
   <p class="lead" style="font-size:17px;margin:0">No subscription. The pack grows by ${esc(CADENCE_N)} tools a week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
   <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${go(root, "web_pricing")}">${p.price ? `Buy for $${esc(p.price)}` : "Download"}</a></div>`).join("")}
+   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? (p.checkout ? `Buy for $${esc(p.price)}` : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`) : "Download"}</a></div>`).join("")}
   </div>
   ${site.launchOffer ? `<p class="launch"><b>Launch week:</b> ${esc(site.launchOffer)}.</p>` : ""}
  </div>
@@ -753,6 +763,60 @@ addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDa
   </div>
  </div></section>${waitlist(root, "Get the download link on launch day")}` }));
 
+// Thank-you page after checkout. Dodo Payments sends the buyer here with ?payment_id, status, email
+// and license_key. The key stays in the browser: it's shown, copyable, and passed to the app through a
+// filecaddy://activate link (the app asks before activating). Not indexed, not in search.
+write("thanks/", layout({ path: "thanks/", noindex: true, ct: "web_thanks", title: `Thank you · ${site.name}`, description: "Your FileCaddy licence.",
+  body: (root) => `<section class="band center"><div class="wrap narrow">
+  <div id="paid">
+   <h1 class="page">Thank you. ${esc(site.name)} is yours.</h1>
+   <p class="lead">Your licence key is below and in the receipt email from Dodo Payments. Every tool we add in 1.x is included.</p>
+   <div class="glass" id="keyBox" hidden style="padding:24px;text-align:left;margin:0 auto 24px;max-width:560px">
+    <p class="note" style="margin:0 0 8px">Your licence key</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+     <code id="key" style="flex:1 1 260px;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px 14px;border-radius:10px;background:var(--alt);border:1px solid var(--line);overflow-wrap:anywhere"></code>
+     <button class="btn ghost small" type="button" id="copyKey">Copy</button>
+    </div>
+    <div class="ctas" style="margin-top:18px"><a class="btn main" id="activate" href="#">Activate in ${esc(site.name)}</a><a class="btn ghost" href="${site.downloadUrl ? esc(site.downloadUrl) : go(root, "web_thanks")}">Download ${esc(site.name)}</a></div>
+    <p class="note">Activate opens ${esc(site.name)} and asks before using the key. No app yet? Download it, open it once, then click Activate again.</p>
+   </div>
+   <ol class="steps" style="text-align:left">
+    <li class="glass"><p><b>Download</b> ${esc(site.name)}, open the DMG and drag it to Applications.</p></li>
+    <li class="glass"><p><b>Activate</b> with the button above, or paste the key in ${esc(site.name)} › Settings › Licence.</p></li>
+    <li class="glass"><p><b>Moving to a new Mac?</b> Settings › Licence › Deactivate on the old one, then activate on the new one.</p></li>
+   </ol>
+  </div>
+  <div id="unpaid" hidden>
+   <h1 class="page">The payment didn't go through.</h1>
+   <p class="lead">Nothing was charged. You can try again, or email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a> and we'll help.</p>
+   <div class="ctas"><a class="btn main" href="${root}pricing/">Back to pricing</a></div>
+  </div>
+ </div></section>
+<script>(function(){var q=new URLSearchParams(location.search),st=q.get("status"),k=(q.get("license_key")||"").split(",")[0].trim();
+if(st&&st!=="succeeded"&&st!=="active"){document.getElementById("paid").hidden=true;document.getElementById("unpaid").hidden=false;return}
+if(!k)return;document.getElementById("keyBox").hidden=false;document.getElementById("key").textContent=k;
+document.getElementById("activate").href="filecaddy://activate?key="+encodeURIComponent(k);
+var b=document.getElementById("copyKey");b.addEventListener("click",function(){navigator.clipboard.writeText(k).then(function(){b.textContent="Copied"})});
+history.replaceState(null,"",location.pathname)})();</script>` }));
+
+// Support
+const supportFaq = [
+  { q: "I lost my licence key", a: `Search your email for the receipt from Dodo Payments; the key is in it. Still stuck? Email ${site.supportEmail} from the address you bought with.` },
+  { q: "How do I move FileCaddy to a new Mac?", a: "On the old Mac: Settings › Licence › Deactivate this Mac. Then enter the same key on the new Mac. If the old Mac is gone, email us and we'll free the activation." },
+  { q: "My key says it's already active on its maximum number of Macs", a: "Deactivate it on a Mac you no longer use, or upgrade to a 3- or 5-Mac licence. Email us if you can't reach the old Mac." },
+  { q: "How do I get updates?", a: "FileCaddy checks once a day and asks before installing. FileCaddy › Check for Updates… checks now. Every 1.x update is free." },
+  { q: "Can I get a refund?", a: `Yes, within 30 days, no questions asked. Email ${site.supportEmail} with your receipt.` },
+  { q: "A tool failed on one of my files", a: "Copy the message FileCaddy shows (it names the file and the reason) and email it to us, with the file's Media Info if it's a video. We read every report." },
+];
+addPage({ path: "support/", title: "Support", summary: "Licence keys, moving to a new Mac, updates, refunds and problem reports.", kind: "Page" },
+  layout({ path: "support/", ct: "web_support", title: `Support · ${site.name}`, description: "Help with FileCaddy licence keys, moving to a new Mac, updates, refunds and problem reports.",
+    jsonld: [crumbsLd([["Support", "support/"]]), faqLd(supportFaq)],
+    body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["Support"]])}
+  <div class="split"><div><h1 class="page">Support</h1><p class="lead">Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>. A person reads every message, usually within a day.</p>
+   <div class="ctas"><a class="btn main" href="mailto:${esc(site.supportEmail)}">Email support</a><a class="btn ghost" href="${root}pricing/">Pricing</a></div></div>
+  ${faqHtml([["", supportFaq]])}</div>
+ </div></section>` }));
+
 // Privacy
 addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the app makes, and what this site collects.", kind: "Page" },
   layout({ path: "privacy/", current: "privacy", title: `Privacy · ${site.name}`, description: "FileCaddy processes every file on your Mac. No account, no analytics. Here is every network call the app makes.",
@@ -824,7 +888,19 @@ ${pages.filter((p) => p.index).map((p) => `  <url><loc>${esc(abs(p.path))}</loc>
 `);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_BASE}/sitemap.xml\n`);
 // Tracked download links: /go/download?ct=<token> → the download page (pre-launch: the waitlist). Netlify keeps the query string.
-write("_redirects", `/go/download  /download/  302\n`);
+{
+  const lines = [`/go/download  ${site.downloadUrl || "/download/"}  302`];
+  const featured = paidPlans().find((p) => p.featured) || paidPlans()[0];
+  for (const p of paidPlans()) {
+    const to = p.checkout ? checkoutUrl(p) : "/pricing/";
+    lines.push(`/buy/${p.id}/  ${to}  302`, `/buy/${p.id}  ${to}  302`);
+  }
+  const buyAll = featured && featured.checkout ? checkoutUrl(featured) : "/pricing/";
+  lines.push(`/buy/  ${buyAll}  302`, `/buy  ${buyAll}  302`);
+  // Sparkle's update feed lives in the public releases repo, next to the DMGs.
+  if (site.releasesRepo) lines.push(`/appcast.xml  https://github.com/${site.releasesRepo}/releases/latest/download/appcast.xml  302`);
+  write("_redirects", lines.join("\n") + "\n");
+}
 write("search-index.json", JSON.stringify(pages.map((p) => ({ title: p.title, url: "/" + p.path, summary: p.summary || "", kind: p.kind, keywords: p.keywords || "" }))));
 const listed = (slug) => pages.some((p) => p.path === `${slug}/` && p.index);
 const toolLines = tools.filter((t) => listed(t.slug)).map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.free ? " (free)" : ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");

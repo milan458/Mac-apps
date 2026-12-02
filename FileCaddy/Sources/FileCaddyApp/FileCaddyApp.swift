@@ -90,8 +90,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Files dropped on the Dock icon or opened with "Open With › FileCaddy".
+    /// filecaddy://activate?key=… links (the website's thank-you page) go to the model, which asks first.
     func application(_ application: NSApplication, open urls: [URL]) {
-        model.receive(urls)
+        let links = urls.filter { $0.scheme?.lowercased() == "filecaddy" }
+        links.forEach { model.handleLink($0) }
+        let files = urls.filter { $0.isFileURL }
+        if !files.isEmpty { model.receive(files) }
         showMainWindow()
     }
 

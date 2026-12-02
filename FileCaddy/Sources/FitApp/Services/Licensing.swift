@@ -139,10 +139,20 @@ public protocol LicenseService: Sendable {
 public struct DodoLicenseService: LicenseService {
     public let baseURL: URL
 
-    /// Test keys go to test.dodopayments.com; release builds use live.
-    public init(baseURL: URL = URL(string: "https://live.dodopayments.com")!) {
+    /// Release builds use live.dodopayments.com. To try keys from Dodo's test mode, run
+    /// `defaults write app.filecaddy.mac LicenseServer test` and reopen FileCaddy
+    /// (`defaults delete app.filecaddy.mac LicenseServer` to go back).
+    public init(baseURL: URL = DodoLicenseService.defaultBaseURL) {
         self.baseURL = baseURL
     }
+
+    public static var defaultBaseURL: URL {
+        UserDefaults.standard.string(forKey: "LicenseServer") == "test"
+            ? URL(string: "https://test.dodopayments.com")!
+            : URL(string: "https://live.dodopayments.com")!
+    }
+
+    public var isTestMode: Bool { baseURL.host == "test.dodopayments.com" }
 
     public func activate(key: String, deviceName: String) async throws -> String {
         let (data, status) = try await post("licenses/activate", ["license_key": key, "name": deviceName])

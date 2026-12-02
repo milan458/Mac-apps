@@ -39,6 +39,19 @@ public struct RootView: View {
                     .environment(model)
                     .tint(Theme.accent)
             }
+            .alert("Activate FileCaddy on this Mac?",
+                   isPresented: Binding(get: { model.pendingLicenseKey != nil }, set: { if !$0 { model.pendingLicenseKey = nil } })) {
+                Button("Activate") { Task { await model.activatePendingKey() } }
+                Button("Cancel", role: .cancel) { model.pendingLicenseKey = nil }
+            } message: {
+                Text("This uses the licence key ending \(String((model.pendingLicenseKey ?? "").suffix(4))) from your purchase.")
+            }
+            .alert(model.license.isLicensed ? "FileCaddy is activated" : "Couldn't activate",
+                   isPresented: Binding(get: { model.licenseNotice != nil }, set: { if !$0 { model.licenseNotice = nil } })) {
+                Button("OK") { model.licenseNotice = nil }
+            } message: {
+                Text(model.licenseNotice ?? "")
+            }
             .task {
                 ThemeStore.shared.applyAppearance()
                 await model.license.refreshIfNeeded()

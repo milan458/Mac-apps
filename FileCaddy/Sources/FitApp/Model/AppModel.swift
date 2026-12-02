@@ -121,6 +121,37 @@ public final class AppModel {
     public var searchText = ""
     /// Presented as a sheet when a locked tool is run after the trial.
     public var showingPurchase = false
+    /// A licence key from a filecaddy://activate link (the website's thank-you page after
+    /// buying), waiting for the person to confirm it. Links can come from any web page, so
+    /// nothing is activated without that confirmation.
+    public var pendingLicenseKey: String?
+    /// The outcome of activating from a link, shown once.
+    public var licenseNotice: String?
+
+    /// Handles filecaddy:// links. Returns false for anything it doesn't understand.
+    @discardableResult
+    public func handleLink(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "filecaddy",
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
+        let action = (parts.host ?? parts.path).trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        guard action == "activate" else { return false }
+        // A purchase of several licences can carry several keys, comma-separated; this Mac takes the first.
+        let raw = parts.queryItems?.first(where: { $0.name == "key" || $0.name == "license_key" })?.value ?? ""
+        let key = raw.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+        guard !key.isEmpty, key.count <= 200 else { return false }
+        pendingLicenseKey = key
+        return true
+    }
+
+    /// Activates the key from a link once the person has confirmed it.
+    public func activatePendingKey() async {
+        guard let key = pendingLicenseKey else { return }
+        pendingLicenseKey = nil
+        await license.activate(key: key)
+        licenseNotice = license.isLicensed
+            ? "Thank you for buying FileCaddy. Every tool is unlocked on this Mac."
+            : (license.lastError ?? "The licence couldn't be activated. Paste the key in Settings › Licence to try again.")
+    }
 
     public let preferences: Preferences
     public let license: LicenseManager

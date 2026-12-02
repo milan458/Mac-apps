@@ -1,0 +1,214 @@
+name: Release
+
+# Builds a signed, notarized FileCaddy.dmg.
+# - Push a tag like v1.0.0: builds it, signs it for Sparkle, and publishes it as a release in the public
+#   releases repo with appcast.xml (filecaddy.app/appcast.xml redirects there; that's the update feed).
+# - Run it by hand (Actions › Release › Run workflow): builds a tester DMG as an artifact, publishing
+#   nothing unless "publish" is ticked.
+# Secrets and variables it needs: see FileCaddy/docs/RELEASING.md.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish as a release (needs a version tag; otherwise a tester DMG only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: FileCaddy
+
+jobs:
+  dmg:
+    name: Signed & notarized DMG
+    runs-on: macos-15
+    # A new developer account's first notarizations can sit in Apple's queue for an hour or more.
+    timeout-minutes: 150
+    env:
+      RELEASES_REPO: ${{ vars.RELEASES_REPO || 'milan458/filecaddy-releases' }}
+      SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+      PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || (inputs.publish && 'true' || 'false') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION=$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' project.yml | head -1)
+          fi
+          # CFBundleVersion: Sparkle compares it to decide what's newer, so it only ever goes up.
+          BUILD=$((100 + GITHUB_RUN_NUMBER))
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "FileCaddy $VERSION ($BUILD), publish: $PUBLISH"
+
+      - name: Check secrets
+        env:
+          HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 != '' && secrets.NOTARY_KEY_P8_BASE64 != '' }}
+          HAS_SPARKLE: ${{ secrets.SPARKLE_ED_PRIVATE_KEY != '' }}
+          HAS_RELEASES: ${{ secrets.RELEASES_TOKEN != '' }}
+        run: |
+          missing=()
+          [ "$HAS_SIGNING" = true ] || missing+=("the Apple signing and notary secrets")
+          if [ "$PUBLISH" = true ]; then
+            [[ "$GITHUB_REF" == refs/tags/v* ]] || missing+=("a version tag (push vX.Y.Z to publish)")
+            [ -n "$SPARKLE_PUBLIC_KEY" ] || missing+=("the SPARKLE_PUBLIC_KEY variable")
+            [ "$HAS_SPARKLE" = true ] || missing+=("the SPARKLE_ED_PRIVATE_KEY secret")
+            [ "$HAS_RELEASES" = true ] || missing+=("the RELEASES_TOKEN secret")
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            printf '::error::Missing %s. See FileCaddy/docs/RELEASING.md.\n' "${missing[@]}"
+            exit 1
+          fi
+
+      - name: Import Developer ID certificate into a temporary keychain
+        env:
+          P12: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN" | grep "Developer ID Application"
+
+      - name: Archive (Developer ID, hardened runtime)
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          EXTRA=()
+          if [ -n "$SPARKLE_PUBLIC_KEY" ]; then EXTRA+=(SPARKLE_PUBLIC_KEY="$SPARKLE_PUBLIC_KEY"); fi
+          xcodebuild -project FileCaddy.xcodeproj -scheme FileCaddy -configuration Release \
+            -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/FileCaddy.xcarchive" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Developer ID Application" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            "${EXTRA[@]}" | tail -40
+          test ${PIPESTATUS[0]} -eq 0
+          /usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$RUNNER_TEMP/FileCaddy.xcarchive/Products/Applications/FileCaddy.app/Contents/Info.plist"
+
+      - name: Export the app
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>developer-id</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Developer ID Application</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/FileCaddy.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" | tail -20
+          test ${PIPESTATUS[0]} -eq 0
+          codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP/export/FileCaddy.app"
+
+      - name: Notarize, staple and package the DMG
+        env:
+          KEY_P8: ${{ secrets.NOTARY_KEY_P8_BASE64 }}
+          KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          echo "$KEY_P8" | base64 --decode > "$KEY"
+          AUTH=(--key "$KEY" --key-id "$KEY_ID" --issuer "$ISSUER_ID")
+          # Submit, then wait up to two hours; on anything but Accepted, print Apple's log and fail.
+          notarize() {
+            local out id status
+            out=$(xcrun notarytool submit "$1" "${AUTH[@]}" --output-format json)
+            echo "$out"
+            id=$(/usr/bin/plutil -extract id raw -o - - <<<"$out")
+            xcrun notarytool wait "$id" "${AUTH[@]}" --timeout 2h || true
+            status=$(xcrun notarytool info "$id" "${AUTH[@]}" --output-format json | /usr/bin/plutil -extract status raw -o - -)
+            echo "Notarization status: $status"
+            if [ "$status" != "Accepted" ]; then
+              xcrun notarytool log "$id" "${AUTH[@]}" || true
+              return 1
+            fi
+          }
+          APP="$RUNNER_TEMP/export/FileCaddy.app"
+          ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/FileCaddy-app.zip"
+          notarize "$RUNNER_TEMP/FileCaddy-app.zip"
+          xcrun stapler staple "$APP"
+          mkdir -p "$RUNNER_TEMP/dmg" && cp -R "$APP" "$RUNNER_TEMP/dmg/" && ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
+          hdiutil create -volname FileCaddy -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO FileCaddy.dmg
+          codesign --sign "Developer ID Application" --timestamp FileCaddy.dmg
+          notarize FileCaddy.dmg
+          xcrun stapler staple FileCaddy.dmg
+          spctl --assess --type open --context context:primary-signature --verbose FileCaddy.dmg
+          rm "$KEY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FileCaddy-dmg-${{ env.VERSION }}-${{ env.BUILD }}
+          path: FileCaddy/FileCaddy.dmg
+          retention-days: 30
+
+      - name: Sign for Sparkle and write the appcast
+        if: env.PUBLISH == 'true'
+        env:
+          ED_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          SIGN=$(find "$RUNNER_TEMP/spm" -path "*Sparkle/bin/sign_update" -type f | head -1)
+          test -x "$SIGN" || { echo "::error::Sparkle's sign_update wasn't found in the resolved packages"; exit 1; }
+          KEYFILE="$RUNNER_TEMP/sparkle.key"
+          printf '%s' "$ED_KEY" > "$KEYFILE"
+          cp FileCaddy.dmg "FileCaddy-$VERSION.dmg"
+          ATTRS=$("$SIGN" --ed-key-file "$KEYFILE" "FileCaddy-$VERSION.dmg")
+          rm "$KEYFILE"
+          echo "$ATTRS" | grep -q 'sparkle:edSignature=' || { echo "::error::sign_update gave no signature"; exit 1; }
+          PUBDATE=$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")
+          cat > appcast.xml <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <channel>
+              <title>FileCaddy</title>
+              <link>https://filecaddy.app/</link>
+              <language>en</language>
+              <item>
+                <title>FileCaddy $VERSION</title>
+                <pubDate>$PUBDATE</pubDate>
+                <sparkle:version>$BUILD</sparkle:version>
+                <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+                <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+                <sparkle:releaseNotesLink>https://filecaddy.app/new/</sparkle:releaseNotesLink>
+                <enclosure url="https://github.com/$RELEASES_REPO/releases/download/v$VERSION/FileCaddy-$VERSION.dmg" $ATTRS type="application/octet-stream"/>
+              </item>
+            </channel>
+          </rss>
+          XML
+          cat appcast.xml
+          xmllint --noout appcast.xml
+
+      - name: Publish to the releases repo
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          gh release create "v$VERSION" --repo "$RELEASES_REPO" --title "FileCaddy $VERSION" \
+            --notes "FileCaddy $VERSION for macOS 14 or later. What's new: https://filecaddy.app/new/" \
+            "FileCaddy-$VERSION.dmg" FileCaddy.dmg appcast.xml
+          echo "Download: https://github.com/$RELEASES_REPO/releases/latest/download/FileCaddy.dmg"
+          echo "Update feed: https://filecaddy.app/appcast.xml"

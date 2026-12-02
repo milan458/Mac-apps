@@ -14,3 +14,10 @@
 /vendor/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# The thank-you page shows a licence key: never send it on as a referrer, never cache it.
+/thanks/*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  ! Cache-Control
+  Cache-Control: no-store

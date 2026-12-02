@@ -11,12 +11,36 @@
   "refund": "30-day refund, no questions",
   "updates": "All 1.x updates free",
   "plans": [
-    { "name": "Free", "price": 0, "detail": "Compress, Convert and Resize Images, HEIC to JPG, Convert Audio and Merge PDFs. Unlimited, full batches, no watermark." },
-    { "name": "1 Mac", "price": 19, "detail": "All tools on one Mac.", "featured": true },
-    { "name": "3 Macs", "price": 29, "detail": "Your laptop, desktop and one more." },
-    { "name": "5 Macs", "price": 39, "detail": "The household or a small team." }
+    {
+      "name": "Free",
+      "price": 0,
+      "detail": "Compress, Convert and Resize Images, HEIC to JPG, Convert Audio and Merge PDFs. Unlimited, full batches, no watermark."
+    },
+    {
+      "name": "1 Mac",
+      "price": 19,
+      "detail": "All tools on one Mac.",
+      "featured": true,
+      "id": "1-mac",
+      "checkout": null
+    },
+    {
+      "name": "3 Macs",
+      "price": 29,
+      "detail": "Your laptop, desktop and one more.",
+      "id": "3-macs",
+      "checkout": null
+    },
+    {
+      "name": "5 Macs",
+      "price": 39,
+      "detail": "The household or a small team.",
+      "id": "5-macs",
+      "checkout": null
+    }
   ],
   "launchOffer": "1 Mac for $15 until 22 December",
   "downloadUrl": null,
-  "buyUrl": null
+  "releasesRepo": "milan458/filecaddy-releases",
+  "_payments": "checkout: paste each product's Dodo Payments link (https://checkout.dodopayments.com/buy/pdt_…). /buy/<id>/ redirects there with redirect_url set to /thanks/. Leave null before launch: /buy/ then goes to /pricing/."
 }

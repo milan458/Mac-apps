@@ -1,65 +1,120 @@
-# Releasing (direct download from the website)
+# Releasing, payments, licences and updates
 
-FileCaddy is sold on its own website through Dodo Payments and updated with Sparkle. It is not
-on the Mac App Store, so it is not sandboxed; it is signed with Developer ID and notarized.
+FileCaddy is sold on filecaddy.app through **Dodo Payments**, unlocked with **licence keys** that Dodo
+issues, and updated with **Sparkle**. It is not on the Mac App Store, so it is not sandboxed; it is
+signed with Developer ID and notarized.
+
+```
+Buy:      filecaddy.app/pricing → /buy/<plan>/ → Dodo checkout → /thanks/?license_key=… (+ receipt email)
+Activate: "Activate in FileCaddy" (filecaddy://activate?key=…, the app asks first) or Settings › Licence
+Download: filecaddy.app/go/download → github.com/<releases repo>/releases/latest/download/FileCaddy.dmg
+Update:   the app reads filecaddy.app/appcast.xml → redirects to the latest release's appcast.xml
+```
+
+The source repo is private. Releases go to a small **public releases repo** that only holds DMGs and
+the appcast (default `milan458/filecaddy-releases`; change it with the `RELEASES_REPO` variable and
+`releasesRepo` in `site/content/site.json`).
 
 ## One-time setup
 
-1. **Apple Developer Program** membership, then in Xcode › Settings › Accounts add your team and
-   create a **Developer ID Application** certificate.
-2. Put the team ID in `project.yml` (`DEVELOPMENT_TEAM`).
-3. **Notarization credentials** (stored in your keychain, never in the repo):
+### 1. Dodo Payments (dashboard, test mode first)
+
+1. **Entitlements › + › License Keys**, three times, all with *Fulfillment: Automatic* and *License
+   Length: No expiration*:
+   - "FileCaddy · 1 Mac", Activations limit **1**
+   - "FileCaddy · 3 Macs", Activations limit **3**
+   - "FileCaddy · 5 Macs", Activations limit **5**
+
+   Activation message (shown in the receipt email):
+   `Open FileCaddy › Settings › Licence and paste this key, or use the Activate button on the page you saw after paying.`
+2. **Products › +**, three one-time products: FileCaddy, 1 Mac ($19), 3 Macs ($29), 5 Macs ($39).
+   Attach the matching entitlement to each.
+3. Copy each product's **payment link** (`https://checkout.dodopayments.com/buy/pdt_…`) into
+   `site/content/site.json` › `plans[].checkout`. The site adds `quantity=1` and
+   `redirect_url=https://filecaddy.app/thanks/`, and `/buy/<plan>/` starts redirecting there.
+4. Optional launch discount: **Discounts › +** (e.g. `LAUNCH`, $4 off the 1-Mac product until
+   22 December) to match `launchOffer` in `site.json`.
+5. Test end to end in test mode: buy with a test card, land on /thanks/ with the key, then in Terminal
+   `defaults write app.filecaddy.mac LicenseServer test`, reopen FileCaddy and click *Activate in
+   FileCaddy*. Afterwards `defaults delete app.filecaddy.mac LicenseServer`. Then copy the products to
+   live mode and swap in the live payment links.
+
+The app talks to Dodo's public licence endpoints (`POST /licenses/activate`, `/validate`,
+`/deactivate` on live.dodopayments.com); no API key is in the app.
+
+### 2. Sparkle update keys (on your Mac, once)
+
+1. Download the latest Sparkle release (`Sparkle-2.x.tar.xz`) from github.com/sparkle-project/Sparkle,
+   unpack it, and in Terminal in that folder run:
    ```bash
-   xcrun notarytool store-credentials filecaddy-notary --apple-id YOU@EXAMPLE.COM --team-id TEAMID
+   ./bin/generate_keys
    ```
-4. **Sparkle keys**: after the first `xcodegen generate` and package resolve, run Sparkle's
-   `generate_keys` (in the resolved Sparkle package's `bin/` folder). It stores the private key in
-   your keychain and prints the public key: put that in `SPARKLE_PUBLIC_KEY` in `project.yml`.
-   Set `SPARKLE_FEED_URL` to `https://filecaddy.app/appcast.xml`.
-5. **Dodo Payments**: create the product(s) ($19 / 1 Mac, $29 / 3 Macs, $39 / 5 Macs) with
-   licence keys enabled and the activation limit set to 1, 3 and 5. Test with a test-mode key
-   by pointing `DodoLicenseService(baseURL:)` at `https://test.dodopayments.com`.
-6. Set the real URLs in `Links` (buy, support, privacy) in `Sources/FitApp/Views`.
+   It saves the private key in your login keychain and prints the **public key**.
+2. Export the private key for CI:
+   ```bash
+   ./bin/generate_keys -x sparkle_private_key.txt
+   ```
+3. In GitHub (source repo › Settings › Secrets and variables › Actions):
+   - **Variables › New repository variable** `SPARKLE_PUBLIC_KEY` = the public key.
+   - **Secrets › New repository secret** `SPARKLE_ED_PRIVATE_KEY` = the contents of `sparkle_private_key.txt`.
+4. Delete `sparkle_private_key.txt` (the keychain keeps the original). Losing this key means existing
+   copies can't take updates, so also keep it in your password manager.
+
+### 3. Releases repo and token
+
+1. Create a **public** repository `filecaddy-releases` (README only).
+2. Create a fine-grained personal access token (GitHub › Settings › Developer settings › Fine-grained
+   tokens): repository access *Only select repositories* › `filecaddy-releases`, permission
+   *Contents: Read and write*. Save it as the secret **`RELEASES_TOKEN`** in the source repo.
+
+### 4. Apple signing (already done)
+
+`APPLE_TEAM_ID`, `MACOS_CERTIFICATE_P12_BASE64`, `MACOS_CERTIFICATE_PASSWORD`, `NOTARY_KEY_P8_BASE64`,
+`NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`: see "Apple secrets" below.
 
 ## Each release
 
-1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`.
-2. `xcodegen generate`, then in Xcode: Product › Archive › Distribute App › Developer ID ›
-   Upload (Xcode notarizes and staples it). Export the notarized `FileCaddy.app`.
-3. Make the DMG (e.g. `hdiutil create -volname FileCaddy -srcfolder FileCaddy.app -ov -format UDZO FileCaddy.dmg`),
-   then notarize and staple the DMG too:
+1. Update `site/content/roadmap.json` / the What's new page if tools were added.
+2. Tag and push:
    ```bash
-   xcrun notarytool submit FileCaddy.dmg --keychain-profile filecaddy-notary --wait
+   git tag v1.0.0 && git push origin v1.0.0
    ```
-   ```bash
-   xcrun stapler staple FileCaddy.dmg
-   ```
-4. Upload the DMG (GitHub Releases or Cloudflare R2) and update the appcast with Sparkle's
-   `generate_appcast` pointed at the folder of DMGs; upload `appcast.xml` to the website.
-5. Smoke test on a clean Mac (or a new macOS user): download from the site, open, drop a video,
-   check the Dock progress, the notification, and that "Check for Updates…" finds nothing new.
+   The **Release** workflow builds, signs, notarizes and staples the DMG, signs it for Sparkle, and
+   publishes `FileCaddy-1.0.0.dmg`, `FileCaddy.dmg` (stable name) and `appcast.xml` as release `v1.0.0`
+   in the releases repo. The version comes from the tag; the build number from the run number.
+3. First release only: set `downloadUrl` in `site.json` to
+   `https://github.com/milan458/filecaddy-releases/releases/latest/download/FileCaddy.dmg` and push.
+   Every "Get it" button becomes "Download".
+4. Smoke test on a clean Mac: download from the site, open, activate with a key, then on an older
+   build use FileCaddy › Check for Updates… and see it offer the new version.
+
+**Tester builds** without publishing: Actions › Release › Run workflow (leave *publish* off). The DMG
+is attached to the run as an artifact.
+
+## CI and macOS minutes
+
+`ci.yml` runs the tests only when app code changes (Sources, Tests, project files), so website pushes
+use no macOS minutes. Signed DMGs are built only by `release.yml` (tags or by hand). On a private
+repo, GitHub's free plan includes 2,000 minutes a month and macOS minutes count ten times; a test
+run is about 10–15 macOS minutes and a release 15–45, mostly waiting for notarization.
 
 ## Network calls the app makes (keep Settings › Privacy in sync)
 
 | When | Host | Sends |
 |---|---|---|
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
-| Update check (daily, can be turned off) | your appcast host | app and macOS version (Sparkle) |
+| Update check (daily, can be turned off) | filecaddy.app → github.com | app and macOS version (Sparkle) |
+| Web Page to PDF | the page you give it | a normal page load, only when you run it |
 
-## Signed builds in CI
-
-Every push to `main` builds a **signed, notarized DMG** (job "Signed & notarized DMG", artifact
-`FileCaddy-dmg-<commit>`), once these repository secrets exist (GitHub › repo › Settings › Secrets and
-variables › Actions › New repository secret). Never paste their values anywhere else.
+## Apple secrets
 
 | Secret | How to get it |
 |---|---|
 | `APPLE_TEAM_ID` | developer.apple.com › Account › Membership details › Team ID (10 characters) |
-| `MACOS_CERTIFICATE_P12_BASE64` | On your Mac: Xcode › Settings › Accounts › your team › Manage Certificates › **+** › *Developer ID Application*. Then Keychain Access › My Certificates › right-click "Developer ID Application: …" › Export › `.p12` with a password. Then `base64 -i DeveloperID.p12 \| pbcopy` and paste as the value. |
+| `MACOS_CERTIFICATE_P12_BASE64` | Xcode › Settings › Accounts › your team › Manage Certificates › **+** › *Developer ID Application*. Then Keychain Access › My Certificates › right-click "Developer ID Application: …" › Export › `.p12` with a password. Then `base64 -i DeveloperID.p12 \| pbcopy` and paste as the value. |
 | `MACOS_CERTIFICATE_PASSWORD` | The password you chose when exporting the `.p12` |
 | `NOTARY_KEY_P8_BASE64` | App Store Connect › Users and Access › Integrations › App Store Connect API › Team Keys › **+** (access: *Developer*). Download the `AuthKey_XXXX.p8` (only downloadable once), then `base64 -i AuthKey_XXXX.p8 \| pbcopy` |
 | `NOTARY_KEY_ID` | The key's ID shown next to it (e.g. `ABCD123456`) |
 | `NOTARY_ISSUER_ID` | The Issuer ID shown above the keys list |
 
-Delete the local `.p12` and `.p8` copies once the secrets are saved (or keep them in a password manager).
-Testers download the DMG artifact, open it and drag FileCaddy to Applications: no warnings, no Terminal.
+Never paste secret values anywhere but GitHub's secret form.

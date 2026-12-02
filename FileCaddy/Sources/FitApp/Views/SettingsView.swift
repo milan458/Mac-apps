@@ -182,13 +182,17 @@ private struct LicenseSettings: View {
                     }
                 }
                 Section("Buy") {
-                    LabeledContent("1 Mac", value: "$19 once")
-                    LabeledContent("3 Macs", value: "$29 once")
-                    LabeledContent("5 Macs", value: "$39 once")
-                    Text("All 1.x updates included. 30-day refund, no questions asked.")
+                    ForEach(LicensePlan.allCases) { plan in
+                        LabeledContent(plan.title) {
+                            HStack(spacing: 10) {
+                                Text("\(plan.price) once").foregroundStyle(.secondary)
+                                Button("Buy…") { openURL(Links.buy(plan: plan)) }
+                            }
+                        }
+                    }
+                    Text("Pay once; every tool we add in 1.x is included. 30-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Button("Buy FileCaddy…") { openURL(Links.buy) }
                 }
             }
 
