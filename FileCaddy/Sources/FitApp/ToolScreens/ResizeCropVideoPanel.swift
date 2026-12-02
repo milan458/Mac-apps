@@ -3,7 +3,7 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// Resize & Crop Video: a frame from the first video with the crop drawn on it. Drag inside the
+/// Resize & Crop Video: a frame from the first video, with the crop drawn on it. Drag inside the
 /// box to move it; drag a corner to resize it (keeping the shape, or freely with Free). The box
 /// edits the same options the export reads (`ResizeCropVideoTool.cropRect`), so what you see is
 /// what you get, and a shape's position and size carry over to every video in the batch.
