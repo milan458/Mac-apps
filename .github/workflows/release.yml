@@ -3,11 +3,12 @@ name: Release
 # Builds a signed, notarized FileCaddy.dmg.
 # - Push a tag like v1.0.0: builds it, signs it for Sparkle, and publishes it as a release in the public
 #   releases repo with appcast.xml (filecaddy.app/appcast.xml redirects there; that's the update feed).
-# - Push a tag like beta-20261202-1, or run it by hand (Actions › Release › Run workflow): builds a
-#   tester DMG as an artifact and publishes nothing (unless "publish" is ticked on a version tag).
+# - Push to the "beta" branch (git push origin main:beta), push a beta-* tag, or run it by hand
+#   (Actions › Release › Run workflow): builds a tester DMG as an artifact and publishes nothing.
 # Secrets and variables it needs: see FileCaddy/docs/RELEASING.md.
 on:
   push:
+    branches: ["beta"]
     tags: ["v*", "beta-*"]
   workflow_dispatch:
     inputs:
