@@ -1,8 +1,8 @@
 import FitTools
 import SwiftUI
 
-/// Shown when a paid tool is run after the trial. Plain and short: what you get, one price,
-/// a way to enter a key, and a real "Not Now".
+/// Shown when a tool is run on a Mac without a licence. Plain and short: what you get, one
+/// price, a way to enter a key, and a real "Not Now".
 struct PurchaseSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -11,10 +11,9 @@ struct PurchaseSheet: View {
     @State private var showingKeyField = false
 
     var body: some View {
-        let freeNames = ToolRegistry.descriptors.filter(\.isFree).map(\.name)
         VStack(alignment: .leading, spacing: 16) {
-            Text("Unlock every tool").font(.title2.weight(.semibold))
-            Text("Your free trial has ended. FileCaddy is $19 once for this Mac: no subscription, all 1.x updates included, and a 30-day refund if it's not for you.")
+            Text("Activate FileCaddy").font(.title2.weight(.semibold))
+            Text("Every tool needs a licence. FileCaddy is $19 once for this Mac: no subscription, all 1.x updates included, and a 7-day refund if it's not for you.")
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
                 Label("Compress Video and Compress PDF to any size", systemImage: "checkmark")
@@ -22,7 +21,7 @@ struct PurchaseSheet: View {
                 Label("Everything runs on your Mac; nothing is uploaded", systemImage: "checkmark")
             }
             .font(.callout)
-            Text("Free forever, with or without a licence: \(freeNames.joined(separator: ", ")).")
+            Text("Using it on more Macs? 3 Macs are $29 and 5 Macs are $39, with one key.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

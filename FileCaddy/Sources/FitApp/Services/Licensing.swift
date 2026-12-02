@@ -4,25 +4,20 @@ import Foundation
 import Observation
 import Security
 
-/// Licence and trial state for the direct-download build (sold through Dodo Payments).
+/// Licence state for the direct-download build (sold through Dodo Payments).
 ///
-/// Rules (from the plan): 7-day full trial with no card, then the free tools keep working
-/// forever; a key activates on 1–5 Macs depending on the plan; checks again about monthly
-/// and keeps working offline for 30 days; users can move a licence to a new Mac themselves.
+/// Rules: no trial and no free tier, every tool needs a licence (a 7-day refund covers trying
+/// it); a key activates on 1–5 Macs depending on the plan; checks again about monthly and keeps
+/// working offline for 30 days; users can move a licence to a new Mac themselves.
 @MainActor
 @Observable
 public final class LicenseManager {
-    public enum State: Equatable {
-        case trial(daysLeft: Int)
-        case trialEnded
-        case licensed(maskedKey: String)
-    }
+    public typealias State = LicenseState
 
-    public static let trialDays = LicenseRules.trialDays
     public static let offlineGraceDays = LicenseRules.offlineGraceDays
     public static let revalidateAfterDays = LicenseRules.revalidateAfterDays
 
-    public private(set) var state: State = .trialEnded
+    public private(set) var state: State = .unlicensed
     public private(set) var isWorking = false
     public private(set) var lastError: String?
 
@@ -35,9 +30,6 @@ public final class LicenseManager {
         self.service = service
         self.store = store
         self.now = now
-        if store.get(.trialStart) == nil {
-            store.set(.trialStart, String(now().timeIntervalSince1970))
-        }
         // Items saved before the helper shared access: save them again once, so AI apps can read
         // the licence through `filecaddy` without a keychain prompt.
         if store is KeychainStore, !UserDefaults.standard.bool(forKey: "LicenseKeychainShared") {
@@ -47,14 +39,8 @@ public final class LicenseManager {
         recompute()
     }
 
-    /// Free tools always work; paid tools need the trial or a licence.
-    public func canUse(_ tool: ToolDescriptor) -> Bool {
-        if tool.isFree { return true }
-        switch state {
-        case .trial, .licensed: return true
-        case .trialEnded: return false
-        }
-    }
+    /// Every tool needs a licence.
+    public func canUse(_ tool: ToolDescriptor) -> Bool { LicenseRules.canUse(tool, in: state) }
 
     public var isLicensed: Bool { if case .licensed = state { return true }; return false }
 
@@ -117,15 +103,10 @@ public final class LicenseManager {
 
     // MARK: State
 
-    /// Same rules as the CLI and MCP server (LicenseRules); the app always has a trial start.
+    /// Same rules as the CLI and MCP server (LicenseRules).
     func recompute() {
-        let date = { (key: SecureKey) in self.store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
-        switch LicenseRules.state(trialStart: date(.trialStart) ?? now(), licenseKey: store.get(.licenseKey),
-                                  lastValidated: date(.lastValidated), now: now()) {
-        case .licensed(let masked): state = .licensed(maskedKey: masked)
-        case .trial(let days): state = .trial(daysLeft: days)
-        case .trialEnded, .notStarted: state = .trialEnded
-        }
+        let last = store.get(.lastValidated).flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
+        state = LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: last, now: now())
     }
 
     static func mask(_ key: String) -> String { LicenseRules.mask(key) }

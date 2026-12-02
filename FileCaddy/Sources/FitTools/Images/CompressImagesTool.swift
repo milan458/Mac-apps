@@ -50,7 +50,7 @@ public struct CompressImagesTool: FileTool {
     public var descriptor: ToolDescriptor {
         ToolDescriptor(id: "compress-images", name: "Compress Images",
                        summary: "Make photos and images smaller without visible loss.",
-                       categories: [.images], accepts: [.image], isFree: true, outputMustBeSmaller: true,
+                       categories: [.images], accepts: [.image], outputMustBeSmaller: true,
                        keywords: ["shrink", "optimise", "optimize", "reduce", "jpg", "png", "heic", "size"],
                        pickerRank: 10)
     }

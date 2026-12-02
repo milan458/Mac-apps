@@ -9,17 +9,16 @@ struct ToolCardItem: Identifiable, Hashable {
     let name: String
     let summary: String
     let category: ToolCategory
-    let isFree: Bool
 
     /// Every tool in registry order, with HEIC to JPG right after Convert Images.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
         for tool in ToolRegistry.all {
             let d = tool.descriptor
-            items.append(ToolCardItem(id: d.id, name: d.name, summary: d.summary, category: d.categories.first ?? .files, isFree: d.isFree))
+            items.append(ToolCardItem(id: d.id, name: d.name, summary: d.summary, category: d.categories.first ?? .files))
             if d.id == "convert-images", let s = ToolRegistry.shortcuts.first(where: { $0.id == "heic-to-jpg" }) {
                 items.append(ToolCardItem(id: s.id, name: s.name, summary: "iPhone photos that open everywhere, with their dates kept.",
-                                          category: .images, isFree: d.isFree))
+                                          category: .images))
             }
         }
         return items
@@ -206,9 +205,6 @@ struct ToolCard: View {
                         KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 18)
                         Text(item.name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
                         Spacer(minLength: 4)
-                        if item.isFree {
-                            Text("Free").font(.system(size: 10.5, weight: .bold)).foregroundStyle(Theme.accent)
-                        }
                     }
                     Text(item.summary)
                         .font(.caption)

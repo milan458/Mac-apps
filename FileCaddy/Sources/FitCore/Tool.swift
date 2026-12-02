@@ -31,8 +31,6 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
     public let categories: [ToolCategory]
     public let accepts: Set<FileKind>
     public let mode: ToolMode
-    /// In the free-forever tier.
-    public let isFree: Bool
     /// Compress tools: if the result isn't smaller than the input, keep the original and say so.
     public let outputMustBeSmaller: Bool
     /// Extra words the search box should match ("heic", "shrink", "jpg").
@@ -53,7 +51,6 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         categories: [ToolCategory],
         accepts: Set<FileKind>,
         mode: ToolMode = .eachFile,
-        isFree: Bool = false,
         outputMustBeSmaller: Bool = false,
         keywords: [String] = [],
         pickerRank: Int = 50,
@@ -66,7 +63,6 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         self.categories = categories
         self.accepts = accepts
         self.mode = mode
-        self.isFree = isFree
         self.outputMustBeSmaller = outputMustBeSmaller
         self.keywords = keywords
         self.pickerRank = pickerRank

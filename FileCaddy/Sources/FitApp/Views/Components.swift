@@ -23,19 +23,6 @@ public enum LicensePlan: String, CaseIterable, Identifiable, Sendable {
     public var price: String { switch self { case .oneMac: "$19"; case .threeMacs: "$29"; case .fiveMacs: "$39" } }
 }
 
-/// Small green "Free" capsule for tools in the free-forever tier.
-struct FreeBadge: View {
-    var body: some View {
-        Text("Free")
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(Color.green)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .background(Color.green.opacity(0.15), in: Capsule())
-            .accessibilityLabel("Free tool")
-    }
-}
-
 /// Green "−98%" badge (secondary when the size didn't drop).
 struct SavingsBadge: View {
     let before: Int64
@@ -251,10 +238,6 @@ enum ToolNames {
     static func name(for id: String) -> String {
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
-    }
-
-    static func isFree(_ id: String) -> Bool {
-        ToolRegistry.tool(id: id)?.descriptor.isFree ?? false
     }
 
     /// The tool a shortcut id opens.

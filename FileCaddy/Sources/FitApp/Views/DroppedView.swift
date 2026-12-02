@@ -140,10 +140,7 @@ private struct SuggestionRow: View {
                     .font(.system(size: 16))
                     .frame(width: 22)
                 VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text(tool.descriptor.name).font(.body.weight(isSelected ? .semibold : .regular))
-                        if tool.descriptor.isFree { FreeBadge() }
-                    }
+                    Text(tool.descriptor.name).font(.body.weight(isSelected ? .semibold : .regular))
                     Text([tool.descriptor.summary, hint].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)

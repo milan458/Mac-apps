@@ -418,7 +418,7 @@ struct FitUnderCard: View {
     }
 }
 
-/// Trial or licence status. Never modal.
+/// Shown until FileCaddy is activated. Never modal.
 struct LicenseBox: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
@@ -427,12 +427,9 @@ struct LicenseBox: View {
         switch model.license.state {
         case .licensed:
             EmptyView()
-        case .trial(let daysLeft):
-            box(title: "Free trial · \(daysLeft) day\(daysLeft == 1 ? "" : "s") left",
-                text: "Every tool is unlocked. Five stay free forever after.")
-        case .trialEnded:
-            box(title: "Trial ended",
-                text: "The five free tools keep working. Unlock the rest once, no subscription.")
+        case .unlicensed:
+            box(title: "Not activated",
+                text: "Every tool needs a licence: $19 once, no subscription, 7-day refund. Already bought it? Enter your key.")
         }
     }
 
@@ -444,6 +441,9 @@ struct LicenseBox: View {
                 Button("Buy FileCaddy · $19 once") { openURL(Links.buy) }
                     .buttonStyle(.borderedProminent)
                     .padding(.top, 2)
+                Button("I Have a Key") { model.showingPurchase = true }
+                    .buttonStyle(.link)
+                    .font(.caption)
             }
         }
     }

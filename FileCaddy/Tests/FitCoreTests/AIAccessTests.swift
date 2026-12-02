@@ -40,9 +40,9 @@ struct PresetTool: FileTool {
     }
 }
 
-private func makeAgentTool(free: Bool = true) -> AgentTool {
+private func makeAgentTool() -> AgentTool {
     let tool = AnyTool(PresetTool(descriptor: ToolDescriptor(id: "shrink", name: "Shrink", summary: "Makes files smaller.",
-                                                             categories: [.images], accepts: [.image], isFree: free, outputMustBeSmaller: true)))
+                                                             categories: [.images], accepts: [.image], outputMustBeSmaller: true)))
     let fields = [
         OptionField("fitUnder", "Fit under", .sizeTarget([SizeTargets.discord])),
         OptionField("quality", "Strength", .choice([.init("balanced", "Balanced"), .init("strong", "Strong")])),
@@ -167,7 +167,7 @@ final class AgentBridgeTests: XCTestCase {
 
     func testRunSavesNextToOriginalAndReportsJSON() async throws {
         let a = try image("a.png"), b = try image("b.png")
-        let r = await AgentBridge.run(makeAgentTool(), arguments: ["files": [.string(a.path), .string(b.path)]], license: .trialEnded)
+        let r = await AgentBridge.run(makeAgentTool(), arguments: ["files": [.string(a.path), .string(b.path)]], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertFalse(r.isError, r.text)
         let s = try XCTUnwrap(r.structured)
         XCTAssertEqual(s["ok"], true)
@@ -183,7 +183,7 @@ final class AgentBridgeTests: XCTestCase {
         let seen = Lines()
         let r = await AgentBridge.run(makeAgentTool(), arguments: [
             "files": .string(dir.path), "preset": "Tiny", "fitUnder": "discord", "outputFolder": .string(outDir.path),
-        ], license: .trialEnded) { f, _ in seen.append(String(f)) }
+        ], license: .licensed(maskedKey: "••••TEST")) { f, _ in seen.append(String(f)) }
         XCTAssertFalse(r.isError, r.text)
         XCTAssertTrue(FileManager.default.fileExists(atPath: outDir.appendingPathComponent("a-strong.bin").path))
         XCTAssertEqual(r.structured?["items"]?.arrayValue?.first?["notes"], ["target: discord"])
@@ -194,28 +194,29 @@ final class AgentBridgeTests: XCTestCase {
     func testBadArgumentsComeBackAsErrors() async throws {
         let a = try image("a.png")
         let t = makeAgentTool()
-        let noFiles = await AgentBridge.run(t, arguments: [:], license: .trialEnded)
+        let noFiles = await AgentBridge.run(t, arguments: [:], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertTrue(noFiles.isError)
-        let missing = await AgentBridge.run(t, arguments: ["files": "/nope/x.png"], license: .trialEnded)
+        let missing = await AgentBridge.run(t, arguments: ["files": "/nope/x.png"], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertTrue(missing.text.contains("No such file"))
-        let badSize = await AgentBridge.run(t, arguments: ["files": .string(a.path), "fitUnder": "huge"], license: .trialEnded)
+        let badSize = await AgentBridge.run(t, arguments: ["files": .string(a.path), "fitUnder": "huge"], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertTrue(badSize.text.contains("isn't a size"))
-        let badPreset = await AgentBridge.run(t, arguments: ["files": .string(a.path), "preset": "Nope"], license: .trialEnded)
+        let badPreset = await AgentBridge.run(t, arguments: ["files": .string(a.path), "preset": "Nope"], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertTrue(badPreset.text.contains("Tiny"))
-        let badType = await AgentBridge.run(t, arguments: ["files": .string(a.path), "outputBytes": "lots"], license: .trialEnded)
+        let badType = await AgentBridge.run(t, arguments: ["files": .string(a.path), "outputBytes": "lots"], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertTrue(badType.isError)
     }
 
-    func testPaidToolsNeedTrialOrLicence() async throws {
+    func testEveryToolNeedsALicence() async throws {
         let a = try image("a.png")
-        let paid = makeAgentTool(free: false)
-        let locked = await AgentBridge.run(paid, arguments: ["files": .string(a.path)], license: .trialEnded)
+        let tool = makeAgentTool()
+        let locked = await AgentBridge.run(tool, arguments: ["files": .string(a.path)], license: .unlicensed)
         XCTAssertTrue(locked.isError)
         XCTAssertTrue(locked.text.contains("filecaddy.app/pricing"))
-        let notStarted = await AgentBridge.run(paid, arguments: ["files": .string(a.path)], license: .notStarted)
-        XCTAssertTrue(notStarted.text.contains("Open FileCaddy once"))
-        let ok = await AgentBridge.run(paid, arguments: ["files": .string(a.path)], license: .trial(daysLeft: 3))
+        let ok = await AgentBridge.run(tool, arguments: ["files": .string(a.path)], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertFalse(ok.isError, ok.text)
+        let host = FileCaddyMCPHost(tools: [tool], license: { .unlicensed }, settings: { AgentSettings() }, home: dir)
+        let rename = await host.callTool(name: AgentBridge.renameTool.name, arguments: ["files": .string(a.path)], progress: { _, _ in })
+        XCTAssertTrue(rename.isError && rename.text.contains("licence"), rename.text)
     }
 
     func testRenamePreviewsThenApplies() throws {
@@ -231,7 +232,7 @@ final class AgentBridgeTests: XCTestCase {
 
     func testHostServesToolsSuggestAndRenameOverMCP() async throws {
         let a = try image("a.png")
-        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .trialEnded }, settings: { AgentSettings(output: .nextToOriginal) })
+        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .licensed(maskedKey: "••••TEST") }, settings: { AgentSettings(output: .nextToOriginal) })
         XCTAssertEqual(host.listTools().map(\.name), ["filecaddy_status", "suggest_tools", "shrink", "rename_files"])
         let out = Lines()
         let s = MCPServer(info: .init(name: "filecaddy", title: "FileCaddy", version: "1", instructions: FileCaddyMCPHost.instructions),
@@ -276,7 +277,7 @@ final class AgentSettingsTests: XCTestCase {
     func testSwitchesApplyWithoutRestart() async throws {
         let a = try image()
         let box = SettingsBox()
-        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .trialEnded }, settings: { box.value }, home: home)
+        let host = FileCaddyMCPHost(tools: [makeAgentTool()], license: { .licensed(maskedKey: "••••TEST") }, settings: { box.value }, home: home)
         box.value = AgentSettings(disabledTools: ["shrink"])
         XCTAssertFalse(host.listTools().map(\.name).contains("shrink"))
         XCTAssertTrue(host.recognizes("shrink"))
@@ -286,7 +287,7 @@ final class AgentSettingsTests: XCTestCase {
         XCTAssertEqual(host.listTools().map(\.name), ["filecaddy_status"])
         let status = await host.callTool(name: "filecaddy_status", arguments: [:], progress: { _, _ in })
         XCTAssertEqual(status.structured?["aiAccess"], false)
-        XCTAssertEqual(status.structured?["licence"]?["state"], "trialEnded")
+        XCTAssertEqual(status.structured?["licence"]?["state"], "licensed")
         box.value = AgentSettings()
         let on = await host.callTool(name: "shrink", arguments: ["files": .string(a.path)], progress: { _, _ in })
         XCTAssertFalse(on.isError, on.text)
@@ -335,11 +336,13 @@ final class LicenseRulesTests: XCTestCase {
     func days(_ n: Double) -> Date { now.addingTimeInterval(-n * 86_400) }
 
     func testStates() {
-        XCTAssertEqual(LicenseRules.state(trialStart: nil, licenseKey: nil, lastValidated: nil, now: now), .notStarted)
-        XCTAssertEqual(LicenseRules.state(trialStart: days(2), licenseKey: nil, lastValidated: nil, now: now), .trial(daysLeft: 5))
-        XCTAssertEqual(LicenseRules.state(trialStart: days(8), licenseKey: nil, lastValidated: nil, now: now), .trialEnded)
-        XCTAssertEqual(LicenseRules.state(trialStart: days(90), licenseKey: "ABCD-1234", lastValidated: days(59), now: now), .licensed(maskedKey: "••••1234"))
-        XCTAssertEqual(LicenseRules.state(trialStart: days(90), licenseKey: "ABCD-1234", lastValidated: days(61), now: now), .trialEnded)
+        XCTAssertEqual(LicenseRules.state(licenseKey: nil, lastValidated: nil, now: now), .unlicensed)
+        XCTAssertEqual(LicenseRules.state(licenseKey: "", lastValidated: nil, now: now), .unlicensed)
+        XCTAssertEqual(LicenseRules.state(licenseKey: "ABCD-1234", lastValidated: days(59), now: now), .licensed(maskedKey: "••••1234"))
+        XCTAssertEqual(LicenseRules.state(licenseKey: "ABCD-1234", lastValidated: days(61), now: now), .unlicensed)
+        let tool = ToolDescriptor(id: "t", name: "T", summary: "", categories: [.images], accepts: [.image])
+        XCTAssertFalse(LicenseRules.canUse(tool, in: .unlicensed))
+        XCTAssertTrue(LicenseRules.canUse(tool, in: .licensed(maskedKey: "••••1234")))
     }
 }
 

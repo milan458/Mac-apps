@@ -157,14 +157,9 @@ private struct LicenseSettings: View {
                     Text("Frees this Mac's activation so you can use your key on another Mac.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                case .trial(let days):
-                    LabeledContent("Free trial", value: "\(days) day\(days == 1 ? "" : "s") left")
-                    Text("Every tool is unlocked during the trial. Afterwards, the five free tools keep working forever.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                case .trialEnded:
-                    LabeledContent("Trial", value: "Ended")
-                    Text("The five free tools keep working. A licence unlocks everything else.")
+                case .unlicensed:
+                    LabeledContent("Status", value: "Not activated")
+                    Text("Every tool needs a licence. Enter the key from your receipt email below.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -190,7 +185,7 @@ private struct LicenseSettings: View {
                             }
                         }
                     }
-                    Text("Pay once; every tool we add in 1.x is included. 30-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
+                    Text("Pay once; every tool we add in 1.x is included. 7-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

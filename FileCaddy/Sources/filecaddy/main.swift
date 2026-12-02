@@ -42,7 +42,7 @@ AI APPS
   filecaddy disconnect <app>             Remove it again
 
 Add --json to any command for machine-readable output (one JSON value on stdout).
-Exit codes: 0 done, 1 a file or the command failed, 2 usage error, 3 needs FileCaddy's trial or a licence.
+Exit codes: 0 done, 1 a file or the command failed, 2 usage error, 3 FileCaddy isn't activated (every tool needs a licence).
 Originals are never modified. Results that aren't smaller are not saved for compress tools.
 """
 
@@ -107,19 +107,19 @@ func listTools() {
         print("\n\(category.title)")
         for t in tools {
             let d = t.descriptor
-            print("  \(d.isFree ? "★" : " ") \(pad(d.id, 20)) \(d.name): \(d.summary)")
+            print("  \(pad(d.id, 20)) \(d.name): \(d.summary)")
         }
     }
     print("\nShortcuts")
     for s in ToolRegistry.shortcuts {
-        print("    \(pad(s.id, 20)) \(s.name) (\(s.toolID), preset “\(s.presetName)”)")
+        print("  \(pad(s.id, 20)) \(s.name) (\(s.toolID), preset “\(s.presetName)”)")
     }
 }
 
 func describe(_ t: AgentTool) throws {
     if json { return emit(AgentBridge.describeJSON(t)) }
     let d = t.tool.descriptor
-    print("\(t.title) (\(t.name))\(d.isFree ? " ★ free" : "")")
+    print("\(t.title) (\(t.name))")
     print(t.summary)
     print("Accepts: \(d.accepts.map(\.title).sorted().joined(separator: ", "))\(d.mode == .combine ? " · combines all files into one result" : "")")
     if d.outputMustBeSmaller { print("Never larger: results that aren't smaller are not saved.") }
@@ -254,6 +254,11 @@ func run(_ args: [String]) async throws -> Int32 {
 }
 
 func rename(_ args: [String]) -> Int32 {
+    let license = AgentCatalog.licenseState()
+    guard LicenseRules.canUse(FileCaddyMCPHost.renameDescriptor, in: license) else {
+        let f = LicenseRules.lockedReason(FileCaddyMCPHost.renameDescriptor, in: license)
+        fail(f.message, suggestion: f.suggestion, code: Exit.locked)
+    }
     var a: [String: JSONValue] = [:]
     var paths: [String] = []
     var rest = args[...]

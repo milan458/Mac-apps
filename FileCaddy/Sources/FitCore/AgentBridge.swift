@@ -52,7 +52,6 @@ public struct AgentTool: Sendable {
         }
         if d.outputMustBeSmaller { parts.append("A result that isn't smaller than its original is not saved (reported as skipped).") }
         if let preset { parts.append("Uses the “\(preset)” preset of \(d.name).") }
-        parts.append(d.isFree ? "Free tool." : "Needs FileCaddy's trial or a licence.")
         return parts.joined(separator: " ")
     }
 }
@@ -67,7 +66,6 @@ public enum AgentBridge {
                 "id": .string(t.name), "title": .string(t.title), "description": .string(t.summary),
                 "categories": .array(d.categories.map { .string($0.rawValue) }),
                 "accepts": .array(d.accepts.map(\.rawValue).sorted().map { .string($0) }),
-                "free": .bool(d.isFree),
             ]
         })
     }
@@ -79,7 +77,7 @@ public enum AgentBridge {
             "aiDescription": .string(t.aiDescription),
             "categories": .array(d.categories.map { .string($0.rawValue) }),
             "accepts": .array(d.accepts.map(\.rawValue).sorted().map { .string($0) }),
-            "combinesFiles": .bool(d.mode == .combine), "free": .bool(d.isFree), "neverLarger": .bool(d.outputMustBeSmaller),
+            "combinesFiles": .bool(d.mode == .combine), "neverLarger": .bool(d.outputMustBeSmaller),
             "changesOriginals": .bool(d.changesOriginals),
             "presets": .array(t.tool.presets.map { ["name": .string($0.name), "detail": .string($0.detail)] }),
             "defaults": t.defaults, "inputSchema": t.inputSchema,
@@ -282,7 +280,7 @@ public enum AgentBridge {
 
     public static let renameTool = MCPTool(
         name: "rename_files", title: "Batch rename files",
-        description: "Renames files in place from a template, find and replace, and a case style. Previews by default: set apply to true to rename. Free tool; nothing is uploaded, and only names change, never contents.",
+        description: "Renames files in place from a template, find and replace, and a case style. Previews by default: set apply to true to rename. Nothing is uploaded, and only names change, never contents.",
         inputSchema: ["type": "object", "required": ["files"], "properties": [
             "files": ["type": "array", "minItems": 1, "items": ["type": "string"], "description": "Absolute paths of files or folders."],
             "template": ["type": "string", "default": "{name}", "description": "New name without extension. Tokens: {name} {n} {n:3} {date} {date:yyyyMMdd} {folder}."],
@@ -369,7 +367,7 @@ public struct FileCaddyMCPHost: MCPToolHost {
 
     public static let statusTool = MCPTool(
         name: "filecaddy_status", title: "FileCaddy status",
-        description: "FileCaddy's version, whether AI access is on, the licence (trial, licensed or free tools only), which tools are turned off, and where results are saved. Call this when a tool reports something missing. Read-only.",
+        description: "FileCaddy's version, whether AI access is on, whether FileCaddy is activated (every tool needs a licence), which tools are turned off, and where results are saved. Call this when a tool reports something missing. Read-only.",
         inputSchema: ["type": "object", "properties": [:]],
         annotations: ["title": "FileCaddy status", "readOnlyHint": true, "openWorldHint": false])
 
@@ -393,6 +391,10 @@ public struct FileCaddyMCPHost: MCPToolHost {
             return AgentBridge.suggest(arguments, tools: tools.filter { s.allows($0.name) })
         case AgentBridge.renameTool.name:
             guard s.allows("rename-files") else { return Self.turnedOff("Batch Rename") }
+            let state = license()
+            guard LicenseRules.canUse(Self.renameDescriptor, in: state) else {
+                return .failure(LicenseRules.lockedReason(Self.renameDescriptor, in: state).description)
+            }
             return AgentBridge.rename(arguments, dateFor: dateFor)
         default:
             guard let t = tools.first(where: { $0.mcpName == name || $0.name == name }) else { return .failure("Unknown tool: \(name).") }
@@ -410,6 +412,9 @@ public struct FileCaddyMCPHost: MCPToolHost {
             || tools.contains { $0.mcpName == name || $0.name == name }
     }
 
+    public static let renameDescriptor = ToolDescriptor(id: "rename-files", name: "Batch Rename", summary: "",
+                                                 categories: [.files], accepts: [], changesOriginals: true)
+
     static func turnedOff(_ title: String) -> MCPToolResult {
         .failure("\(title) is turned off for AI apps. Turn it on in FileCaddy › Settings › AI apps.")
     }
@@ -419,16 +424,13 @@ public struct FileCaddyMCPHost: MCPToolHost {
         let (version, command) = about()
         var licence: [String: JSONValue]
         switch license() {
-        case .trial(let days): licence = ["state": "trial", "daysLeft": .int(days)]
         case .licensed: licence = ["state": "licensed"]
-        case .trialEnded: licence = ["state": "trialEnded", "note": "Only the free tools work. Buy a licence at https://filecaddy.app/pricing/."]
-        case .notStarted: licence = ["state": "notStarted", "note": "Open FileCaddy once to start the 7-day trial. The free tools work now."]
+        case .unlicensed: licence = ["state": "unlicensed", "note": "FileCaddy isn't activated on this Mac, so its tools won't run. Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence."]
         }
-        let paid = LicenseRules.canUse(ToolDescriptor(id: "x", name: "x", summary: "", categories: [], accepts: []), in: license())
+        let usable = LicenseRules.canUse(Self.renameDescriptor, in: license())
         return [
             "version": .string(version), "command": .string(command), "aiAccess": .bool(s.enabled),
-            "licence": .object(licence), "paidToolsAvailable": .bool(paid),
-            "freeTools": .array(tools.filter { $0.tool.descriptor.isFree && $0.preset == nil }.map { .string($0.mcpName) }),
+            "licence": .object(licence), "toolsAvailable": .bool(usable),
             "turnedOff": .array(s.disabledTools.map { .string($0.replacingOccurrences(of: "-", with: "_")) }),
             "resultsFolder": .string(s.resultsFolder(home: home)?.path ?? "next to each original"),
         ]

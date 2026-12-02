@@ -2,11 +2,11 @@ import FitCore
 import Foundation
 import Security
 
-// Licence and trial storage, shared by the app (reads and writes) and the CLI / MCP server
+// Licence storage, shared by the app (reads and writes) and the CLI / MCP server
 // (reads only, through `LicenseRules`).
 
 public enum SecureKey: String, CaseIterable, Sendable {
-    case trialStart, licenseKey, instanceID, lastValidated
+    case licenseKey, instanceID, lastValidated
 }
 
 public protocol SecureStore: Sendable {
@@ -15,7 +15,7 @@ public protocol SecureStore: Sendable {
     func remove(_ key: SecureKey)
 }
 
-/// Keychain storage, so the trial start survives deleting and reinstalling the app.
+/// Keychain storage, so the licence survives deleting and reinstalling the app.
 ///
 /// macOS lets only the apps on an item's access list read it without asking for the login password.
 /// The app writes each item with both itself and its embedded `filecaddy` helper (CLI and MCP server
@@ -91,12 +91,11 @@ public final class MemoryStore: SecureStore, @unchecked Sendable {
     public func remove(_ key: SecureKey) { lock.lock(); values[key] = nil; lock.unlock() }
 }
 
-/// Read-only licence check for the CLI and MCP server. Never writes, so it never starts a trial
-/// or changes what the app stored; the app owns activation, refresh and the trial start.
+/// Read-only licence check for the CLI and MCP server. Never writes, so it never changes what
+/// the app stored; the app owns activation and refresh.
 public enum LicenseReader {
     public static func state(store: SecureStore = KeychainStore(allowsPrompt: false), now: Date = Date()) -> LicenseState {
         let date = { (key: SecureKey) in store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
-        return LicenseRules.state(trialStart: date(.trialStart), licenseKey: store.get(.licenseKey),
-                                  lastValidated: date(.lastValidated), now: now)
+        return LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: date(.lastValidated), now: now)
     }
 }

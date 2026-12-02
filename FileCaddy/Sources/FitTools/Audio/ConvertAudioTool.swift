@@ -46,7 +46,6 @@ public struct ConvertAudioTool: FileTool {
         summary: "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless.",
         categories: [.audio],
         accepts: [.audio],
-        isFree: true,
         keywords: ["wav to m4a", "flac", "aac", "aiff", "alac", "audio format", "mp3"],
         pickerRank: 20
     )

@@ -23,7 +23,6 @@ public struct MergePDFsTool: FileTool {
         categories: [.pdf],
         accepts: [.pdf, .image],
         mode: .combine,
-        isFree: true,
         keywords: ["combine", "join", "append", "bookmarks"],
         pickerRank: 15
     )

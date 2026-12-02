@@ -175,9 +175,6 @@ private struct LauncherRow: View {
                 Text(subtitle).font(.caption).foregroundStyle(selected ? Color.white.opacity(0.9) : .secondary)
             }
             Spacer()
-            if hit.descriptor.isFree {
-                Text("Free").font(.caption2.weight(.semibold))
-            }
         }
         .padding(.horizontal, 10)
         .frame(height: 46)

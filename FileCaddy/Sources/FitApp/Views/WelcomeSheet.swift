@@ -10,7 +10,7 @@ struct WelcomeSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Welcome to FileCaddy")
                     .font(.system(size: 28, weight: .semibold))
-                Text(trialLine)
+                Text(licenceLine)
                     .foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 16) {
@@ -39,11 +39,10 @@ struct WelcomeSheet: View {
         .background(GlassBackdrop())
     }
 
-    private var trialLine: String {
+    private var licenceLine: String {
         switch model.license.state {
-        case .trial(let days): return "Every tool is unlocked for \(days) day\(days == 1 ? "" : "s"). No card, no account."
         case .licensed: return "Thanks for buying FileCaddy."
-        case .trialEnded: return "Five tools are free forever. The rest are $19, once."
+        case .unlicensed: return "FileCaddy is $19 once for this Mac, with a 7-day refund. Already bought it? Enter your key in Settings › Licence."
         }
     }
 

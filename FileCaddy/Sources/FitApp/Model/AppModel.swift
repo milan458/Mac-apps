@@ -119,7 +119,7 @@ public final class AppModel {
     /// Files dropped on Home (or the Dock) waiting for the user to pick a tool.
     public private(set) var dropped: [URL] = []
     public var searchText = ""
-    /// Presented as a sheet when a locked tool is run after the trial.
+    /// Presented as a sheet when a tool is run before FileCaddy is activated.
     public var showingPurchase = false
     /// A licence key from a filecaddy://activate link (the website's thank-you page after
     /// buying), waiting for the person to confirm it. Links can come from any web page, so

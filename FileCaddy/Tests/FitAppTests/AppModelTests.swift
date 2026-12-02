@@ -23,35 +23,25 @@ final class Clock: @unchecked Sendable {
 @MainActor
 final class LicensingTests: XCTestCase {
     let paid = ToolDescriptor(id: "p", name: "Paid", summary: "", categories: [.video], accepts: [.video])
-    let free = ToolDescriptor(id: "f", name: "Free", summary: "", categories: [.images], accepts: [.image], isFree: true)
 
     func make(_ service: FakeLicenseService = FakeLicenseService(), store: MemoryStore = MemoryStore(), clock: Clock) -> LicenseManager {
         LicenseManager(service: service, store: store, now: { clock.now })
     }
 
-    func testTrialCountsDownThenOnlyFreeToolsWork() {
+    func testEveryToolIsLockedUntilActivated() {
         let clock = Clock()
-        let store = MemoryStore()
-        var m = make(store: store, clock: clock)
-        XCTAssertEqual(m.state, .trial(daysLeft: 7))
-        XCTAssertTrue(m.canUse(paid))
-
-        clock.advance(days: 6.5)
-        m = make(store: store, clock: clock)
-        XCTAssertEqual(m.state, .trial(daysLeft: 1))
-
-        clock.advance(days: 1)
-        m = make(store: store, clock: clock)
-        XCTAssertEqual(m.state, .trialEnded)
+        let m = make(clock: clock)
+        XCTAssertEqual(m.state, .unlicensed)
         XCTAssertFalse(m.canUse(paid))
-        XCTAssertTrue(m.canUse(free))
+        clock.advance(days: 30)
+        XCTAssertEqual(make(clock: clock).state, .unlicensed, "no trial starts or ends")
     }
 
     func testActivateUnlocksAndMasksKey() async {
         let clock = Clock()
-        let store = MemoryStore([.trialStart: String(clock.now.addingTimeInterval(-30 * 86_400).timeIntervalSince1970)])
+        let store = MemoryStore()
         let m = make(store: store, clock: clock)
-        XCTAssertEqual(m.state, .trialEnded)
+        XCTAssertEqual(m.state, .unlicensed)
         await m.activate(key: "  ABCD-EFGH-1234  ")
         XCTAssertEqual(m.state, .licensed(maskedKey: "••••1234"))
         XCTAssertEqual(store.get(.instanceID), "inst_1")
@@ -83,10 +73,10 @@ final class LicensingTests: XCTestCase {
         await m.refreshIfNeeded()
         XCTAssertTrue(m.isLicensed)
 
-        // Offline past the grace period: back to trial rules (trial long over).
+        // Offline past the grace period: locked until a check succeeds.
         clock.advance(days: 15)
         await m.refreshIfNeeded()
-        XCTAssertEqual(m.state, .trialEnded)
+        XCTAssertEqual(m.state, .unlicensed)
 
         // Back online and still valid: licensed again.
         service.validateResult = .success(true)
@@ -142,12 +132,19 @@ final class AppModelTests: XCTestCase {
 
     func model() -> AppModel {
         AppModel(preferences: Preferences(defaults: defaults),
-                 license: LicenseManager(service: FakeLicenseService(), store: MemoryStore(), now: Date.init),
+                 license: LicenseManager(service: FakeLicenseService(), store: Self.licensedStore(), now: Date.init),
                  history: FileHistory(defaults: defaults, directory: dir))
     }
 
+    /// A Mac with an active licence, so tools run.
+    static func licensedStore() -> MemoryStore {
+        MemoryStore([.licenseKey: "TEST-0001", .instanceID: "inst_1", .lastValidated: String(Date().timeIntervalSince1970)])
+    }
+
     func testActivationLinkAsksFirstThenActivates() async {
-        let m = model()
+        let m = AppModel(preferences: Preferences(defaults: defaults),
+                         license: LicenseManager(service: FakeLicenseService(), store: MemoryStore(), now: Date.init),
+                         history: FileHistory(defaults: defaults, directory: dir))
         XCTAssertFalse(m.handleLink(URL(string: "https://filecaddy.app/activate?key=x")!))
         XCTAssertFalse(m.handleLink(URL(string: "filecaddy://activate")!))
         XCTAssertNil(m.pendingLicenseKey)
@@ -204,7 +201,7 @@ final class AppModelTests: XCTestCase {
 
     func testLockedToolAsksToBuyInsteadOfRunning() throws {
         let clock = Clock()
-        let store = MemoryStore([.trialStart: String(clock.now.addingTimeInterval(-30 * 86_400).timeIntervalSince1970)])
+        let store = MemoryStore()
         let m = AppModel(preferences: Preferences(defaults: defaults),
                          license: LicenseManager(service: FakeLicenseService(), store: store, now: { clock.now }))
         m.open("compress-video", files: [try file("clip.mov")])

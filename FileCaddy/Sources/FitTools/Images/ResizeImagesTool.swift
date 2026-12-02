@@ -51,7 +51,7 @@ public struct ResizeImagesTool: FileTool {
     public var descriptor: ToolDescriptor {
         ToolDescriptor(id: "resize-images", name: "Resize Images",
                        summary: "Make images a set width, height or percentage.",
-                       categories: [.images], accepts: [.image], isFree: true,
+                       categories: [.images], accepts: [.image],
                        keywords: ["scale", "dimensions", "pixels", "smaller", "retina", "crop"],
                        pickerRank: 30)
     }

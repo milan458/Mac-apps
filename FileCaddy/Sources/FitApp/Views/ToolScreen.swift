@@ -197,7 +197,7 @@ private struct EmptyFilesArea: View {
     }
 }
 
-/// Inline, non-modal note that the trial ended and this tool is in the full version.
+/// Inline, non-modal note that FileCaddy isn't activated, so this tool won't run yet.
 private struct LockedBanner: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
@@ -207,8 +207,8 @@ private struct LockedBanner: View {
             Image(systemName: "lock")
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
-            (Text("Your free trial has ended. ").bold()
-                + Text("This tool is in the full version: $19 once, no subscription. The five free tools keep working."))
+            (Text("FileCaddy isn't activated on this Mac. ").bold()
+                + Text("Every tool needs a licence: $19 once, no subscription, 7-day refund."))
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)

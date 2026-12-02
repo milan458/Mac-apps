@@ -29,23 +29,22 @@ final class AgentCatalogTests: XCTestCase {
     }
 
     func testMCPToolNamesAreUniqueAndValid() {
-        let host = FileCaddyMCPHost(tools: AgentCatalog.tools, license: { .notStarted })
+        let host = FileCaddyMCPHost(tools: AgentCatalog.tools, license: { .unlicensed })
         let names = host.listTools().map(\.name)
         XCTAssertEqual(Set(names).count, names.count)
         for n in names { XCTAssertNotNil(n.range(of: "^[a-zA-Z0-9_-]{1,64}$", options: .regularExpression), n) }
     }
 
-    func testFreeToolsWorkWithoutALicence() async throws {
+    func testToolsRunWithALicenceOnly() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("catalog-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         let png = try Fixtures.image(in: dir, name: "photo.png", width: 320, height: 240)
         let convert = try XCTUnwrap(AgentCatalog.tool(named: "heic-to-jpg"))
-        let r = await AgentBridge.run(convert, arguments: ["files": .string(png.path)], license: .notStarted)
+        let locked = await AgentBridge.run(convert, arguments: ["files": .string(png.path)], license: .unlicensed)
+        XCTAssertTrue(locked.isError)
+        let r = await AgentBridge.run(convert, arguments: ["files": .string(png.path)], license: .licensed(maskedKey: "••••TEST"))
         XCTAssertFalse(r.isError, r.text)
         XCTAssertEqual(r.structured?["items"]?.arrayValue?.first?["status"], "done")
-        let paid = try XCTUnwrap(AgentCatalog.tools.first { !$0.tool.descriptor.isFree })
-        let locked = await AgentBridge.run(paid, arguments: ["files": .string(png.path)], license: .trialEnded)
-        XCTAssertTrue(locked.isError)
     }
 }

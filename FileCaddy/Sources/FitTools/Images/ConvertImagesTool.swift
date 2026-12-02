@@ -36,7 +36,7 @@ public struct ConvertImagesTool: FileTool {
     public var descriptor: ToolDescriptor {
         ToolDescriptor(id: "convert-images", name: "Convert Images",
                        summary: "Change images to JPG, PNG, HEIC, WebP or TIFF.",
-                       categories: [.images], accepts: [.image], isFree: true,
+                       categories: [.images], accepts: [.image],
                        keywords: ["heic", "jpg", "jpeg", "png", "webp", "tiff", "format", "change"],
                        pickerRank: 20)
     }
