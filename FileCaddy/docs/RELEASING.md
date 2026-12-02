@@ -39,6 +39,19 @@ the appcast (default `milan458/filecaddy-releases`; change it with the `RELEASES
    FileCaddy*. Afterwards `defaults delete app.filecaddy.mac LicenseServer`. Then copy the products to
    live mode and swap in the live payment links.
 
+**Test-mode catalog** (created 2 December 2026 through the API; script:
+`create_catalog.py`-style POST /entitlements then POST /products):
+
+| Plan | Product | Entitlement (licence key, no expiry) |
+|---|---|---|
+| 1 Mac, $19 | `pdt_0NtCK90moBxIR8oEDOmZh` | `ent_0NtCK8wOnt48Z6HYqmmS4`, 1 activation |
+| 3 Macs, $29 | `pdt_0NtCK9ADXyjdjZrqNdoOD` | `ent_0NtCK95EWqr6WZvo510re`, 3 activations |
+| 5 Macs, $39 | `pdt_0NtCK9L6BAcGtsVI9AfDv` | `ent_0NtCK9G1u3TKFqAhp7MJs`, 5 activations |
+
+Live mode has its own IDs: copy each product to live mode in the dashboard (or rerun the same
+requests against live.dodopayments.com) and put the live payment links in `site.json`. Test links never
+go on the public site.
+
 The app talks to Dodo's public licence endpoints (`POST /licenses/activate`, `/validate`,
 `/deactivate` on live.dodopayments.com); no API key is in the app.
 
