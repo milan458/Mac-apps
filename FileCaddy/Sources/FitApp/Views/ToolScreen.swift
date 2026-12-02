@@ -83,6 +83,8 @@ struct ToolScreen: View {
                 Button("Remove All") { workspace.removeAll() }
                     .buttonStyle(.link)
                     .font(.caption)
+                Button("Add Files…") { addFiles() }
+                    .controlSize(.small)
             }
             List {
                 ForEach(workspace.files, id: \.self) { url in
@@ -93,6 +95,9 @@ struct ToolScreen: View {
             .listStyle(.bordered(alternatesRowBackgrounds: false))
             .scrollContentBackground(.hidden)
             .frame(height: CGFloat(min(workspace.files.count, 6)) * 40 + 10)
+            AddMoreStrip(isCombine: isCombine) { addFiles() } onDrop: { urls in
+                workspace.add(FileIntake.expand(urls))
+            }
         }
     }
 
@@ -197,6 +202,47 @@ private struct EmptyFilesArea: View {
         case 1: return words[0]
         default: return words.dropLast().joined(separator: ", ") + " or " + words[words.count - 1]
         }
+    }
+}
+
+/// Under a list that already has files: a slim drop target with "Choose Files…", so adding more
+/// works the same way as adding the first ones.
+private struct AddMoreStrip: View {
+    let isCombine: Bool
+    let onChoose: () -> Void
+    let onDrop: ([URL]) -> Void
+    @State private var targeted = false
+
+    init(isCombine: Bool, onChoose: @escaping () -> Void, onDrop: @escaping ([URL]) -> Void) {
+        self.isCombine = isCombine
+        self.onChoose = onChoose
+        self.onDrop = onDrop
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "plus.circle")
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Text(isCombine ? "Drop more files here to add them at the end, or" : "Drop more files here, or")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Button("Choose Files…", action: onChoose)
+                .controlSize(.small)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 40)
+        .background(targeted ? Theme.accent.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Theme.accent.opacity(targeted ? 0.7 : 0.3), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+        )
+        .contentShape(Rectangle())
+        .dropDestination(for: URL.self) { urls, _ in
+            onDrop(urls)
+            return !urls.isEmpty
+        } isTargeted: { targeted = $0 }
     }
 }
 
