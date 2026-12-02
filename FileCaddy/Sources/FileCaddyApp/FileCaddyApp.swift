@@ -22,6 +22,7 @@ struct FileCaddyMain: App {
         Window("FileCaddy", id: AppDelegate.mainWindowID) {
             RootView(model: delegate.model)
                 .frame(minWidth: 880, minHeight: 600)
+                .onOpenURL { delegate.model.handleLink($0) }
                 .background(WindowReopener { delegate.reopenMainWindow = $0 })
         }
         .defaultSize(width: 1180, height: 780)
@@ -66,7 +67,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Tools offered in the Dock menu (the Dock menu is always available, per Apple's guidelines).
     private let dockTools = ["compress-video", "compress-pdf", "compress-images", "convert-images", "merge-pdfs", "trim"]
 
+    /// filecaddy:// links arrive as "get URL" Apple events. SwiftUI installs its own handler for them
+    /// and never forwards them to `application(_:open:)`, so take them directly, before and after
+    /// SwiftUI sets up (a link can be what launched the app).
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        installURLHandler()
+    }
+
+    private func installURLHandler() {
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleGetURL(_:withReply:)),
+                                                     forEventClass: AEEventClass(kInternetEventClass),
+                                                     andEventID: AEEventID(kAEGetURL))
+    }
+
+    @objc private func handleGetURL(_ event: NSAppleEventDescriptor, withReply reply: NSAppleEventDescriptor) {
+        guard let text = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
+              let url = URL(string: text) else { return }
+        if model.handleLink(url) { showMainWindow() }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        installURLHandler()
         Task { await model.license.refreshIfNeeded() }
 
         // Finder right-click › Services.
