@@ -16,11 +16,19 @@ public protocol SecureStore: Sendable {
 }
 
 /// Keychain storage, so the trial start survives deleting and reinstalling the app.
+///
+/// macOS lets only the apps on an item's access list read it without asking for the login password.
+/// The app writes each item with both itself and its embedded `filecaddy` helper (CLI and MCP server
+/// for AI apps) on that list, so neither ever prompts. Entries are matched by code signature, so
+/// updates signed by the same developer keep access. The helper only reads, and never prompts: an AI
+/// app runs it in the background, where a password dialog would hang the request.
 public struct KeychainStore: SecureStore {
     let service: String
+    let allowsPrompt: Bool
 
-    public init(service: String = "app.filecaddy.license") {
+    public init(service: String = "app.filecaddy.license", allowsPrompt: Bool = true) {
         self.service = service
+        self.allowsPrompt = allowsPrompt
     }
 
     private func query(_ key: SecureKey) -> [String: Any] {
@@ -33,23 +41,43 @@ public struct KeychainStore: SecureStore {
         var q = query(key)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
+        if !allowsPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
         var out: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
     public func set(_ key: SecureKey, _ value: String) {
-        let data = Data(value.utf8)
-        let status = SecItemUpdate(query(key) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        if status == errSecItemNotFound {
-            var add = query(key)
-            add[kSecValueData as String] = data
+        // Replace rather than update, so an item saved by an older build gets today's access list.
+        SecItemDelete(query(key) as CFDictionary)
+        var add = query(key)
+        add[kSecValueData as String] = Data(value.utf8)
+        add[kSecAttrLabel as String] = "FileCaddy licence"
+        if let access = Self.sharedAccess() { add[kSecAttrAccess as String] = access }
+        if SecItemAdd(add as CFDictionary, nil) != errSecSuccess {
+            add[kSecAttrAccess as String] = nil
             SecItemAdd(add as CFDictionary, nil)
         }
     }
 
     public func remove(_ key: SecureKey) {
         SecItemDelete(query(key) as CFDictionary)
+    }
+
+    /// An access list naming this app and, when it's inside the app bundle, the `filecaddy` helper.
+    private static func sharedAccess() -> SecAccess? {
+        var apps: [SecTrustedApplication] = []
+        var me: SecTrustedApplication?
+        if SecTrustedApplicationCreateFromPath(nil, &me) == errSecSuccess, let me { apps.append(me) }
+        let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/filecaddy").path
+        if FileManager.default.isExecutableFile(atPath: helper) {
+            var h: SecTrustedApplication?
+            if SecTrustedApplicationCreateFromPath(helper, &h) == errSecSuccess, let h { apps.append(h) }
+        }
+        guard !apps.isEmpty else { return nil }
+        var access: SecAccess?
+        guard SecAccessCreate("FileCaddy licence" as CFString, apps as CFArray, &access) == errSecSuccess else { return nil }
+        return access
     }
 }
 
@@ -66,7 +94,7 @@ public final class MemoryStore: SecureStore, @unchecked Sendable {
 /// Read-only licence check for the CLI and MCP server. Never writes, so it never starts a trial
 /// or changes what the app stored; the app owns activation, refresh and the trial start.
 public enum LicenseReader {
-    public static func state(store: SecureStore = KeychainStore(), now: Date = Date()) -> LicenseState {
+    public static func state(store: SecureStore = KeychainStore(allowsPrompt: false), now: Date = Date()) -> LicenseState {
         let date = { (key: SecureKey) in store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
         return LicenseRules.state(trialStart: date(.trialStart), licenseKey: store.get(.licenseKey),
                                   lastValidated: date(.lastValidated), now: now)

@@ -38,6 +38,12 @@ public final class LicenseManager {
         if store.get(.trialStart) == nil {
             store.set(.trialStart, String(now().timeIntervalSince1970))
         }
+        // Items saved before the helper shared access: save them again once, so AI apps can read
+        // the licence through `filecaddy` without a keychain prompt.
+        if store is KeychainStore, !UserDefaults.standard.bool(forKey: "LicenseKeychainShared") {
+            for key in SecureKey.allCases { if let value = store.get(key) { store.set(key, value) } }
+            UserDefaults.standard.set(true, forKey: "LicenseKeychainShared")
+        }
         recompute()
     }
 
