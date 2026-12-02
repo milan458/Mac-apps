@@ -9,7 +9,7 @@
     {
       "job": "Convert iPhone HEIC photos to JPG",
       "macos": "Finder's Convert Image quick action and Photos' export do this well for a handful of photos.",
-      "fileCaddy": "Whole folders at once, keeping the date taken, with optional resizing in the same run. Free.",
+      "fileCaddy": "Whole folders at once, keeping the date taken, with optional resizing in the same run.",
       "slug": "heic-to-jpg-mac"
     },
     {
@@ -21,7 +21,7 @@
     {
       "job": "Merge PDFs",
       "macos": "Preview can merge by dragging thumbnails into the sidebar of an open PDF.",
-      "fileCaddy": "Drag files into order, add images as pages, get a bookmark per file, and always save a new PDF. Free.",
+      "fileCaddy": "Drag files into order, add images as pages, get a bookmark per file, and always save a new PDF.",
       "slug": "merge-pdf-mac"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
       "kind": "An image optimiser",
-      "note": "Covered by Compress Images and Resize Images, both free."
+      "note": "Covered by Compress Images and Resize Images."
     },
     {
       "kind": "A PDF compressor",
@@ -98,7 +98,7 @@
     },
     {
       "kind": "A PDF editor for merging, signing, redacting and forms",
-      "note": "Covered by Merge PDFs (free), Sign PDF, Add / Remove Password, Organize Pages, Redact PDF, Fill & Flatten Forms and Add Page Numbers."
+      "note": "Covered by Merge PDFs, Sign PDF, Add / Remove Password, Organize Pages, Redact PDF, Fill & Flatten Forms and Add Page Numbers."
     },
     {
       "kind": "A batch image editor",

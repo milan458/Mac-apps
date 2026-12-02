@@ -86,7 +86,7 @@ const ill = (root, t) => hasIll(t)
   ? `<span class="ill" aria-hidden="true"><img class="l" src="${root}assets/tools/${esc(illId(t))}.webp" alt="" width="520" height="280" loading="lazy" decoding="async"><img class="d" src="${root}assets/tools/${esc(illId(t))}-dark.webp" alt="" width="520" height="280" loading="lazy" decoding="async"></span>`
   : `<span class="ill" aria-hidden="true" style="display:grid;place-items:center">${sq(t.category || "files", 56)}</span>`;
 const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
-const badges = (t) => `${t.free ? '<span class="badge free">Free</span>' : ""}${t.status === "coming" ? '<span class="badge soon">Coming soon</span>' : ""}`;
+const badges = (t) => (t.status === "coming" ? '<span class="badge soon">Coming soon</span>' : "");
 
 // Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
 const MAKER = "Inertia Projects";
@@ -125,7 +125,8 @@ const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-l
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
  <a class="btn main" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`}</a>
 </div></section>`;
-const tryText = () => `${site.trial}, then $${(arr(site.plans).find((p) => p.featured) || {}).price ?? 19} once for the whole pack, including every tool we add. Five tools are free forever.`;
+const PRICE = () => (arr(site.plans).find((p) => p.featured) || {}).price ?? 19;
+const tryText = () => `$${PRICE()} once for the whole pack, including every tool we add. ${site.refund}.`;
 
 const pages = []; // { path, title, summary, kind, keywords, text, index }
 const write = (path, html) => {
@@ -396,9 +397,9 @@ const homeFaq = [
   ]],
   ["Buying", [
     { q: "Is it a subscription?", a: "No. You pay once and keep the app. Every 1.x update is free; if there's ever a 2.0, owners get a discount." },
-    { q: "What happens after the 7-day trial?", a: "The five free tools keep working forever. The rest ask you to buy, inline on the tool, never in a pop-up halfway through a job." },
+    { q: "Is there a free trial?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund, no questions asked." },
     { q: "Can I move my licence to a new Mac?", a: "Yes, yourself: Settings › Licence › Deactivate this Mac, then enter the key on the new one." },
-    { q: "Can I get a refund?", a: "Yes, within 30 days, no questions asked." },
+    { q: "Can I get a refund?", a: "Yes, within 7 days of buying, no questions asked." },
   ]],
   ["The app", [
     { q: "Will it make my files worse?", a: "It never overwrites originals and never saves a result that's bigger than what you started with. Results are saved next to the original with a suffix like “-compressed”." },
@@ -441,8 +442,8 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
  <div class="wrap">
   <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
   <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. ${esc(CADENCE_N)} new tools every week, all included.</p>
-  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">${site.downloadUrl ? "Download free trial" : `Get it on ${esc(launchShort)}`}</a><a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
-  <p class="note">${esc(site.trial)} · then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once · ${esc(site.requirements)}</p>
+  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(launchShort)}`}</a><a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
+  <p class="note">$${esc(PRICE())} once · ${esc(site.refund)} · ${esc(site.requirements)}</p>
  </div>
 </section>
 
@@ -458,7 +459,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px">${["Discord 20 MB", "Email 25 MB", "WhatsApp", "Balanced", "Custom size…"].map((x, i) => `<span class="tagp${i ? "" : " on"}">${x}</span>`).join("")}</div>
     ${fitRows.map(([c, n, z]) => `<div class="frow">${sq(c, 30)}<b>${esc(n)}</b><span class="num">${esc(z)}</span></div>`).join("")}
     <p style="margin-top:14px"><a href="${root}compress-video-mac/" style="font-weight:600;color:var(--green);text-decoration:none">How Compress Video works →</a></p></div>
-   <div class="bx g w5"><h3>Whole folders at once</h3><p>Drop a folder of 500 iPhone photos and get JPGs with their dates kept. ${heic ? `${esc(heic.name)} is one of five tools that stay free.` : ""}</p>${heic ? `<a class="pic" href="${root}${esc(heic.slug)}/" aria-label="${esc(heic.name)}">${ill(root, heic)}</a>` : ""}</div>
+   <div class="bx g w5"><h3>Whole folders at once</h3><p>Drop a folder of 500 iPhone photos and get JPGs with their dates kept.</p>${heic ? `<a class="pic" href="${root}${esc(heic.slug)}/" aria-label="${esc(heic.name)}">${ill(root, heic)}</a>` : ""}</div>
    <div class="bx g w5"><h3>Your files never leave your Mac</h3><p>Every tool runs on your Mac. No account, no analytics.</p>
     <ul class="ticks"><li>${tick}Nothing is uploaded</li><li>${tick}Originals are never overwritten</li><li>${tick}Notarized by Apple</li></ul>
     <p style="margin-top:14px"><a href="${root}privacy/" style="font-weight:600;color:var(--green);text-decoration:none">Every time the app goes online →</a></p></div>
@@ -522,7 +523,7 @@ addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by
   layout({ path: "tools/", current: "tools", ct: "web_tools", title: `All ${site.name} tools for Mac`, description: `Every ${site.name} tool for video, audio, images, PDFs and files, all on-device.`,
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
-  <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)} after launch. Five are free forever. <a href="${root}new/">What's coming next</a>.</p>
+  <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)} after launch, all in one $19 licence. <a href="${root}new/">What's coming next</a>.</p>
   ${CAT_ORDER.map((id) => `<h2 style="margin-top:44px;display:flex;align-items:center;gap:12px">${sq(id, 34)}<a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2>${toolGrid(root, toolsIn(id))}`).join("")}
  </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
 
@@ -566,8 +567,8 @@ for (const t of tools) {
   <h1 class="page" style="max-width:20em;margin-inline:auto">${esc(t.h1)}${badges(t)}</h1>
   ${byline(root, t)}
   <p class="lead">${esc(t.intro)}</p>
-  <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : t.free ? "Get it free" : "Try it free for 7 days"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
-  <p class="note">${t.free ? "Free forever, full batches, no watermark." : `${esc(site.trial)}, then $${esc((arr(site.plans).find((p) => p.featured) || {}).price ?? 19)} once.`} Runs on your Mac; nothing is uploaded.</p>
+  <div class="ctas"><a class="btn main" href="${go(root, `web_t_${t.slug}`)}">${t.status === "coming" ? "Get notified" : site.downloadUrl ? "Download FileCaddy" : "Get FileCaddy"}</a><a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
+  <p class="note">Part of the ${TOOL_COUNT}-tool pack: $${esc(PRICE())} once, ${esc(site.refund)}. Runs on your Mac; nothing is uploaded.</p>
  </div>
 </section>
 <section class="band tight"><div class="wrap">${toolStage(t)}</div></section>
@@ -581,9 +582,9 @@ ${testBox(t)}
 ${packBox(root)}
 ${related.length ? `<section class="band tight" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">Related tools</h2>${toolGrid(root, related)}</div></section>` : ""}
 ${sourcesHtml(t)}
-${ctaBand(root, `web_t_${t.slug}`, `${t.name}, on your Mac`, t.free ? "Free forever, full batches, no watermark." : tryText())}
+${ctaBand(root, `web_t_${t.slug}`, `${t.name}, on your Mac`, tryText())}
 ${madeLine(t)}`;
-  const jsonld = [appLd({ name: `${site.name}: ${t.name}`, description: t.metaDescription || t.summary, applicationSubCategory: t.name, isAccessibleForFree: !!t.free }), crumbsLd(crumbs.map(([n, h]) => [n, h || `${t.slug}/`])), pageLd(t, `${t.slug}/`, t.h1)];
+  const jsonld = [appLd({ name: `${site.name}: ${t.name}`, description: t.metaDescription || t.summary, applicationSubCategory: t.name, isAccessibleForFree: false }), crumbsLd(crumbs.map(([n, h]) => [n, h || `${t.slug}/`])), pageLd(t, `${t.slug}/`, t.h1)];
   if (faq.length) jsonld.push(faqLd(faq));
   const text = [t.h1, t.intro, ...arr(t.presets).map((p) => `${p.name}: ${p.detail}`), ...arr(t.steps), ...arr(t.features).map((f) => `${f.title}: ${f.body}`),
     t.builtIn ? `${t.builtIn.app}: ${t.builtIn.does} ${site.name}: ${t.builtIn.fileCaddyAdds}` : "", ...arr(t.limits), ...faq.map((f) => `Q: ${f.q} A: ${f.a}`)].filter(Boolean).join("\n");
@@ -733,18 +734,17 @@ ${testBox(a)}${sourcesHtml(a)}${ctaBand(root, ct, "Every file tool your Mac need
 // Pricing
 const pricingFaq = [
   { q: "Is there a subscription?", a: "No. One payment, and the app is yours. Every 1.x update is free." },
-  { q: "What's free?", a: "Compress, Convert and Resize Images, HEIC to JPG, Convert Audio and Merge PDFs work forever without paying: unlimited, full batches, no watermark." },
-  { q: "How does the trial work?", a: "For 7 days every tool is unlocked, with no card and no account. After that the free tools keep working and the rest ask you to buy." },
+  { q: "Is there a free trial or a free version?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund." },
   { q: "Can I move my licence?", a: "Yes. Settings › Licence › Deactivate this Mac, then enter your key on the new Mac." },
-  { q: "Refunds?", a: "Within 30 days, no questions asked. Email " + site.supportEmail + "." },
+  { q: "Refunds?", a: "Within 7 days of buying, no questions asked. Email " + site.supportEmail + " with your receipt." },
   { q: "Who handles payment?", a: "Dodo Payments, which charges the right tax for your country and sends the receipt and licence key." },
 ];
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
-  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Five tools are free forever. 7-day trial, 30-day refund.",
+  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
-    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<h1 class="page">Pay once. Keep it.</h1><p class="lead">${esc(site.trial)}. Five tools stay free forever.</p></div></section>
+    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<h1 class="page">Pay once. Keep it.</h1><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
-<section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", "Try every tool for 7 days", tryText())}` }));
+<section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
 // Download
 addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDate}. Requirements and install steps.`, kind: "Page" },
@@ -752,7 +752,7 @@ addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDa
     jsonld: [crumbsLd([["Download", "download/"]]), appLd()],
     body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Download"]])}
   <h1 class="page">${site.downloadUrl ? `Download ${esc(site.name)}` : `${esc(site.name)} is out on ${esc(site.launchDate)}`}</h1>
-  <p class="lead">${site.downloadUrl ? "Free to try for 7 days, no card." : "The download link goes to everyone on the launch list on day one."}</p>
+  <p class="lead">${site.downloadUrl ? `Every tool needs a licence: $${esc(PRICE())} once, ${esc(site.refund)}. Already bought it? Enter your key in FileCaddy › Settings › Licence.` : "The download link goes to everyone on the launch list on day one."}</p>
   ${site.downloadUrl ? `<p><a class="btn main" href="${esc(site.downloadUrl)}">Download for Mac</a></p>` : ""}
   <div class="prose">
    <h2>Requirements</h2><p>${esc(site.requirements)}. About the size of a typical Mac utility; no extra downloads. Transcribe uses the speech model macOS installs for Dictation.</p>
@@ -805,7 +805,7 @@ const supportFaq = [
   { q: "How do I move FileCaddy to a new Mac?", a: "On the old Mac: Settings › Licence › Deactivate this Mac. Then enter the same key on the new Mac. If the old Mac is gone, email us and we'll free the activation." },
   { q: "My key says it's already active on its maximum number of Macs", a: "Deactivate it on a Mac you no longer use, or upgrade to a 3- or 5-Mac licence. Email us if you can't reach the old Mac." },
   { q: "How do I get updates?", a: "FileCaddy checks once a day and asks before installing. FileCaddy › Check for Updates… checks now. Every 1.x update is free." },
-  { q: "Can I get a refund?", a: `Yes, within 30 days, no questions asked. Email ${site.supportEmail} with your receipt.` },
+  { q: "Can I get a refund?", a: `Yes, within 7 days of buying, no questions asked. Email ${site.supportEmail} with your receipt.` },
   { q: "A tool failed on one of my files", a: "Copy the message FileCaddy shows (it names the file and the reason) and email it to us, with the file's Media Info if it's a video. We read every report." },
 ];
 addPage({ path: "support/", title: "Support", summary: "Licence keys, moving to a new Mac, updates, refunds and problem reports.", kind: "Page" },
@@ -903,10 +903,10 @@ write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_B
 }
 write("search-index.json", JSON.stringify(pages.map((p) => ({ title: p.title, url: "/" + p.path, summary: p.summary || "", kind: p.kind, keywords: p.keywords || "" }))));
 const listed = (slug) => pages.some((p) => p.path === `${slug}/` && p.index);
-const toolLines = tools.filter((t) => listed(t.slug)).map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.free ? " (free)" : ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");
+const toolLines = tools.filter((t) => listed(t.slug)).map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");
 write("llms.txt", `# ${site.name}
 
-> ${site.tagline} ${site.pitch} ${site.requirements}. ${site.trial}; $19 once for one Mac. No account, no uploads.
+> ${site.tagline} ${site.pitch} ${site.requirements}. $19 once for one Mac, every tool included; ${site.refund}. No free trial. No account, no uploads.
 
 ## Tools
 ${toolLines || "- [All tools](" + abs("tools/") + ")"}
@@ -921,7 +921,7 @@ ${guidesIndexable ? `- [Guides](${abs("guides/")})\n` : ""}${glossaryIndexable ?
 write("llms-full.txt", `# ${site.name} (${URL_BASE})
 
 ${site.tagline} ${site.pitch}
-Requirements: ${site.requirements}. Trial: ${site.trial}. Pricing: ${arr(site.plans).map((p) => `${p.name} $${p.price}`).join(", ")}. ${site.refund}. ${site.updates}.
+Requirements: ${site.requirements}. No free trial or free tools. Pricing: ${arr(site.plans).map((p) => `${p.name} $${p.price}`).join(", ")}. ${site.refund}. ${site.updates}.
 
 ${pages.filter((p) => p.index && (p.kind === "Tool" || p.kind === "Guide")).map((p) => `## ${p.title}\nURL: ${abs(p.path)}\n${p.text || p.summary || ""}\n`).join("\n")}`);
 

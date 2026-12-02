@@ -25,7 +25,7 @@ identical whichever way a file comes in.
 
 1. Create `Sources/FitTools/<Category>/<Name>Tool.swift` with a struct conforming to `FileTool`:
    - `descriptor`: id, name, summary, categories, accepted `FileKind`s, `mode` (`.eachFile` or
-     `.combine`), `isFree`, `outputMustBeSmaller`, search keywords, picker rank.
+     `.combine`), `outputMustBeSmaller`, search keywords, picker rank.
    - `Options`: a `ToolOptions` struct whose `init()` holds good defaults, plus `presets` named by
      destination ("Discord 20 MB", "Web 1600"), not codec.
    - `run(_ job:)`: read `job.inputs`, write results to `job.output(for:suffix:ext:)`, report

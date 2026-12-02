@@ -4,7 +4,6 @@
     "toolId": "compress-video",
     "name": "Compress Video",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Compress video on Mac to any size",
     "metaTitle": "Compress Video on Mac to Any Size, Offline · FileCaddy",
@@ -165,7 +164,6 @@
     "toolId": "convert-video",
     "name": "Convert Video",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Convert video to MP4 on Mac",
     "metaTitle": "Convert Video to MP4 on Mac, No Uploads · FileCaddy",
@@ -287,7 +285,6 @@
     "toolId": "trim",
     "name": "Trim Video & Audio",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Trim video and audio on Mac without re-encoding",
     "metaTitle": "Trim Video on Mac Without Re-encoding · FileCaddy",
@@ -407,7 +404,6 @@
     "toolId": "resize-crop-video",
     "name": "Resize & Crop Video",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Resize and crop video on Mac",
     "metaTitle": "Resize and Crop Video on Mac: 9:16, 1:1, 4:5 · FileCaddy",
@@ -534,7 +530,6 @@
     "toolId": "video-to-gif",
     "name": "Video to GIF",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Convert video to GIF on Mac",
     "metaTitle": "Convert Video to GIF on Mac, Small and Sharp · FileCaddy",
@@ -648,7 +643,6 @@
     "toolId": "screen-recording-to-mp4",
     "name": "Screen Recording to MP4",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Turn a screen recording into a small MP4 on Mac",
     "metaTitle": "Screen Recording to MP4 on Mac, Small and Sharp · FileCaddy",
@@ -792,7 +786,6 @@
     "toolId": "split-video",
     "name": "Split Video",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Split a video into parts on Mac",
     "metaTitle": "Split a Video into Parts on Mac, No Re-encoding · FileCaddy",
@@ -919,7 +912,6 @@
     "toolId": "rotate-flip-video",
     "name": "Rotate & Flip Video",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Rotate or flip a video on Mac",
     "metaTitle": "Rotate or Flip a Video on Mac, in Batches · FileCaddy",
@@ -1048,7 +1040,6 @@
     "toolId": "extract-frames",
     "name": "Extract Frames",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Extract frames from a video on Mac",
     "metaTitle": "Extract Frames from Video on Mac as JPG or PNG · FileCaddy",
@@ -1161,7 +1152,6 @@
     "toolId": "media-info",
     "name": "Media Info",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "See a video's codec, bitrate and frame rate on Mac",
     "metaTitle": "Video File Info on Mac: Codec, Bitrate, Size · FileCaddy",
@@ -1274,7 +1264,6 @@
     "toolId": "convert-subtitles",
     "name": "Convert Subtitles",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Convert SRT to VTT, or VTT to SRT, on Mac",
     "metaTitle": "Convert SRT to VTT and VTT to SRT on Mac · FileCaddy",
@@ -1390,7 +1379,6 @@
     "toolId": "shift-subtitles",
     "name": "Shift Subtitle Timing",
     "category": "video",
-    "free": false,
     "status": "ready",
     "h1": "Fix subtitle timing on Mac",
     "metaTitle": "Fix Subtitle Timing on Mac: Shift SRT and VTT · FileCaddy",
@@ -1499,7 +1487,6 @@
     "toolId": "extract-audio",
     "name": "Extract Audio",
     "category": "audio",
-    "free": false,
     "status": "ready",
     "h1": "Extract audio from video on Mac",
     "metaTitle": "Extract Audio from Video on Mac: M4A, WAV · FileCaddy",
@@ -1610,20 +1597,19 @@
     "toolId": "convert-audio",
     "name": "Convert Audio",
     "category": "audio",
-    "free": true,
     "status": "ready",
     "h1": "Convert audio files on Mac",
     "metaTitle": "Convert Audio on Mac: M4A, WAV, FLAC, AIFF · FileCaddy",
-    "metaDescription": "Convert audio on your Mac to M4A, WAV, AIFF, FLAC or Apple Lossless. Free tool, batch, nothing uploaded, no account.",
+    "metaDescription": "Convert audio on your Mac to M4A, WAV, AIFF, FLAC or Apple Lossless. Batch, nothing uploaded, no account.",
     "searchTerms": [
       "convert audio mac",
       "wav to m4a mac",
       "flac to m4a mac",
       "convert wav mac",
-      "audio converter mac free"
+      "batch audio converter mac"
     ],
     "summary": "Convert audio to M4A, WAV, AIFF, FLAC or Apple Lossless.",
-    "intro": "To convert audio files on a Mac, drop them and pick a format: FileCaddy converts to M4A, WAV, AIFF, FLAC or Apple Lossless, a whole folder at a time, and the tool is free. It's for musicians, podcasters and anyone tidying up recordings. FileCaddy is the Mac app we make.",
+    "intro": "To convert audio files on a Mac, drop them and pick a format: FileCaddy converts to M4A, WAV, AIFF, FLAC or Apple Lossless, a whole folder at a time, keeping the original files untouched. It's for musicians, podcasters and anyone tidying up recordings. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "M4A 256 kbps",
@@ -1657,8 +1643,8 @@
     ],
     "features": [
       {
-        "title": "Free forever",
-        "body": "Convert Audio is one of the five tools that stay free after the trial."
+        "title": "Whole folders at once",
+        "body": "Drop a folder and every audio file inside it is converted, each saved next to its original."
       },
       {
         "title": "Lossless options",
@@ -1679,8 +1665,8 @@
     ],
     "faq": [
       {
-        "q": "Is it really free?",
-        "a": "Yes. Convert Audio stays free after the 7-day trial, with no watermark or limits."
+        "q": "Is there a free version of Convert Audio?",
+        "a": "No. Convert Audio is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       },
       {
         "q": "Can I convert WAV to MP3?",
@@ -1737,7 +1723,6 @@
     "toolId": "transcribe",
     "name": "Transcribe",
     "category": "audio",
-    "free": false,
     "status": "ready",
     "h1": "Transcribe audio and video on Mac, offline",
     "metaTitle": "Transcribe Audio on Mac to Text or SRT, Offline · FileCaddy",
@@ -1862,7 +1847,6 @@
     "toolId": "compress-audio",
     "name": "Compress Audio",
     "category": "audio",
-    "free": false,
     "status": "ready",
     "h1": "Compress audio files on Mac",
     "metaTitle": "Compress Audio on Mac: Smaller Voice Memos · FileCaddy",
@@ -1990,7 +1974,6 @@
     "toolId": "merge-audio",
     "name": "Merge Audio",
     "category": "audio",
-    "free": false,
     "status": "ready",
     "h1": "Merge audio files into one on Mac",
     "metaTitle": "Merge Audio Files into One on Mac, Offline · FileCaddy",
@@ -2108,11 +2091,10 @@
     "toolId": "compress-images",
     "name": "Compress Images",
     "category": "images",
-    "free": true,
     "status": "ready",
     "h1": "Compress images on Mac without visible loss",
-    "metaTitle": "Compress Images on Mac, Free and Offline · FileCaddy",
-    "metaDescription": "Make JPG, HEIC and PNG images smaller on your Mac, or fit them under 2 MB or 500 KB. Free, batch, never a bigger file, nothing uploaded.",
+    "metaTitle": "Compress Images on Mac, Offline · FileCaddy",
+    "metaDescription": "Make JPG, HEIC and PNG images smaller on your Mac, or fit them under 2 MB or 500 KB. Batch, never a bigger file, nothing uploaded.",
     "searchTerms": [
       "compress images mac",
       "reduce image size mac",
@@ -2155,8 +2137,8 @@
     ],
     "features": [
       {
-        "title": "Free forever",
-        "body": "Compress Images stays free after the trial, with full batches and no watermark."
+        "title": "Never a bigger file",
+        "body": "If an image can't be made smaller, the original is kept and FileCaddy says so."
       },
       {
         "title": "How do I get an image under 500 KB?",
@@ -2182,8 +2164,8 @@
     ],
     "faq": [
       {
-        "q": "Is Compress Images free?",
-        "a": "Yes. It's one of the five tools that stay free after the trial, with no limits or watermark."
+        "q": "Is there a free version of Compress Images?",
+        "a": "No. Compress Images is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       },
       {
         "q": "Will my photos look worse?",
@@ -2249,7 +2231,6 @@
     "toolId": "convert-images",
     "name": "Convert Images",
     "category": "images",
-    "free": true,
     "status": "ready",
     "h1": "Convert images to PNG, WebP, TIFF or JPG on Mac",
     "metaTitle": "Convert Images to PNG, WebP, TIFF or JPG on Mac",
@@ -2326,8 +2307,8 @@
         "a": "TIFF is lossless and widely accepted by print shops; high-quality JPG also works for most prints."
       },
       {
-        "q": "Is Convert Images free?",
-        "a": "Yes. It's one of the five tools that stay free after the trial."
+        "q": "Is there a free version of Convert Images?",
+        "a": "No. Convert Images is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       }
     ],
     "related": [
@@ -2376,11 +2357,10 @@
     "toolId": "convert-images",
     "name": "HEIC to JPG",
     "category": "images",
-    "free": true,
     "status": "ready",
     "h1": "Convert iPhone HEIC photos to JPG on Mac",
     "metaTitle": "Convert iPhone HEIC Photos to JPG on Mac",
-    "metaDescription": "Turn iPhone HEIC photos into JPG on your Mac, a whole folder at once. Keeps the date and details. Free, nothing uploaded.",
+    "metaDescription": "Turn iPhone HEIC photos into JPG on your Mac, a whole folder at once. Keeps the date and details. Nothing uploaded.",
     "searchTerms": [
       "heic to jpg mac",
       "convert heic to jpg mac",
@@ -2402,8 +2382,8 @@
     ],
     "features": [
       {
-        "title": "Free forever",
-        "body": "HEIC to JPG is part of the free Convert Images tool."
+        "title": "Folders inside folders",
+        "body": "Drop a whole photo export and every HEIC inside it, at any depth, is converted next to its original."
       },
       {
         "title": "Keeps the photo's date",
@@ -2426,8 +2406,8 @@
         "a": "iPhones save photos as HEIC by default because the files are smaller. Some websites and Windows PCs still expect JPG."
       },
       {
-        "q": "Is converting HEIC to JPG free?",
-        "a": "Yes. It's part of Convert Images, which stays free after the trial."
+        "q": "Is there a free version of HEIC to JPG?",
+        "a": "No. HEIC to JPG is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       },
       {
         "q": "Will the JPGs keep the date the photo was taken?",
@@ -2488,11 +2468,10 @@
     "toolId": "resize-images",
     "name": "Resize Images",
     "category": "images",
-    "free": true,
     "status": "ready",
     "h1": "Resize images on Mac in batch",
-    "metaTitle": "Resize Images on Mac in Batch, Free · FileCaddy",
-    "metaDescription": "Resize photos on your Mac to a set width, percentage or exact size, a folder at a time. Never upscales by default. Free, nothing uploaded.",
+    "metaTitle": "Resize Images on Mac in Batch · FileCaddy",
+    "metaDescription": "Resize photos on your Mac to a set width, percentage or exact size, a folder at a time. Never upscales by default. Nothing uploaded.",
     "searchTerms": [
       "resize images mac",
       "batch resize photos mac",
@@ -2534,8 +2513,8 @@
     ],
     "features": [
       {
-        "title": "Free forever",
-        "body": "Resize Images stays free after the trial."
+        "title": "Never upscales by default",
+        "body": "Images already smaller than the size you ask for are left as they are, so nothing turns blurry."
       },
       {
         "title": "Four ways to resize",
@@ -2554,8 +2533,8 @@
     "limits": [],
     "faq": [
       {
-        "q": "Is Resize Images free?",
-        "a": "Yes, it's one of the five free-forever tools."
+        "q": "Is there a free version of Resize Images?",
+        "a": "No. Resize Images is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       },
       {
         "q": "How do I make images square for Instagram?",
@@ -2608,7 +2587,6 @@
     "toolId": "remove-background",
     "name": "Remove Background",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Remove the background from photos on Mac",
     "metaTitle": "Remove Image Background on Mac, in Batch · FileCaddy",
@@ -2722,7 +2700,6 @@
     "toolId": "extract-text",
     "name": "Extract Text (OCR)",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Extract text from images on Mac (OCR)",
     "metaTitle": "Extract Text from Images and PDFs on Mac (OCR) · FileCaddy",
@@ -2837,7 +2814,6 @@
     "toolId": "remove-metadata",
     "name": "Remove Metadata",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Remove metadata and location from photos on Mac",
     "metaTitle": "Remove EXIF and Location Data on Mac · FileCaddy",
@@ -2947,7 +2923,6 @@
     "toolId": "images-to-gif",
     "name": "Images to GIF",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Make a GIF from images on Mac",
     "metaTitle": "Make an Animated GIF from Images on Mac · FileCaddy",
@@ -3053,7 +3028,6 @@
     "toolId": "watermark",
     "name": "Watermark",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Watermark images in batch on Mac",
     "metaTitle": "Watermark Photos in Batch on Mac, Text or Logo · FileCaddy",
@@ -3170,7 +3144,6 @@
     "toolId": "crop-images",
     "name": "Crop Images",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Crop many images at once on Mac",
     "metaTitle": "Batch Crop Images on Mac to 1:1, 4:5 or 16:9 · FileCaddy",
@@ -3298,7 +3271,6 @@
     "toolId": "rotate-flip-images",
     "name": "Rotate & Flip Images",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Rotate or flip many images at once on Mac",
     "metaTitle": "Rotate or Flip Images in Batch on Mac · FileCaddy",
@@ -3426,7 +3398,6 @@
     "toolId": "combine-images",
     "name": "Combine Images",
     "category": "images",
-    "free": false,
     "status": "ready",
     "h1": "Combine images side by side on Mac",
     "metaTitle": "Combine Images Side by Side or in a Grid on Mac · FileCaddy",
@@ -3537,7 +3508,6 @@
     "toolId": "compress-pdf",
     "name": "Compress PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Compress a PDF on Mac",
     "metaTitle": "Compress a PDF on Mac to Any Size, Offline · FileCaddy",
@@ -3685,20 +3655,19 @@
     "toolId": "merge-pdfs",
     "name": "Merge PDFs",
     "category": "pdf",
-    "free": true,
     "status": "ready",
     "h1": "Merge PDF files on Mac",
-    "metaTitle": "Merge PDF Files on Mac, Free and Offline · FileCaddy",
-    "metaDescription": "Combine PDFs and images into one PDF on your Mac. Drag to set the order, get a bookmark per file. Free, unlimited, nothing uploaded.",
+    "metaTitle": "Merge PDF Files on Mac, Offline · FileCaddy",
+    "metaDescription": "Combine PDFs and images into one PDF on your Mac. Drag to set the order, get a bookmark per file. No limits, nothing uploaded.",
     "searchTerms": [
       "merge pdf mac",
       "combine pdf mac",
       "join pdf files mac",
-      "merge pdf free mac",
-      "combine pdf and images"
+      "combine pdf and images",
+      "merge pdf offline mac"
     ],
     "summary": "Combine PDFs and images into one PDF, in the order you choose.",
-    "intro": "To merge PDF files on a Mac, drop them in order and save one file: FileCaddy combines PDFs and images into a single PDF with a bookmark for each original, free and without daily limits. It's for anyone combining invoices, forms, scans or receipts. FileCaddy is the Mac app we make.",
+    "intro": "To merge PDF files on a Mac, drop them in order and save one file: FileCaddy combines PDFs and images into a single PDF with a bookmark for each original, with no daily or size limits. It's for anyone combining invoices, forms, scans or receipts. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Bookmarks on",
@@ -3716,7 +3685,7 @@
     ],
     "features": [
       {
-        "title": "Free, no limits",
+        "title": "No limits",
         "body": "Merge as many files as you like, as often as you like."
       },
       {
@@ -3736,8 +3705,8 @@
     "limits": [],
     "faq": [
       {
-        "q": "Is merging PDFs free?",
-        "a": "Yes. Merge PDFs stays free after the trial, with no daily or size limits."
+        "q": "Is there a free version of Merge PDFs?",
+        "a": "No. Merge PDFs is part of FileCaddy: $19 once for every tool on one Mac, with a 7-day refund if it's not for you."
       },
       {
         "q": "Can I change the order?",
@@ -3803,7 +3772,6 @@
     "toolId": "split-pdf",
     "name": "Split / Extract Pages",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Split a PDF or extract pages on Mac",
     "metaTitle": "Split a PDF or Extract Pages on Mac · FileCaddy",
@@ -3915,7 +3883,6 @@
     "toolId": "organize-pages",
     "name": "Organize Pages",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Reorder, rotate and delete PDF pages on Mac",
     "metaTitle": "Reorder, Rotate and Delete PDF Pages on Mac · FileCaddy",
@@ -4025,7 +3992,6 @@
     "toolId": "images-to-pdf",
     "name": "Images to PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Convert JPG to PDF on Mac",
     "metaTitle": "Convert JPG and Images to PDF on Mac · FileCaddy",
@@ -4142,7 +4108,6 @@
     "toolId": "pdf-to-images",
     "name": "PDF to Images",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Convert PDF to JPG on Mac",
     "metaTitle": "Convert PDF to JPG or PNG on Mac · FileCaddy",
@@ -4254,7 +4219,6 @@
     "toolId": "sign-pdf",
     "name": "Sign PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Sign a PDF on Mac",
     "metaTitle": "Sign a PDF on Mac and Save a Signed Copy · FileCaddy",
@@ -4360,7 +4324,6 @@
     "toolId": "pdf-password",
     "name": "Add / Remove Password",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Add or remove a PDF password on Mac",
     "metaTitle": "Password-Protect or Unlock a PDF on Mac · FileCaddy",
@@ -4466,7 +4429,6 @@
     "toolId": "make-searchable",
     "name": "Make PDF Searchable",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Make a scanned PDF searchable on Mac (OCR)",
     "metaTitle": "Make a Scanned PDF Searchable on Mac (OCR) · FileCaddy",
@@ -4573,7 +4535,6 @@
     "toolId": "redact-pdf",
     "name": "Redact PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Redact a PDF on Mac, for good",
     "metaTitle": "Redact a PDF on Mac: Remove Text for Good · FileCaddy",
@@ -4697,7 +4658,6 @@
     "toolId": "fill-flatten-forms",
     "name": "Fill & Flatten Forms",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Flatten a filled PDF form on Mac",
     "metaTitle": "Flatten a Filled PDF Form on Mac · FileCaddy",
@@ -4816,7 +4776,6 @@
     "toolId": "add-page-numbers",
     "name": "Add Page Numbers",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Add page numbers to a PDF on Mac",
     "metaTitle": "Add Page Numbers to a PDF on Mac · FileCaddy",
@@ -4937,7 +4896,6 @@
     "toolId": "crop-pdf",
     "name": "Crop PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Crop PDF margins on Mac",
     "metaTitle": "Crop PDF Margins on Mac, All Pages at Once · FileCaddy",
@@ -5052,7 +5010,6 @@
     "toolId": "grayscale-pdf",
     "name": "Grayscale PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Make a PDF black and white on Mac",
     "metaTitle": "Convert a PDF to Black and White on Mac · FileCaddy",
@@ -5167,7 +5124,6 @@
     "toolId": "web-to-pdf",
     "name": "Web Page to PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Save a web page as a PDF on Mac",
     "metaTitle": "Save a Web Page as a PDF on Mac, in Batches · FileCaddy",
@@ -5281,7 +5237,6 @@
     "toolId": "extract-pdf-images",
     "name": "Extract Images from PDF",
     "category": "pdf",
-    "free": false,
     "status": "ready",
     "h1": "Extract images from a PDF on Mac",
     "metaTitle": "Extract Images from a PDF on Mac, Original Size · FileCaddy",
@@ -5389,7 +5344,6 @@
     "toolId": "batch-rename",
     "name": "Batch Rename",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Batch rename files on Mac",
     "metaTitle": "Batch Rename Files on Mac, Preview First · FileCaddy",
@@ -5501,7 +5455,6 @@
     "toolId": "file-checksums",
     "name": "File Checksums",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Check a file's MD5 or SHA-256 checksum on Mac",
     "metaTitle": "Check MD5 and SHA-256 Checksums on Mac · FileCaddy",
@@ -5620,7 +5573,6 @@
     "toolId": "split-join-files",
     "name": "Split & Join Files",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Split a large file into parts on Mac, and join them back",
     "metaTitle": "Split a Large File into Parts on Mac · FileCaddy",
@@ -5739,7 +5691,6 @@
     "toolId": "fix-file-dates",
     "name": "Fix File & Photo Dates",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Fix file dates from photo dates on Mac",
     "metaTitle": "Fix Photo and File Dates on Mac from EXIF · FileCaddy",
@@ -5864,7 +5815,6 @@
     "toolId": "organize-files",
     "name": "Organize Files into Folders",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Sort files into folders automatically on Mac",
     "metaTitle": "Sort Files into Folders on Mac by Type or Date · FileCaddy",
@@ -5983,7 +5933,6 @@
     "toolId": "merge-csv",
     "name": "Merge CSV Files",
     "category": "files",
-    "free": false,
     "status": "ready",
     "h1": "Merge CSV files into one on Mac",
     "metaTitle": "Merge CSV Files into One on Mac · FileCaddy",

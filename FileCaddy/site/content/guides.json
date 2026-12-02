@@ -362,7 +362,7 @@
       {
         "h2": "How do I convert a whole folder with FileCaddy?",
         "body": [
-          "FileCaddy is our app, made by Inertia Projects. Its HEIC to JPG shortcut is part of the free tier and is meant for big batches: drop a folder, including folders inside it, and every photo is converted next to its original. The date the photo was taken is kept, so converted photos still sort correctly."
+          "FileCaddy is our app, made by Inertia Projects. Its HEIC to JPG shortcut is meant for big batches: drop a folder, including folders inside it, and every photo is converted next to its original. The date the photo was taken is kept, so converted photos still sort correctly."
         ],
         "steps": [
           "Open HEIC to JPG from the sidebar, or search for it.",
@@ -380,7 +380,7 @@
       {
         "h2": "Will converting make the files bigger?",
         "body": [
-          "Usually yes. JPG is less efficient than HEIC, so the same photo at similar quality takes more space. If size matters, for example for an upload limit, run the JPGs through Compress Images or Resize Images afterwards; both are free."
+          "Usually yes. JPG is less efficient than HEIC, so the same photo at similar quality takes more space. If size matters, for example for an upload limit, run the JPGs through Compress Images or Resize Images afterwards."
         ]
       },
       {
@@ -394,7 +394,7 @@
     "faq": [
       {
         "q": "How do I change HEIC to JPG on a Mac?",
-        "a": "Select the photos in Finder, Control-click, and choose Quick Actions › Convert Image, then JPEG. For whole folders, use a batch tool such as FileCaddy's free HEIC to JPG."
+        "a": "Select the photos in Finder, Control-click, and choose Quick Actions › Convert Image, then JPEG. For whole folders, use a batch tool such as FileCaddy's HEIC to JPG."
       },
       {
         "q": "Can I stop my iPhone from taking HEIC photos?",
@@ -403,10 +403,6 @@
       {
         "q": "Does converting HEIC to JPG lose quality?",
         "a": "A little, as any JPG save does, but at high quality settings it's hard to see. Keep the HEIC originals if you want the best copy."
-      },
-      {
-        "q": "Is HEIC to JPG free in FileCaddy?",
-        "a": "Yes. It's one of the free-forever tools, with unlimited batches and no watermark."
       }
     ],
     "tools": [
@@ -488,7 +484,7 @@
       {
         "h2": "How do I merge PDFs with FileCaddy?",
         "body": [
-          "FileCaddy is our app, made by Inertia Projects. Merge PDFs is in its free tier. It always saves a new file, never changes the PDFs you started with, and lets you drag files into order in a plain list before merging. Images can be mixed in and become pages."
+          "FileCaddy is our app, made by Inertia Projects. Its Merge PDFs always saves a new file, never changes the PDFs you started with, and lets you drag files into order in a plain list before merging. Images can be mixed in and become pages."
         ],
         "steps": [
           "Open Merge PDFs and drop the PDFs, and any images, onto the window.",
@@ -512,7 +508,7 @@
     "faq": [
       {
         "q": "How do I combine PDF files into one on a Mac for free?",
-        "a": "Use Preview's thumbnail sidebar, Finder's Create PDF quick action, or FileCaddy's Merge PDFs, which is free."
+        "a": "Use Preview's thumbnail sidebar, Finder's Create PDF quick action, Preview and Finder are free; FileCaddy's Merge PDFs adds bookmarks and drag-to-order for big batches."
       },
       {
         "q": "Why did merging in Preview change my original PDF?",

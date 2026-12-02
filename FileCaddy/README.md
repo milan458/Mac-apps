@@ -17,7 +17,7 @@ the **SwiftUI app** built on it, and a command-line runner. It's sold directly f
 | `FitCore` | Tool protocol, job pipeline, output policy, fit-under search, page ranges, time codes, subtitles, batch rename, search; tool schemas, the MCP server and the AI app catalog | macOS + Linux (plain Foundation) |
 | `FitTools` | The tools themselves (ImageIO, PDFKit, AVFoundation, Vision) and the registry | macOS 14+ |
 | `filecaddy` | CLI (`--json` everywhere) and MCP server for AI apps; shipped inside the app | macOS 14+ |
-| `FitApp` | The app: screens, tool forms, job centre (Dock progress, keep-awake, notifications), licensing and trial | macOS 14+ |
+| `FitApp` | The app: screens, tool forms, job centre (Dock progress, keep-awake, notifications), licensing (every tool needs a licence) | macOS 14+ |
 | `FileCaddyApp` + `project.yml` | App entry point; XcodeGen spec for the signed bundle with Sparkle | macOS 14+ |
 
 See [docs/TOOLS.md](docs/TOOLS.md) for the per-tool status and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together.

@@ -50,7 +50,7 @@ Add `--json` to any command for one JSON value on stdout.
 Errors with `--json`: `{"ok": false, "error": "…", "suggestion": "…"}` on stdout.
 
 Exit codes: `0` done, `1` a file or the command failed, `2` usage error, `3` the tool needs
-FileCaddy's trial or a licence (free tools always work).
+a FileCaddy licence, and this Mac isn't activated (every tool needs one).
 
 ```bash
 filecaddy run compress-video --fit-under discord ~/Movies/clip.mov --json
@@ -78,8 +78,8 @@ process. No network port. Protocol versions 2025-11-25, 2025-06-18, 2025-03-26 a
   "Allow AI apps to use FileCaddy" and one switch per tool. Read on every request, so changes apply
   without restarting the AI app; a switched-off tool answers with how to turn it back on.
 - **Two heavy jobs at a time** (`RunGate`), so a batch from an AI app doesn't make the Mac sluggish.
-- **Licence:** paid tools need the trial or a licence on this Mac; the error says how to get one.
-  The CLI and MCP server only read the licence (they never start a trial: open the app once).
+- **Licence:** every tool, including `rename_files`, needs a licence on this Mac; the error says how to get one.
+  The CLI and MCP server only read the licence; activation happens in the app.
 
 Safety: tools only read the files they're given and write new files next to them (or in
 `outputFolder`); they never overwrite or delete. `rename-files` renames in place, so it previews by
