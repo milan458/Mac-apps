@@ -315,6 +315,31 @@ final class AVToolsTests: XCTestCase {
         XCTAssertEqual(size.height, 720)
     }
 
+    func testCropFollowsShapePositionAndZoom() throws {
+        let display = CGSize(width: 1920, height: 1080)
+        var o = ResizeCropVideoTool.Options()
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o), CGRect(origin: .zero, size: display))
+        o.aspect = .vertical
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o), CGRect(x: 656.25, y: 0, width: 607.5, height: 1080))
+        o.focusX = 0
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o).minX, 0)
+        o.focusX = 1
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o).maxX, 1920)
+        o.focusX = 0.5; o.zoom = 0.5
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o), CGRect(x: 808.125, y: 270, width: 303.75, height: 540))
+        // A free rectangle left over from before is ignored by fixed shapes.
+        o.cropX = 0; o.cropY = 0; o.cropWidth = 0.25; o.cropHeight = 0.25
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o).width, 303.75)
+        o.aspect = .free
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o), CGRect(x: 0, y: 0, width: 480, height: 270))
+        XCTAssertEqual(ResizeCropVideoTool.outputSize(display: display, options: o, crop: CGRect(x: 0, y: 0, width: 480, height: 270)),
+                       CGSize(width: 480, height: 270), "never upscaled")
+        o.cropX = nil
+        XCTAssertEqual(try ResizeCropVideoTool.cropRect(display: display, options: o), CGRect(origin: .zero, size: display))
+        o.aspect = .square; o.zoom = 0
+        XCTAssertThrowsError(try ResizeCropVideoTool.cropRect(display: display, options: o))
+    }
+
     func testVideoToGIF() async throws {
         let input = try await movie(audio: false)
         let outcomes = try await runTool("video-to-gif", [input], into: dir, set: ["width=480"])

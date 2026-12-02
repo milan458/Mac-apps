@@ -19,6 +19,10 @@ public struct ToolOptionsPanel: View {
                 CompressVideoPanel(options: workspace.options)
             case "compress-pdf":
                 CompressPDFPanel(workspace: workspace)
+            case "resize-crop-video":
+                ResizeCropVideoPanel(workspace: workspace)
+            case "trim", "video-to-gif":
+                TimeRangePanel(workspace: workspace)
             default:
                 GenericOptionsForm(options: workspace.options, fields: ToolForms.fields(for: workspace.id))
             }

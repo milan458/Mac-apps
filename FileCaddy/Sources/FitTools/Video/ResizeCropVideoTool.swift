@@ -2,7 +2,8 @@ import AVFoundation
 import Foundation
 import FitCore
 
-/// Resize to 1080p/720p/480p and/or centre-crop to 9:16, 1:1, 16:9 or 4:5.
+/// Resize to 1080p/720p/480p and/or crop: to 9:16, 1:1, 16:9 or 4:5 (positioned with `focusX`/`focusY`,
+/// made tighter with `zoom`, so one setting works across a batch), or to any rectangle (`free`).
 public struct ResizeCropVideoTool: FileTool {
     public struct Options: ToolOptions {
         public enum Aspect: String, Codable, Sendable, CaseIterable {
@@ -11,11 +12,13 @@ public struct ResizeCropVideoTool: FileTool {
             case square = "1:1"
             case widescreen = "16:9"
             case portrait = "4:5"
+            /// Any rectangle: `cropX`/`cropY`/`cropWidth`/`cropHeight`.
+            case free
 
             /// Width ÷ height, nil for original.
             var ratio: Double? {
                 switch self {
-                case .original: return nil
+                case .original, .free: return nil
                 case .vertical: return 9.0 / 16.0
                 case .square: return 1
                 case .widescreen: return 16.0 / 9.0
@@ -27,7 +30,13 @@ public struct ResizeCropVideoTool: FileTool {
         public var aspect: Aspect = .original
         /// Short side cap: 1080, 720, 480… nil keeps the size (after cropping). Never upscales.
         public var maxShortSide: Int? = 1080
-        /// Custom crop in the displayed frame, 0…1 with origin top-left. Overrides `aspect` when all four are set.
+        /// How much of the largest crop for the shape to keep: 1 = as big as fits, 0.5 = half as wide.
+        public var zoom: Double = 1
+        /// Where the crop sits when the shape doesn't fill the frame: 0 = left/top, 0.5 = centre, 1 = right/bottom.
+        public var focusX: Double = 0.5
+        public var focusY: Double = 0.5
+        /// Free crop in the displayed frame, 0…1 with origin top-left. Used with `free` (and with
+        /// `original`, for AI apps that pass a rectangle).
         public var cropX: Double?
         public var cropY: Double?
         public var cropWidth: Double?
@@ -66,6 +75,33 @@ public struct ResizeCropVideoTool: FileTool {
         maxParallel: 2
     )
 
+    /// The part of the frame (in display pixels, origin top-left) that is kept. Shared with the
+    /// app's crop editor, so what it shows is what the export does.
+    public static func cropRect(display: CGSize, options o: Options) throws -> CGRect {
+        let full = CGRect(origin: .zero, size: display)
+        guard display.width > 0, display.height > 0 else { return full }
+        if o.aspect == .free || o.aspect == .original,
+           let x = o.cropX, let y = o.cropY, let w = o.cropWidth, let h = o.cropHeight {
+            guard w > 0, h > 0, x >= 0, y >= 0, x + w <= 1.0001, y + h <= 1.0001 else {
+                throw ToolFailure("The crop area is outside the video.", suggestion: "Use values from 0 to 1.")
+            }
+            return CGRect(x: CGFloat(x) * display.width, y: CGFloat(y) * display.height,
+                          width: CGFloat(w) * display.width, height: CGFloat(h) * display.height).intersection(full)
+        }
+        if o.aspect == .free { return full }
+        guard (0.05...1).contains(o.zoom), (0...1).contains(o.focusX), (0...1).contains(o.focusY) else {
+            throw ToolFailure("The crop size or position is out of range.", suggestion: "zoom is 0.05 to 1; focusX and focusY are 0 to 1.")
+        }
+        let largest = o.aspect.ratio.map { VideoMath.centreCrop(display, ratio: $0) } ?? full
+        let w = largest.width * CGFloat(o.zoom), h = largest.height * CGFloat(o.zoom)
+        return CGRect(x: (display.width - w) * CGFloat(o.focusX), y: (display.height - h) * CGFloat(o.focusY), width: w, height: h)
+    }
+
+    /// The exported frame size for a crop: the shorter side capped at `maxShortSide`, never upscaled.
+    public static func outputSize(display: CGSize, options o: Options, crop: CGRect) -> CGSize {
+        VideoMath.scaled(crop.size, maxShortSide: o.maxShortSide)
+    }
+
     public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
         let o = job.options
         let source = try await MediaSource.load(job.input)
@@ -73,17 +109,8 @@ public struct ResizeCropVideoTool: FileTool {
         try source.requireDuration()
         let display = video.displaySize
 
-        var crop = CGRect(origin: .zero, size: display)
-        if let x = o.cropX, let y = o.cropY, let w = o.cropWidth, let h = o.cropHeight {
-            guard w > 0, h > 0, x >= 0, y >= 0, x + w <= 1.0001, y + h <= 1.0001 else {
-                throw ToolFailure("The crop area is outside the video.", suggestion: "Use values from 0 to 1.")
-            }
-            crop = CGRect(x: CGFloat(x) * display.width, y: CGFloat(y) * display.height,
-                          width: CGFloat(w) * display.width, height: CGFloat(h) * display.height)
-        } else if let ratio = o.aspect.ratio {
-            crop = VideoMath.centreCrop(display, ratio: ratio)
-        }
-        let size = VideoMath.scaled(crop.size, maxShortSide: o.maxShortSide)
+        let crop = try Self.cropRect(display: display, options: o)
+        let size = Self.outputSize(display: display, options: o, crop: crop)
         if crop.size == display && abs(size.width - display.width) < 2 && abs(size.height - display.height) < 2 {
             throw ToolSkip("Nothing to change: it's already \(Int(display.width))×\(Int(display.height)).")
         }
@@ -94,7 +121,7 @@ public struct ResizeCropVideoTool: FileTool {
             let pixelRatio = Double(size.width * size.height) / Double(max(1, display.width * display.height))
             bitrate = min(bitrate, max(300_000, video.dataRate * pixelRatio * 1.1))
         }
-        let suffix = o.aspect == .original && o.cropWidth == nil ? "-\(Int(min(size.width, size.height)))p" : "-cropped"
+        let suffix = crop.size == display ? "-\(Int(min(size.width, size.height)))p" : "-cropped"
         let output = job.output(for: job.input, suffix: suffix, ext: o.container.fileExtension)
         let settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
                                            crop: crop, frameRate: video.frameRate,
