@@ -6,7 +6,7 @@ import Security
 
 /// Licence state for the direct-download build (sold through Dodo Payments).
 ///
-/// Rules: no trial and no free tier, every tool needs a licence (a 7-day refund covers trying
+/// Rules: no trial and no free tier, every tool needs a licence (a 3-day refund covers trying
 /// it); a key activates on 1–5 Macs depending on the plan; checks again about monthly and keeps
 /// working offline for 30 days; users can move a licence to a new Mac themselves.
 @MainActor

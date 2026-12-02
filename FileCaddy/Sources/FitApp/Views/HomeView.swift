@@ -429,7 +429,7 @@ struct LicenseBox: View {
             EmptyView()
         case .unlicensed:
             box(title: "Not activated",
-                text: "Every tool needs a licence: $19 once, no subscription, 7-day refund. Already bought it? Enter your key.")
+                text: "Every tool needs a licence: $19 once, no subscription, 3-day refund. Already bought it? Enter your key.")
         }
     }
 

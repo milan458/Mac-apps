@@ -11,7 +11,7 @@ public enum LicenseState: Equatable, Sendable {
 public enum LicenseRules {
     public static let offlineGraceDays = 30
     public static let revalidateAfterDays = 30
-    public static let refundDays = 7
+    public static let refundDays = 3
 
     /// A licence stays valid for `revalidateAfterDays + offlineGraceDays` after its last
     /// successful check (the app re-checks monthly); after that the Mac counts as unlicensed

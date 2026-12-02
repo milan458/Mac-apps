@@ -13,7 +13,7 @@ struct PurchaseSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Activate FileCaddy").font(.title2.weight(.semibold))
-            Text("Every tool needs a licence. FileCaddy is $19 once for this Mac: no subscription, all 1.x updates included, and a 7-day refund if it's not for you.")
+            Text("Every tool needs a licence. FileCaddy is $19 once for this Mac: no subscription, all 1.x updates included, and a 3-day refund if it's not for you.")
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 6) {
                 Label("Compress Video and Compress PDF to any size", systemImage: "checkmark")

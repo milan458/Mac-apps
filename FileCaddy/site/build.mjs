@@ -397,9 +397,9 @@ const homeFaq = [
   ]],
   ["Buying", [
     { q: "Is it a subscription?", a: "No. You pay once and keep the app. Every 1.x update is free; if there's ever a 2.0, owners get a discount." },
-    { q: "Is there a free trial?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund, no questions asked." },
+    { q: "Is there a free trial?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 3 days for a full refund, no questions asked." },
     { q: "Can I move my licence to a new Mac?", a: "Yes, yourself: Settings › Licence › Deactivate this Mac, then enter the key on the new one." },
-    { q: "Can I get a refund?", a: "Yes, within 7 days of buying, no questions asked." },
+    { q: "Can I get a refund?", a: "Yes, within 3 days of buying, no questions asked." },
   ]],
   ["The app", [
     { q: "Will it make my files worse?", a: "It never overwrites originals and never saves a result that's bigger than what you started with. Results are saved next to the original with a suffix like “-compressed”." },
@@ -734,13 +734,13 @@ ${testBox(a)}${sourcesHtml(a)}${ctaBand(root, ct, "Every file tool your Mac need
 // Pricing
 const pricingFaq = [
   { q: "Is there a subscription?", a: "No. One payment, and the app is yours. Every 1.x update is free." },
-  { q: "Is there a free trial or a free version?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund." },
+  { q: "Is there a free trial or a free version?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 3 days for a full refund." },
   { q: "Can I move my licence?", a: "Yes. Settings › Licence › Deactivate this Mac, then enter your key on the new Mac." },
-  { q: "Refunds?", a: "Within 7 days of buying, no questions asked. Email " + site.supportEmail + " with your receipt." },
+  { q: "Refunds?", a: "Within 3 days of buying, no questions asked. Email " + site.supportEmail + " with your receipt." },
   { q: "Who handles payment?", a: "Dodo Payments, which charges the right tax for your country and sends the receipt and licence key." },
 ];
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
-  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
+  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 3-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
     body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<h1 class="page">Pay once. Keep it.</h1><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
@@ -805,7 +805,7 @@ const supportFaq = [
   { q: "How do I move FileCaddy to a new Mac?", a: "On the old Mac: Settings › Licence › Deactivate this Mac. Then enter the same key on the new Mac. If the old Mac is gone, email us and we'll free the activation." },
   { q: "My key says it's already active on its maximum number of Macs", a: "Deactivate it on a Mac you no longer use, or upgrade to a 3- or 5-Mac licence. Email us if you can't reach the old Mac." },
   { q: "How do I get updates?", a: "FileCaddy checks once a day and asks before installing. FileCaddy › Check for Updates… checks now. Every 1.x update is free." },
-  { q: "Can I get a refund?", a: `Yes, within 7 days of buying, no questions asked. Email ${site.supportEmail} with your receipt.` },
+  { q: "Can I get a refund?", a: `Yes, within 3 days of buying, no questions asked. Email ${site.supportEmail} with your receipt.` },
   { q: "A tool failed on one of my files", a: "Copy the message FileCaddy shows (it names the file and the reason) and email it to us, with the file's Media Info if it's a video. We read every report." },
 ];
 addPage({ path: "support/", title: "Support", summary: "Licence keys, moving to a new Mac, updates, refunds and problem reports.", kind: "Page" },
