@@ -172,7 +172,8 @@ public final class JobCenter {
         sessions.insert(session, at: 0)
         if sessions.count > 20 { sessions.removeLast(sessions.count - 20) }
 
-        let stream = JobRunner().run(tool: tool, inputs: inputs, options: options, location: preferences.outputLocation)
+        let stream = JobRunner().run(tool: tool, inputs: inputs, options: options,
+                                     location: Self.location(for: inputs, preferred: preferences.outputLocation))
         system.jobStarted()
         session.start(stream) { [weak self] finished in
             self?.finished(finished)
@@ -180,6 +181,15 @@ public final class JobCenter {
         updateDock()
         observeProgress(session)
         return session
+    }
+
+    /// "Next to the original" makes no sense for a typed web address (its link file is in a
+    /// temporary folder), so those PDFs go to Downloads.
+    static func location(for inputs: [URL], preferred: OutputLocation) -> OutputLocation {
+        guard preferred == .nextToOriginal, inputs.contains(where: WebLinks.isTyped) else { return preferred }
+        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
+        return .folder(downloads)
     }
 
     public func clearFinished() {

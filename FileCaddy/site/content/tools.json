@@ -5127,19 +5127,24 @@
     "status": "ready",
     "h1": "Save a web page as a PDF on Mac",
     "metaTitle": "Save a Web Page as a PDF on Mac, in Batches · FileCaddy",
-    "metaDescription": "Turn saved links (.webloc) and HTML files into PDFs on your Mac, many at once. It loads only the page you give it. Good for receipts and articles.",
+    "metaDescription": "Paste a web address, or drop saved links and HTML files, and get PDFs on your Mac. It loads only the page you give it. Good for receipts and articles.",
     "searchTerms": [
       "save web page as pdf mac",
       "webloc to pdf",
       "html to pdf mac",
       "convert html file to pdf",
-      "save website as pdf mac"
+      "save website as pdf mac",
+      "url to pdf mac"
     ],
-    "summary": "Save web pages as PDFs, from saved links or HTML files.",
-    "intro": "To save web pages as PDFs on a Mac without opening each one, drop the links or saved pages on FileCaddy: it turns .webloc links and saved HTML files into PDFs, loading only the page you give it. It's for anyone keeping receipts, articles or documentation for offline reading. FileCaddy is the Mac app we make.",
+    "summary": "Save web pages as PDFs: paste an address, or drop saved links and HTML files.",
+    "intro": "To save a web page as a PDF on a Mac, paste its address into FileCaddy, or drop saved links and HTML files to do many at once: each becomes a PDF, and FileCaddy loads only the page you give it. It's for anyone keeping receipts, articles or documentation for offline reading. FileCaddy is the Mac app we make.",
     "presets": [
       {
-        "name": "From a link",
+        "name": "From an address",
+        "detail": "Paste https://… and add it"
+      },
+      {
+        "name": "From links",
         "detail": ".webloc files dragged from a browser"
       },
       {
@@ -5148,14 +5153,14 @@
       }
     ],
     "steps": [
-      "Drag links from your browser's address bar into a folder, or save pages as HTML.",
-      "Drop the .webloc or .html files on FileCaddy.",
-      "Find a PDF next to each one."
+      "Open Web Page to PDF and paste the page's address, or drop .webloc links and saved .html pages.",
+      "Choose A4, Letter, one long page or the phone layout.",
+      "Run. PDFs of pasted addresses go to Downloads; the others are saved next to each file."
     ],
     "features": [
       {
-        "title": "Links or saved pages",
-        "body": "Works with .webloc links and HTML files you've saved."
+        "title": "Paste an address or drop files",
+        "body": "Paste one address at a time, or drop .webloc links and saved HTML pages to do many at once."
       },
       {
         "title": "Only that page",
@@ -5178,7 +5183,7 @@
     "faq": [
       {
         "q": "How do I save a web page as a PDF on Mac?",
-        "a": "Drag the link from your browser's address bar to the desktop to make a .webloc file, then drop it on FileCaddy. The PDF is saved next to it."
+        "a": "Copy the address from your browser, paste it into Web Page to PDF, click Add Page, then Run. The PDF is saved to Downloads."
       },
       {
         "q": "Can I convert an HTML file to PDF on Mac?",
@@ -5201,7 +5206,7 @@
     "window": {
       "rows": [
         {
-          "name": "order-receipt.webloc",
+          "name": "shop.com order-1042.webloc",
           "note": "PDF · 2 pages"
         },
         {
@@ -5209,7 +5214,7 @@
           "note": "PDF · 14 pages"
         }
       ],
-      "preset": "From a link"
+      "preset": "From an address"
     },
     "sources": [
       {

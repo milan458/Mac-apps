@@ -310,6 +310,21 @@ final class PDFBatchDTests: XCTestCase {
         XCTAssertTrue(result.findString("Paragraph 40", withOptions: []).count == 1)
     }
 
+    func testTypedAddressesBecomeLinkFiles() throws {
+        XCTAssertEqual(try WebLinks.address(from: "  example.com/blog/post  ").absoluteString, "https://example.com/blog/post")
+        XCTAssertEqual(try WebLinks.address(from: "http://localhost:8080/x").absoluteString, "http://localhost:8080/x")
+        for bad in ["", "hello", "two words.com", "ftp://example.com/file", "file:///etc/hosts", "https://"] {
+            XCTAssertThrowsError(try WebLinks.address(from: bad), bad)
+        }
+        let file = try WebLinks.makeLinkFile(for: "https://www.example.com/blog/post-1?x=1")
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        XCTAssertEqual(file.lastPathComponent, "example.com blog post-1.webloc")
+        XCTAssertTrue(WebLinks.isTyped(file))
+        XCTAssertFalse(WebLinks.isTyped(dir.appendingPathComponent("Saved Link.webloc")))
+        let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: file), format: nil) as? [String: Any]
+        XCTAssertEqual(plist?["URL"] as? String, "https://www.example.com/blog/post-1?x=1")
+    }
+
     func testWebToPDFSkipsOtherFiles() async throws {
         let txt = dir.appendingPathComponent("notes.txt")
         try Data("hello".utf8).write(to: txt)

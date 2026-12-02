@@ -210,6 +210,18 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(m.jobs.sessions.isEmpty)
     }
 
+    func testTypedWebAddressesSaveToDownloads() throws {
+        let link = try WebLinks.makeLinkFile(for: "example.com/page")
+        defer { try? FileManager.default.removeItem(at: link.deletingLastPathComponent()) }
+        guard case .folder(let folder) = JobCenter.location(for: [link], preferred: .nextToOriginal) else {
+            return XCTFail("typed links must not be saved next to their temporary link file")
+        }
+        XCTAssertEqual(folder.lastPathComponent, "Downloads")
+        let chosen = URL(fileURLWithPath: "/tmp/out", isDirectory: true)
+        XCTAssertEqual(JobCenter.location(for: [link], preferred: .folder(chosen)), .folder(chosen))
+        XCTAssertEqual(JobCenter.location(for: [try file("page.webloc")], preferred: .nextToOriginal), .nextToOriginal)
+    }
+
     func testOptionsAreRememberedWithoutSecrets() throws {
         let prefs = Preferences(defaults: defaults)
         prefs.saveOptions(Data(#"{"password":"hunter2","level":"strong"}"#.utf8), for: "compress-pdf")

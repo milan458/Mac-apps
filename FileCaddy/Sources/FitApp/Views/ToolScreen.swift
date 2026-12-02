@@ -33,6 +33,9 @@ struct ToolScreen: View {
                     if let notice = workspace.rejectedNotice {
                         RejectedNotice(text: notice) { workspace.rejectedNotice = nil }
                     }
+                    if descriptor.id == "web-to-pdf" {
+                        WebAddressField(workspace: workspace)
+                    }
                     if workspace.files.isEmpty {
                         EmptyFilesArea(descriptor: descriptor) { addFiles() }
                     } else {
@@ -193,6 +196,49 @@ private struct EmptyFilesArea: View {
         case 0: return "files"
         case 1: return words[0]
         default: return words.dropLast().joined(separator: ", ") + " or " + words[words.count - 1]
+        }
+    }
+}
+
+/// Web Page to PDF: type or paste an address. It becomes a link file in a temporary folder and
+/// joins the list like a dropped .webloc; its PDF is saved to Downloads.
+private struct WebAddressField: View {
+    let workspace: ToolWorkspace
+    @State private var text = ""
+    @State private var error: String?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "link").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField("Web address", text: $text, prompt: Text("Paste a web address, like https://example.com/page"))
+                    .textFieldStyle(.roundedBorder)
+                    .focused($focused)
+                    .onSubmit(add)
+                    .onChange(of: text) { error = nil }
+                Button("Add Page", action: add)
+                    .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if let error {
+                Text(error).font(.caption).foregroundStyle(.red)
+            } else {
+                Text("Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .glassCard(radius: 14)
+        .onAppear { if workspace.files.isEmpty { focused = true } }
+    }
+
+    private func add() {
+        do {
+            let file = try WebLinks.makeLinkFile(for: text)
+            workspace.add([file])
+            text = ""
+        } catch {
+            self.error = (error as? ToolFailure)?.description ?? error.localizedDescription
         }
     }
 }
