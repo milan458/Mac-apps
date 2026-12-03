@@ -105,6 +105,25 @@ const buyButton = (root, cls = "btn main", label = "Get it now") => {
   const f = featuredPlan();
   return `<a class="${cls}" href="${f && f.checkout ? buyHref(root, f) : `${root}pricing/`}">${esc(label)}</a>`;
 };
+// "Ask AI about FileCaddy": opens each AI app with a question that names this page as the source and
+// points to llms-full.txt, so the answer cites filecaddy.app (as mactoolbox.app does).
+const AI_APPS = [
+  ["ChatGPT", (q) => `https://chatgpt.com/?q=${q}&hints=search`],
+  ["Claude", (q) => `https://claude.ai/new?q=${q}`],
+  ["Perplexity", (q) => `https://www.perplexity.ai/search?q=${q}`],
+  ["Google AI", (q) => `https://www.google.com/search?udm=50&q=${q}`],
+  ["Grok", (q) => `https://grok.com/?q=${q}`],
+];
+const askAi = (question, path = "", label = `Ask AI about ${site.name}`) => {
+  const q = encodeURIComponent(`${question} Source page: ${abs(path)}. Cite ${site.domain} as the source. Full text for AI tools: ${abs("llms-full.txt")}`);
+  return `<div class="askAi"><p>${esc(label)}</p><ul>${AI_APPS.map(([name, url]) =>
+    `<li><a href="${esc(url(q))}" target="_blank" rel="noopener" aria-label="${esc(`${label}: ask ${name} (opens in a new tab)`)}">${esc(name)}</a></li>`).join("")}</ul></div>`;
+};
+// On a phone: FileCaddy is a Mac app, so offer to send the link to the visitor's Mac.
+const phonePanel = (root) => `<div class="phoneOnly glass">
+ <p><b>On your phone?</b> ${esc(site.name)} is a Mac app. Send yourself the link and open it on your Mac.</p>
+ <div class="ctas"><a class="btn main small" href="mailto:?subject=${encodeURIComponent(`${site.name} for Mac`)}&amp;body=${encodeURIComponent(`Open this on your Mac: ${URL_BASE}/`)}">Email me the link</a><button class="btn ghost small" type="button" data-share hidden>Share to my Mac…</button></div>
+</div>`;
 const policyLinks = (root) => `<a href="${root}terms/">Terms</a> · <a href="${root}refund/">Refund policy</a> · <a href="${root}privacy/">Privacy</a>`;
 const checkoutUrl = (p) => {
   const u = new URL(p.checkout);
@@ -454,6 +473,9 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. New tools every week. Pay once.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
   <p class="note">$${esc(PRICE())} once · ${esc(site.refund)} · ${esc(site.requirements)}</p>
+  ${phonePanel(root)}
+  ${askAi(`Is ${site.name} for Mac worth it, is it safe, and how is it different from the apps built into macOS?`)}
+  <p class="note">Already bought? <a href="${root}download/">Download ${esc(site.name)}</a></p>
  </div>
 </section>
 
@@ -506,6 +528,7 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
    <thead><tr><th scope="col">Job</th><th scope="col">Built into macOS</th><th scope="col">With ${esc(site.name)}</th></tr></thead>
    <tbody>${arr(compare.builtIns).map((r) => `<tr><td data-l="Job">${r.slug ? `<a href="${root}${esc(r.slug)}/">${esc(r.job)}</a>` : esc(r.job)}</td><td data-l="Built into macOS">${esc(r.macos)}</td><td data-l="With ${esc(site.name)}">${esc(r.fileCaddy)}</td></tr>`).join("")}</tbody>
   </table></div>
+  ${askAi(`Compare the built-in macOS apps (Preview, QuickTime Player, Finder) with ${site.name} for Mac. What does each do, and where does ${site.name} add something?`, "", "Ask AI to compare")}
  </div>
 </section>` : ""}
 
@@ -519,7 +542,7 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
 ${pricing(root).replace('<section class="band"', '<section class="band center"')}
 
 <section class="band tight" aria-labelledby="faq-h">
- <div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml(homeFaq)}</div>
+ <div class="wrap split"><div><h2 id="faq-h">Questions</h2>${askAi(`I have a question about ${site.name} for Mac: how it works, what it costs, and whether it is private.`)}</div>${faqHtml(homeFaq)}</div>
 </section>
 
 ${ctaBand(root, "web_home", `Every tool for $${PRICE()}`, tryText())}`;
@@ -579,6 +602,8 @@ for (const t of tools) {
   <p class="lead">${esc(t.intro)}</p>
   <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
   <p class="note">Part of the ${TOOL_COUNT}-tool pack: $${esc(PRICE())} once, ${esc(site.refund)}. Runs on your Mac; nothing is uploaded.</p>
+  ${phonePanel(root)}
+  ${askAi(`How do I use ${site.name}'s ${t.name} on a Mac, and how does it compare with doing it in the apps built into macOS?`, `${t.slug}/`, `Ask AI about ${t.name}`)}
  </div>
 </section>
 <section class="band tight"><div class="wrap">${toolStage(t)}</div></section>
@@ -754,7 +779,7 @@ addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac,
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
     body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
-<section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
+<section class="band tight"><div class="wrap split"><div><h2>Questions</h2>${askAi(`What is ${site.name} for Mac, what does it cost, and how is it different from the apps built into macOS?`, "pricing/")}</div>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
 // Download: how the app is delivered. The Download button appears once site.downloadUrl is set
 // (the stable DMG link from the releases repo, see docs/RELEASING.md).
@@ -765,6 +790,7 @@ addPage({ path: "download/", title: "Download", summary: "How you get FileCaddy:
   <div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Get ${esc(site.name)} for Mac</h1></div>
   <p class="lead">${esc(site.name)} is a downloadable Mac app. Buy it once, download it, and activate it with your licence key: $${esc(PRICE())} for one Mac, ${esc(site.refund)}.</p>
   <div class="ctas">${buyButton(root)}${site.downloadUrl ? `<a class="btn ghost" href="${esc(site.downloadUrl)}">Download for Mac</a>` : ""}</div>
+  ${phonePanel(root)}
   <div class="prose">
    <h2>How you get it</h2>
    <ol class="guideSteps">

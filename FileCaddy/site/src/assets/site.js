@@ -179,3 +179,6 @@ packTabs.forEach((tab) => tab.addEventListener("click", () => {
 }));
 packTiles.forEach((tile) => { if (tile.hasAttribute("data-coming")) tile.hidden = true; });
 }
+
+// "Share to my Mac…" on phones: the share sheet offers AirDrop, Messages, Mail and Notes.
+(function(){if(!navigator.share)return;document.querySelectorAll("[data-share]").forEach(function(b){b.hidden=false;b.addEventListener("click",function(){navigator.share({title:"FileCaddy for Mac",text:"Open this on your Mac:",url:location.origin+"/"}).catch(function(){})})})})();
