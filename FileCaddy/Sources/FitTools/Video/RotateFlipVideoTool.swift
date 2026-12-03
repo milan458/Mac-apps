@@ -126,7 +126,7 @@ public struct RotateFlipVideoTool: FileTool {
         // Re-encode with the new transform baked into the pixels.
         let turned = VideoTrackInfo(track: video.track, naturalSize: video.naturalSize, transform: transform,
                                     displaySize: CGSize(width: abs(display.width), height: abs(display.height)),
-                                    frameRate: video.frameRate, dataRate: video.dataRate, codec: video.codec)
+                                    frameRate: video.frameRate, dataRate: video.dataRate, codec: video.codec, hasOnlyColorProfile: video.hasOnlyColorProfile)
         let rotated = MediaSource(url: source.url, asset: source.asset, duration: source.duration, durationTime: source.durationTime,
                                   video: turned, audioTracks: source.audioTracks, audioCodec: source.audioCodec,
                                   audioSampleRate: source.audioSampleRate, audioChannels: source.audioChannels,

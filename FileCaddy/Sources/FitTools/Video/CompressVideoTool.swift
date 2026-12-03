@@ -138,25 +138,59 @@ public struct CompressVideoTool: FileTool {
             }
         }
         let original = VideoMath.scaled(video.displaySize, maxShortSide: o.maxShortSide)
-        if size != original { notes.append("Scaled to \(Int(size.width))×\(Int(size.height)) to fit \(target.label).") }
-
-        let lower = max(20_000, videoRate * 0.25)
+        var lower = max(20_000, videoRate * 0.25)
         let upper = max(lower + 1, video.dataRate > 0 ? min(videoRate * 1.6, video.dataRate * 0.95) : videoRate * 1.6)
         let maxAttempts = 4
         let passes = PassProgress(passes: maxAttempts, sink: job.progress)
         var metadataLost = false
-        let outcome = try await FitUnderSearch.run(
-            limit: budget, range: lower...upper, initialGuess: min(max(videoRate, lower), upper),
-            maxAttempts: maxAttempts, closeEnough: 0.85
-        ) { bitrate in
-            let attempt = job.scratchFile(ext: o.container.fileExtension)
-            let settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
-                                               frameRate: frameRate, audioBitrate: audioBitrate, metadata: metadata)
-            let kept = try await VideoTranscoder.transcode(source, to: attempt, settings: settings, progress: passes.sinkForCurrentPass)
-            if !kept { metadataLost = true }
-            passes.nextPass()
-            return FitCandidate(url: attempt, parameter: bitrate)
+        var strictRate = false
+        func search() async throws -> FitOutcome {
+            // A retry starts from the lowest rate: one encode then tells whether this size can fit at all.
+            let guess = strictRate ? lower : min(max(videoRate, lower), upper)
+            return try await FitUnderSearch.run(
+                limit: budget, range: lower...upper, initialGuess: guess,
+                maxAttempts: maxAttempts, closeEnough: 0.85
+            ) { bitrate in
+                let attempt = job.scratchFile(ext: o.container.fileExtension)
+                var settings = VideoEncodeSettings(codec: o.codec, container: o.container, videoBitrate: bitrate, outputSize: size,
+                                                   frameRate: frameRate, audioBitrate: audioBitrate, metadata: metadata)
+                settings.strictRate = strictRate
+                let kept = try await VideoTranscoder.transcode(source, to: attempt, settings: settings, progress: passes.sinkForCurrentPass)
+                if !kept { metadataLost = true }
+                passes.nextPass()
+                return FitCandidate(url: attempt, parameter: bitrate)
+            }
         }
+        var outcome = try await search()
+        // Grainy video can stay too big however low the bitrate is set: the encoder has a floor for each
+        // picture size. Then only a smaller picture fits.
+        while !outcome.fits {
+            let short = Double(min(size.width, size.height))
+            // File size follows the number of pixels, so skip sizes that are clearly still too big.
+            let aim = short * (Double(budget) / Double(max(outcome.best.bytes, 1))).squareRoot() * 1.25
+            let smaller = VideoMath.shortSides.filter { Double($0) < short }
+            if let next = smaller.first(where: { Double($0) <= aim }) ?? smaller.last {
+                size = VideoMath.scaled(video.displaySize, maxShortSide: next)
+            } else if frameRate > 15 {
+                frameRate = 15
+            } else {
+                break
+            }
+            strictRate = true
+            // The encoder spends more than asked on grainy video, so ask for much less.
+            lower = 20_000
+            let retry: FitOutcome
+            do {
+                retry = try await search()
+            } catch {
+                try? FileManager.default.removeItem(at: outcome.best.url)
+                throw error
+            }
+            try? FileManager.default.removeItem(at: outcome.best.url)
+            outcome = retry
+        }
+        if size != original { notes.append("Scaled to \(Int(size.width))×\(Int(size.height)) to fit \(target.label).") }
+        if frameRate < 24, frameRate < fps { notes.append("Lowered to \(Int(frameRate)) frames a second to fit.") }
 
         try FileManager.default.moveItem(at: outcome.best.url, to: output)
         if !outcome.fits {

@@ -44,8 +44,17 @@ enum PDFCompressionEngine {
         if level == .strong {
             _ = try rasterize(doc, dpi: 110, quality: 0.5, onlyImagePages: true) { progress($0 * 0.9) }
         }
+        markEdited(doc)
         try PDFSupport.write(doc, to: output, options: writeOptions(level), expectedPages: count)
         progress(1)
+    }
+
+    /// Since macOS 27, PDFKit copies an unedited document as it is and ignores the image options.
+    /// Adding and removing a blank page makes it write every page again.
+    private static func markEdited(_ doc: PDFDocument) {
+        let count = doc.pageCount
+        doc.insert(PDFPage(), at: count)
+        doc.removePage(at: count)
     }
 
     /// Re-renders every page (text becomes part of the image) at `dpi` as JPEG `quality`.
