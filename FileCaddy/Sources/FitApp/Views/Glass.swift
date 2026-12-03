@@ -19,8 +19,9 @@ struct GlassBackdrop: View {
                 if reduceTransparency {
                     Rectangle().fill(theme.clearBase(dark: dark))
                 } else {
-                    DesktopBlur(dark: true)
-                    Rectangle().fill(theme.clearBase(dark: dark).opacity(dark ? 0.62 : 0.4))
+                    // Clear lets more of the desktop through; the neutral wash only keeps white text readable.
+                    DesktopBlur(dark: true, material: theme.isClear ? .hudWindow : .underWindowBackground)
+                    Rectangle().fill(theme.isClear ? Color.black.opacity(dark ? 0.42 : 0.16) : theme.clearBase(dark: dark).opacity(dark ? 0.62 : 0.4))
                 }
             } else if reduceTransparency {
                 Rectangle().fill(theme.ground)
@@ -35,7 +36,7 @@ struct GlassBackdrop: View {
                 glow(theme.glowB, at: .bottomTrailing, reach: reach * 0.8, opacity: dark ? 0.4 : 0.5)
                 glow(theme.glowC, at: UnitPoint(x: 0.72, y: -0.05), reach: reach * 0.5, opacity: dark ? 0.26 : 0.42)
             }
-            .opacity(dense ? 0.5 : clear ? (dark ? 0.2 : 0.26) : 1)
+            .opacity(theme.isClear ? 0 : dense ? 0.5 : clear ? (dark ? 0.2 : 0.26) : 1)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -49,17 +50,20 @@ struct GlassBackdrop: View {
 /// The desktop and other windows behind this one, blurred by macOS.
 private struct DesktopBlur: NSViewRepresentable {
     var dark = false
+    var material = NSVisualEffectView.Material.underWindowBackground
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.blendingMode = .behindWindow
-        view.material = .underWindowBackground
+        view.material = material
         view.state = .active
         if dark { view.appearance = NSAppearance(named: .darkAqua) }
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        if view.material != material { view.material = material }
+    }
 }
 
 /// Bright at the top edge, fading down: the light a sheet of glass catches.
@@ -134,7 +138,7 @@ private struct CardPane: ViewModifier {
         content
             .foregroundStyle(dark ? .white : Color(hex: 0x1B2428), dark ? .white.opacity(0.78) : Color(hex: 0x56626A))
             .background {
-                shape.fill(dark ? Color(hex: 0x151C20, alpha: reduceTransparency ? 1 : 0.72) : Color.white.opacity(reduceTransparency ? 1 : 0.94))
+                shape.fill(dark ? Color(hex: ThemeStore.shared.theme.isClear ? 0x161616 : 0x151C20, alpha: reduceTransparency ? 1 : 0.72) : Color.white.opacity(reduceTransparency ? 1 : 0.94))
             }
             .clipShape(shape)
             .overlay { GlassRim(shape: shape).allowsHitTesting(false) }

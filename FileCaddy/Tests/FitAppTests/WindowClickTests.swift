@@ -102,6 +102,20 @@ final class WindowClickTests: XCTestCase {
         XCTAssertEqual(model.currentWorkspace?.files, pdf)
     }
 
+    /// Clear adds no colour: every one of its window colours is a grey.
+    func testClearThemeHasNoTint() throws {
+        let theme = AppThemeID.clear
+        for color in [theme.clearBase(dark: false), theme.clearBase(dark: true), theme.ground, theme.glowA, theme.glowB, theme.glowC, theme.stageGlowA, theme.accent] {
+            for name in [NSAppearance.Name.aqua, .darkAqua] {
+                try XCTUnwrap(NSAppearance(named: name)).performAsCurrentDrawingAppearance {
+                    let c = NSColor(color).usingColorSpace(.sRGB)!
+                    XCTAssertEqual(c.redComponent, c.greenComponent, accuracy: 0.005)
+                    XCTAssertEqual(c.greenComponent, c.blueComponent, accuracy: 0.005)
+                }
+            }
+        }
+    }
+
     func testOneLetterSearchOnlyMatchesWordStarts() async {
         let model = await makeModel()
         let hits = model.search("p")

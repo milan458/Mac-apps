@@ -4,10 +4,10 @@ import FitTools
 import Observation
 import SwiftUI
 
-/// The six colour themes. A theme sets the accent: buttons, selection, charts and the top bar.
+/// Six colour themes, and Clear: glass with no colour over it. A theme sets the accent: buttons, selection, charts and the top bar.
 /// File kinds keep their own colours (see `KindStyle`) whatever the theme.
 public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
-    case meadow, ocean, sunset, grape, rose, graphite
+    case meadow, ocean, sunset, grape, rose, graphite, clear
 
     public var id: String { rawValue }
     public var name: String { rawValue.capitalized }
@@ -21,6 +21,7 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .grape: return (0xA78BFA, 0x6D28D9)
         case .rose: return (0xFB7185, 0xBE123C)
         case .graphite: return (0x6B7280, 0x1F2937)
+        case .clear: return (0x565656, 0x1D1D1D)
         }
     }
 
@@ -33,6 +34,7 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .grape: return (0xCDBDFF, 0xB59DFB)
         case .rose: return (0xFFB3BE, 0xFB8FA0)
         case .graphite: return (0xE3E6EA, 0xC6CBD3)
+        case .clear: return (0xFFFFFF, 0xF2F2F2)
         }
     }
 
@@ -45,6 +47,7 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .grape: return 0xF0EAFE
         case .rose: return 0xFFE8EC
         case .graphite: return 0xEEEFF1
+        case .clear: return 0xF0F0F0
         }
     }
 
@@ -53,9 +56,11 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
     public var tint: Color { .dynamic(light: lightTint, dark: darkPair.bottom, darkAlpha: 0.22) }
 
     // Surfaces carry a little of the theme's hue, so the whole window belongs to the theme.
+    /// No wash of colour and no coloured light: only the desktop shows through.
+    var isClear: Bool { self == .clear }
     private var hue: UInt32 { lightPair.bottom }
     private func surface(light: UInt32, _ l: Double, dark: UInt32, _ d: Double) -> Color {
-        .dynamic(light: Self.mix(light, hue, l), dark: Self.mix(dark, hue, d))
+        isClear ? .dynamic(light: light == 0xFFFFFF ? light : 0xEBEBEB, dark: 0x161616) : .dynamic(light: Self.mix(light, hue, l), dark: Self.mix(dark, hue, d))
     }
     /// The window behind the panes.
     public var ground: Color { surface(light: 0xE4E6E5, 0.05, dark: 0x0D1110, 0.06) }
@@ -64,10 +69,10 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Tiles and rows inside a pane.
     public var field: Color { .dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, lightAlpha: 0.55, darkAlpha: 0.09) }
     /// Sunken tracks: search fields, segmented controls.
-    public var well: Color { .dynamic(light: Self.mix(0x1F2A26, hue, 0.2), dark: 0x000000, lightAlpha: 0.09, darkAlpha: 0.28) }
+    public var well: Color { .dynamic(light: isClear ? 0x000000 : Self.mix(0x1F2A26, hue, 0.2), dark: 0x000000, lightAlpha: 0.09, darkAlpha: 0.28) }
 
     /// The window's clear glass: a blue-grey with a little of the theme's hue.
-    func clearBase(dark: Bool) -> Color { Color(hex: dark ? Self.mix(0x0E1518, hue, 0.08) : Self.mix(0x26343C, hue, 0.12)) }
+    func clearBase(dark: Bool) -> Color { isClear ? Color(hex: dark ? 0x101010 : 0x2E2E2E) : Color(hex: dark ? Self.mix(0x0E1518, hue, 0.08) : Self.mix(0x26343C, hue, 0.12)) }
 
     // The coloured light in the window's corners: the theme's own colour and two neighbours of it.
     private var glows: (a: UInt32, b: UInt32, c: UInt32) {
@@ -78,15 +83,17 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
         case .grape: return (0x8B5CF6, 0x4F7DF5, 0xE58BEF)
         case .rose: return (0xF4587A, 0xB45CF0, 0xFFB08A)
         case .graphite: return (0x7A8699, 0x566173, 0xC3CAD6)
+        case .clear: return (0x8E8E8E, 0x6E6E6E, 0xC8C8C8)
         }
     }
     var glowA: Color { Color(hex: glows.a) }
     var glowB: Color { Color(hex: glows.b) }
     var glowC: Color { Color(hex: glows.c) }
-    var stageGlowA: Color { Color(hex: Self.mix(glows.a, 0x06120D, 0.4)) }
-    var stageGlowB: Color { Color(hex: Self.mix(glows.b, 0x06120D, 0.4)) }
+    var stageGlowA: Color { Color(hex: Self.mix(glows.a, isClear ? 0x0C0C0C : 0x06120D, 0.4)) }
+    var stageGlowB: Color { Color(hex: Self.mix(glows.b, isClear ? 0x0C0C0C : 0x06120D, 0.4)) }
     /// The big drop area, deep enough for white text in both appearances.
     public var stage: LinearGradient {
+        isClear ? LinearGradient(colors: [Color(hex: 0x3A3A3A), Color(hex: 0x1A1A1A)], startPoint: .topLeading, endPoint: .bottomTrailing) :
         LinearGradient(colors: [Color(hex: Self.mix(hue, 0x0B1A14, 0.35)), Color(hex: Self.mix(hue, 0x07120E, 0.62))],
                        startPoint: .topLeading, endPoint: .bottomTrailing)
     }

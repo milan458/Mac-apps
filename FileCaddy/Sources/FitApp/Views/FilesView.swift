@@ -373,7 +373,7 @@ struct CompareSlider: View {
                 Circle()
                     .fill(.white)
                     .frame(width: 34, height: 34)
-                    .overlay(Image(systemName: "arrow.left.and.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent))
+                    .overlay(Image(systemName: "arrow.left.and.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Color(hex: 0x1B2428)))
                     .shadow(color: .black.opacity(0.25), radius: 5, y: 2)
                     .offset(x: x - 17, y: geo.size.height / 2 - 17)
                 label(beforeLabel, filled: false).padding(12)

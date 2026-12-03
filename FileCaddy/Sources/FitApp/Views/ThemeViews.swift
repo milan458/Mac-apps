@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The palette button in the nav bar: six theme swatches and Auto, Light or Dark.
+/// The palette button in the nav bar: theme swatches and Auto, Light or Dark.
 struct ThemeButton: View {
     @State private var showing = false
 
@@ -38,7 +38,7 @@ struct ThemePopover: View {
                 .buttonStyle(LinkButtonStyle())
         }
         .padding(16)
-        .frame(width: 380)
+        .frame(width: 440)
         .background(GlassBackdrop(dense: true))
         .tint(Theme.accent)
     }
@@ -91,13 +91,13 @@ struct ThemeSettings: View {
                     .foregroundStyle(.quiet)
             }
             Section("Theme") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), spacing: 16) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 16) {
                     ForEach(AppThemeID.allCases) { theme in
                         ThemeCard(theme: theme, selected: store.theme == theme) { store.theme = theme }
                     }
                 }
                 .padding(.vertical, 6)
-                Text("The theme colours buttons, selections and charts, and tints the window. Meadow is the FileCaddy green. Each kind of file keeps its own colour: video coral, audio amber, images blue, PDF violet.")
+                Text("The theme colours buttons, selections and charts, and tints the window. Meadow is the FileCaddy green. Clear adds no colour, so only your desktop shows through the glass. Each kind of file keeps its own colour: video coral, audio amber, images blue, PDF violet.")
                     .font(.caption)
                     .foregroundStyle(.quiet)
             }
