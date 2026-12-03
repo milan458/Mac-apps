@@ -1,9 +1,8 @@
 import FitCore
 import SwiftUI
 
-/// The main window: Home, Tools and Files in the top bar, with search, the theme picker,
-/// Settings and Open Files on the right. Files dropped anywhere on the window go to the model,
-/// which sends them to the open tool or to the smart picker.
+/// The main window: the sidebar on the left and the current screen beside it. Files dropped anywhere
+/// on the window go to the model, which sends them to the open tool or to the smart picker.
 public struct RootView: View {
     let model: AppModel
 
@@ -13,14 +12,15 @@ public struct RootView: View {
 
     public var body: some View {
         @Bindable var bindable = model
-        DetailView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        HStack(spacing: Theme.gap) {
+            Sidebar()
+            DetailView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+            .padding(Theme.gap)
             .background(Theme.ground)
-            .toolbar { MainToolbar(model: model) }
-            .searchable(text: $bindable.searchText, placement: .toolbar, prompt: "Search tools")
-            .onChange(of: model.searchText) { _, text in
-                if !text.isEmpty, model.route != .tools { model.route = .tools }
-            }
+            .ignoresSafeArea(edges: .top)
+            .font(.system(size: 13))
             .tint(Theme.accent)
             .environment(model)
             .dropDestination(for: URL.self) { urls, _ in
@@ -56,54 +56,7 @@ public struct RootView: View {
                 ThemeStore.shared.applyAppearance()
                 await model.license.refreshIfNeeded()
             }
-            .frame(minWidth: 980, minHeight: 640)
-    }
-}
-
-/// Top bar: back to all tools (on a tool screen), the Home · Tools · Files switch, and the actions.
-struct MainToolbar: ToolbarContent {
-    let model: AppModel
-
-    var body: some ToolbarContent {
-        if case .tool = model.route {
-            ToolbarItem(placement: .navigation) {
-                Button {
-                    model.route = .tools
-                } label: {
-                    Label("All Tools", systemImage: "chevron.left")
-                }
-                .help("Back to all tools")
-            }
-        }
-        ToolbarItem(placement: .principal) {
-            Picker("Section", selection: Binding(get: { model.section }, set: { model.section = $0 })) {
-                ForEach(AppModel.Section.allCases) { section in
-                    Text(section.title).tag(section)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help("Home ⇧⌘H · Tools ⇧⌘T · Files ⇧⌘F")
-        }
-        ToolbarItemGroup(placement: .primaryAction) {
-            if ThemeStore.shared.showsThemeButton {
-                ThemeToolbarButton()
-            }
-            SettingsLink {
-                Label("Settings", systemImage: "gearshape")
-            }
-            .help("Settings (⌘,)")
-            Button {
-                let urls = OpenPanel.chooseFiles()
-                if !urls.isEmpty { model.receive(urls) }
-            } label: {
-                Text("Open Files…")
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
-            .help("Choose files or a folder (⌘O)")
-        }
+            .frame(minWidth: 1080, minHeight: 680)
     }
 }
 

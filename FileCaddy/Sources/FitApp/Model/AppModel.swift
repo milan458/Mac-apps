@@ -90,14 +90,14 @@ public final class AppModel {
         case tool(String)
     }
 
-    /// The three places in the top bar.
+    /// The three places at the top of the sidebar.
     public enum Section: String, CaseIterable, Identifiable {
         case home, tools, files
         public var id: String { rawValue }
         public var title: String { rawValue.capitalized }
     }
 
-    /// Which top-bar section the current screen belongs to.
+    /// Which section the current screen belongs to.
     public var section: Section {
         get {
             switch route {
@@ -119,6 +119,10 @@ public final class AppModel {
     /// Files dropped on Home (or the Dock) waiting for the user to pick a tool.
     public private(set) var dropped: [URL] = []
     public var searchText = ""
+    /// The kind of tool shown on the Tools screen (nil shows every tool).
+    public var toolFilter: ToolCategory?
+    /// Goes up each time the search field should take the keyboard (⌘F).
+    public var searchRequests = 0
     /// Presented as a sheet when a tool is run before FileCaddy is activated.
     public var showingPurchase = false
     /// A licence key from a filecaddy://activate link (the website's thank-you page after

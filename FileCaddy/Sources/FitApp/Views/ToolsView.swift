@@ -28,16 +28,20 @@ struct ToolCardItem: Identifiable, Hashable {
 /// Tools coming in the next weekly drop (shown faded at the bottom of the Tools screen and on Home).
 enum UpcomingTools {
     static let dropDate = "22 December"
-    static let next: [(name: String, category: ToolCategory)] = [
+    /// Planned tools that aren't in the app yet, so a tool that has shipped drops off by itself.
+    @MainActor static var next: [(name: String, category: ToolCategory)] {
+        let shipped = Set(ToolRegistry.all.map(\.descriptor.name))
+        return planned.filter { !shipped.contains($0.name) }
+    }
+    private static let planned: [(name: String, category: ToolCategory)] = [
         ("Screen Recording to MP4", .video), ("Burn in Subtitles", .video), ("Merge Videos", .video), ("Change Speed", .video),
         ("Redact PDF", .pdf), ("Fill & Flatten Forms", .pdf), ("Add Page Numbers", .pdf),
     ]
 }
 
-/// Tools: category tabs, recently used tools, and every tool as an illustrated card.
+/// Tools: every tool as an illustrated card, filtered by the sidebar's kinds or search.
 struct ToolsView: View {
     @Environment(AppModel.self) private var model
-    @State private var filter: ToolCategory?
 
     private var items: [ToolCardItem] {
         let all = ToolCardItem.all
@@ -45,108 +49,73 @@ struct ToolsView: View {
             let hits = model.search(model.searchText).map(\.id)
             return hits.compactMap { id in all.first { $0.id == id } }
         }
-        guard let filter else { return all }
+        guard let filter = model.toolFilter else { return all }
         return all.filter { $0.category == filter }
     }
 
     var body: some View {
+        let items = items
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                tabs
-                header
+                header(items.count)
                 if items.isEmpty {
                     ContentUnavailableView.search(text: model.searchText)
                         .frame(maxWidth: .infinity, minHeight: 240)
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 232, maximum: 340), spacing: 14)], spacing: 14) {
-                        ForEach(items) { item in
-                            ToolCard(item: item, uses: model.history.count(forTool: ToolNames.toolID(for: item.id)))
-                        }
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 210, maximum: 340), spacing: 12)], spacing: 12) {
+                        ForEach(items) { ToolCard(item: $0) }
                     }
                 }
-                if model.searchText.isEmpty && filter == nil { upcoming }
+                if model.searchText.isEmpty && model.toolFilter == nil && !UpcomingTools.next.isEmpty { upcoming }
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 20)
-            .frame(maxWidth: 1500, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 14)
+            .padding(.top, 16)
+            .padding(.bottom, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Tools")
     }
 
-    private var tabs: some View {
-        let all = ToolCardItem.all
-        return HStack(spacing: 4) {
-            CategoryTab(title: "All", count: all.count, category: nil, selected: filter == nil) { filter = nil }
-            ForEach(ToolCategory.allCases, id: \.self) { c in
-                let n = all.filter { $0.category == c }.count
-                if n > 0 {
-                    CategoryTab(title: c.title, count: n, category: c, selected: filter == c) { filter = c }
-                }
-            }
-            Spacer(minLength: 12)
-            let recents = model.preferences.recents.filter { ToolRegistry.tool(id: ToolNames.toolID(for: $0)) != nil }.prefix(3)
-            if !recents.isEmpty {
-                Text("Recent").font(.caption).foregroundStyle(.secondary)
-                ForEach(Array(recents), id: \.self) { id in
-                    Button {
-                        model.open(id)
-                    } label: {
-                        HStack(spacing: 6) {
-                            KindIcon(symbol: ToolIcon.symbol(for: id), category: KindStyle.category(forTool: id), size: 18)
-                            Text(ToolNames.name(for: id)).font(.caption)
-                        }
-                        .padding(.leading, 3)
-                        .padding(.trailing, 10)
-                        .padding(.vertical, 3)
-                        .background(Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Theme.hairline))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    private var header: some View {
+    private func header(_ count: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(model.searchText.isEmpty ? (filter?.title ?? "All tools") : "Results for “\(model.searchText)”")
-                .font(.system(size: 22, weight: .bold))
-            Text(model.searchText.isEmpty
-                 ? "\(ToolCardItem.all.count) tools today, 6–7 more every week, included. Drop files on a tool to start."
-                 : "\(items.count) found")
+            Text(model.searchText.isEmpty ? (model.toolFilter.map { "\($0.title) tools" } ?? "All tools") : "Results for “\(model.searchText)”")
+                .font(.system(size: 26, weight: .bold))
+                .lineLimit(1)
+            Text(model.searchText.isEmpty ? "\(count) tools. Drop files on one to start." : "\(count) found")
                 .foregroundStyle(.secondary)
+            Spacer()
+            if model.toolFilter != nil && model.searchText.isEmpty {
+                Button("Show all") { model.toolFilter = nil }.buttonStyle(LinkButtonStyle())
+            }
         }
     }
 
     private var upcoming: some View {
-        HStack(spacing: 10) {
-            Text("Arriving \(UpcomingTools.dropDate)").fontWeight(.semibold)
-            Text("· included").foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(UpcomingTools.next, id: \.name) { tool in
-                        HStack(spacing: 6) {
-                            KindIcon(symbol: ToolIcon.symbol(for: tool.category), category: tool.category, size: 18)
-                            Text(tool.name).font(.caption)
-                        }
-                        .padding(.leading, 3)
-                        .padding(.trailing, 10)
-                        .padding(.vertical, 3)
-                        .background(Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Theme.hairline))
-                        .opacity(0.85)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("Arriving \(UpcomingTools.dropDate)").font(.system(size: 15, weight: .semibold))
+                Text("Included in your licence").foregroundStyle(.secondary)
+            }
+            ChipFlowLayout(spacing: 8) {
+                ForEach(UpcomingTools.next, id: \.name) { tool in
+                    HStack(spacing: 7) {
+                        KindIcon(symbol: ToolIcon.symbol(for: tool.category), category: tool.category, size: 20)
+                        Text(tool.name)
                     }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 12)
+                    .padding(.vertical, 5)
+                    .background(Theme.field, in: Capsule())
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pane()
     }
 }
 
-/// "Video 5" tab with the kind's icon; "All 23" without.
+/// "Video 5" filter with the kind's icon; "All 23" without.
 struct CategoryTab: View {
     let title: String
     let count: Int
@@ -161,13 +130,13 @@ struct CategoryTab: View {
                     KindIcon(symbol: ToolIcon.symbol(for: category), category: category, size: 20)
                 }
                 Text(title).fontWeight(.medium)
-                Text("\(count)").monospacedDigit().foregroundStyle(selected ? .white.opacity(0.75) : .secondary)
+                Text("\(count)").monospacedDigit().foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent.opacity(0.8)) : AnyShapeStyle(.secondary))
             }
-            .foregroundStyle(selected ? .white : .primary)
-            .padding(.leading, category == nil || selected ? 12 : 5)
+            .foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.primary))
+            .padding(.leading, category == nil ? 12 : 6)
             .padding(.trailing, 12)
-            .padding(.vertical, 5)
-            .background(selected ? AnyShapeStyle(Color.primary.opacity(0.85)) : AnyShapeStyle(Color.clear), in: Capsule())
+            .frame(height: 30)
+            .background(selected ? Theme.accent : Theme.card, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -179,55 +148,47 @@ struct CategoryTab: View {
 struct ToolCard: View {
     @Environment(AppModel.self) private var model
     let item: ToolCardItem
-    let uses: Int
+    /// Home's small version: picture and name only.
+    var compact = false
     @State private var hovering = false
     @State private var targeted = false
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous)
+        let uses = model.history.count(forTool: ToolNames.toolID(for: item.id))
         Button {
             model.open(item.id)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                ZStack(alignment: .topTrailing) {
-                    ToolIllustration(id: item.id, category: item.category)
-                    if uses > 0 {
-                        Text("\(uses)× used")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .monospacedDigit()
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(.regularMaterial, in: Capsule())
-                            .padding(9)
-                    }
-                }
+                ToolIllustration(id: item.id, category: item.category)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 18)
-                        Text(item.name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
+                        KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 20)
+                        Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 4)
+                        if uses > 0 && !compact {
+                            Text(uses == 1 ? "Used once" : "Used \(uses) times").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
                     }
-                    Text(item.summary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2, reservesSpace: true)
-                        .multilineTextAlignment(.leading)
+                    if !compact {
+                        Text(item.summary)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2, reservesSpace: true)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, compact ? 11 : 14)
                 .padding(.top, 11)
                 .padding(.bottom, 13)
             }
             .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(targeted || hovering ? Theme.accent : Theme.hairline, lineWidth: targeted ? 2.5 : (hovering ? 1.5 : 1))
-            )
-            .shadow(color: .black.opacity(hovering ? 0.08 : 0), radius: 10, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(targeted || hovering ? Theme.accent : .clear, lineWidth: targeted ? 2.5 : 1.5))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: hovering)
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
             model.open(item.id, files: FileIntake.expand(urls))

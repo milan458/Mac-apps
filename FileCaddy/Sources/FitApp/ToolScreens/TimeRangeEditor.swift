@@ -8,17 +8,6 @@ import SwiftUI
 /// `start` / `end` text options people can type, so the two always agree. A handle at the very
 /// beginning or end clears its option ("from the beginning", "to the end"), which keeps batches
 /// sensible.
-struct TimeRangePanel: View {
-    let workspace: ToolWorkspace
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            TimeRangeEditor(workspace: workspace)
-            GenericOptionsForm(options: workspace.options, fields: ToolForms.fields(for: workspace.id))
-        }
-    }
-}
-
 struct TimeRangeEditor: View {
     let workspace: ToolWorkspace
 
@@ -57,18 +46,20 @@ struct TimeRangeEditor: View {
             case .failed(let text):
                 box { message(text) }
             case .ready(let media):
-                if media.hasVideo { previewFrame }
+                if media.hasVideo { previewFrame } else { Spacer(minLength: 0) }
                 timeline(media)
                 readout(media)
+                if !media.hasVideo { Spacer(minLength: 0) }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: file) { await loadMedia() }
         .task(id: previewKey) { await loadPreview() }
     }
 
     private func box<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         ZStack { RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.12)); content() }
-            .frame(height: 90)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func message(_ text: String) -> some View {
@@ -115,7 +106,7 @@ struct TimeRangeEditor: View {
             }
             .padding(8)
         }
-        .frame(height: 240)
+        .frame(minHeight: 100, maxHeight: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 
@@ -208,7 +199,7 @@ struct TimeRangeEditor: View {
             }
             .controlSize(.small)
         }
-        .font(.caption)
+        .font(.system(size: 13))
     }
 
     private func drag(_ handle: Handle, media: Media, width: CGFloat) -> some Gesture {

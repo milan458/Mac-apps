@@ -24,15 +24,15 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Dark-mode gradient: brighter, so it holds up on a dark window.
+    /// Dark-mode gradient: bright, with dark text on it (see `Theme.onAccent`).
     var darkPair: (top: UInt32, bottom: UInt32) {
         switch self {
-        case .meadow: return (0x4ADE80, 0x22A355)
-        case .ocean: return (0x7DD3FC, 0x0284C7)
-        case .sunset: return (0xFDBA74, 0xEA580C)
-        case .grape: return (0xC4B5FD, 0x7C3AED)
-        case .rose: return (0xFDA4AF, 0xE11D48)
-        case .graphite: return (0xD1D5DB, 0x6B7280)
+        case .meadow: return (0x7BE3A8, 0x5FD394)
+        case .ocean: return (0x8AD4FA, 0x5CBDF2)
+        case .sunset: return (0xFFC08A, 0xFBA25C)
+        case .grape: return (0xCDBDFF, 0xB59DFB)
+        case .rose: return (0xFFB3BE, 0xFB8FA0)
+        case .graphite: return (0xE3E6EA, 0xC6CBD3)
         }
     }
 
@@ -51,6 +51,34 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
     public var accent: Color { .dynamic(light: lightPair.bottom, dark: darkPair.bottom) }
     public var accentTop: Color { .dynamic(light: lightPair.top, dark: darkPair.top) }
     public var tint: Color { .dynamic(light: lightTint, dark: darkPair.bottom, darkAlpha: 0.22) }
+
+    // Surfaces carry a little of the theme's hue, so the whole window belongs to the theme.
+    private var hue: UInt32 { lightPair.bottom }
+    private func surface(light: UInt32, _ l: Double, dark: UInt32, _ d: Double) -> Color {
+        .dynamic(light: Self.mix(light, hue, l), dark: Self.mix(dark, hue, d))
+    }
+    /// The window behind the panes.
+    public var ground: Color { surface(light: 0xE4E6E5, 0.05, dark: 0x0D1110, 0.06) }
+    /// Panes and cards.
+    public var panel: Color { surface(light: 0xFFFFFF, 0, dark: 0x1B2421, 0.06) }
+    /// Tiles and rows inside a pane.
+    public var field: Color { surface(light: 0xF2F4F3, 0.02, dark: 0x27342F, 0.08) }
+    /// Sunken tracks: search fields, segmented controls.
+    public var well: Color { surface(light: 0xECEFED, 0.02, dark: 0x0F1714, 0.06) }
+    /// The big drop area, deep enough for white text in both appearances.
+    public var stage: LinearGradient {
+        LinearGradient(colors: [Color(hex: Self.mix(hue, 0x0B1A14, 0.35)), Color(hex: Self.mix(hue, 0x07120E, 0.62))],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    static func mix(_ a: UInt32, _ b: UInt32, _ t: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let x = Double((a >> shift) & 0xFF), y = Double((b >> shift) & 0xFF)
+            return UInt32((x + (y - x) * t).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
+
     public var gradient: LinearGradient {
         LinearGradient(colors: [accentTop, accent], startPoint: .top, endPoint: .bottom)
     }
@@ -86,7 +114,7 @@ public final class ThemeStore: @unchecked Sendable {
             applyAppearance()
         }
     }
-    /// Shows the palette button next to Settings in the top bar.
+    /// Shows the palette button next to Settings at the top of the sidebar.
     public var showsThemeButton: Bool {
         didSet { defaults.set(showsThemeButton, forKey: "showsThemeButton") }
     }
@@ -116,7 +144,7 @@ enum KindStyle {
     static func pair(_ category: ToolCategory) -> (top: UInt32, bottom: UInt32) {
         switch category {
         case .video: return (0xFF8A5B, 0xE8532A)
-        case .audio: return (0xFFC24D, 0xEE8B00)
+        case .audio: return (0xE39A1F, 0xB86A00)
         case .images: return (0x5AB8FF, 0x1F7FE0)
         case .pdf: return (0xB18CFF, 0x7C3AED)
         case .files: return (0x34D3BE, 0x0F9488)
@@ -188,7 +216,7 @@ struct AccentIcon: View {
         let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
         Image(systemName: symbol)
             .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.onAccent)
             .frame(width: size, height: size)
             .background(Theme.accentGradient, in: shape)
             .shadow(color: .black.opacity(0.15), radius: 0.8, y: 0.6)

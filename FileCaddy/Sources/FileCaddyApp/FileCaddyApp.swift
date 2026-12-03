@@ -21,11 +21,11 @@ struct FileCaddyMain: App {
     var body: some Scene {
         Window("FileCaddy", id: AppDelegate.mainWindowID) {
             RootView(model: delegate.model)
-                .frame(minWidth: 880, minHeight: 600)
                 .onOpenURL { delegate.model.handleLink($0) }
                 .background(WindowReopener { delegate.reopenMainWindow = $0 })
         }
-        .defaultSize(width: 1180, height: 780)
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 1320, height: 840)
         .commands {
             AppCommands(model: delegate.model)
             #if canImport(Sparkle)

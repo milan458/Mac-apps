@@ -2,7 +2,7 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// The options area of a tool screen: a presets row, then the tool's own panel
+/// The settings pane of a tool screen: presets, then the tool's own panel
 /// (custom for Compress Video and Compress PDF, a generated form for everything else).
 public struct ToolOptionsPanel: View {
     let workspace: ToolWorkspace
@@ -20,9 +20,9 @@ public struct ToolOptionsPanel: View {
             case "compress-pdf":
                 CompressPDFPanel(workspace: workspace)
             case "resize-crop-video":
-                ResizeCropVideoPanel(workspace: workspace)
-            case "trim", "video-to-gif":
-                TimeRangePanel(workspace: workspace)
+                // The crop itself is drawn on the stage (CropEditor).
+                GenericOptionsForm(options: workspace.options,
+                                   fields: ToolForms.fields(for: workspace.id).filter { !CropEditor.optionKeys.contains($0.key) })
             default:
                 GenericOptionsForm(options: workspace.options, fields: ToolForms.fields(for: workspace.id))
             }
@@ -31,49 +31,45 @@ public struct ToolOptionsPanel: View {
     }
 }
 
-/// Named presets ("Discord 20 MB", "Web 1600") plus Reset. Segmented when there are a few,
-/// a menu when there are many.
+/// Named presets ("Discord 20 MB", "Web 1600"). Pills when they fit, a menu otherwise.
 struct PresetBar: View {
     let workspace: ToolWorkspace
 
     var body: some View {
         let presets = workspace.tool.presetNames
-        HStack(spacing: 10) {
-            if !presets.isEmpty {
-                Text("Presets").foregroundStyle(.secondary)
-                if presets.count <= 5 {
-                    Picker("Presets", selection: Binding<String>(
-                        get: { workspace.options.presetName ?? "" },
-                        set: { workspace.applyPreset($0) }
-                    )) {
-                        ForEach(presets, id: \.self) { name in
-                            Text(name).tag(name)
-                        }
+        if !presets.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Preset").foregroundStyle(.secondary)
+                if presets.count <= 3 {
+                    ViewThatFits(in: .horizontal) {
+                        PillPicker(label: "Preset", items: presets.map { ($0, $0) }, selection: Binding(
+                            get: { workspace.options.presetName ?? "" },
+                            set: { workspace.applyPreset($0) }
+                        ))
+                        menu(presets)
                     }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
-                    .fixedSize()
                 } else {
-                    Menu(workspace.options.presetName ?? "Choose a preset") {
-                        ForEach(presets, id: \.self) { name in
-                            Button {
-                                workspace.applyPreset(name)
-                            } label: {
-                                if workspace.options.presetName == name {
-                                    Label(name, systemImage: "checkmark")
-                                } else {
-                                    Text(name)
-                                }
-                            }
-                        }
-                    }
-                    .fixedSize()
+                    menu(presets)
                 }
             }
-            Spacer(minLength: 0)
-            Button("Reset") { workspace.resetOptions() }
-                .help("Go back to the default settings for \(workspace.descriptor.name)")
         }
+    }
+
+    private func menu(_ presets: [String]) -> some View {
+        Menu(workspace.options.presetName ?? "Choose a preset") {
+            ForEach(presets, id: \.self) { name in
+                Button {
+                    workspace.applyPreset(name)
+                } label: {
+                    if workspace.options.presetName == name {
+                        Label(name, systemImage: "checkmark")
+                    } else {
+                        Text(name)
+                    }
+                }
+            }
+        }
+        .accessibilityLabel("Preset")
     }
 }
 
@@ -119,64 +115,57 @@ struct CompressVideoPanel: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 14) {
-                GridRow {
-                    label("Goal")
-                    Picker("Goal", selection: goal) {
-                        Text("Fit under a size").tag(Goal.fit)
-                        Text("Pick a quality").tag(Goal.quality)
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
-                    .fixedSize()
-                }
+        VStack(alignment: .leading, spacing: 18) {
+            group("Goal") {
+                PillPicker(label: "Goal", items: [(.fit, "Fit a size"), (.quality, "Pick quality")], selection: goal)
+            }
 
-                if goal.wrappedValue == .fit {
-                    GridRow {
-                        label("Send to")
-                        VStack(alignment: .leading, spacing: 6) {
-                            SizeTargetPicker(value: options.stringBinding("fitUnder", optional: true),
-                                             targets: SizeTargets.video, allowNone: false)
-                            Text("Each video comes out under the limit. Long videos drop to a lower resolution so they stay sharp.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                } else {
-                    GridRow {
-                        label("Strength")
-                        HStack(spacing: 8) {
-                            ForEach(Self.levels, id: \.id) { level in
-                                qualityCard(level)
+            if goal.wrappedValue == .fit {
+                group("Send to") {
+                    SizeTargetPicker(value: options.stringBinding("fitUnder", optional: true),
+                                     targets: SizeTargets.video, allowNone: false)
+                    Text("Each video comes out under the limit. Long videos drop to a lower resolution so they stay sharp.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                group("Strength") {
+                    ForEach(Self.levels, id: \.id) { level in
+                        Button {
+                            options.set("quality", .string(level.id))
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(level.name).font(.system(size: 15, weight: .semibold))
+                                Text(level.detail).opacity(0.85)
                             }
                         }
+                        .buttonStyle(OptionChipStyle(selected: options.string("quality") == level.id))
+                        .accessibilityAddTraits(options.string("quality") == level.id ? .isSelected : [])
                     }
                 }
+            }
 
-                GridRow {
-                    label("Options")
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Keep location and capture date", isOn: Binding(
-                            get: { !options.bool("stripMetadata") },
-                            set: { options.set("stripMetadata", .bool(!$0)) }
-                        ))
-                        .toggleStyle(.checkbox)
-                        Toggle("Remove audio", isOn: options.boolBinding("removeAudio"))
-                            .toggleStyle(.checkbox)
-                    }
-                }
-
-                GridRow {
-                    label("Encoder")
-                    Text(encoderLine.isEmpty ? "\(codec.title) · checking…" : encoderLine)
+            VStack(spacing: 10) {
+                Divider()
+                SwitchRow(label: "Keep location and date", isOn: Binding(
+                    get: { !options.bool("stripMetadata") },
+                    set: { options.set("stripMetadata", .bool(!$0)) }
+                ))
+                Divider()
+                SwitchRow(label: "Remove audio", isOn: options.boolBinding("removeAudio"))
+                Divider()
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Encoder")
+                    Spacer()
+                    Text(encoderLine.isEmpty ? "Checking…" : encoderLine.plainText)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
                 }
             }
 
             DisclosureGroup("Advanced", isExpanded: $showAdvanced) {
-                OptionsGrid(options: options, fields: ToolForms.fields(for: "compress-video").filter(\.advanced))
+                OptionsGrid(options: options, fields: ToolForms.fields(for: "compress-video").filter(\.advanced).map(\.basic))
                     .padding(.top, 8)
             }
         }
@@ -186,38 +175,17 @@ struct CompressVideoPanel: View {
         }
     }
 
-    private func label(_ text: String) -> some View {
-        Text(text)
-            .foregroundStyle(.secondary)
-            .frame(minWidth: 90, alignment: .trailing)
-            .gridColumnAlignment(.trailing)
-    }
-
-    private func qualityCard(_ level: Level) -> some View {
-        let selected = options.string("quality") == level.id
-        return Button {
-            options.set("quality", .string(level.id))
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(level.name).fontWeight(.semibold)
-                Text(level.detail).font(.caption).foregroundStyle(.secondary)
-            }
-            .frame(minWidth: 140, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(selected ? Theme.accent.opacity(0.12) : Color(nsColor: .controlBackgroundColor))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.16), lineWidth: selected ? 1.5 : 1)
-            )
-            .contentShape(Rectangle())
+    private func group<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).foregroundStyle(.secondary)
+            content()
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
+}
+
+private extension OptionField {
+    /// The same field without its "advanced" mark, for showing inside an Advanced section that is already open.
+    var basic: OptionField { OptionField(key, label, kind, help: help, visibleWhen: visibleWhen) }
 }
 
 // MARK: - Compress PDF
@@ -254,16 +222,20 @@ struct CompressPDFPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Pick a strength").font(.headline)
-                Spacer()
-                Text(caption).font(.caption).foregroundStyle(.secondary)
-            }
-
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], alignment: .leading, spacing: 12) {
-                originalCard
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Strength").foregroundStyle(.secondary)
+                if let originalBytes {
+                    HStack {
+                        Text("Original")
+                        Spacer()
+                        Text(ByteSize.format(originalBytes)).fontWeight(.semibold).monospacedDigit()
+                    }
+                }
                 ForEach(PDFCompressionLevel.allCases, id: \.self) { level in
                     levelCard(level)
+                }
+                if !caption.isEmpty {
+                    Text(caption).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -273,13 +245,13 @@ struct CompressPDFPanel: View {
                     .foregroundStyle(.secondary)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Or fit under").foregroundStyle(.secondary)
                 SizeTargetPicker(value: options.stringBinding("fitUnder"), targets: SizeTargets.pdf, allowNone: true)
             }
 
             DisclosureGroup("Advanced", isExpanded: $showAdvanced) {
-                OptionsGrid(options: options, fields: ToolForms.fields(for: "compress-pdf").filter(\.advanced))
+                OptionsGrid(options: options, fields: ToolForms.fields(for: "compress-pdf").filter(\.advanced).map(\.basic))
                     .padding(.top, 8)
             }
         }
@@ -318,26 +290,6 @@ struct CompressPDFPanel: View {
         return nil
     }
 
-    private var originalCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Original").fontWeight(.semibold)
-            Text(originalBytes.map(ByteSize.format) ?? "—")
-                .font(.title2.weight(.semibold).monospacedDigit())
-            Text("Untouched. Shown for comparison.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-        )
-        .accessibilityElement(children: .combine)
-    }
-
     private func levelCard(_ level: PDFCompressionLevel) -> some View {
         let fitting = !options.string("fitUnder").isEmpty
         let selected = !fitting && options.string("level") == level.rawValue
@@ -346,58 +298,29 @@ struct CompressPDFPanel: View {
             options.set("level", .string(level.rawValue))
             options.set("fitUnder", .string(""))
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(level.title).fontWeight(.semibold)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(level.title).font(.system(size: 15, weight: .semibold))
+                    if level == .medium { Text("Recommended").font(.caption).opacity(0.85) }
                     Spacer(minLength: 4)
-                    if level == .medium {
-                        Text("Recommended")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Capsule().fill(Theme.accent.opacity(0.15)))
-                    }
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if let bytes {
-                        Text(ByteSize.format(bytes))
-                            .font(.title2.weight(.semibold).monospacedDigit())
-                        if let original = originalBytes, original > 0 {
-                            if bytes < original {
-                                Text(ByteSize.percentChange(from: original, to: bytes))
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(.green)
-                            } else {
-                                Text("Not smaller")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
+                        Text(ByteSize.format(bytes)).font(.system(size: 15, weight: .semibold, design: .rounded)).monospacedDigit()
                     } else if preview == .measuring {
                         ProgressView().controlSize(.small)
-                    } else {
-                        Text("—").font(.title2.weight(.semibold))
                     }
                 }
-                Text(Self.notes[level] ?? "")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Self.notes[level] ?? "").font(.system(size: 12)).opacity(0.85).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    if let bytes, let original = originalBytes, original > 0 {
+                        Text(bytes < original ? ByteSize.percentChange(from: original, to: bytes) : "Not smaller")
+                            .font(.caption.weight(.semibold))
+                            .fixedSize()
+                    }
+                }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(selected ? Theme.accent.opacity(0.10) : Color(nsColor: .controlBackgroundColor))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.16), lineWidth: selected ? 2 : 1)
-            )
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(OptionChipStyle(selected: selected))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

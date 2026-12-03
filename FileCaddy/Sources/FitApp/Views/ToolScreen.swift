@@ -2,14 +2,28 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// The screen for one tool: its files, its options (ToolOptionsPanel), the latest results, and Run.
+/// The screen for one tool: the file (and its progress or result) large in the centre, the list
+/// underneath, and the settings with the Run button on the right.
 struct ToolScreen: View {
     @Environment(AppModel.self) private var model
     let workspace: ToolWorkspace
     @State private var dismissedSessions: Set<UUID> = []
+    @State private var selected: URL?
+    @State private var targeted = false
 
     private var descriptor: ToolDescriptor { workspace.descriptor }
     private var isCombine: Bool { descriptor.mode == .combine }
+
+    private var session: JobSession? {
+        guard let s = model.jobs.latest(for: workspace.id), !dismissedSessions.contains(s.id) else { return nil }
+        return s
+    }
+
+    /// The session takes the stage while it runs, and afterwards until new files are added.
+    private var stageSession: JobSession? {
+        guard let session else { return nil }
+        return session.isRunning || workspace.files.isEmpty ? session : nil
+    }
 
     /// Drag to reorder only matters for tools that combine files in order (Merge PDFs, Images to PDF).
     private var moveAction: ((IndexSet, Int) -> Void)? {
@@ -19,86 +33,160 @@ struct ToolScreen: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !model.canRun(workspace) {
-                        LockedBanner()
-                    }
-                    if let session = model.jobs.latest(for: workspace.id), !dismissedSessions.contains(session.id) {
-                        JobSessionView(session: session) {
-                            dismissedSessions.insert(session.id)
-                        }
-                    }
-                    if let notice = workspace.rejectedNotice {
-                        RejectedNotice(text: notice) { workspace.rejectedNotice = nil }
-                    }
-                    if descriptor.id == "web-to-pdf" {
-                        WebAddressField(workspace: workspace)
-                    }
-                    if workspace.files.isEmpty {
-                        EmptyFilesArea(descriptor: descriptor) { addFiles() }
-                    } else {
-                        fileList
-                    }
-                    ToolOptionsPanel(workspace: workspace)
-                        .padding(18)
-                        .glassCard(radius: 18)
+        Workbench {
+            VStack(alignment: .leading, spacing: 12) {
+                if !model.canRun(workspace) { LockedBanner() }
+                if let notice = workspace.rejectedNotice {
+                    RejectedNotice(text: notice) { workspace.rejectedNotice = nil }
                 }
-                .padding(.horizontal, 28)
-                .padding(.vertical, 20)
-                .frame(maxWidth: 1000, alignment: .leading)
-                .frame(maxWidth: .infinity)
+                stage
+                    .frame(minHeight: 240, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
+                if descriptor.id == "web-to-pdf" { WebAddressField(workspace: workspace) }
+                lists
             }
-            Divider()
-            runBar
+        } side: {
+            settings
         }
         .navigationTitle(descriptor.name)
-        .navigationSubtitle(workspace.files.isEmpty ? descriptor.summary : FileSummary.countText(workspace.files))
-        .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    model.preferences.toggleFavourite(workspace.id)
-                } label: {
-                    Image(systemName: model.preferences.isFavourite(workspace.id) ? "star.fill" : "star")
-                }
-                .help(model.preferences.isFavourite(workspace.id) ? "Remove from Favourites" : "Add to Favourites")
-                .accessibilityLabel(model.preferences.isFavourite(workspace.id) ? "Remove from Favourites" : "Add to Favourites")
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            workspace.add(FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+    }
 
-                Button("Add Files…") { addFiles() }
+    // MARK: Stage
+
+    private var previewURL: URL? {
+        if let selected, workspace.files.contains(selected) { return selected }
+        return workspace.files.first
+    }
+
+    @ViewBuilder
+    private var stage: some View {
+        ZStack(alignment: .topLeading) {
+            if let stageSession {
+                JobStage(session: stageSession) { dismissedSessions.insert(stageSession.id) }
+            } else if workspace.files.isEmpty {
+                ZStack {
+                    Rectangle().fill(Theme.stage)
+                    StageDrop(title: "Drop \(acceptedText) here", detail: descriptor.summary, targeted: targeted, onChoose: addFiles)
+                        .padding(.top, 44)
+                }
+            } else {
+                switch workspace.id {
+                case "trim", "video-to-gif":
+                    TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
+                        .background(Color(hex: 0x0B110E))
+                        .environment(\.colorScheme, .dark)
+                case "resize-crop-video":
+                    CropEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
+                        .background(Color(hex: 0x0B110E))
+                        .environment(\.colorScheme, .dark)
+                default:
+                    StageBackground(url: previewURL)
+                }
             }
+            if targeted && !workspace.files.isEmpty {
+                RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous).strokeBorder(Theme.stageGreen, lineWidth: 3)
+            }
+            titlePill.padding(14)
         }
     }
 
-    // MARK: Files
+    private var titlePill: some View {
+        HStack(spacing: 8) {
+            Button { model.route = .tools } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.left").font(.system(size: 12, weight: .bold))
+                    Text(descriptor.name).font(.system(size: 14, weight: .semibold))
+                }
+                .padding(.leading, 11)
+                .padding(.trailing, 14)
+                .frame(height: 34)
+                .background(.black.opacity(0.55), in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help("Back to all tools")
+            .accessibilityLabel("Back to all tools. Current tool: \(descriptor.name)")
+            Spacer()
+            let favourite = model.preferences.isFavourite(workspace.id)
+            Button { model.preferences.toggleFavourite(workspace.id) } label: {
+                Image(systemName: favourite ? "star.fill" : "star")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 34, height: 34)
+                    .background(.black.opacity(0.55), in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(favourite ? "Remove from Favourites" : "Add to Favourites")
+            .accessibilityLabel(favourite ? "Remove from Favourites" : "Add to Favourites")
+        }
+        .foregroundStyle(.white)
+    }
 
-    private var fileList: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(isCombine ? "Files, in order" : "Files").font(.headline)
-                if isCombine {
-                    Text("Drag to reorder").font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Remove All") { workspace.removeAll() }
-                    .buttonStyle(.link)
-                    .font(.caption)
-                Button("Add Files…") { addFiles() }
-                    .controlSize(.small)
+    private var acceptedText: String {
+        if descriptor.id == "web-to-pdf" { return "links or web pages" }
+        let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
+            switch kind {
+            case .video: return "videos"
+            case .image: return "images"
+            case .pdf: return "PDFs"
+            case .audio: return "audio"
+            case .other: return "files"
             }
-            List {
-                ForEach(workspace.files, id: \.self) { url in
-                    FileRow(url: url) { workspace.remove(url) }
+        }.sorted()
+        switch words.count {
+        case 0: return "files"
+        case 1: return words[0]
+        default: return words.dropLast().joined(separator: ", ") + " or " + words[words.count - 1]
+        }
+    }
+
+    // MARK: Lists
+
+    @ViewBuilder
+    private var lists: some View {
+        if let session {
+            JobList(session: session) { dismissedSessions.insert(session.id) }
+        }
+        if !workspace.files.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Text(session?.isRunning == true ? "Next up" : (isCombine ? "Files, in order" : "Files"))
+                        .font(.system(size: 15, weight: .semibold))
+                    if isCombine && workspace.files.count > 1 { Text("Drag to reorder").foregroundStyle(.secondary) }
+                    Spacer()
+                    Text(FileSummary.describe(workspace.files)).foregroundStyle(.secondary).monospacedDigit()
+                    Button("Remove All") { workspace.removeAll() }.buttonStyle(LinkButtonStyle())
                 }
-                .onMove(perform: moveAction)
-            }
-            .listStyle(.bordered(alternatesRowBackgrounds: false))
-            .scrollContentBackground(.hidden)
-            .frame(height: CGFloat(min(workspace.files.count, 6)) * 40 + 10)
-            AddMoreStrip(isCombine: isCombine) { addFiles() } onDrop: { urls in
-                workspace.add(FileIntake.expand(urls))
+                .padding(.horizontal, 6)
+                List(selection: $selected) {
+                    ForEach(workspace.files, id: \.self) { url in
+                        FileRow(url: url) { workspace.remove(url) }
+                            .listRowSeparator(.hidden)
+                            .tag(url)
+                    }
+                    .onMove(perform: moveAction)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .frame(height: CGFloat(min(workspace.files.count, session == nil ? 4 : 2)) * 52 + 8)
+                .padding(.vertical, 4)
+                .pane()
             }
         }
+        if !workspace.files.isEmpty || session != nil {
+            AddMoreStrip(text: addMoreText, targeted: targeted, onChoose: addFiles)
+                        .padding(.top, 44)
+        }
+    }
+
+    private var addMoreText: String {
+        if workspace.files.isEmpty { return session?.isRunning == true ? "Drop more files to line them up next" : "Drop more files to start again" }
+        return isCombine ? "Drop more files to add them at the end" : "Drop more files to add them"
     }
 
     private func addFiles() {
@@ -107,33 +195,47 @@ struct ToolScreen: View {
         workspace.add(FileIntake.expand(urls))
     }
 
-    // MARK: Run bar
+    // MARK: Settings
 
-    private var runBar: some View {
-        HStack(spacing: 12) {
-            Text(workspace.files.isEmpty ? "Drop files here or use Add Files…" : FileSummary.describe(workspace.files))
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Spacer()
-            if descriptor.changesOriginals {
-                Label("Changes the original files", systemImage: "exclamationmark.triangle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .help("This tool renames, re-dates or moves the files themselves. Turn on Preview only to see the changes first.")
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Settings").font(.system(size: 18, weight: .semibold))
+                Spacer()
+                Button("Reset") { workspace.resetOptions() }
+                    .buttonStyle(LinkButtonStyle())
+                    .help("Go back to the default settings for \(descriptor.name)")
             }
-            Text("⌘↩").font(.caption).foregroundStyle(.secondary)
-            Button(RunLabel.text(for: descriptor, files: workspace.files)) {
-                model.run(workspace)
+            .padding(.horizontal, 18)
+            .padding(.top, 18)
+            .padding(.bottom, 12)
+            ScrollView {
+                ToolOptionsPanel(workspace: workspace)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 18)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.return, modifiers: .command)
-            .disabled(workspace.files.isEmpty)
+            Divider().padding(.horizontal, 18)
+            VStack(alignment: .leading, spacing: 10) {
+                if descriptor.changesOriginals {
+                    Label("Changes the original files", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.secondary)
+                        .help("This tool renames, re-dates or moves the files themselves. Turn on Preview only to see the changes first.")
+                } else if session?.isRunning == true {
+                    Text("Changes apply to the next batch.").foregroundStyle(.secondary)
+                }
+                Button(runTitle) { model.run(workspace) }
+                    .buttonStyle(PrimaryButtonStyle(large: true))
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(workspace.files.isEmpty)
+                    .help("Run (⌘Return)")
+            }
+            .padding(18)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
+    }
+
+    /// With no files there's nothing to run, so the button says what's missing.
+    private var runTitle: String {
+        workspace.files.isEmpty ? "Add files to start" : RunLabel.text(for: descriptor, files: workspace.files)
     }
 }
 
@@ -144,8 +246,9 @@ struct FileRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            FileThumbnail(url: url)
+            FileThumbnail(url: url, size: CGSize(width: 54, height: 36))
             Text(url.lastPathComponent)
+                .fontWeight(.medium)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer()
@@ -166,83 +269,29 @@ struct FileRow: View {
     }
 }
 
-/// Shown instead of the file list when nothing has been added yet.
-private struct EmptyFilesArea: View {
-    let descriptor: ToolDescriptor
-    let onAdd: () -> Void
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "tray.and.arrow.down")
-                .font(.system(size: 26, weight: .light))
-                .foregroundStyle(Theme.accent)
-            Text("Drop \(acceptedText) here").font(.headline)
-            Button("Choose Files…", action: onAdd)
-        }
-        .frame(maxWidth: .infinity, minHeight: 130)
-        .glassCard(radius: 16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-        )
-    }
-
-    private var acceptedText: String {
-        let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
-            switch kind {
-            case .video: return "videos"
-            case .image: return "images"
-            case .pdf: return "PDFs"
-            case .audio: return "audio"
-            case .other: return "files"
-            }
-        }.sorted()
-        switch words.count {
-        case 0: return "files"
-        case 1: return words[0]
-        default: return words.dropLast().joined(separator: ", ") + " or " + words[words.count - 1]
-        }
-    }
-}
-
-/// Under a list that already has files: a slim drop target with "Choose Files…", so adding more
-/// works the same way as adding the first ones.
+/// Under the lists: a slim drop target, so adding more works the same way as adding the first ones.
 private struct AddMoreStrip: View {
-    let isCombine: Bool
+    let text: String
+    let targeted: Bool
     let onChoose: () -> Void
-    let onDrop: ([URL]) -> Void
-    @State private var targeted = false
-
-    init(isCombine: Bool, onChoose: @escaping () -> Void, onDrop: @escaping ([URL]) -> Void) {
-        self.isCombine = isCombine
-        self.onChoose = onChoose
-        self.onDrop = onDrop
-    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "plus.circle")
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Text(isCombine ? "Drop more files here to add them at the end, or" : "Drop more files here, or")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            Button("Choose Files…", action: onChoose)
-                .controlSize(.small)
-            Spacer(minLength: 0)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        Button(action: onChoose) {
+            HStack(spacing: 10) {
+                Image(systemName: "plus").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.accent)
+                Text(text)
+                Spacer(minLength: 0)
+                Text("Choose Files…").foregroundStyle(Theme.accent).fontWeight(.medium)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(targeted ? Theme.mint : .clear, in: shape)
+            .overlay(shape.strokeBorder(targeted ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.32)),
+                                        style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+            .contentShape(shape)
         }
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, minHeight: 40)
-        .background(targeted ? Theme.accent.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Theme.accent.opacity(targeted ? 0.7 : 0.3), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
-        )
-        .contentShape(Rectangle())
-        .dropDestination(for: URL.self) { urls, _ in
-            onDrop(urls)
-            return !urls.isEmpty
-        } isTargeted: { targeted = $0 }
+        .buttonStyle(.plain)
     }
 }
 
@@ -274,7 +323,7 @@ private struct WebAddressField: View {
             }
         }
         .padding(14)
-        .glassCard(radius: 14)
+        .pane()
         .onAppear { if workspace.files.isEmpty { focused = true } }
     }
 
@@ -305,12 +354,14 @@ private struct LockedBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button("Buy for $19") { openURL(Links.buy) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
+                .fixedSize()
             Button("I Have a Key") { model.showingPurchase = true }
+                .buttonStyle(LinkButtonStyle())
+                .fixedSize()
         }
         .padding(12)
-        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.orange.opacity(0.35)))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
     }
 }
 
@@ -328,8 +379,8 @@ private struct RejectedNotice: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Dismiss")
         }
-        .padding(10)
-        .glassCard(radius: 12)
+        .padding(12)
+        .pane(radius: 12)
     }
 }
 

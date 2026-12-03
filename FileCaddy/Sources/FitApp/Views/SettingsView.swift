@@ -74,8 +74,7 @@ private struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 
     private var locationChoice: Binding<Int> {
@@ -126,8 +125,7 @@ private struct FilesListSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
         .confirmationDialog("Clear the Files list?", isPresented: $confirmClear) {
             Button("Clear List", role: .destructive) { model.history.clear() }
         } message: {
@@ -198,8 +196,7 @@ private struct LicenseSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 
     private func activate() {
@@ -242,11 +239,10 @@ private struct PrivacySettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button("How FileCaddy handles your data") { openURL(Links.privacy) }
-                    .buttonStyle(.link)
+                    .buttonStyle(LinkButtonStyle())
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 }
 

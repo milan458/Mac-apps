@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The palette button in the top bar: six theme swatches and Auto · Light · Dark.
-struct ThemeToolbarButton: View {
+/// The palette button in the sidebar: six theme swatches and Auto · Light · Dark.
+struct ThemeButton: View {
     @State private var showing = false
 
     var body: some View {
@@ -10,6 +10,7 @@ struct ThemeToolbarButton: View {
         } label: {
             Label("Theme", systemImage: "paintpalette")
         }
+        .buttonStyle(IconButtonStyle())
         .help("Theme")
         .popover(isPresented: $showing, arrowEdge: .bottom) {
             ThemePopover()
@@ -21,10 +22,7 @@ struct ThemePopover: View {
     var body: some View {
         @Bindable var store = ThemeStore.shared
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Theme").font(.headline)
-                Text("changes the accent everywhere").font(.caption).foregroundStyle(.secondary)
-            }
+            Text("Theme").font(.headline)
             HStack(spacing: 10) {
                 ForEach(AppThemeID.allCases) { theme in
                     ThemeSwatch(theme: theme, selected: store.theme == theme) { store.theme = theme }
@@ -33,19 +31,17 @@ struct ThemePopover: View {
             HStack {
                 Text("Appearance").foregroundStyle(.secondary)
                 Spacer()
-                Picker("Appearance", selection: $store.appearance) {
-                    ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+                PillPicker(label: "Appearance", items: AppearanceMode.allCases.map { ($0, $0.title) }, selection: $store.appearance)
+                    .frame(width: 200)
             }
             Divider()
             SettingsLink { Text("More theme settings…") }
-                .buttonStyle(.link)
+                .buttonStyle(LinkButtonStyle())
         }
         .padding(16)
-        .frame(width: 360)
+        .frame(width: 380)
+        .background(Theme.card)
+        .tint(Theme.accent)
     }
 }
 
@@ -63,7 +59,7 @@ struct ThemeSwatch: View {
                     if selected {
                         Image(systemName: "checkmark")
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.onAccent)
                     }
                 }
                 .frame(width: 36, height: 36)
@@ -102,20 +98,19 @@ struct ThemeSettings: View {
                     }
                 }
                 .padding(.vertical, 6)
-                Text("The theme colours buttons, selections, charts and the top bar. Meadow is the FileCaddy green. Each kind of file keeps its own colour: video coral, audio amber, images blue, PDF violet.")
+                Text("The theme colours buttons, selections and charts, and tints the window. Meadow is the FileCaddy green. Each kind of file keeps its own colour: video coral, audio amber, images blue, PDF violet.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Section {
-                Toggle("Show the theme button in the top bar", isOn: $store.showsThemeButton)
+                Toggle("Show the theme button in the sidebar", isOn: $store.showsThemeButton)
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 }
 
-/// A small preview of the app in a theme: top bar, a bar chart with the accent bar, a button.
+/// A small preview of the app in a theme: sidebar, stage, settings and a button.
 struct ThemeCard: View {
     let theme: AppThemeID
     let selected: Bool
@@ -124,25 +119,30 @@ struct ThemeCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 7) {
-                VStack(spacing: 0) {
-                    HStack(spacing: 3) {
-                        Capsule().fill(Color.primary.opacity(0.1)).frame(width: 46, height: 8)
-                        Spacer()
-                        Capsule().fill(theme.gradient).frame(width: 26, height: 8)
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 7)
-                    .background(Color.primary.opacity(0.03))
-                    HStack(alignment: .bottom, spacing: 5) {
-                        ForEach([0.3, 0.55, 0.4, 0.7], id: \.self) { h in
-                            RoundedRectangle(cornerRadius: 2).fill(Color.primary.opacity(0.1)).frame(height: 44 * h)
+                HStack(spacing: 4) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach([26.0, 20, 24, 16], id: \.self) { w in
+                            Capsule().fill(Color.primary.opacity(0.14)).frame(width: w, height: 5)
                         }
-                        RoundedRectangle(cornerRadius: 2).fill(theme.gradient).frame(height: 44)
+                        Spacer(minLength: 0)
                     }
-                    .frame(height: 44, alignment: .bottom)
-                    .padding(10)
+                    .padding(6)
+                    .background(theme.panel, in: RoundedRectangle(cornerRadius: 5))
+                    RoundedRectangle(cornerRadius: 5).fill(theme.stage)
+                        .overlay(Image(systemName: "tray.and.arrow.down").font(.system(size: 13)).foregroundStyle(.white.opacity(0.9)))
+                    VStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 3).fill(theme.field).frame(height: 11)
+                        RoundedRectangle(cornerRadius: 3).fill(theme.field).frame(height: 11)
+                        Spacer(minLength: 0)
+                        RoundedRectangle(cornerRadius: 3).fill(theme.accent).frame(height: 11)
+                    }
+                    .padding(5)
+                    .frame(width: 38)
+                    .background(theme.panel, in: RoundedRectangle(cornerRadius: 5))
                 }
-                .background(Theme.card)
+                .padding(5)
+                .frame(height: 84)
+                .background(theme.ground)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -151,7 +151,7 @@ struct ThemeCard: View {
                 HStack(spacing: 6) {
                     Circle().fill(theme.gradient).frame(width: 11, height: 11)
                     Text(theme.name).fontWeight(.semibold)
-                    if theme == .meadow { Text("· Default").foregroundStyle(.secondary).font(.caption) }
+                    if theme == .meadow { Text("Default").foregroundStyle(.secondary).font(.caption) }
                 }
             }
         }

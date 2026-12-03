@@ -3,8 +3,8 @@ import FitCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Renders a list of option fields as a two-column grid (labels right-aligned on the left,
-/// controls on the right), the layout macOS uses for settings that sit inside a scroll view.
+/// Renders a list of option fields for the settings pane: each label above its control, switches
+/// on one line.
 /// Fields marked `advanced` go into a collapsed "Advanced" disclosure.
 struct GenericOptionsForm: View {
     let options: OptionsDocument
@@ -44,30 +44,40 @@ struct OptionsGrid: View {
     }
 
     private func fieldGrid(_ list: [OptionField]) -> some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(list) { field in
-                GridRow {
-                    if case .toggle = field.kind {
-                        Color.clear.frame(width: 1, height: 1).gridColumnAlignment(.trailing)
-                    } else {
-                        Text(field.label)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
-                            .frame(minWidth: 110, alignment: .trailing)
-                            .gridColumnAlignment(.trailing)
+                VStack(alignment: .leading, spacing: 6) {
+                    if case .toggle = field.kind {} else {
+                        Text(field.label).foregroundStyle(.secondary)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        OptionFieldControl(field: field, options: options)
-                        if let help = field.help {
-                            Text(help)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                    OptionFieldControl(field: field, options: options)
+                    if let help = field.help {
+                        Text(help)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+}
+
+/// Label on the left, switch on the right.
+struct SwitchRow: View {
+    let label: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            Text(label)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .controlSize(.small)
+        .tint(Theme.accent)
     }
 }
 
@@ -79,8 +89,7 @@ struct OptionFieldControl: View {
     var body: some View {
         switch field.kind {
         case .toggle:
-            Toggle(field.label, isOn: options.boolBinding(field.key))
-                .toggleStyle(.checkbox)
+            SwitchRow(label: field.label, isOn: options.boolBinding(field.key))
 
         case .choice(let choices):
             ChoicePicker(label: field.label, choices: choices, selection: options.stringBinding(field.key))
@@ -108,28 +117,31 @@ struct OptionFieldControl: View {
 
         case .slider(let range, let step, let low, let high):
             let binding = options.doubleBinding(field.key, default: range.upperBound)
-            HStack(spacing: 8) {
-                Text(low).font(.caption).foregroundStyle(.secondary)
+            VStack(spacing: 2) {
+                HStack(spacing: 8) {
                 Slider(value: binding, in: range, step: step)
-                    .frame(maxWidth: 260)
                     .accessibilityLabel(field.label)
-                Text(high).font(.caption).foregroundStyle(.secondary)
                 Text(binding.wrappedValue.formatted(.number.precision(.fractionLength(2))))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .frame(width: 34, alignment: .trailing)
+                }
+                HStack {
+                    Text(low)
+                    Spacer()
+                    Text(high)
+                }
+                .font(.caption).foregroundStyle(.secondary)
             }
 
         case .text(let placeholder, let optional):
             TextField(placeholder, text: options.stringBinding(field.key, optional: optional))
                 .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 300)
                 .accessibilityLabel(field.label)
 
         case .secret(let placeholder):
             SecureField(placeholder, text: options.stringBinding(field.key))
                 .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 240)
                 .accessibilityLabel(field.label)
 
         case .sizeTarget(let targets):
@@ -152,7 +164,7 @@ struct OptionFieldControl: View {
     }
 }
 
-/// Segmented control for up to 4 choices, pop-up menu for more.
+/// Pill segments when up to 4 choices fit the pane, a pop-up menu otherwise.
 struct ChoicePicker: View {
     let label: String
     let choices: [OptionField.Choice]
@@ -160,25 +172,29 @@ struct ChoicePicker: View {
 
     var body: some View {
         if choices.count <= 4 {
-            picker.pickerStyle(.segmented).fixedSize()
+            ViewThatFits(in: .horizontal) {
+                PillPicker(label: label, items: choices.map { ($0.value, $0.label) }, selection: selection)
+                menu
+            }
         } else {
-            picker.pickerStyle(.menu).fixedSize()
+            menu
         }
     }
 
-    private var picker: some View {
+    private var menu: some View {
         Picker(label, selection: selection) {
             ForEach(choices, id: \.value) { choice in
                 Text(choice.label).tag(choice.value)
             }
         }
         .labelsHidden()
+        .pickerStyle(.menu)
     }
 }
 
 // MARK: - Size target chips
 
-/// "Fit under" chips: None, each target, and Custom (any size like "8 MB").
+/// "Fit under" tiles: None, each target, and Custom (any size like "8 MB").
 /// Stores a target id ("discord") or a size string ("8 MB"); empty means none.
 struct SizeTargetPicker: View {
     @Binding var value: String
@@ -193,53 +209,63 @@ struct SizeTargetPicker: View {
         !value.isEmpty && !targets.contains { $0.id == value }
     }
 
+    /// A plain "25 MB" next to "Email 25 MB" says the same thing twice, so it's left out unless chosen.
+    private var shown: [SizeTarget] {
+        targets.filter { t in
+            !Self.isPlainSize(t) || t.id == value || !targets.contains { $0.bytes == t.bytes && !Self.isPlainSize($0) }
+        }
+    }
+
+    private static func isPlainSize(_ t: SizeTarget) -> Bool { t.name == ByteSize.format(t.bytes) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ChipFlowLayout(spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 if allowNone {
-                    Button("None") {
+                    tile("No limit", "Off", selected: value.isEmpty && !editingCustom) {
                         value = ""
                         editingCustom = false
                     }
-                    .buttonStyle(OptionChipStyle(selected: value.isEmpty && !editingCustom))
                 }
-                ForEach(targets) { target in
-                    Button {
+                ForEach(shown) { target in
+                    tile(Self.isPlainSize(target) ? "Under" : target.name, ByteSize.format(target.bytes), selected: value == target.id && !editingCustom) {
                         value = target.id
                         editingCustom = false
                         customError = nil
-                    } label: {
-                        HStack(spacing: 5) {
-                            Text(target.name).fontWeight(.semibold)
-                            Text(ByteSize.format(target.bytes)).opacity(0.8)
-                        }
                     }
-                    .buttonStyle(OptionChipStyle(selected: value == target.id))
-                    .help(target.detail.isEmpty ? target.label : "\(target.label) · \(target.detail)")
+                    .help(target.detail.isEmpty ? "\(target.name), \(ByteSize.format(target.bytes))" : "\(target.name), \(ByteSize.format(target.bytes)). \(target.detail).")
                 }
-                Button(isCustomValue ? "Custom · \(customLabel)" : "Custom…") {
+                tile("Custom", isCustomValue ? customLabel : "Set size", selected: isCustomValue || editingCustom) {
                     customText = isCustomValue ? value : ""
                     editingCustom = true
                 }
-                .buttonStyle(OptionChipStyle(selected: isCustomValue || editingCustom))
             }
 
             if editingCustom {
                 HStack(spacing: 8) {
                     TextField("e.g. 8 MB", text: $customText)
                         .textFieldStyle(.roundedBorder)
-                        .frame(width: 110)
                         .onSubmit(applyCustom)
                         .accessibilityLabel("Custom size")
                     Button("Set", action: applyCustom)
-                    if let customError {
-                        Text(customError)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
+                }
+                if let customError {
+                    Text(customError).font(.caption).foregroundStyle(.red)
                 }
             }
         }
+    }
+
+    private func tile(_ title: String, _ size: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(size).font(.system(size: 15, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1)
+            }
+        }
+        .buttonStyle(OptionChipStyle(selected: selected))
+        .accessibilityLabel("\(title), \(size)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var customLabel: String {
@@ -259,27 +285,21 @@ struct SizeTargetPicker: View {
     }
 }
 
-/// Chip-shaped button: accent-filled when selected, outlined otherwise.
+/// Tile-shaped button: accent-filled when selected.
 struct OptionChipStyle: ButtonStyle {
     let selected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
         configuration.label
-            .font(.callout)
-            .padding(.horizontal, 11)
-            .frame(minHeight: 28)
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Theme.accent : Color(nsColor: .controlBackgroundColor))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(selected ? Color.clear : Color.primary.opacity(0.16), lineWidth: 1)
-            )
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(selected ? Theme.onAccent : Color.primary)
+            .background(selected ? Theme.accent : Theme.field, in: shape)
             .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Rectangle())
-            .accessibilityAddTraits(selected ? .isSelected : [])
+            .contentShape(shape)
     }
 }
 
@@ -344,7 +364,7 @@ struct FilePathPicker: View {
             Button(path.isEmpty ? "Choose…" : "Change…", action: choose)
             if !path.isEmpty {
                 Button("Clear") { path = "" }
-                    .buttonStyle(.link)
+                    .buttonStyle(LinkButtonStyle())
             }
         }
     }
