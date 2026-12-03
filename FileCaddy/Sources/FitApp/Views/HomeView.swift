@@ -128,7 +128,7 @@ private struct RunningStrip: View {
     }
 }
 
-/// Space saved this month, and the newest files that got smaller.
+/// Space saved this month, day by day, and the newest files that got smaller.
 private struct MonthSummary: View {
     @Environment(AppModel.self) private var model
 
@@ -140,27 +140,37 @@ private struct MonthSummary: View {
             Text("Saved this month").font(.system(size: 14, weight: .medium)).foregroundStyle(.quiet)
             if entries.isEmpty {
                 BigNumber(text: "0 MB", size: 48)
-                Spacer(minLength: 0)
+                ViewThatFits(in: .vertical) {
+                    chart
+                    Color.clear
+                }
                 Text("Your savings add up here.").foregroundStyle(.quiet).lineLimit(2)
             } else {
                 BigNumber(text: ByteSize.format(model.history.savedBytes(since: monthStart)), size: 52)
-                Spacer(minLength: 0)
-                // As many files as there's room for.
+                // The chart takes the height left over; as many files as there's room for below it.
                 ViewThatFits(in: .vertical) {
                     ForEach([3, 2, 1, 0], id: \.self) { count in
                         VStack(alignment: .leading, spacing: 8) {
+                            chart
                             ForEach(shrunk.prefix(count)) { row($0) }
                             if count > 0 && !shrunk.isEmpty {
-                                Text("Each bar shows how much of the file is left.").font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1).minimumScaleFactor(0.75)
+                                Text("A file's bar shows how much of it is left.").font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1).minimumScaleFactor(0.75)
                             }
                         }
                     }
+                    Color.clear // no room even for the chart
                 }
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .card()
+    }
+
+    private var chart: some View {
+        MonthChart(days: model.history.daysOfMonth())
+            .frame(minHeight: MonthChart.minHeight, maxHeight: .infinity)
+            .padding(.vertical, 6)
     }
 
     private func row(_ entry: HistoryEntry) -> some View {
@@ -184,6 +194,64 @@ private struct MonthSummary: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A bar for each day of the month on a faint full-height track. Point at a day to see what it saved.
+private struct MonthChart: View {
+    static let minHeight: CGFloat = 74
+    let days: [FileHistory.Day]
+    @State private var hovered: Date?
+
+    var body: some View {
+        let today = Calendar.current.startOfDay(for: Date())
+        let best = days.max { $0.savedBytes < $1.savedBytes }
+        let top = max(1, best?.savedBytes ?? 1)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(caption(best)).font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1).minimumScaleFactor(0.75)
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(days) { day in
+                    GeometryReader { geo in
+                        let width = max(2, min(10, geo.size.width * 0.62))
+                        let height = day.savedBytes > 0 ? max(width, geo.size.height * Double(day.savedBytes) / Double(top)) : 0
+                        ZStack(alignment: .bottom) {
+                            Capsule().fill(Color.primary.opacity(day.start > today ? 0.06 : 0.13))
+                            Capsule().fill(Theme.accent)
+                                .frame(height: height)
+                                .opacity(hovered == nil || hovered == day.start ? 1 : 0.5)
+                        }
+                        .frame(width: width)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .onHover { inside in
+                        if inside { hovered = day.start } else if hovered == day.start { hovered = nil }
+                    }
+                }
+            }
+            .frame(minHeight: 30, maxHeight: .infinity)
+            HStack {
+                Text(label(days.first))
+                Spacer(minLength: 0)
+                Text(label(days.last))
+            }
+            .font(.system(size: 11)).foregroundStyle(.quiet).lineLimit(1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Space saved each day this month")
+        .accessibilityValue(caption(best))
+    }
+
+    private func label(_ day: FileHistory.Day?) -> String {
+        day?.start.formatted(.dateTime.day().month(.abbreviated)) ?? ""
+    }
+
+    private func caption(_ best: FileHistory.Day?) -> String {
+        if let day = days.first(where: { $0.start == hovered }) {
+            return "\(label(day)): \(day.savedBytes > 0 ? ByteSize.format(day.savedBytes) + " saved" : "nothing saved")"
+        }
+        guard let best, best.savedBytes > 0 else { return "Each bar is a day." }
+        return "Best day: \(label(best)), \(ByteSize.format(best.savedBytes)) saved"
     }
 }
 

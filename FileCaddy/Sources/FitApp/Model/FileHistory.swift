@@ -158,6 +158,25 @@ public final class FileHistory {
         }
     }
 
+    public struct Day: Identifiable, Sendable {
+        public let start: Date
+        public let savedBytes: Int64
+        public let files: Int
+        public var id: Date { start }
+    }
+
+    /// Every day of the month `now` is in, first to last, days to come included.
+    public func daysOfMonth(calendar: Calendar = .current, now: Date = Date()) -> [Day] {
+        guard let month = calendar.dateInterval(of: .month, for: now) else { return [] }
+        let byDay = Dictionary(grouping: entries.filter { $0.date >= month.start && $0.date < month.end }) { calendar.startOfDay(for: $0.date) }
+        return (0..<(calendar.range(of: .day, in: .month, for: now)?.count ?? 0)).compactMap { offset -> Day? in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: month.start) else { return nil }
+            let start = calendar.startOfDay(for: date)
+            let made = byDay[start] ?? []
+            return Day(start: start, savedBytes: made.reduce(0) { $0 + $1.savedBytes }, files: made.count)
+        }
+    }
+
     /// Files made per kind since a date, largest first.
     public func mix(since date: Date) -> [(category: ToolCategory, count: Int)] {
         var counts: [ToolCategory: Int] = [:]
