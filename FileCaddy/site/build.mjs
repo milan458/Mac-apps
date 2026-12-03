@@ -53,8 +53,7 @@ const readyTools = tools.filter((t) => t.status !== "coming");
 const TOOL_COUNT = readyTools.length;
 const planned = arr(roadmap.planned);
 const PLANNED_COUNT = planned.reduce((n, w) => n + arr(w.tools).length, 0);
-const CADENCE = roadmap.cadence || "6–7 new tools every week";
-const CADENCE_N = CADENCE.replace(/ new tools every week$/, "");
+const CADENCE = roadmap.cadence || "new tools every week";
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -377,7 +376,7 @@ const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<
 const pricing = (root, withHeading = true) => `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
  <div class="wrap">
   ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
-  <p class="lead" style="font-size:17px;margin:0">No subscription. The pack grows by ${esc(CADENCE_N)} tools a week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
+  <p class="lead" style="font-size:17px;margin:0">No subscription. New tools every week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
   <div class="prices">
    ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? "Get it now" : "Download"}</a></div>`).join("")}
   </div>
@@ -402,7 +401,7 @@ const promises = [
 
 const homeFaq = [
   ["The pack", [
-    { q: "How often do new tools arrive?", a: `About ${CADENCE_N} every week after launch. Each week's drop is listed on the What's new page.` },
+    { q: "How often do new tools arrive?", a: `Every week. Each week's new tools are listed on the What's new page, and they're included in the one-time price.` },
     { q: "Do new tools cost extra?", a: "No. Every tool added during 1.x is included in the one-time price and arrives through the app's normal update." },
     { q: "Can I ask for a tool?", a: `Yes. Email ${site.supportEmail || "us"} with the job you want done. Requests decide what goes in the next drops.` },
   ]],
@@ -452,7 +451,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
  <div class="wrap">
   ${appIcon(root, 112, "appIcon hero", true)}
   <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
-  <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. ${esc(CADENCE_N)} new tools every week, all included.</p>
+  <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. New tools every week. Pay once.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
   <p class="note">$${esc(PRICE())} once · ${esc(site.refund)} · ${esc(site.requirements)}</p>
  </div>
@@ -474,7 +473,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
    <div class="bx g w5"><h3>Your files never leave your Mac</h3><p>Every tool runs on your Mac. No account, no analytics.</p>
     <ul class="ticks"><li>${tick}Nothing is uploaded</li><li>${tick}Originals are never overwritten</li><li>${tick}Notarized by Apple</li></ul>
     <p style="margin-top:14px"><a href="${root}privacy/" style="font-weight:600;color:var(--green);text-decoration:none">Every time the app goes online →</a></p></div>
-   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools today, then ${esc(CADENCE_N)} more every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
+   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools today and new ones every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
     ${next.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">${next.slice(0, 5).map((x) => `<span class="chipn" style="height:34px;font-size:13.5px">${sq(x.category)}${esc(x.name)}</span>`).join("")}${next.length > 5 ? `<a class="chipn" style="height:34px;font-size:13.5px;padding-left:14px" href="${root}new/">+${next.length - 5} more</a>` : ""}</div>` : ""}</div>
   </div>
  </div>
@@ -534,7 +533,7 @@ addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by
   layout({ path: "tools/", current: "tools", ct: "web_tools", title: `All ${site.name} tools for Mac`, description: `Every ${site.name} tool for video, audio, images, PDFs and files, all on-device.`,
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
-  <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)} after launch, all in one $19 licence. <a href="${root}new/">What's coming next</a>.</p>
+  <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)}, all in one $${esc(PRICE())} licence. <a href="${root}new/">What's coming next</a>.</p>
   ${CAT_ORDER.map((id) => `<h2 style="margin-top:44px;display:flex;align-items:center;gap:12px">${sq(id, 34)}<a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2>${toolGrid(root, toolsIn(id))}`).join("")}
  </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
 
@@ -546,7 +545,7 @@ addPage({ path: "new/", title: "What's new", summary: `${TOOL_COUNT} tools at la
     jsonld: [crumbsLd([["What's new", "new/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["What's new"]])}
   <h1 class="page">New tools every week</h1>
-  <p class="lead">${esc(site.name)} has ${TOOL_COUNT} tools today and adds ${esc(CADENCE_N)} more every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
+  <p class="lead">${esc(site.name)} has ${TOOL_COUNT} tools today and adds new ones every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
  </div></section>
 <section class="band tight" aria-labelledby="launch-h"><div class="wrap">
