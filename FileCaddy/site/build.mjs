@@ -122,11 +122,14 @@ const askAi = (question, path = "", label = `Ask AI about ${site.name}`) => {
 };
 // On a phone: FileCaddy is a Mac app, so offer to send the link to the visitor's Mac.
 // The email is sent by the Worker (POST /api/send-link, functions/api/send-link.js); nothing is stored.
-const phonePanel = (root) => `<form class="phoneOnly glass sendLink" action="/api/send-link" method="post" novalidate>
+// With site.turnstileSiteKey set, site.js loads Cloudflare Turnstile into .tsBox when the visitor first
+// taps the field (the Worker checks it once TURNSTILE_SECRET is set).
+const phonePanel = (root) => `<form class="phoneOnly glass sendLink" action="/api/send-link" method="post" novalidate${site.turnstileSiteKey ? ` data-turnstile="${esc(site.turnstileSiteKey)}"` : ""}>
  <p><b>On your phone?</b> ${esc(site.name)} is a Mac app. We'll email you the link to open on your Mac.</p>
  <label class="sr" for="sl-${++phoneN}">Your email</label>
  <input id="sl-${phoneN}" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
  <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+ ${site.turnstileSiteKey ? `<div class="tsBox"></div>` : ""}
  <div class="ctas"><button class="btn main small" type="submit">Email me the link</button><button class="btn ghost small" type="button" data-share hidden>Share to my Mac…</button></div>
  <p class="formMsg" role="status" aria-live="polite"></p>
 </form>`;
@@ -962,7 +965,7 @@ addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the a
   <div class="prose" style="margin-top:36px">
    <h2>This website</h2>
    <p>This site uses no analytics and no cookies, and loads nothing from other companies: even the font is served from filecaddy.app. It's hosted on Cloudflare, which keeps standard server logs to run the service.</p>
-   <p>On a phone you can ask us to email you the link to open on your Mac. That sends one email, through our email provider Resend, and we don't keep your address or add it to any list.</p>
+   <p>On a phone you can ask us to email you the link to open on your Mac. That sends one email, through our email provider Resend, and we don't keep your address or add it to any list.${site.turnstileSiteKey ? ` To keep bots from misusing it, the form loads Cloudflare Turnstile when you tap into it, which checks that a person is using the page.` : ""}</p>
    <h2>Buying</h2>
    <p>Payments go through Dodo Payments, the merchant of record, which handles your card details, tax and receipt. We receive your email and licence details, never your card.</p>
    <h2>Questions</h2><p>Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>

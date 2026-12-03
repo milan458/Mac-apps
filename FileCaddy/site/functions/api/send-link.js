@@ -4,15 +4,23 @@
 // by a hash, never the address itself).
 //
 // Setup (Cloudflare dashboard › the filecaddy Worker › Settings › Variables and Secrets):
-//   RESEND_API_KEY  (secret)  an API key from Resend, with filecaddy.app verified as a sending domain
-//   SEND_FROM       (optional) defaults to "FileCaddy <hello@filecaddy.app>"
-// Without RESEND_API_KEY this answers 503 { fallback: "mailto" } and the page opens the visitor's
-// mail app instead, so the form never dead-ends.
+//   RESEND_API_KEY    (secret)   a Resend API key, with mail.filecaddy.app verified as a sending domain
+//   TURNSTILE_SECRET  (secret)   Cloudflare Turnstile secret; with it, every request needs a Turnstile
+//                                token (put the matching site key in content/site.json › turnstileSiteKey)
+//   SEND_FROM         (optional) defaults to "FileCaddy <hello@mail.filecaddy.app>"
+//   SEND_DAILY_MAX    (optional) emails a day for the whole site, default 150
+// Without RESEND_API_KEY, or once the daily cap is reached, this answers 503 { fallback: "mailto" } and
+// the page opens the visitor's mail app instead, so the form never dead-ends.
+//
+// Abuse limits, cheapest first: honeypot field; Cloudflare rate limit (SEND_LIMITER, 3 a minute per IP,
+// counted at the edge); Turnstile; KV counters (6 an hour per IP, 2 a day per address); daily cap.
+// The email's text is fixed, so the worst anyone can do is send our link to addresses they type.
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const SITE = "https://filecaddy.app";
 const SUPPORT = "support@filecaddy.app";
 const LIMITS = { ip: [6, 3600], email: [2, 86400] }; // [max sends, per seconds]
+const FROM = "FileCaddy <hello@mail.filecaddy.app>";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -30,6 +38,22 @@ async function allow(env, key, [max, ttl]) {
   if (n >= max) return false;
   await env.WAITLIST.put(key, String(n + 1), { expirationTtl: ttl });
   return true;
+}
+
+// Cloudflare Turnstile: true when the token is valid (or Turnstile isn't set up).
+async function human(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) return false;
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    return !!(await r.json()).success;
+  } catch {
+    return false;
+  }
 }
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -70,15 +94,27 @@ export async function onRequestPost({ request, env }) {
   if (!env.RESEND_API_KEY) return json({ fallback: "mailto" }, 503);
 
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (env.SEND_LIMITER && !(await env.SEND_LIMITER.limit({ key: ip })).success) {
+    return json({ error: "Too many tries. Please wait a minute." }, 429);
+  }
+  if (!(await human(env, (form.get("cf-turnstile-response") || "").toString(), ip))) {
+    return json({ error: "Please wait for the check to finish, then try again.", retry: true }, 400);
+  }
   if (!(await allow(env, `sl:ip:${await sha(ip)}`, LIMITS.ip)) || !(await allow(env, `sl:em:${await sha(email)}`, LIMITS.email))) {
     return json({ error: "We've already sent that link. Check your inbox (and spam), or try again later." }, 429);
+  }
+
+  // Site-wide cap per UTC day: past it, nobody gets a server email (the page opens their mail app).
+  const day = new Date().toISOString().slice(0, 10);
+  if (!(await allow(env, `sl:day:${day}`, [parseInt(env.SEND_DAILY_MAX || "150", 10), 172800]))) {
+    return json({ fallback: "mailto" }, 503);
   }
 
   const m = message(email);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.SEND_FROM || "FileCaddy <hello@filecaddy.app>", to: [email], reply_to: SUPPORT, subject: m.subject, text: m.text, html: m.html }),
+    body: JSON.stringify({ from: env.SEND_FROM || FROM, to: [email], reply_to: SUPPORT, subject: m.subject, text: m.text, html: m.html }),
   });
   if (!res.ok) return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
   return json({ ok: true });
