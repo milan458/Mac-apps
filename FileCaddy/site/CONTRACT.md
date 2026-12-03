@@ -1,5 +1,7 @@
 # Site build contract (filecaddy.app)
 
+- **When unsure, follow [mactoolbox.app](https://mactoolbox.app)** (Toolbox for Mac by Nikhil Barik): the same model (pay-once Mac tool pack, $19/1 Mac, Dodo Payments as merchant of record, MCP for AI apps). Check how it handles a page, policy, price, wording or feature before deciding something new.
+
 `node build.mjs` (no npm deps, Node 18+) reads `content/*.json` + `src/` and writes the whole site to
 `public/` (git-ignored; Netlify and Cloudflare run the build). Pretty URLs: each page is `public/<path>/index.html`.
 

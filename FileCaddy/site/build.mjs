@@ -97,10 +97,16 @@ const fmtDate = (d) => {
   return isNaN(t) ? String(d) : t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 };
 const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
-// Paid plans link to /buy/<id>/, which redirects to that plan's checkout (see _redirects below).
-// Before checkout links exist, the buttons go to the launch list instead.
+// Buy buttons link to /buy/<id>/, which redirects to that plan's Dodo Payments checkout once its link is
+// in content/site.json (see _redirects below). Until then /buy/<id>/ leads to /pricing/.
 const paidPlans = () => arr(site.plans).filter((p) => p.price && p.id);
-const buyHref = (root, p, ct) => (p && p.checkout ? `${root}buy/${p.id}/` : go(root, ct));
+const buyHref = (root, p) => `${root}buy/${p.id}/`;
+const featuredPlan = () => arr(site.plans).find((p) => p.featured) || paidPlans()[0];
+const buyButton = (root, cls = "btn main") => {
+  const f = featuredPlan();
+  return `<a class="${cls}" href="${f && f.checkout ? buyHref(root, f) : `${root}pricing/`}">Buy — $${esc(PRICE())}</a>`;
+};
+const policyLinks = (root) => `<a href="${root}terms/">Terms</a> · <a href="${root}refund/">Refund policy</a> · <a href="${root}privacy/">Privacy</a>`;
 const checkoutUrl = (p) => {
   const u = new URL(p.checkout);
   if (!u.searchParams.has("quantity")) u.searchParams.set("quantity", "1");
@@ -123,7 +129,7 @@ const pageLd = (item, path, name) => ({
 });
 const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-labelledby="cta-${esc(ct)}"><div class="wrap cta glass">
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
- <a class="btn main" href="${go(root, ct)}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`}</a>
+ ${buyButton(root)}
 </div></section>`;
 const PRICE = () => (arr(site.plans).find((p) => p.featured) || {}).price ?? 19;
 const tryText = () => `$${PRICE()} once for the whole pack, including every tool we add. ${site.refund}.`;
@@ -156,7 +162,7 @@ const header = (root, current) => `<a class="skip" href="#main">Skip to content<
   <div class="navTools">
    <button type="button" class="iconBtn" data-open-search aria-label="Search the site">${icon.search}<span class="lbl">Search</span><kbd>⌘K</kbd></button>
    <button type="button" class="iconBtn" id="themeBtn" aria-label="Theme: system (change)">${icon.theme}<span class="lbl">System</span></button>
-   <a class="btn main small" href="${go(root, "web_nav")}">${site.downloadUrl ? "Download" : `Get ${esc(site.name)}`}</a>
+   ${buyButton(root, "btn main small")}
   </div>
  </nav>
 </header>`;
@@ -180,8 +186,11 @@ const footer = (root) => {
     <li><a href="${root}tools/">All tools</a></li>
     <li><a href="${root}new/">What's new</a></li>
     <li><a href="${root}pricing/">Pricing</a></li>
-    <li><a href="${go(root, "web_footer")}">Download</a></li>
+    <li><a href="${root}download/">Download</a></li>
     <li><a href="${root}about/">About</a></li>
+    <li><a href="${root}support/">Support</a></li>
+    <li><a href="${root}terms/">Terms</a></li>
+    <li><a href="${root}refund/">Refund policy</a></li>
     <li><a href="${root}privacy/">Privacy</a></li>
     <li><a href="${root}security/">Security</a></li>
     <li><a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a></li>
@@ -273,7 +282,7 @@ const wallpaper = (w, h) => `<svg class="wall" viewBox="0 0 ${w} ${h}" preserveA
 ${[[0.5, 0.38, 0.62, 0.48, 0.36, 0.44, "wA", 0.55], [0.66, 0.56, 0.78, 0.64, 0.56, 0.62, "wB", 0.7], [0.82, 0.74, 0.9, 0.8, 0.74, 0.79, "wC", 0.85]]
     .map(([a, b, c, d, e, f, id, o]) => `<path d="M0 ${h * a} C ${w * 0.2} ${h * b}, ${w * 0.4} ${h * c}, ${w * 0.64} ${h * d} S ${w * 0.92} ${h * e}, ${w} ${h * f} V ${h} H 0 Z" fill="url(#${id})" fill-opacity="${o}"/>`).join("")}
 </svg>`;
-const menubar = `<div class="menubar" aria-hidden="true"><b>FileCaddy</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><span class="sp"></span><span>Tue 15 Dec</span><span>9:41</span></div>`;
+const menubar = `<div class="menubar" aria-hidden="true"><b>FileCaddy</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span><span class="sp"></span><span>9:41</span></div>`;
 const KIND_EXT = { video: "MOV", audio: "WAV", images: "HEIC", pdf: "PDF", files: "ZIP" };
 const deskFile = (cat, name, sub, x, y) => {
   const m = String(name).match(/\.([a-z0-9]{2,4})$/i);
@@ -347,30 +356,14 @@ const packTile = (root, t, when) => when
 const toolGrid = (root, list) => `<ul class="packGrid">${list.map((t) => packTile(root, t)).join("")}</ul>`;
 const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<li class="tile"[^>]*>|<\/li>$/g, "")}</div>`;
 
-const waitlist = (root, heading = `Out on ${site.launchDate}. New tools every week.`) => `<section class="band tight" id="waitlist" aria-labelledby="wl-h">
- <div class="wrap cta glass">
-  <h2 id="wl-h">${esc(heading)}</h2>
-  <p class="lead" style="margin:0">Leave your email for the download link and launch price on day one, then one short email per weekly drop with the new tools. Unsubscribe any time.</p>
-  <form class="waitlist" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company">
-   <input type="hidden" name="form-name" value="waitlist">
-   <input type="hidden" name="source" value="">
-   <p hidden><label>Company <input name="company"></label></p>
-   <label class="sr" for="wl-email-${esc(root.length)}">Email address</label>
-   <input type="email" id="wl-email-${esc(root.length)}" name="email" required placeholder="you@example.com" autocomplete="email">
-   <button class="btn main" type="submit">Notify me</button>
-   <p class="formMsg" role="status"></p>
-  </form>
- </div>
-</section>`;
-
 const pricing = (root, withHeading = true) => `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
  <div class="wrap">
   ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
   <p class="lead" style="font-size:17px;margin:0">No subscription. The pack grows by ${esc(CADENCE_N)} tools a week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
   <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? (p.checkout ? `Buy for $${esc(p.price)}` : `Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}`) : "Download"}</a></div>`).join("")}
+   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? `Buy — $${esc(p.price)}` : "Download"}</a></div>`).join("")}
   </div>
-  ${site.launchOffer ? `<p class="launch"><b>Launch week:</b> ${esc(site.launchOffer)}.</p>` : ""}
+  <p class="note">One-time payments in US dollars; tax is added at checkout where it applies. You get a downloadable Mac app and a licence key by email straight after paying. Checkout by Dodo Payments, our merchant of record. ${policyLinks(root)}</p>
  </div>
 </section>`;
 
@@ -425,7 +418,6 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   ];
   const actionSlugs = ["compress-video-mac", "compress-pdf-mac", "heic-to-jpg-mac", "merge-pdf-mac"];
   const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
-  const launchShort = String(site.launchDate || "").replace(/ \d{4}$/, "");
   const half = Math.ceil(readyTools.length / 2);
   // Each row is drawn twice so it can loop; the copy is hidden from screen readers and the keyboard.
   const chipRow = (root, list, hidden) => list.map((t) => `<a class="chipn" href="${root}${esc(t.slug)}/"${hidden ? ' tabindex="-1" aria-hidden="true"' : ""}>${sq(t.category)}${esc(t.name)}</a>`).join("");
@@ -442,7 +434,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
  <div class="wrap">
   <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
   <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. ${esc(CADENCE_N)} new tools every week, all included.</p>
-  <div class="ctas"><a class="btn main" href="${go(root, "web_home")}">${site.downloadUrl ? "Download FileCaddy" : `Get it on ${esc(launchShort)}`}</a><a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
+  <div class="ctas">${buyButton(root)}<a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
   <p class="note">$${esc(PRICE())} once · ${esc(site.refund)} · ${esc(site.requirements)}</p>
  </div>
 </section>
@@ -463,7 +455,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
    <div class="bx g w5"><h3>Your files never leave your Mac</h3><p>Every tool runs on your Mac. No account, no analytics.</p>
     <ul class="ticks"><li>${tick}Nothing is uploaded</li><li>${tick}Originals are never overwritten</li><li>${tick}Notarized by Apple</li></ul>
     <p style="margin-top:14px"><a href="${root}privacy/" style="font-weight:600;color:var(--green);text-decoration:none">Every time the app goes online →</a></p></div>
-   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools at launch on ${esc(site.launchDate)}, then ${esc(CADENCE_N)} more every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
+   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools today, then ${esc(CADENCE_N)} more every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
     ${next.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">${next.slice(0, 5).map((x) => `<span class="chipn" style="height:34px;font-size:13.5px">${sq(x.category)}${esc(x.name)}</span>`).join("")}${next.length > 5 ? `<a class="chipn" style="height:34px;font-size:13.5px;padding-left:14px" href="${root}new/">+${next.length - 5} more</a>` : ""}</div>` : ""}</div>
   </div>
  </div>
@@ -512,7 +504,7 @@ ${pricing(root).replace('<section class="band"', '<section class="band center"')
  <div class="wrap split"><h2 id="faq-h">Questions</h2>${faqHtml(homeFaq)}</div>
 </section>
 
-${waitlist(root)}`;
+${ctaBand(root, "web_home", `Every tool for $${PRICE()}`, tryText())}`;
   addPage({ path: "", title: `${site.name}: ${TOOL_COUNT} Mac tools in one app`, summary: site.pitch, kind: "Page", text: description },
     layout({ path: "", ct: "web_home", title: `${site.name}: ${TOOL_COUNT} Mac tools in one app, more every week`, description: `${TOOL_COUNT} Mac tools for video, PDFs, images and audio in one app, ${CADENCE}. All on-device. Pay once; new tools included.`.slice(0, 155), body,
       jsonld: [appLd({ description: site.pitch }), faqLd(homeFaq.flatMap(([, f]) => f))] }));
@@ -535,11 +527,11 @@ addPage({ path: "new/", title: "What's new", summary: `${TOOL_COUNT} tools at la
     jsonld: [crumbsLd([["What's new", "new/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["What's new"]])}
   <h1 class="page">New tools every week</h1>
-  <p class="lead">${esc(site.name)} launches with ${TOOL_COUNT} tools on ${esc(site.launchDate)}, then adds ${esc(CADENCE_N)} more every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
-  <div class="ctas"><a class="btn main" href="${go(root, "web_new")}">Get it on ${esc(String(site.launchDate || "").replace(/ \d{4}$/, ""))}</a><a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
+  <p class="lead">${esc(site.name)} has ${TOOL_COUNT} tools today and adds ${esc(CADENCE_N)} more every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
+  <div class="ctas">${buyButton(root)}<a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
  </div></section>
 <section class="band tight" aria-labelledby="launch-h"><div class="wrap">
-  <h2 id="launch-h">Launch · ${esc(roadmap.launch && roadmap.launch.date || site.launchDate)}</h2>
+  <h2 id="launch-h">In the app now</h2>
   <p class="lead" style="font-size:17px">${TOOL_COUNT} tools across video, audio, images, PDF and files.</p>
   <ul class="packGrid">${readyTools.map((t) => packTile(root, t)).join("")}${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}</ul>
  </div></section>
@@ -552,7 +544,7 @@ ${planned.map((w, i) => `<section class="band tight" aria-labelledby="wk-${i}"><
   <li>New tools arrive through the app's update (Sparkle), so there's nothing to download from this site again.</li>
   <li>Want a tool? Email ${esc(site.supportEmail)} with the job you need done; requests decide the next drops.</li>
  </ul></div></div></section>
-${waitlist(root)}` }));
+${ctaBand(root, "web_new", `Every tool for $${PRICE()}`, tryText())}` }));
 
 // Tool pages
 for (const t of tools) {
@@ -746,22 +738,31 @@ addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac,
 ${pricing(root, false)}
 <section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
-// Download
-addPage({ path: "download/", title: "Download", summary: `Out on ${site.launchDate}. Requirements and install steps.`, kind: "Page" },
-  layout({ path: "download/", ct: "web_download", title: `Download ${site.name} for Mac`, description: `${site.name} for macOS 14 or later. Out on ${site.launchDate}; join the launch list for the download link.`,
+// Download: how the app is delivered. The Download button appears once site.downloadUrl is set
+// (the stable DMG link from the releases repo, see docs/RELEASING.md).
+addPage({ path: "download/", title: "Download", summary: "How you get FileCaddy: buy, download the Mac app, activate it with your licence key.", kind: "Page" },
+  layout({ path: "download/", ct: "web_download", title: `Download ${site.name} for Mac`, description: `${site.name} is a downloadable app for macOS 14 or later. Buy once ($${PRICE()}), download it, and activate it with the licence key from your receipt email.`,
     jsonld: [crumbsLd([["Download", "download/"]]), appLd()],
     body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Download"]])}
-  <h1 class="page">${site.downloadUrl ? `Download ${esc(site.name)}` : `${esc(site.name)} is out on ${esc(site.launchDate)}`}</h1>
-  <p class="lead">${site.downloadUrl ? `Every tool needs a licence: $${esc(PRICE())} once, ${esc(site.refund)}. Already bought it? Enter your key in FileCaddy › Settings › Licence.` : "The download link goes to everyone on the launch list on day one."}</p>
-  ${site.downloadUrl ? `<p><a class="btn main" href="${esc(site.downloadUrl)}">Download for Mac</a></p>` : ""}
+  <h1 class="page">Get ${esc(site.name)} for Mac</h1>
+  <p class="lead">${esc(site.name)} is a downloadable Mac app. Buy it once, download it, and activate it with your licence key: $${esc(PRICE())} for one Mac, ${esc(site.refund)}.</p>
+  <div class="ctas">${buyButton(root)}${site.downloadUrl ? `<a class="btn ghost" href="${esc(site.downloadUrl)}">Download for Mac</a>` : ""}</div>
   <div class="prose">
+   <h2>How you get it</h2>
+   <ol class="guideSteps">
+    <li><b>Buy.</b> Pick 1, 3 or 5 Macs on the <a href="${root}pricing/">pricing page</a> and pay once at checkout (Dodo Payments).</li>
+    <li><b>Get your key.</b> Your licence key is on the confirmation page straight after paying, and in your receipt email from Dodo Payments.</li>
+    <li><b>Download and install.</b> Download FileCaddy.dmg from the confirmation page or this page, open it and drag FileCaddy into Applications.</li>
+    <li><b>Activate.</b> Open FileCaddy and enter the key in Settings › Licence, or click Activate on the confirmation page.</li>
+   </ol>
    <h2>Requirements</h2><p>${esc(site.requirements)}. About the size of a typical Mac utility; no extra downloads. Transcribe uses the speech model macOS installs for Dictation.</p>
    <h2>Installing</h2>
-   <ol class="guideSteps"><li>Open the downloaded FileCaddy.dmg.</li><li>Drag FileCaddy into Applications.</li><li>Open it from Applications. The app is signed with an Apple Developer ID and notarized by Apple, so macOS opens it normally.</li><li>If macOS asks whether to open an app downloaded from the internet, choose Open.</li></ol>
-   <h2>Updating</h2><p>FileCaddy checks for updates once a day and asks before installing. You can turn this off in Settings.</p>
-   <h2>Uninstalling</h2><p>Drag FileCaddy from Applications to the Trash. Your files were never changed, so there's nothing to undo.</p>
+   <p>The app is signed with an Apple Developer ID and notarized by Apple, so macOS opens it normally. You don't need an account, and there's nothing else to install.</p>
+   <h2>Updating</h2><p>FileCaddy checks for updates once a day and asks before installing. Every 1.x update is free. You can turn the check off in Settings.</p>
+   <h2>Uninstalling</h2><p>Drag FileCaddy from Applications to the Trash. Your files were never changed, so there's nothing to undo. Moving to a new Mac? Settings › Licence › Deactivate first, then activate on the new Mac.</p>
+   <p class="note">${policyLinks(root)}</p>
   </div>
- </div></section>${waitlist(root, "Get the download link on launch day")}` }));
+ </div></section>` }));
 
 // Thank-you page after checkout. Dodo Payments sends the buyer here with ?payment_id, status, email
 // and license_key. The key stays in the browser: it's shown, copyable, and passed to the app through a
@@ -777,7 +778,7 @@ write("thanks/", layout({ path: "thanks/", noindex: true, ct: "web_thanks", titl
      <code id="key" style="flex:1 1 260px;font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px 14px;border-radius:10px;background:var(--alt);border:1px solid var(--line);overflow-wrap:anywhere"></code>
      <button class="btn ghost small" type="button" id="copyKey">Copy</button>
     </div>
-    <div class="ctas" style="margin-top:18px"><a class="btn main" id="activate" href="#">Activate in ${esc(site.name)}</a><a class="btn ghost" href="${site.downloadUrl ? esc(site.downloadUrl) : go(root, "web_thanks")}">Download ${esc(site.name)}</a></div>
+    <div class="ctas" style="margin-top:18px"><a class="btn main" id="activate" href="#">Activate in ${esc(site.name)}</a><a class="btn ghost" href="${site.downloadUrl ? esc(site.downloadUrl) : `${root}download/`}">Download ${esc(site.name)}</a></div>
     <p class="note">Activate opens ${esc(site.name)} and asks before using the key. No app yet? Download it, open it once, then click Activate again.</p>
    </div>
    <ol class="steps" style="text-align:left">
@@ -799,13 +800,95 @@ document.getElementById("activate").href="filecaddy://activate?key="+encodeURICo
 var b=document.getElementById("copyKey");b.addEventListener("click",function(){navigator.clipboard.writeText(k).then(function(){b.textContent="Copied"})});
 history.replaceState(null,"",location.pathname)})();</script>` }));
 
+// Terms and refund policy. Plain words; the 3-day refund matches the app (LicenseRules.refundDays).
+const POLICY_UPDATED = "2026-12-03";
+const LicenseRules_refundDays = () => 3;
+const planList = () => paidPlans().map((p) => `${p.name} $${p.price}`).join(", ");
+const policyPage = (path, title, description, h1, lead, sections) => addPage({ path, title, summary: description, kind: "Page" },
+  layout({ path, title: `${title} · ${site.name}`, description,
+    jsonld: [crumbsLd([[title, path]]), pageLd({ published: POLICY_UPDATED, updated: POLICY_UPDATED }, path, title)],
+    body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [[title]])}
+  <article class="prose"><h1 class="page">${esc(h1)}</h1>
+  <p class="byline">Last updated <time datetime="${POLICY_UPDATED}">${esc(fmtDate(POLICY_UPDATED))}</time></p>
+  <p class="lead">${lead(root)}</p>
+  ${sections.map(([h, paras]) => `<h2>${esc(h)}</h2>${paras.map((x) => `<p>${typeof x === "function" ? x(root) : esc(x)}</p>`).join("")}`).join("\n  ")}
+  <p class="note">${policyLinks(root)} · <a href="${root}support/">Support</a></p>
+  </article></div></section>` }));
+
+policyPage("terms/", "Terms", `The terms for buying and using ${site.name}: what you get, the licence, updates, refunds and support.`,
+  "Terms of sale and use",
+  (root) => `These terms cover buying and using ${esc(site.name)}, a Mac app made by ${esc(MAKER)} (“we”). By buying or using ${esc(site.name)} you agree to them. Questions: <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.`,
+  [
+    ["What you buy", [
+      `${site.name} is a downloadable app for macOS (${site.requirements}). You buy a licence to use it, as a one-time payment with no subscription: ${planList()}, in US dollars. The plan sets how many of your Macs can use the licence at the same time.`,
+      "Prices on this site are the prices at checkout. Sales tax or VAT is added at checkout where it applies.",
+    ]],
+    ["Payment", [
+      (root) => `Payments are handled by <a href="https://dodopayments.com" rel="noopener">Dodo Payments</a>, our merchant of record. Dodo Payments charges you, collects tax and sends your receipt, so its terms of sale also apply to the payment. We never see your card details.`,
+    ]],
+    ["Delivery", [
+      (root) => `Delivery is digital and immediate. Straight after payment you get your licence key on the confirmation page and by email from Dodo Payments, and you download the app from the confirmation page or the <a href="${root}download/">download page</a>. Nothing is shipped.`,
+      `If your key or download doesn't arrive, email ${site.supportEmail} from the address you paid with and we'll send it again.`,
+    ]],
+    ["Your licence", [
+      `You may use ${site.name} on as many Macs as your plan allows (1, 3 or 5), for personal or work use. To move it to another Mac, deactivate it in Settings › Licence on the old one first. Team and volume licences for more Macs are available on request: email ${site.supportEmail}.`,
+      "Please don't share, resell or publish your licence key, or try to get around the licence check. We may deactivate a key that is shared publicly, that was bought fraudulently, or whose payment was refunded or charged back.",
+      `The app and its design belong to ${MAKER}. You get a licence to use it, not ownership of it. Open-source parts are used under their own licences.`,
+    ]],
+    ["Updates", [
+      `Every 1.x update is included, with the new tools we add in 1.x. The app checks for updates once a day and asks before installing. A future major version (2.0) may be sold separately; your 1.x licence keeps working.`,
+    ]],
+    ["Refunds", [
+      (root) => `You can get a full refund within ${LicenseRules_refundDays()} days of buying, no questions asked. How it works is on the <a href="${root}refund/">refund policy</a> page.`,
+    ]],
+    ["Your files", [
+      `${site.name} works on files on your Mac and never uploads them. Results are saved as new files and originals are never overwritten, but you are responsible for your files and backups, and for having the right to process them.`,
+      "If you connect an AI app to FileCaddy, that app can ask FileCaddy to work on files and sees the results; you choose which AI apps to connect and which tools they may use.",
+    ]],
+    ["What the app connects to", [
+      (root) => `The app goes online only to activate and check your licence (about once a month), to check for updates, and for tools that need a network, such as downloading a video from a link you give. The full list is on the <a href="${root}privacy/">privacy page</a>.`,
+    ]],
+    ["Warranty and liability", [
+      `${site.name} is provided as is. We work hard to make it reliable and fix problems quickly, but we can't promise it will be free of errors or suit every purpose. To the extent the law allows, our total liability for any claim about ${site.name} is limited to the amount you paid for it. Nothing in these terms limits rights you have under consumer law that can't be excluded.`,
+    ]],
+    ["Changes and contact", [
+      `We may update these terms for future purchases; the version in force when you bought applies to your purchase. For anything about these terms, your licence or a payment, email ${site.supportEmail}.`,
+    ]],
+  ]);
+
+policyPage("refund/", "Refund policy", `${site.name} refunds: a full refund within 3 days of buying, no questions asked. How to ask, and what happens to your licence.`,
+  "Refund policy",
+  (root) => `<b>Quick answer:</b> email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> within ${LicenseRules_refundDays()} days of buying and we refund you in full to the payment method you used, for any plan, no questions asked. Your licence key is deactivated after the refund.`,
+  [
+    ["How to ask for a refund", [
+      (root) => `Email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> from the address you bought with, within ${LicenseRules_refundDays()} days of your purchase. Include your order or payment ID: it's in the receipt Dodo Payments emailed you and on the page you saw after paying.`,
+      "You don't need to give a reason, though we're grateful to hear what didn't work.",
+    ]],
+    ["How you're refunded", [
+      "The refund is for the full amount you paid, including any tax charged.",
+      "Dodo Payments, our merchant of record, sends it back to your original payment method. Your bank decides how long it takes to show up.",
+    ]],
+    ["Your licence after a refund", [
+      `When the refund is issued, the licence key is deactivated, and ${site.name} stops working on the Macs it was activated on. Files you made with it are yours to keep.`,
+    ]],
+    ["After 3 days", [
+      `After ${LicenseRules_refundDays()} days, purchases are final, except where the consumer law of your country gives you a right to a refund. If you were charged twice by mistake, we refund the extra charge at any time.`,
+    ]],
+    ["Your legal rights", [
+      "This policy is in addition to your legal rights as a buyer. It does not take any of them away.",
+    ]],
+    ["Before you dispute a charge", [
+      "Please email us first: a refund is faster than a bank dispute, and we answer every message, usually within a day.",
+    ]],
+  ]);
+
 // Support
 const supportFaq = [
   { q: "I lost my licence key", a: `Search your email for the receipt from Dodo Payments; the key is in it. Still stuck? Email ${site.supportEmail} from the address you bought with.` },
   { q: "How do I move FileCaddy to a new Mac?", a: "On the old Mac: Settings › Licence › Deactivate this Mac. Then enter the same key on the new Mac. If the old Mac is gone, email us and we'll free the activation." },
   { q: "My key says it's already active on its maximum number of Macs", a: "Deactivate it on a Mac you no longer use, or upgrade to a 3- or 5-Mac licence. Email us if you can't reach the old Mac." },
   { q: "How do I get updates?", a: "FileCaddy checks once a day and asks before installing. FileCaddy › Check for Updates… checks now. Every 1.x update is free." },
-  { q: "Can I get a refund?", a: `Yes, within 3 days of buying, no questions asked. Email ${site.supportEmail} with your receipt.` },
+  { q: "Can I get a refund?", a: `Yes, within 3 days of buying, no questions asked. Email ${site.supportEmail} with your receipt. The full policy is at ${URL_BASE}/refund/.` },
   { q: "A tool failed on one of my files", a: "Copy the message FileCaddy shows (it names the file and the reason) and email it to us, with the file's Media Info if it's a video. We read every report." },
 ];
 addPage({ path: "support/", title: "Support", summary: "Licence keys, moving to a new Mac, updates, refunds and problem reports.", kind: "Page" },
@@ -827,7 +910,6 @@ addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the a
   <div class="prose" style="margin-top:36px">
    <h2>This website</h2>
    <p>This site uses no analytics and no cookies, and loads nothing from other companies: even the font is served from filecaddy.app. It's hosted on Cloudflare, which keeps standard server logs to run the service.</p>
-   <p>If you join the launch list, your email address is stored with our host's form service and used once, to send the launch email. Ask ${esc(site.supportEmail)} to delete it at any time.</p>
    <h2>Buying</h2>
    <p>Payments go through Dodo Payments, the merchant of record, which handles your card details, tax and receipt. We receive your email and licence details, never your card.</p>
    <h2>Questions</h2><p>Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>
