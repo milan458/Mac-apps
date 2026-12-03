@@ -54,7 +54,7 @@ private struct GeneralSettings: View {
                 }
                 Text("Originals are never changed. A result that isn't smaller is never saved by the compress tools.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             Section("When a batch finishes") {
                 Toggle("Notify me with the space saved", isOn: $prefs.notifyWhenDone)
@@ -65,17 +65,16 @@ private struct GeneralSettings: View {
                 if prefs.launcherShortcutTaken {
                     Text("Another app already uses ⌃⌥Space, so the launcher can't use it.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
             }
             Section("Finder") {
                 Text("Right-click files in Finder › Services › “Compress with FileCaddy”, “Convert Images with FileCaddy”, “Merge PDFs with FileCaddy” or “Open in FileCaddy”. If they're missing, turn them on in System Settings › Keyboard › Keyboard Shortcuts › Services.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 
     private var locationChoice: Binding<Int> {
@@ -111,7 +110,7 @@ private struct FilesListSettings: View {
                 Toggle("Keep a list of files I've worked on", isOn: $history.isEnabled)
                 Text("Names, sizes and places only, kept on this Mac. Never the files themselves. The list powers the Files page and the charts on Home.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             if history.isEnabled {
                 Section {
@@ -126,8 +125,7 @@ private struct FilesListSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
         .confirmationDialog("Clear the Files list?", isPresented: $confirmClear) {
             Button("Clear List", role: .destructive) { model.history.clear() }
         } message: {
@@ -156,12 +154,12 @@ private struct LicenseSettings: View {
                     .disabled(license.isWorking)
                     Text("Frees this Mac's activation so you can use your key on another Mac.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 case .unlicensed:
                     LabeledContent("Status", value: "Not activated")
                     Text("Every tool needs a licence. Enter the key from your receipt email below.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
             }
 
@@ -180,14 +178,14 @@ private struct LicenseSettings: View {
                     ForEach(LicensePlan.allCases) { plan in
                         LabeledContent(plan.title) {
                             HStack(spacing: 10) {
-                                Text("\(plan.price) once").foregroundStyle(.secondary)
+                                Text("\(plan.price) once").foregroundStyle(.quiet)
                                 Button("Buy…") { openURL(Links.buy(plan: plan)) }
                             }
                         }
                     }
                     Text("Pay once; every tool we add in 1.x is included. 3-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                 }
             }
 
@@ -198,8 +196,7 @@ private struct LicenseSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 
     private func activate() {
@@ -222,7 +219,7 @@ private struct PrivacySettings: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Your files never leave this Mac.").font(.title3.weight(.semibold))
                     Text("Every tool runs on-device. There's no account, no analytics and no crash reporting. These are the only times FileCaddy goes online:")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
@@ -240,13 +237,12 @@ private struct PrivacySettings: View {
             Section {
                 Text("Check it yourself: a network monitor such as LuLu or Little Snitch will show only the connections above.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                 Button("How FileCaddy handles your data") { openURL(Links.privacy) }
-                    .buttonStyle(.link)
+                    .buttonStyle(LinkButtonStyle())
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
     }
 }
 
@@ -259,13 +255,13 @@ private struct NetworkRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .frame(width: 20)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).fontWeight(.semibold)
                 Text(detail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

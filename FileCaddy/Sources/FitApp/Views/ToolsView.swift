@@ -10,6 +10,13 @@ struct ToolCardItem: Identifiable, Hashable {
     let summary: String
     let category: ToolCategory
 
+    /// Whether the tool can open all of these files. HEIC to JPG only takes iPhone photos.
+    @MainActor func takes(_ files: [URL]) -> Bool {
+        if id == "heic-to-jpg", !files.allSatisfy({ ["heic", "heif"].contains($0.pathExtension.lowercased()) }) { return false }
+        guard let tool = ToolRegistry.tool(id: ToolNames.toolID(for: id)) else { return false }
+        return files.allSatisfy { tool.descriptor.accepts($0) }
+    }
+
     /// Every tool in registry order, with HEIC to JPG right after Convert Images.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
@@ -28,125 +35,138 @@ struct ToolCardItem: Identifiable, Hashable {
 /// Tools coming in the next weekly drop (shown faded at the bottom of the Tools screen and on Home).
 enum UpcomingTools {
     static let dropDate = "22 December"
-    static let next: [(name: String, category: ToolCategory)] = [
+    /// Planned tools that aren't in the app yet, so a tool that has shipped drops off by itself.
+    @MainActor static var next: [(name: String, category: ToolCategory)] {
+        let shipped = Set(ToolRegistry.all.map(\.descriptor.name))
+        return planned.filter { !shipped.contains($0.name) }
+    }
+    private static let planned: [(name: String, category: ToolCategory)] = [
         ("Screen Recording to MP4", .video), ("Burn in Subtitles", .video), ("Merge Videos", .video), ("Change Speed", .video),
         ("Redact PDF", .pdf), ("Fill & Flatten Forms", .pdf), ("Add Page Numbers", .pdf),
     ]
 }
 
-/// Tools: category tabs, recently used tools, and every tool as an illustrated card.
+/// Tools: every tool as a picture card with a star. Filter by kind, by name, or by dropping a file.
 struct ToolsView: View {
     @Environment(AppModel.self) private var model
-    @State private var filter: ToolCategory?
 
     private var items: [ToolCardItem] {
-        let all = ToolCardItem.all
+        var list = ToolCardItem.all
         if !model.searchText.isEmpty {
-            let hits = model.search(model.searchText).map(\.id)
-            return hits.compactMap { id in all.first { $0.id == id } }
+            let all = list
+            list = model.search(model.searchText).compactMap { hit in all.first { $0.id == hit.id } }
+        } else if let filter = model.toolFilter {
+            list = list.filter { $0.category == filter }
         }
-        guard let filter else { return all }
-        return all.filter { $0.category == filter }
+        return model.toolFilterFiles.isEmpty ? list : list.filter { $0.takes(model.toolFilterFiles) }
+    }
+
+    private var title: String {
+        if !model.searchText.isEmpty { return "Results for “\(model.searchText)”" }
+        return "Tools"
+    }
+
+    private func detail(_ count: Int) -> String {
+        if !model.searchText.isEmpty { return count == 1 ? "1 tool found" : "\(count) tools found" }
+        if !model.toolFilterFiles.isEmpty { return count == 1 ? "1 tool can open this" : "\(count) tools can open this" }
+        return "Click a star to keep a tool in Favourites."
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                tabs
-                header
-                if items.isEmpty {
-                    ContentUnavailableView.search(text: model.searchText)
-                        .frame(maxWidth: .infinity, minHeight: 240)
-                } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 232, maximum: 340), spacing: 14)], spacing: 14) {
-                        ForEach(items) { item in
-                            ToolCard(item: item, uses: model.history.count(forTool: ToolNames.toolID(for: item.id)))
+        let items = items
+        Workbench {
+            VStack(alignment: .leading, spacing: 12) {
+                ScreenHeading(title: title, detail: detail(items.count))
+                if model.searchText.isEmpty { kinds }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if items.isEmpty {
+                            Group {
+                                if model.searchText.isEmpty {
+                                    ContentUnavailableView("No tools here", systemImage: "wrench.and.screwdriver",
+                                                           description: Text("Nothing in this group opens that file."))
+                                } else {
+                                    ContentUnavailableView.search(text: model.searchText)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 240)
+                        } else {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 176, maximum: 340), spacing: 12)], spacing: 12) {
+                                ForEach(items) { ToolCard(item: $0) }
+                            }
                         }
+                        if model.searchText.isEmpty && model.toolFilter == nil && model.toolFilterFiles.isEmpty && !UpcomingTools.next.isEmpty { upcoming }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, WorkbenchLayout.bottom)
                 }
-                if model.searchText.isEmpty && filter == nil { upcoming }
+                .scrollIndicators(.never)
+                .padding(.bottom, -WorkbenchLayout.bottom)
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 20)
-            .frame(maxWidth: 1500, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        } side: {
+            SidePanel {
+                FavouritesPanel()
+                DropFilter()
+            }
         }
         .navigationTitle("Tools")
     }
 
-    private var tabs: some View {
+    private var kinds: some View {
         let all = ToolCardItem.all
-        return HStack(spacing: 4) {
-            CategoryTab(title: "All", count: all.count, category: nil, selected: filter == nil) { filter = nil }
-            ForEach(ToolCategory.allCases, id: \.self) { c in
-                let n = all.filter { $0.category == c }.count
-                if n > 0 {
-                    CategoryTab(title: c.title, count: n, category: c, selected: filter == c) { filter = c }
-                }
-            }
-            Spacer(minLength: 12)
-            let recents = model.preferences.recents.filter { ToolRegistry.tool(id: ToolNames.toolID(for: $0)) != nil }.prefix(3)
-            if !recents.isEmpty {
-                Text("Recent").font(.caption).foregroundStyle(.secondary)
-                ForEach(Array(recents), id: \.self) { id in
-                    Button {
-                        model.open(id)
-                    } label: {
-                        HStack(spacing: 6) {
-                            KindIcon(symbol: ToolIcon.symbol(for: id), category: KindStyle.category(forTool: id), size: 18)
-                            Text(ToolNames.name(for: id)).font(.caption)
-                        }
-                        .padding(.leading, 3)
-                        .padding(.trailing, 10)
-                        .padding(.vertical, 3)
-                        .background(Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Theme.hairline))
-                    }
-                    .buttonStyle(.plain)
-                }
+        return ChipFlowLayout(spacing: 8) {
+            pill("All", all.count, model.toolFilter == nil) { model.toolFilter = nil }
+            ForEach(ToolCategory.allCases, id: \.self) { kind in
+                let count = all.filter { $0.category == kind }.count
+                if count > 0 { pill(kind.title, count, model.toolFilter == kind) { model.toolFilter = kind } }
             }
         }
     }
 
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(model.searchText.isEmpty ? (filter?.title ?? "All tools") : "Results for “\(model.searchText)”")
-                .font(.system(size: 22, weight: .bold))
-            Text(model.searchText.isEmpty
-                 ? "\(ToolCardItem.all.count) tools today, 6–7 more every week, included. Drop files on a tool to start."
-                 : "\(items.count) found")
-                .foregroundStyle(.secondary)
+    private func pill(_ title: String, _ count: Int, _ on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Text(title).fontWeight(.semibold)
+                Text("\(count)").monospacedDigit()
+            }
+            .font(.system(size: 14))
+            .foregroundStyle(on ? Color(hex: 0x1B2428) : .white)
+            .padding(.horizontal, 16)
+            .frame(height: 38)
+            .background(Color.white.opacity(on ? 1 : 0.14), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(on ? 0 : 0.3)))
+            .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var upcoming: some View {
-        HStack(spacing: 10) {
-            Text("Arriving \(UpcomingTools.dropDate)").fontWeight(.semibold)
-            Text("· included").foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(UpcomingTools.next, id: \.name) { tool in
-                        HStack(spacing: 6) {
-                            KindIcon(symbol: ToolIcon.symbol(for: tool.category), category: tool.category, size: 18)
-                            Text(tool.name).font(.caption)
-                        }
-                        .padding(.leading, 3)
-                        .padding(.trailing, 10)
-                        .padding(.vertical, 3)
-                        .background(Theme.card, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Theme.hairline))
-                        .opacity(0.85)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Text("Arriving \(UpcomingTools.dropDate)").font(.system(size: 15, weight: .semibold))
+                Text("Included in your licence").foregroundStyle(.quiet)
+            }
+            ChipFlowLayout(spacing: 8) {
+                ForEach(UpcomingTools.next, id: \.name) { tool in
+                    HStack(spacing: 7) {
+                        KindIcon(symbol: ToolIcon.symbol(for: tool.category), category: tool.category, size: 20)
+                        Text(tool.name)
                     }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 12)
+                    .padding(.vertical, 5)
+                    .background(Theme.field, in: Capsule())
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pane()
     }
 }
 
-/// "Video 5" tab with the kind's icon; "All 23" without.
+/// "Video 5" filter with the kind's icon; "All 23" without.
 struct CategoryTab: View {
     let title: String
     let count: Int
@@ -161,13 +181,14 @@ struct CategoryTab: View {
                     KindIcon(symbol: ToolIcon.symbol(for: category), category: category, size: 20)
                 }
                 Text(title).fontWeight(.medium)
-                Text("\(count)").monospacedDigit().foregroundStyle(selected ? .white.opacity(0.75) : .secondary)
+                Text("\(count)").monospacedDigit().foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent.opacity(0.8)) : AnyShapeStyle(.quiet))
             }
-            .foregroundStyle(selected ? .white : .primary)
-            .padding(.leading, category == nil || selected ? 12 : 5)
+            .foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.primary))
+            .padding(.leading, category == nil ? 12 : 6)
             .padding(.trailing, 12)
-            .padding(.vertical, 5)
-            .background(selected ? AnyShapeStyle(Color.primary.opacity(0.85)) : AnyShapeStyle(Color.clear), in: Capsule())
+            .frame(height: 30)
+            .background(selected ? Theme.accent : Theme.field, in: Capsule())
+            .glassRim(Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -175,59 +196,108 @@ struct CategoryTab: View {
     }
 }
 
-/// An illustrated tool card. Click to open the tool; drop files on it to open the tool with them.
-struct ToolCard: View {
+/// The scrolling right side of Home and Tools, with the newest files at the bottom.
+struct SidePanel<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    content
+                    Spacer(minLength: 4)
+                    LatestFilesList()
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
+            }
+            .scrollIndicators(.never)
+        }
+    }
+}
+
+/// Drop a file here and only the tools that can open it stay. Opening one brings the file along.
+private struct DropFilter: View {
     @Environment(AppModel.self) private var model
-    let item: ToolCardItem
-    let uses: Int
-    @State private var hovering = false
     @State private var targeted = false
 
     var body: some View {
+        let files = model.toolFilterFiles
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(files.isEmpty ? "Drop files to filter" : "Showing tools for").font(.system(size: 16, weight: .semibold))
+                Spacer()
+                if !files.isEmpty { Button("Clear") { model.toolFilterFiles = [] }.buttonStyle(LinkButtonStyle()) }
+            }
+            Text(files.isEmpty ? "Drop a file here and only the tools that can open it stay." : files.count == 1 ? files[0].lastPathComponent : FileSummary.describe(files))
+                .foregroundStyle(.quiet)
+                .lineLimit(files.isEmpty ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                let urls = OpenPanel.chooseFiles()
+                if !urls.isEmpty { take(urls) }
+            } label: {
+                Image(systemName: "tray.and.arrow.down").font(.system(size: 24, weight: .light))
+                    .frame(maxWidth: .infinity, minHeight: 74)
+                    .background(Color.white.opacity(targeted ? 0.25 : 0), in: shape)
+                    .overlay(shape.strokeBorder(.white.opacity(targeted ? 1 : 0.6), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                    .contentShape(shape)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Choose files to filter the tools")
+        }
+        .padding(14)
+        .pane(radius: 20)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            take(urls)
+            return true
+        } isTargeted: { targeted = $0 }
+    }
+
+    private func take(_ urls: [URL]) {
+        model.searchText = ""
+        model.toolFilter = nil
+        model.toolFilterFiles = FileIntake.expand(urls)
+    }
+}
+
+/// A tool's picture, name and star. Click to open the tool; drop files on it to open it with them.
+struct ToolCard: View {
+    @Environment(AppModel.self) private var model
+    let item: ToolCardItem
+    @State private var hovering = false
+    @State private var targeted = false
+
+    static let labelHeight: CGFloat = 40
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button {
-            model.open(item.id)
+            model.open(item.id, files: model.route == .tools ? model.toolFilterFiles : [])
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                ZStack(alignment: .topTrailing) {
-                    ToolIllustration(id: item.id, category: item.category)
-                    if uses > 0 {
-                        Text("\(uses)× used")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .monospacedDigit()
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(.regularMaterial, in: Capsule())
-                            .padding(9)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 18)
-                        Text(item.name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
-                        Spacer(minLength: 4)
-                    }
-                    Text(item.summary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2, reservesSpace: true)
-                        .multilineTextAlignment(.leading)
-                }
-                .padding(.horizontal, 14)
-                .padding(.top, 11)
-                .padding(.bottom, 13)
+                ToolIllustration(id: item.id, category: item.category)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(item.name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.68)
+                    .padding(.leading, 6)
+                    .padding(.trailing, 32)
+                    .frame(maxWidth: .infinity, minHeight: Self.labelHeight - 6, alignment: .leading)
             }
-            .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(targeted || hovering ? Theme.accent : Theme.hairline, lineWidth: targeted ? 2.5 : (hovering ? 1.5 : 1))
-            )
-            .shadow(color: .black.opacity(hovering ? 0.08 : 0), radius: 10, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding([.horizontal, .top], 7)
+            .padding(.bottom, 6)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .bottomTrailing) {
+            StarButton(id: item.id, name: item.name).padding(.trailing, 7).padding(.bottom, 8)
+        }
+        .card()
+        .overlay(shape.strokeBorder(targeted || hovering ? Theme.accent : .clear, lineWidth: targeted ? 2.5 : 1.5).allowsHitTesting(false))
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: hovering)
+        .help(item.summary)
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
             model.open(item.id, files: FileIntake.expand(urls))
@@ -238,6 +308,7 @@ struct ToolCard: View {
                 model.preferences.toggleFavourite(item.id)
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.name). \(item.summary)")
     }
 }

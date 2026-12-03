@@ -23,17 +23,17 @@ struct AIAppsSettings: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Let AI apps use FileCaddy.").font(.title3.weight(.semibold))
                     Text("Connected apps can run every FileCaddy tool on files on this Mac: “get this video under Discord's limit”, “merge these PDFs”. FileCaddy still does the work on your Mac and never uploads anything; the AI app sees the tool results, such as file names, sizes and extracted text.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
                 HStack {
                     Button("Connect all apps on this Mac") { connectAll() }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle())
                     Button("Refresh") { refresh() }
                 }
                 if let message {
-                    Text(message).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(message).font(.callout).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -56,7 +56,7 @@ struct AIAppsSettings: View {
                 }
                 .disabled(!access.enabled)
                 Text("Changes apply straight away, without restarting the AI app.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.quiet)
             }
 
             ForEach(AIClient.Group.allCases, id: \.self) { group in
@@ -71,18 +71,17 @@ struct AIAppsSettings: View {
                 LabeledContent("MCP server") {
                     HStack {
                         Text("\(command) mcp").font(.caption.monospaced()).textSelection(.enabled).lineLimit(1).truncationMode(.middle)
-                        Button("Copy") { copy("\(command) mcp") }.buttonStyle(.link)
+                        Button("Copy") { copy("\(command) mcp") }.buttonStyle(LinkButtonStyle())
                     }
                 }
                 Button("Install the filecaddy command for Terminal…") { installCommand() }
                 Text("Adds /usr/local/bin/filecaddy, so scripts and terminal agents can run `filecaddy list --json` or `filecaddy run compress-video --fit-under discord clip.mov`.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.caption).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 Button("Set-up guide for every AI app") { openURL(URL(string: "https://filecaddy.app/mcp/")!) }
-                    .buttonStyle(.link)
+                    .buttonStyle(LinkButtonStyle())
             }
         }
-        .formStyle(.grouped)
-        .padding(.vertical, 8)
+        .settingsForm()
         .onAppear(perform: refresh)
         .sheet(item: $manualClient) { client in ManualSetupSheet(client: client, command: command) }
     }
@@ -106,7 +105,7 @@ struct AIAppsSettings: View {
                 .frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 2) {
                 Text(client.name)
-                Text(caption(client, status)).font(.caption).foregroundStyle(.secondary)
+                Text(caption(client, status)).font(.caption).foregroundStyle(.quiet)
             }
             Spacer()
             switch status {
@@ -119,7 +118,7 @@ struct AIAppsSettings: View {
             case .manualOnly:
                 Button("Show steps") { manualClient = client }
             case .unsupported:
-                Text("Not supported").font(.caption).foregroundStyle(.secondary)
+                Text("Not supported").font(.caption).foregroundStyle(.quiet)
             }
         }
         .help(client.note ?? "")
@@ -128,9 +127,9 @@ struct AIAppsSettings: View {
     private func caption(_ client: AIClient, _ status: AIClients.Status) -> String {
         let here = present.contains(client.id) ? "On this Mac" : "Not found on this Mac"
         switch status {
-        case .connected: return "Connected" + (client.note.map { " · \($0)" } ?? "")
+        case .connected: return "Connected" + (client.note.map { ". \($0)" } ?? "")
         case .outdated: return "Connected to an old FileCaddy location"
-        case .manualOnly: return "\(here) · set up in its own settings"
+        case .manualOnly: return "\(here), set up in its own settings"
         case .unsupported:
             if case .unsupported(let why) = client.setup { return why }
             return "Not supported"
@@ -236,18 +235,19 @@ private struct ManualSetupSheet: View {
                     .padding(10)
             }
             .frame(minHeight: 120, maxHeight: 220)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+            .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.tileRadius))
             HStack {
                 Button("Copy") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(AIClients.snippet(for: client, command: command), forType: .string)
                 }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Done") { dismiss() }.buttonStyle(PrimaryButtonStyle()).keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
         .frame(width: 480)
+        .background(GlassBackdrop(dense: true))
     }
 
     private var steps: String {

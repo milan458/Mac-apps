@@ -112,7 +112,7 @@ struct LauncherView: View {
         let sel = min(selection, max(0, list.count - 1))
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.quiet)
                 LauncherSearchField(text: $query, placeholder: "Search tools") { command in
                     switch command {
                     case .up: selection = max(0, sel - 1)
@@ -121,7 +121,7 @@ struct LauncherView: View {
                     case .cancel: onClose()
                     }
                 }
-                Text("⌃⌥Space").font(.caption).foregroundStyle(.secondary)
+                Text("⌃⌥Space").font(.caption).foregroundStyle(.quiet)
             }
             .padding(.horizontal, 18)
             .frame(height: 58)
@@ -129,7 +129,7 @@ struct LauncherView: View {
             VStack(spacing: 2) {
                 if list.isEmpty {
                     Text("No tool matches “\(query)”.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                 }
@@ -144,18 +144,19 @@ struct LauncherView: View {
             .padding(6)
             Divider()
             HStack(spacing: 18) {
-                Text("↩ Open")
-                Text("↑↓ Move")
+                Text("Return to open")
+                Text("Arrow keys to move")
                 Spacer()
-                Text("esc Close")
+                Text("Esc to close")
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.quiet)
             .padding(.horizontal, 16)
             .frame(height: 34)
         }
         .frame(width: 640, height: 430)
-        .background(.regularMaterial)
+        .background(GlassBackdrop(dense: true))
+        .tint(Theme.accent)
         .onChange(of: query) { selection = 0 }
     }
 }
@@ -166,25 +167,22 @@ private struct LauncherRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: ToolIcon.symbol(for: hit.toolID))
-                .font(.system(size: 16))
-                .frame(width: 30, height: 30)
-                .background(selected ? Color.white.opacity(0.2) : Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 7))
+            KindIcon(symbol: ToolIcon.symbol(for: hit.toolID), category: hit.descriptor.categories.first ?? .files, size: 30)
             VStack(alignment: .leading, spacing: 1) {
                 Text(hit.name).font(.system(size: 14, weight: .medium))
-                Text(subtitle).font(.caption).foregroundStyle(selected ? Color.white.opacity(0.9) : .secondary)
+                Text(subtitle).font(.caption).lineLimit(1).foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
             }
             Spacer()
         }
         .padding(.horizontal, 10)
         .frame(height: 46)
-        .foregroundStyle(selected ? Color.white : Color.primary)
-        .background(selected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+        .foregroundStyle(selected ? Theme.onAccent : Color.primary)
+        .background(selected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
     }
 
     private var subtitle: String {
         let category = hit.descriptor.categories.first?.title ?? ""
-        return hit.presetName.map { "\(category) · \($0)" } ?? "\(category) · \(hit.descriptor.summary)"
+        return hit.presetName.map { "\(category), \($0)" } ?? hit.descriptor.summary
     }
 }
 

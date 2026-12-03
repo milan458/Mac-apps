@@ -144,23 +144,26 @@ enum ToolIcon {
 struct FileThumbnail: View {
     let url: URL
     var size: CGSize = CGSize(width: 52, height: 32)
+    /// Grows to the width it's given instead of staying `size` wide.
+    var fills = false
     @State private var image: NSImage?
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 5).fill(.quaternary)
+            Rectangle().fill(Theme.field)
             if let image {
                 Image(nsImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
+                    .allowsHitTesting(false)
             } else {
                 Image(systemName: ToolIcon.symbol(for: FileKind.of(url)))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
         }
-        .frame(width: size.width, height: size.height)
-        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .frame(minWidth: fills ? 0 : size.width, maxWidth: fills ? .infinity : size.width, minHeight: size.height, maxHeight: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: size.height > 60 ? Theme.tileRadius : 6, style: .continuous))
         .accessibilityHidden(true)
         .task(id: url) {
             let request = QLThumbnailGenerator.Request(fileAt: url, size: size, scale: displayScale,
@@ -202,7 +205,7 @@ enum FileSummary {
     static func describe(_ urls: [URL]) -> String {
         guard !urls.isEmpty else { return "No files" }
         let total = urls.reduce(Int64(0)) { $0 + ByteSize.of($1) }
-        return "\(countText(urls)) · \(ByteSize.format(total))"
+        return "\(countText(urls)), \(ByteSize.format(total))"
     }
 
     static func countText(_ urls: [URL]) -> String {
@@ -246,82 +249,330 @@ enum ToolNames {
     }
 }
 
-// MARK: - Theme: white and green, glass
+// MARK: - Theme
 
-/// Brand colours. The accent follows the chosen theme (Settings › Themes), not the system accent,
-/// so the app keeps its look whatever accent colour the user picked in System Settings.
+/// The app's colours and shapes. The accent follows the chosen theme (Settings › Themes), not the
+/// system accent, so the app keeps its look whatever accent colour the user picked in System Settings.
 enum Theme {
-    /// Buttons, selection, links. Dark enough for white text on it in light mode.
+    /// Buttons, selection, links.
     static var accent: Color { ThemeStore.shared.theme.accent }
-    /// The theme's gradient (lighter top, deeper bottom) for primary buttons, chart highlights and icons.
+    /// Text and symbols on the accent: white on the deep light-mode accent, near-black on the bright dark-mode one.
+    static let onAccent = Color.dynamic(light: 0xFFFFFF, dark: 0x08190F)
+    /// The theme's gradient for chart highlights and icons.
     static var accentGradient: LinearGradient { ThemeStore.shared.theme.gradient }
     /// Very light tint of the accent for selected rows and soft fills.
     static var mint: Color { ThemeStore.shared.theme.tint }
-/// The window ground behind the glass: near-white with a hint of green (near-black at night).
-    static let ground = Color.dynamic(light: 0xFFFFFF, dark: 0x1C1D1F)
-    /// Card surfaces on the ground.
-    static let card = Color.dynamic(light: 0xFFFFFF, dark: 0x26282B)
-    /// Hairline borders around cards.
+    /// The window behind the panes.
+    static var ground: Color { ThemeStore.shared.theme.ground }
+    /// Panes and cards.
+    static var card: Color { ThemeStore.shared.theme.panel }
+    /// Tiles and rows inside a pane.
+    static var field: Color { ThemeStore.shared.theme.field }
+    /// Sunken tracks: search fields, segmented controls.
+    static var well: Color { ThemeStore.shared.theme.well }
+    static var stage: LinearGradient { ThemeStore.shared.theme.stage }
+    /// The star of a favourite, on glass and on a white card.
+    static let star = Color(hex: 0xFFD451)
+    static let starOnCard = Color(hex: 0xC98A00)
     static let hairline = Color.primary.opacity(0.09)
+    /// Bright green for progress and success on the dark stage panel.
+    static let stageGreen = Color(hex: 0x4ADE80)
+
+    static let paneRadius: CGFloat = 22
+    static let tileRadius: CGFloat = 14
+    static let gap: CGFloat = 10
 }
 
-/// The soft white-and-mint field the glass panels float on. Glass needs something behind it.
-struct GlassBackdrop: View {
+/// Filled accent button. (The system prominent style always puts white text on the tint, which
+/// can't be read on the bright dark-mode accents.)
+struct PrimaryButtonStyle: ButtonStyle {
+    var large = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: large ? 15 : 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(isEnabled ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.quiet))
+            .padding(.horizontal, large ? 18 : 13)
+            .frame(maxWidth: large ? .infinity : nil, minHeight: large ? 44 : 28)
+            .background(isEnabled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.field), in: Capsule())
+            .glassRim(Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Buttons on the stage: bright green for the main one, translucent white for the rest.
+struct StageButtonStyle: ButtonStyle {
+    var primary = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .lineLimit(1)
+            .foregroundStyle(primary ? Color(hex: 0x08190F) : .white)
+            .padding(.horizontal, 15)
+            .frame(minHeight: 34)
+            .background(primary ? Theme.stageGreen : Color.white.opacity(0.2), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(primary ? 0 : 0.3)))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Text button in the accent colour.
+struct LinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Theme.accent)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Square icon button for pane headers.
+struct IconButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(.iconOnly)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(.quiet)
+            .frame(width: 28, height: 28)
+            .background(Color.primary.opacity(configuration.isPressed ? 0.12 : 0.05), in: Circle())
+            .contentShape(Rectangle())
+    }
+}
+
+/// Pill-shaped segmented control.
+struct PillPicker<Value: Hashable>: View {
+    let label: String
+    let items: [(value: Value, title: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(items, id: \.value) { item in
+                let on = item.value == selection
+                Button { selection = item.value } label: {
+                    Text(item.title)
+                        .font(.system(size: 13, weight: on ? .semibold : .regular))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.quiet))
+                        .padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .background(on ? Color.dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, darkAlpha: 0.2) : .clear, in: Capsule())
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Theme.well, in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Distances every screen shares.
+enum WorkbenchLayout {
+    static let leading: CGFloat = 26
+    static let trailing: CGFloat = 20
+    static let bottom: CGFloat = 20
+    static let sideWidth: CGFloat = 300
+    /// Where a screen's own content starts, under the logo.
+    static let top = Theme.gap + WindowButtons.rowHeight
+}
+
+/// A screen: the logo row, then its content.
+struct ScreenColumn<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleRow()
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .padding(.leading, WorkbenchLayout.leading)
+        .padding(.trailing, WorkbenchLayout.trailing)
+        .padding(.bottom, WorkbenchLayout.bottom)
+    }
+}
+
+/// The two-part layout every screen shares: a wide centre and a slightly darker side panel.
+struct Workbench<Center: View, Side: View>: View {
+    @ViewBuilder let center: Center
+    @ViewBuilder let side: Side
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ScreenColumn { VStack(spacing: 0) { center } }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 0) { side }
+                .frame(width: WorkbenchLayout.sideWidth)
+                .frame(maxHeight: .infinity)
+                .background(Color.black.opacity(0.16))
+        }
+    }
+}
+
+/// The big area in the centre of Home and tool screens: a picture of the file on a blurred copy
+/// of itself, or the theme's deep gradient when there's nothing to show yet.
+struct StageBackground: View {
+    let url: URL?
+
     var body: some View {
         ZStack {
-            Theme.ground
-            Circle()
-                .fill(Theme.mint.opacity(0.9))
-                .frame(width: 520, height: 520)
-                .blur(radius: 120)
-                .offset(x: 260, y: -260)
-            Circle()
-                .fill(Theme.accent.opacity(0.12))
-                .frame(width: 420, height: 420)
-                .blur(radius: 140)
-                .offset(x: -300, y: 320)
+            StageLight()
+            if let url { StageImage(url: url).id(url) }
         }
-        .ignoresSafeArea()
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
-/// A frosted glass panel: translucent material, a bright top edge like light catching glass,
-/// a soft shadow. On macOS 26, when built with Xcode 26, it uses Apple's Liquid Glass instead.
-struct GlassCard: ViewModifier {
-    var radius: CGFloat = 16
-    var tint: Color? = nil
+private struct StageImage: View {
+    let url: URL
+    @State private var image: NSImage?
 
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-            content.glassEffect(tint.map { Glass.regular.tint($0.opacity(0.25)) } ?? .regular, in: shape)
-        } else {
-            fallback(content, shape)
+    var body: some View {
+        GeometryReader { geo in
+            if let image {
+                ZStack {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .blur(radius: 40, opaque: true)
+                        .overlay(Color.black.opacity(0.35))
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
+            } else {
+                Image(systemName: ToolIcon.symbol(for: FileKind.of(url)))
+                    .font(.system(size: 64, weight: .light))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
         }
-        #else
-        fallback(content, shape)
-        #endif
+        .clipped()
+        .task {
+            let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 1200, height: 900), scale: 1,
+                                                       representationTypes: .thumbnail)
+            image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).nsImage
+        }
+    }
+}
+
+/// The drop target: a sheet of glass floating on the stage.
+struct StageDrop: View {
+    let title: String
+    let detail: String
+    let targeted: Bool
+    let onChoose: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous)
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 10) {
+                icon(72).padding(.bottom, 4)
+                words(.center)
+                chooseButton.padding(.top, 8)
+            }
+            .padding(.horizontal, 36)
+            .padding(.vertical, 28)
+            HStack(spacing: 18) {
+                icon(60)
+                VStack(alignment: .leading, spacing: 8) {
+                    words(.leading)
+                    chooseButton.padding(.top, 2)
+                }
+            }
+            .padding(24)
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LinearGradient(colors: [.white.opacity(targeted ? 0.36 : 0.22), .white.opacity(targeted ? 0.26 : 0.14)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.12), .white.opacity(0.3)],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .contentShape(Rectangle())
+        .overlay(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.9 : 0), lineWidth: 2.5))
     }
 
-    private func fallback(_ content: Content, _ shape: RoundedRectangle) -> some View {
-        content
-            .background((tint ?? .clear).opacity(0.10), in: shape)
-            .background(.ultraThinMaterial, in: shape)
-            .overlay(
-                shape.strokeBorder(
-                    LinearGradient(colors: [Color.white.opacity(0.75), Color.white.opacity(0.12)], startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1
-                )
-            )
-            .shadow(color: Color.black.opacity(0.07), radius: 18, x: 0, y: 8)
+    private func icon(_ size: CGFloat) -> some View {
+        Image(systemName: "tray.and.arrow.down").font(.system(size: size * 0.42, weight: .light))
+            .frame(width: size, height: size)
+            .background(.white.opacity(0.16), in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.35)))
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func words(_ alignment: TextAlignment) -> some View {
+        Text(title).font(.system(size: 26, weight: .semibold)).multilineTextAlignment(alignment)
+        Text(detail).font(.system(size: 14)).multilineTextAlignment(alignment).foregroundStyle(.white.opacity(0.92))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 400, alignment: alignment == .center ? .center : .leading)
+    }
+
+    private var chooseButton: some View {
+        Button("Choose Files…", action: onChoose).buttonStyle(WhiteButtonStyle())
+    }
+}
+
+/// White button for the stage's drop area.
+struct WhiteButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Color(hex: 0x12261C))
+            .padding(.horizontal, 18)
+            .frame(minHeight: 38)
+            .background(.white, in: Capsule())
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// A large rounded number with a small unit: "183.8 MB".
+struct BigNumber: View {
+    let text: String
+    var size: CGFloat = 48
+
+    var body: some View {
+        let parts = text.split(separator: " ", maxSplits: 1).map(String.init)
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(parts.first ?? text)
+                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+            if parts.count > 1 {
+                Text(parts[1]).font(.system(size: max(13, size * 0.3), weight: .medium)).opacity(0.75)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
 
 extension View {
-    /// Frosted glass panel (see GlassCard).
-    func glassCard(radius: CGFloat = 16, tint: Color? = nil) -> some View {
-        modifier(GlassCard(radius: radius, tint: tint))
+    /// Grouped settings form on the app's own panel colour.
+    func settingsForm() -> some View {
+        formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .padding(.vertical, 8)
+            .background(GlassBackdrop(dense: true))
+    }
+}
+
+extension String {
+    /// Tool notes as a sentence for people: "20 MB" lists and size changes without symbols between them.
+    var plainText: String {
+        replacingOccurrences(of: " · ", with: ", ")
+            .replacingOccurrences(of: " → ", with: " to ")
+            .replacingOccurrences(of: " (VideoToolbox)", with: "")
     }
 }

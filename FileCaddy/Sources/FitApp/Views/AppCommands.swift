@@ -23,6 +23,11 @@ public struct AppCommands: Commands {
             .keyboardShortcut("o", modifiers: .command)
         }
 
+        CommandGroup(after: .textEditing) {
+            Button("Find a Tool") { model.searchRequests += 1 }
+                .keyboardShortcut("f", modifiers: .command)
+        }
+
         CommandMenu("Tools") {
             ForEach(Array(Self.topTools.enumerated()), id: \.element) { index, id in
                 Button(ToolNames.name(for: id)) { model.open(id) }

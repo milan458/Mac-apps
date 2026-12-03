@@ -6,16 +6,23 @@ struct WelcomeSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
+                Image("app-logo", bundle: .module).resizable().interpolation(.high).frame(width: 64, height: 64).padding(.bottom, 4)
+                    .accessibilityHidden(true)
                 Text("Welcome to FileCaddy")
-                    .font(.system(size: 28, weight: .semibold))
+                    .font(.system(size: 30, weight: .semibold))
                 Text(licenceLine)
-                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .foregroundStyle(.white)
+            .padding(28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(StageLight())
+            VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 16) {
                 row("tray.and.arrow.down", "Drop files anywhere",
-                    "On the window, the Dock icon, or a “Fit under” card. FileCaddy suggests the right tool.")
+                    "On the window, the Dock icon, or a “Make it fit” limit. FileCaddy suggests the right tool.")
                 row("paperplane", "Pick where it's going",
                     "Discord, email, WhatsApp or a size you type. No codecs to learn.")
                 row("checkmark.shield", "Your originals are safe",
@@ -24,19 +31,18 @@ struct WelcomeSheet: View {
                     "Opens tool search over any app. You can turn it off in Settings.")
             }
             HStack {
-                Spacer()
                 Button("Get Started") {
                     model.preferences.hasSeenWelcome = true
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(PrimaryButtonStyle(large: true))
             }
+            }
+            .padding(28)
         }
-        .padding(30)
         .frame(width: 520)
-        .background(GlassBackdrop())
+        .background(GlassBackdrop(dense: true))
     }
 
     private var licenceLine: String {
@@ -52,10 +58,10 @@ struct WelcomeSheet: View {
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 36, height: 36)
-                .glassCard(radius: 10)
+                .background(Theme.mint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                Text(detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

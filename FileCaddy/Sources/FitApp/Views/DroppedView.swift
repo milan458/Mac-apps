@@ -2,7 +2,7 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// After files are dropped on Home: what came in, and the tools that can take all of it.
+/// After files are dropped on Home: what came in, large, and on the right the tools that can take all of it.
 /// Arrow keys move, Return opens, 1–9 open a row directly, Esc clears.
 struct DroppedView: View {
     @Environment(AppModel.self) private var model
@@ -12,36 +12,45 @@ struct DroppedView: View {
     var body: some View {
         let files = model.dropped
         let tools = model.suggestions
-        VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    thumbnails(files)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("What do you want to do?").font(.headline)
-                        if tools.isEmpty {
-                            Text("No single tool takes all of these files together. Drop one kind of file at a time, or pick a tool on the Tools page.")
-                                .foregroundStyle(.secondary)
-                                .padding(.vertical, 8)
-                        } else {
-                            suggestionList(tools, files: files)
-                            Text("↑ ↓ to choose · Return to open · 1–9 to jump · Esc to clear")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+        Workbench {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(FileSummary.countText(files)).font(.system(size: 26, weight: .bold))
+                    Text(ByteSize.format(files.reduce(0) { $0 + ByteSize.of($1) })).foregroundStyle(.quiet).monospacedDigit()
+                    Spacer()
+                    Button("Clear") { model.clearDropped() }.buttonStyle(LinkButtonStyle())
                 }
-                .padding(.horizontal, 32)
-                .padding(.vertical, 24)
-                .frame(maxWidth: 1000, alignment: .leading)
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 18)
+                .padding(.top, 18)
+                .padding(.bottom, 12)
+                preview(files)
+            }
+            .pane()
+        } side: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("What do you want to do?").font(.system(size: 18, weight: .semibold))
+                    .padding(18)
+                if tools.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("No single tool takes all of these files together. Drop one kind of file at a time, or pick a tool.")
+                            .foregroundStyle(.quiet)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Browse Tools") { model.route = .tools }.buttonStyle(PrimaryButtonStyle())
+                    }
+                    .padding(.horizontal, 18)
+                    Spacer()
+                } else {
+                    suggestionList(tools, files: files)
+                    Divider().padding(.horizontal, 18)
+                    Text("Use the arrow keys and Return, or press 1 to 9. Esc clears.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.quiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(18)
+                }
             }
         }
         .navigationTitle(FileSummary.describe(files))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Clear") { model.clearDropped() }
-            }
-        }
         .onAppear {
             selected = 0
             listFocused = true
@@ -50,28 +59,39 @@ struct DroppedView: View {
 
     // MARK: Files
 
-    private func thumbnails(_ files: [URL]) -> some View {
-        let shown = Array(files.prefix(6))
-        return VStack(alignment: .leading, spacing: 8) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
-                ForEach(shown, id: \.self) { url in
-                    VStack(alignment: .leading, spacing: 6) {
-                        FileThumbnail(url: url, size: CGSize(width: 200, height: 112))
-                            .frame(maxWidth: .infinity)
-                        Text(url.lastPathComponent)
-                            .font(.callout.weight(.medium))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+    /// One file fills the space; several are a grid.
+    @ViewBuilder
+    private func preview(_ files: [URL]) -> some View {
+        if files.count == 1, let url = files.first {
+            StageBackground(url: url)
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(url.lastPathComponent).font(.system(size: 17, weight: .semibold)).lineLimit(1).truncationMode(.middle)
                         Text(ByteSize.format(ByteSize.of(url)))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .stagePanel()
+                    .padding(14)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding([.horizontal, .bottom], Theme.gap)
+        } else {
+            let shown = Array(files.prefix(60))
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 14)], spacing: 16) {
+                    ForEach(shown, id: \.self) { url in
+                        VStack(alignment: .leading, spacing: 6) {
+                            FileThumbnail(url: url, size: CGSize(width: 220, height: 104), fills: true)
+                            Text(url.lastPathComponent).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
+                            Text(ByteSize.format(ByteSize.of(url))).foregroundStyle(.quiet).monospacedDigit()
+                        }
                     }
                 }
-            }
-            if files.count > shown.count {
-                Text("and \(files.count - shown.count) more")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 18)
+                if files.count > shown.count {
+                    Text("and \(files.count - shown.count) more").foregroundStyle(.quiet).padding(.bottom, 18)
+                }
             }
         }
     }
@@ -79,15 +99,21 @@ struct DroppedView: View {
     // MARK: Suggestions
 
     private func suggestionList(_ tools: [AnyTool], files: [URL]) -> some View {
-        VStack(spacing: 2) {
-            ForEach(Array(tools.enumerated()), id: \.element.id) { index, tool in
-                SuggestionRow(tool: tool, index: index, isSelected: index == selected, hint: lastUsedHint(tool)) {
-                    open(tool, files: files)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 2) {
+                    ForEach(Array(tools.enumerated()), id: \.element.id) { index, tool in
+                        SuggestionRow(tool: tool, index: index, isSelected: index == selected, hint: lastUsedHint(tool)) {
+                            open(tool, files: files)
+                        }
+                        .id(index)
+                    }
                 }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 10)
             }
+            .onChange(of: selected) { _, now in proxy.scrollTo(now) }
         }
-        .padding(6)
-        .glassCard(radius: 14)
         .focusable()
         .focused($listFocused)
         .focusEffectDisabled()
@@ -122,7 +148,7 @@ struct DroppedView: View {
     }
 
     private func lastUsedHint(_ tool: AnyTool) -> String? {
-        model.preferences.recents.first == tool.id ? "last used" : nil
+        model.preferences.recents.first == tool.id ? "Last used" : nil
     }
 }
 
@@ -135,36 +161,27 @@ private struct SuggestionRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: ToolIcon.symbol(for: tool.id))
-                    .font(.system(size: 16))
-                    .frame(width: 22)
+            HStack(spacing: 11) {
+                KindIcon(symbol: ToolIcon.symbol(for: tool.id), category: tool.descriptor.categories.first ?? .files, size: 28)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(tool.descriptor.name).font(.body.weight(isSelected ? .semibold : .regular))
-                    Text([tool.descriptor.summary, hint].compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption)
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)
+                    Text(tool.descriptor.name).fontWeight(.semibold).lineLimit(1)
+                    Text(hint ?? tool.descriptor.summary)
+                        .font(.system(size: 12))
+                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
                         .lineLimit(1)
                 }
-                Spacer()
+                Spacer(minLength: 4)
                 if index < 9 {
                     Text("\(index + 1)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)
-                }
-                if isSelected {
-                    Text("Return ↩")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 5))
+                        .monospacedDigit()
+                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
                 }
             }
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(isSelected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.primary))
+            .padding(.horizontal, 10)
+            .frame(minHeight: 50)
+            .background(isSelected ? Theme.accent : Color.clear, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

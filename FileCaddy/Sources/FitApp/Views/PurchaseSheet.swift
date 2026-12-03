@@ -12,18 +12,20 @@ struct PurchaseSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Activate FileCaddy").font(.title2.weight(.semibold))
+            Text("Activate FileCaddy").font(.system(size: 24, weight: .semibold))
             Text("Every tool needs a licence. FileCaddy is $19 once for this Mac: no subscription, all 1.x updates included, and a 3-day refund if it's not for you.")
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 9) {
                 Label("Compress Video and Compress PDF to any size", systemImage: "checkmark")
                 Label("All PDF, image, audio and video tools", systemImage: "checkmark")
                 Label("Everything runs on your Mac; nothing is uploaded", systemImage: "checkmark")
             }
-            .font(.callout)
+            .labelStyle(CheckLabelStyle())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .tile(padding: 16)
             Text("Using it on more Macs? 3 Macs are $29 and 5 Macs are $39, with one key.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
                 .fixedSize(horizontal: false, vertical: true)
 
             if showingKeyField {
@@ -43,18 +45,19 @@ struct PurchaseSheet: View {
             HStack {
                 if !showingKeyField {
                     Button("I Have a Key") { showingKeyField = true }
-                        .buttonStyle(.link)
+                        .buttonStyle(LinkButtonStyle())
                 }
                 Spacer()
                 Button("Not Now") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button("Buy for $19") { openURL(Links.buy) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(24)
-        .frame(width: 460)
+        .padding(26)
+        .frame(width: 480)
+        .background(GlassBackdrop(dense: true))
     }
 
     private func activate() {
@@ -62,6 +65,15 @@ struct PurchaseSheet: View {
         Task {
             await model.license.activate(key: k)
             if model.license.isLicensed { dismiss() }
+        }
+    }
+}
+
+private struct CheckLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 9) {
+            configuration.icon.font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.accent)
+            configuration.title
         }
     }
 }

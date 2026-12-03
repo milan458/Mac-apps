@@ -7,21 +7,10 @@ import SwiftUI
 /// box to move it; drag a corner to resize it (keeping the shape, or freely with Free). The box
 /// edits the same options the export reads (`ResizeCropVideoTool.cropRect`), so what you see is
 /// what you get, and a shape's position and size carry over to every video in the batch.
-struct ResizeCropVideoPanel: View {
-    let workspace: ToolWorkspace
+struct CropEditor: View {
+    /// Options set by dragging, so they don't need fields of their own in the settings pane.
+    static let optionKeys: Set<String> = ["focusX", "focusY", "cropX", "cropY", "cropWidth", "cropHeight"]
 
-    private static let editorKeys: Set<String> = ["focusX", "focusY", "cropX", "cropY", "cropWidth", "cropHeight"]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            CropEditor(workspace: workspace)
-            GenericOptionsForm(options: workspace.options,
-                               fields: ToolForms.fields(for: workspace.id).filter { !Self.editorKeys.contains($0.key) })
-        }
-    }
-}
-
-private struct CropEditor: View {
     let workspace: ToolWorkspace
 
     enum Load: Equatable {
@@ -66,11 +55,11 @@ private struct CropEditor: View {
                     canvas(image: image, display: display)
                 }
             }
-            .frame(height: 300)
+            .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 10))
 
             HStack(spacing: 10) {
-                Text(caption).font(.caption).foregroundStyle(.secondary)
+                Text(caption).font(.system(size: 13)).foregroundStyle(.quiet)
                 Spacer()
                 if case .ready = load {
                     Button("Centre") { centre() }
@@ -96,8 +85,8 @@ private struct CropEditor: View {
         let o = decoded
         guard let crop = try? ResizeCropVideoTool.cropRect(display: display, options: o) else { return "" }
         let out = ResizeCropVideoTool.outputSize(display: display, options: o, crop: crop)
-        var text = "\(Int(display.width))×\(Int(display.height)) → \(Int(out.width))×\(Int(out.height))"
-        if workspace.files.count > 1 { text += " · Showing the first video; the same crop applies to each one." }
+        var text = "\(Int(display.width))×\(Int(display.height)) to \(Int(out.width))×\(Int(out.height))"
+        if workspace.files.count > 1 { text += ". Showing the first video; the same crop applies to each one." }
         return text
     }
 
