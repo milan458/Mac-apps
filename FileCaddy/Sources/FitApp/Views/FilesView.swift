@@ -43,6 +43,7 @@ struct FilesView: View {
                 } actions: {
                     Button("Turn On") { model.history.isEnabled = true }.buttonStyle(PrimaryButtonStyle())
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .pane()
             } else if model.history.entries.isEmpty {
                 ContentUnavailableView {
@@ -52,6 +53,7 @@ struct FilesView: View {
                 } actions: {
                     Button("Browse Tools") { model.route = .tools }.buttonStyle(PrimaryButtonStyle())
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .pane()
             } else {
                 let entry = selected
