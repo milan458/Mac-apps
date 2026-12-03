@@ -102,7 +102,7 @@ const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
 const paidPlans = () => arr(site.plans).filter((p) => p.price && p.id);
 const buyHref = (root, p) => `${root}buy/${p.id}/`;
 const featuredPlan = () => arr(site.plans).find((p) => p.featured) || paidPlans()[0];
-const buyButton = (root, cls = "btn main", label = `Buy — $${PRICE()}`) => {
+const buyButton = (root, cls = "btn main", label = "Get it now") => {
   const f = featuredPlan();
   return `<a class="${cls}" href="${f && f.checkout ? buyHref(root, f) : `${root}pricing/`}">${esc(label)}</a>`;
 };
@@ -346,7 +346,7 @@ const toolStage = (t) => {
 const packBox = (root) => `<section class="band tight" aria-labelledby="pack-h"><div class="wrap"><div class="packBox glass">
  <div><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
  <p>One download, one price, and every tool we add is included. Next up: ${esc(arr(planned[0] && planned[0].tools).slice(0, 3).map((x) => x.name).join(", "))}${arr(planned[0] && planned[0].tools).length > 3 ? " and more" : ""}.</p></div>
- <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a>${buyButton(root, "btn main small", "Buy now")}</div>
+ <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a>${buyButton(root, "btn main small", "Get it now")}</div>
 </div></div></section>`;
 
 /** Illustrated tile for tool grids; planned tiles have no page yet. */
@@ -361,7 +361,7 @@ const pricing = (root, withHeading = true) => `<section class="band${withHeading
   ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
   <p class="lead" style="font-size:17px;margin:0">No subscription. The pack grows by ${esc(CADENCE_N)} tools a week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
   <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? `Buy — $${esc(p.price)}` : "Download"}</a></div>`).join("")}
+   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? "Get it now" : "Download"}</a></div>`).join("")}
   </div>
   <p class="note">One-time payments in US dollars; tax is added at checkout where it applies. You get a downloadable Mac app and a licence key by email straight after paying. Checkout by Dodo Payments, our merchant of record. ${policyLinks(root)}</p>
  </div>
@@ -559,7 +559,7 @@ for (const t of tools) {
   <h1 class="page" style="max-width:20em;margin-inline:auto">${esc(t.h1)}${badges(t)}</h1>
   ${byline(root, t)}
   <p class="lead">${esc(t.intro)}</p>
-  <div class="ctas">${buyButton(root, "btn main", "Buy now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
+  <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
   <p class="note">Part of the ${TOOL_COUNT}-tool pack: $${esc(PRICE())} once, ${esc(site.refund)}. Runs on your Mac; nothing is uploaded.</p>
  </div>
 </section>
@@ -637,7 +637,7 @@ for (const g of guides) {
     layout({ path: `guides/${g.slug}/`, current: "guides", ogType: "article", noindex: !indexable(g), ct: `web_g_${g.slug}`, title: g.metaTitle || `${g.h1} · ${site.name}`, description: g.metaDescription || g.intro || "",
       jsonld: [crumbsLd([["Guides", "guides/"], [g.h1, `guides/${g.slug}/`]]), { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.metaDescription || g.intro, author: authorLd(), publisher: authorLd(), ...(g.published ? { datePublished: g.published } : {}), ...(g.updated || g.published ? { dateModified: g.updated || g.published } : {}) }, ...(arr(g.faq).length ? [faqLd(arr(g.faq))] : [])],
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, crumbs)}<article class="prose"><h1 class="page">${esc(g.h1)}</h1>${byline(root, g)}<p class="lead">${esc(g.intro)}</p>
-  <p>${buyButton(root, "btn main small", "Buy now")}</p>
+  <p>${buyButton(root, "btn main small", "Get it now")}</p>
   ${arr(g.sections).map((s) => `<h2>${esc(s.h2)}</h2>${arr(s.body).map((p) => `<p>${esc(p)}</p>`).join("")}${arr(s.steps).length ? `<ol class="guideSteps">${arr(s.steps).map((st) => `<li>${esc(st)}</li>`).join("")}</ol>` : ""}`).join("")}</article>
   ${arr(g.faq).length ? `<h2>Questions</h2>${arr(g.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
   ${rel.length ? `<h2 style="margin-top:36px;font-size:26px">Tools for this</h2>${toolGrid(root, rel)}` : ""}</div></section>
@@ -667,7 +667,7 @@ for (const w of webtools) {
    <div class="ctas toolActions"><button id="cancel" class="btn ghost" type="button">Cancel</button></div><p class="note">Compressing on your device. Keep this tab open; nothing is being uploaded.</p></div>
   <div data-show="done" class="result"><video id="result-video" controls playsinline preload="metadata"></video><p id="result-summary" class="resultSummary" aria-live="polite"></p>
    <div class="ctas toolActions"><a id="download" class="btn main" href="#" download>Download MP4</a><button id="again" class="btn ghost" type="button">Compress another</button></div>
-   <div class="pitch macOnly"><b>Got a whole folder of clips?</b><p>${esc(site.name)} for Mac compresses dozens at once, handles any length and format, and has ${TOOL_COUNT} file tools in one app. Pay once.</p>${buyButton(root, "btn main small", "Buy now")}</div></div>
+   <div class="pitch macOnly"><b>Got a whole folder of clips?</b><p>${esc(site.name)} for Mac compresses dozens at once, handles any length and format, and has ${TOOL_COUNT} file tools in one app. Pay once.</p>${buyButton(root, "btn main small", "Get it now")}</div></div>
   <div data-show="error"><div class="errorBox" role="alert"><strong id="error-title">Something went wrong.</strong><p id="error-hint"></p></div><div class="ctas toolActions"><button id="error-reset" class="btn ghost" type="button">Try another video</button></div></div>
  </section>`;
   addPage({ path, title: w.h1, summary: w.metaDescription || w.intro, kind: "Free tool", keywords: arr(w.searchTerms).join(", "), text, index: indexable(w) },
@@ -704,7 +704,7 @@ if (aiPage) {
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [[a.h1]])}
   <article class="prose"><h1 class="page">${esc(a.h1)}</h1>${byline(root, a)}<p class="lead">${esc(a.intro)}</p>
   ${a.quickAnswer ? `<div class="tested glass" style="margin:0 0 22px"><h2 style="font-size:20px;margin:0 0 6px">Quick answer</h2><p style="margin:0">${esc(a.quickAnswer)}</p></div>` : ""}
-  <p>${buyButton(root, "btn main small", "Buy now")}</p>
+  <p>${buyButton(root, "btn main small", "Get it now")}</p>
   <h2>Ask for things like</h2><ul>${arr(a.prompts).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
   <h2>Set it up in a minute</h2><ol class="guideSteps">${arr(a.setup).map(([x, y]) => `<li><b>${esc(x)}</b> ${esc(y)}</li>`).join("")}</ol>
   ${a.control ? `<h2>You stay in control</h2><p>${esc(a.control)}</p>` : ""}
