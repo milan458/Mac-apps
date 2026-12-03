@@ -54,6 +54,9 @@ struct VideoTrackInfo {
     /// Bits per second, 0 when unknown.
     let dataRate: Double
     let codec: FourCharCode?
+    /// True when the file has an ICC colour profile but not the usual video colour labels
+    /// (videos made from PNGs often do).
+    let hasOnlyColorProfile: Bool
 }
 
 /// An opened audio/video file with the properties the tools need, loaded once.
@@ -100,7 +103,13 @@ struct MediaSource {
                     displaySize: CGSize(width: abs(rect.width), height: abs(rect.height)),
                     frameRate: fps > 0 ? Double(fps) : 30,
                     dataRate: Double(rate),
-                    codec: formats.first.map { CMFormatDescriptionGetMediaSubType($0) })
+                    codec: formats.first.map { CMFormatDescriptionGetMediaSubType($0) },
+                    hasOnlyColorProfile: formats.first.map { format in
+                        func has(_ key: CFString) -> Bool { CMFormatDescriptionGetExtension(format, extensionKey: key) != nil }
+                        let labelled = has(kCMFormatDescriptionExtension_ColorPrimaries) && has(kCMFormatDescriptionExtension_TransferFunction)
+                            && has(kCMFormatDescriptionExtension_YCbCrMatrix)
+                        return has(kCMFormatDescriptionExtension_ICCProfile) && !labelled
+                    } ?? false)
             }
 
             var audioCodec: FourCharCode?
@@ -196,6 +205,8 @@ struct VideoEncodeSettings {
     var audioBitrate: Int? = 128_000
     var metadata: [AVMetadataItem] = []
     var timeRange: CMTimeRange?
+    /// Caps every second at `videoBitrate` instead of only aiming for it on average.
+    var strictRate = false
 }
 
 /// AVAssetReader → AVAssetWriter re-encode. The video composition applies the track's rotation,
@@ -295,6 +306,10 @@ enum VideoTranscoder {
             AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()),
             AVVideoMaxKeyFrameIntervalKey: max(1, Int((fps * 2).rounded())),
         ]
+        if settings.strictRate {
+            // At most this many bytes in any one second.
+            compression[kVTCompressionPropertyKey_DataRateLimits as String] = [max(6_000, Int(settings.videoBitrate / 8)), 1]
+        }
         if settings.codec == .h264 { compression[AVVideoProfileLevelKey] = AVVideoProfileLevelH264HighAutoLevel }
         return compression
     }
@@ -356,7 +371,9 @@ enum VideoTranscoder {
 
         let videoOut = AVAssetReaderVideoCompositionOutput(
             videoTracks: [video.track],
-            videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
+            // A composition turns frames with only a colour profile green when asked for YCbCr; RGB comes out right.
+            videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: video.hasOnlyColorProfile
+                ? kCVPixelFormatType_32BGRA : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange])
         videoOut.videoComposition = composition
         videoOut.alwaysCopiesSampleData = false
         guard reader.canAdd(videoOut) else { throw ToolFailure("Couldn't read the video track of “\(source.url.lastPathComponent)”.") }
