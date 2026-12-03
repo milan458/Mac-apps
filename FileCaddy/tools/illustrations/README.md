@@ -12,3 +12,16 @@ To add or change one: edit `illustrations.py`, then from this folder run
 
 and copy `png/<id>.png` and `png/<id>-dark.png` into
 `Sources/FitApp/Resources/Illustrations.xcassets/tool-<id>.imageset/` (see an existing Contents.json).
+
+## Real photos
+
+Tools that show a photo or a video use real photos from Unsplash (free for commercial use, no
+attribution required: https://unsplash.com/license). They live in `photos/` named by their Unsplash id
+(`https://images.unsplash.com/photo-<id>`), and `photos.json` says which tool uses which, in drawing
+order. A tool not listed there keeps the drawn landscape.
+
+- Change a tool's photo: download it into `photos/` (`?w=640&q=78&fm=jpg`), list its id in `photos.json`.
+- Remove Background also needs a cut-out of its photo: `python3 make_cutout.py <id>` (works for a subject
+  on a flat, single-colour backdrop) writes `photos/<id>-cutout.png`.
+- The website uses WebP copies: save `png/<id>.png` and `png/<id>-dark.png` as
+  `site/src/assets/tools/<id>.webp` / `<id>-dark.webp` (Pillow, quality 80).

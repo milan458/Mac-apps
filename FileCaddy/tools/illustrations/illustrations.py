@@ -34,8 +34,36 @@ def defs():
             '</defs></svg>')
 
 
+# Real photos (photos/<unsplash id>.jpg, chosen per tool in photos.json). render.py calls use_photos()
+# before drawing each tool; every scene then shows the next photo in that tool's list (cycled).
+# With no list, scenes fall back to the drawn landscape.
+PHOTO = {"plan": [], "i": 0, "uri": {}}
+
+
+def photo_uri(pid):
+    if pid not in PHOTO["uri"]:
+        import base64, os
+        here = os.path.dirname(os.path.abspath(__file__))
+        f = os.path.join(here, "photos", pid)
+        kind = "png" if pid.endswith(".png") else "jpeg"
+        PHOTO["uri"][pid] = f"data:image/{kind};base64," + base64.b64encode(open(f if "." in pid else f + ".jpg", "rb").read()).decode()
+    return PHOTO["uri"][pid]
+
+
+def use_photos(ids):
+    PHOTO["plan"], PHOTO["i"] = list(ids), 0
+
+
+def real(x, y, w, h, pid):
+    return f'<image href="{photo_uri(pid)}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"></image>'
+
+
 def scene(x, y, w, h, dusk=False, person=None):
-    """Landscape: sky, sun, two ridges. Optional person (cx, scale)."""
+    """Landscape: sky, sun, two ridges. Optional person (cx, scale). A real photo when one is planned."""
+    if PHOTO["plan"]:
+        pid = PHOTO["plan"][PHOTO["i"] % len(PHOTO["plan"])]
+        PHOTO["i"] += 1
+        return real(x, y, w, h, pid)
     sky = "url(#g_dusk)" if dusk else "url(#g_sky)"
     back = "#7E9F8E" if dusk else "#93CFA9"
     front = "#3E6553" if dusk else "#4C9A6E"
@@ -282,6 +310,15 @@ def resize_images():
 
 def remove_bg():
     cid1, cid2 = uid("rb"), uid("rb")
+    if PHOTO["plan"]:  # the photo on the left, the same photo cut out on a transparent checkerboard on the right
+        pid = PHOTO["plan"][0]
+        s = ('<rect x="40" y="18" width="180" height="106" rx="8" fill="#fff" filter="url(#f_sh2)"></rect>'
+             f'<clipPath id="{cid1}"><path d="M44 22 H136 L120 120 H44 Z"></path></clipPath>'
+             f'<clipPath id="{cid2}"><path d="M136 22 H216 V120 H120 Z"></path></clipPath>'
+             f'<g clip-path="url(#{cid1})">{real(44, 22, 172, 98, pid)}</g>'
+             f'<g clip-path="url(#{cid2})"><rect x="44" y="22" width="172" height="98" fill="url(#p_check)"></rect>{real(44, 22, 172, 98, pid + "-cutout.png")}</g>'
+             '<line x1="136" y1="22" x2="120" y2="120" stroke="#fff" stroke-width="3"></line>')
+        return s + sparkle(212, 30, 6, CAT["images"]["c"]) + sparkle(200, 46, 3.5, CAT["images"]["c"])
     s = ('<rect x="40" y="18" width="180" height="106" rx="8" fill="#fff" filter="url(#f_sh2)"></rect>'
          f'<clipPath id="{cid1}"><path d="M44 22 H136 L120 120 H44 Z"></path></clipPath>'
          f'<clipPath id="{cid2}"><path d="M136 22 H216 V120 H120 Z"></path></clipPath>'
