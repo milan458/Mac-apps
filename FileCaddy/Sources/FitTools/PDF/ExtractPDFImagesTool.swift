@@ -146,6 +146,12 @@ public struct ExtractPDFImagesTool: FileTool {
         return nil
     }
 
+    /// A stream's address, for spotting repeats. Older SDKs import CGPDFStreamRef as OpaquePointer and
+    /// newer ones as a typed pointer; both are one pointer wide.
+    private static func identity(_ stream: CGPDFStreamRef) -> OpaquePointer {
+        unsafeBitCast(stream, to: OpaquePointer.self)
+    }
+
     /// Image XObjects in `resources`, and in the form XObjects it uses, in name order.
     static func collect(_ resources: CGPDFDictionaryRef, page: Int, into found: inout [FoundImage],
                         seen: inout Set<OpaquePointer>, forms: inout Set<OpaquePointer>, depth: Int) {
@@ -163,9 +169,9 @@ public struct ExtractPDFImagesTool: FileTool {
             guard let dict = CGPDFStreamGetDictionary(stream) else { continue }
             switch name(dict, "Subtype") {
             case "Image":
-                if seen.insert(stream).inserted { found.append(FoundImage(stream: stream, resources: resources, page: page)) }
+                if seen.insert(identity(stream)).inserted { found.append(FoundImage(stream: stream, resources: resources, page: page)) }
             case "Form":
-                guard forms.insert(stream).inserted else { continue }
+                guard forms.insert(identity(stream)).inserted else { continue }
                 var formResources: CGPDFDictionaryRef?
                 let inner = CGPDFDictionaryGetDictionary(dict, "Resources", &formResources) ? formResources : nil
                 collect(inner ?? resources, page: page, into: &found, seen: &seen, forms: &forms, depth: depth + 1)
