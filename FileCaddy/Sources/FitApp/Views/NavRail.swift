@@ -13,6 +13,7 @@ struct NavRail: View {
             ForEach(AppModel.Section.allCases) { section in
                 let on = model.section == section
                 Button { show(section) } label: { RailLabel(title: section.title, symbol: section.symbol, selected: on) }
+                    .modifier(RailHover(selected: on))
                     .accessibilityAddTraits(on ? .isSelected : [])
             }
             Spacer(minLength: 0)
@@ -21,9 +22,11 @@ struct NavRail: View {
                 let urls = OpenPanel.chooseFiles()
                 if !urls.isEmpty { model.receive(urls) }
             } label: { RailLabel(title: "Open", symbol: "plus") }
+                .modifier(RailHover())
                 .help("Choose files or a folder (⌘O)")
             if ThemeStore.shared.showsThemeButton { ThemeButton() }
             SettingsLink { RailLabel(title: "Settings", symbol: "gearshape") }
+                .modifier(RailHover())
                 .help("Settings (⌘,)")
         }
         .buttonStyle(.plain)
@@ -56,19 +59,31 @@ struct RailLabel: View {
     let title: String
     let symbol: String
     var selected = false
-    @State private var hovering = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         VStack(spacing: 5) {
             Image(systemName: symbol).font(.system(size: 18, weight: .medium)).frame(height: 22).accessibilityHidden(true)
             Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
         }
         .foregroundStyle(selected ? Color(hex: 0x1B2428) : .white)
         .frame(width: 70, height: 60)
-        .background(Color.white.opacity(selected ? 1 : hovering ? 0.14 : 0), in: shape)
-        .contentShape(shape)
-        .onHover { hovering = $0 }
+        .contentShape(Rectangle())
+    }
+}
+
+/// The nav bar's selected and hover fill. Outside the button, so it never gets in the way of clicks.
+struct RailHover: ViewModifier {
+    var selected = false
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.white.opacity(selected ? 1 : hovering ? 0.14 : 0))
+                    .allowsHitTesting(false)
+            }
+            .onHover { hovering = $0 }
     }
 }
 

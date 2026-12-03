@@ -48,12 +48,13 @@ final class WindowClickTests: XCTestCase {
     }
 
     private let size = NSSize(width: 1320, height: 840)
-    private var railX: CGFloat { size.width - NavRail.width / 2 }
 
     func testNavBarTakesClicksOnEveryScreen() async {
         let model = await makeModel()
         let window = await makeWindow(model, size)
         defer { window.close() }
+        // macOS shrinks a window that doesn't fit the screen, as on CI, so measure the real one.
+        let railX = window.frame.width - NavRail.width / 2
         let starts: [AppModel.Route] = [.home, .files, .tools, .tool("compress-pdf"), .tool("trim")]
         let places: [AppModel.Route] = [.home, .tools, .files]
         for start in starts {
@@ -74,8 +75,10 @@ final class WindowClickTests: XCTestCase {
         defer { window.close() }
         let first = ToolCardItem.all[0].id
         let before = model.preferences.isFavourite(first)
-        // The first of four cards in the centre column.
-        let width = (size.width - NavRail.width - WorkbenchLayout.sideWidth - WorkbenchLayout.leading - WorkbenchLayout.trailing - 36) / 4
+        // The first card in the centre column, as wide as the grid makes it.
+        let room = window.frame.width - NavRail.width - WorkbenchLayout.sideWidth - WorkbenchLayout.leading - WorkbenchLayout.trailing
+        let columns = ((room + 12) / (176 + 12)).rounded(.down)
+        let width = (room - (columns - 1) * 12) / columns
         let top = WorkbenchLayout.top + ScreenHeading.height + 12 + 38 + 12
         let height = 7 + (width - 14) * 140 / 260 + ToolCard.labelHeight
         let star = CGPoint(x: WorkbenchLayout.leading + width - 22, y: top + height - 23)

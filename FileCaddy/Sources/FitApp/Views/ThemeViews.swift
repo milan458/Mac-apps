@@ -10,6 +10,7 @@ struct ThemeButton: View {
         } label: {
             RailLabel(title: "Theme", symbol: "paintpalette")
         }
+        .modifier(RailHover())
         .help("Theme")
         .popover(isPresented: $showing, arrowEdge: .leading) {
             ThemePopover().offGlass()
