@@ -1,0 +1,206 @@
+{
+  "_about": "Real photos inside the tool pictures. Each tool lists the photos its scenes use, in drawing order (cycled). All are from Unsplash (https://unsplash.com/license: free for commercial use, no attribution required); 'source' links each id to its Unsplash image. Tools in 'docPhotos' also show a photo at the top of each PDF page.",
+  "tools": {
+    "compress-video": [
+      "1520045892732-304bc3ac5d8e"
+    ],
+    "convert-video": [
+      "1507525428034-b723cf961d3e"
+    ],
+    "trim": [
+      "1502680390469-be75c86b636f"
+    ],
+    "resize-crop-video": [
+      "1511632765486-a01980e01a18"
+    ],
+    "video-to-gif": [
+      "1543466835-00a7907e9de1"
+    ],
+    "extract-audio": [
+      "1470229722913-7c0e2dbbafd3"
+    ],
+    "compress-images": [
+      "1504674900247-0877df9cc836"
+    ],
+    "convert-images": [
+      "1490750967868-88aa4486c946"
+    ],
+    "heic-to-jpg": [
+      "1514888286974-6c03e2ca1dba"
+    ],
+    "resize-images": [
+      "1493246507139-91e8fad9978e"
+    ],
+    "remove-background": [
+      "1517849845537-4d257902454a"
+    ],
+    "remove-metadata": [
+      "1502602898657-3e91760cbb34"
+    ],
+    "images-to-pdf": [
+      "1476514525535-07fb3b4ae5f1",
+      "1565299624946-b28f40a0ae38",
+      "1503220317375-aaad61436b1b",
+      "1506905925346-21bda4d32df4"
+    ],
+    "pdf-to-images": [
+      "1555041469-a586c61ea9bc",
+      "1523275335684-37898b6baf30",
+      "1542291026-7eec264c27ff"
+    ],
+    "screen-recording-to-mp4": [
+      "1498050108023-c5249f4df085"
+    ],
+    "split-video": [
+      "1558981806-ec527fa84c39"
+    ],
+    "rotate-flip-video": [
+      "1449824913935-59a10b8d2000"
+    ],
+    "extract-frames": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "media-info": [
+      "1452587925148-ce544e77e70d"
+    ],
+    "images-to-gif": [
+      "1495474472287-4d71bcdd2085"
+    ],
+    "watermark": [
+      "1519741497674-611481863552"
+    ],
+    "crop-images": [
+      "1438761681033-6461ffad8d80"
+    ],
+    "rotate-flip-images": [
+      "1486406146926-c627a92ad1ab"
+    ],
+    "combine-images": [
+      "1501785888041-af3ef285b470",
+      "1519681393784-d120267933ba",
+      "1470071459604-3b5ec3a7fe05",
+      "1441974231531-c6227db76b6e"
+    ],
+    "grayscale-pdf": [
+      "1512621776951-a57141f2eefd"
+    ],
+    "web-to-pdf": [
+      "1509042239860-f550ce710b93"
+    ],
+    "extract-pdf-images": [
+      "1540189549336-e6e99c3679fe",
+      "1546069901-ba9599a7e63c",
+      "1505740420928-5e560c06d30e"
+    ],
+    "fix-file-dates": [
+      "1488646953014-85cb44e25828"
+    ],
+    "transcribe": [
+      "1500648767791-00dcc994a43e"
+    ],
+    "convert-audio": [
+      "1534528741775-53994a69daeb"
+    ],
+    "compress-audio": [
+      "1501386761578-eac5c94b800a"
+    ],
+    "merge-audio": [
+      "1544005313-94ddf0286df2",
+      "1564564321837-a57b7070ac4f",
+      "1531746020798-e6953c6e8e04",
+      "1470229722913-7c0e2dbbafd3"
+    ],
+    "extract-text": [
+      "1449824913935-59a10b8d2000"
+    ],
+    "compress-pdf": [
+      "1555041469-a586c61ea9bc"
+    ],
+    "merge-pdfs": [
+      "1476514525535-07fb3b4ae5f1",
+      "1502602898657-3e91760cbb34",
+      "1507525428034-b723cf961d3e",
+      "1476514525535-07fb3b4ae5f1"
+    ],
+    "split-pdf": [
+      "1488646953014-85cb44e25828",
+      "1503220317375-aaad61436b1b",
+      "1488646953014-85cb44e25828",
+      "1506905925346-21bda4d32df4"
+    ],
+    "organize-pages": [
+      "1490750967868-88aa4486c946",
+      "1512621776951-a57141f2eefd",
+      "1495474472287-4d71bcdd2085",
+      "1546069901-ba9599a7e63c"
+    ],
+    "sign-pdf": [
+      "1486406146926-c627a92ad1ab"
+    ],
+    "pdf-password": [
+      "1531297484001-80022131f5a1"
+    ],
+    "make-searchable": [
+      "1452587925148-ce544e77e70d"
+    ],
+    "batch-rename": [
+      "1507525428034-b723cf961d3e",
+      "1476514525535-07fb3b4ae5f1",
+      "1501785888041-af3ef285b470",
+      "1502680390469-be75c86b636f"
+    ],
+    "convert-subtitles": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "shift-subtitles": [
+      "1511632765486-a01980e01a18"
+    ],
+    "redact-pdf": [
+      "1507003211169-0a1dd7228f2d"
+    ],
+    "fill-flatten-forms": [
+      "1494790108377-be9c29b29330"
+    ],
+    "add-page-numbers": [
+      "1469474968028-56623f02e42e",
+      "1472214103451-9374bd1c798e",
+      "1500530855697-b586d89ba3ee"
+    ],
+    "crop-pdf": [
+      "1565299624946-b28f40a0ae38"
+    ],
+    "file-checksums": [
+      "1520854221256-17451cc331bf"
+    ],
+    "split-join-files": [
+      "1503220317375-aaad61436b1b"
+    ],
+    "organize-files": [
+      "1514888286974-6c03e2ca1dba",
+      "1520045892732-304bc3ac5d8e",
+      "1543466835-00a7907e9de1"
+    ],
+    "merge-csv": [
+      "1542291026-7eec264c27ff",
+      "1523275335684-37898b6baf30",
+      "1505740420928-5e560c06d30e",
+      "1555041469-a586c61ea9bc",
+      "1517694712202-14dd9538aa97",
+      "1495474472287-4d71bcdd2085"
+    ]
+  },
+  "cutouts": {
+    "1517849845537-4d257902454a": "flat yellow backdrop keyed out by make_cutout.py"
+  },
+  "docPhotos": [
+    "compress-pdf",
+    "merge-pdfs",
+    "split-pdf",
+    "organize-pages",
+    "sign-pdf",
+    "pdf-password",
+    "make-searchable",
+    "add-page-numbers",
+    "crop-pdf"
+  ]
+}

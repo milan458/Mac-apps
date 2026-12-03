@@ -34,8 +34,50 @@ def defs():
             '</defs></svg>')
 
 
+# Real photos (photos/<unsplash id>.jpg, chosen per tool in photos.json). render.py calls use_photos()
+# before drawing each tool; every scene then shows the next photo in that tool's list (cycled).
+# With no list, scenes fall back to the drawn landscape.
+PHOTO = {"plan": [], "i": 0, "uri": {}, "doc": False}
+
+
+def photo_uri(pid):
+    if pid not in PHOTO["uri"]:
+        import base64, os
+        here = os.path.dirname(os.path.abspath(__file__))
+        f = os.path.join(here, "photos", pid)
+        kind = "png" if pid.endswith(".png") else "jpeg"
+        PHOTO["uri"][pid] = f"data:image/{kind};base64," + base64.b64encode(open(f if "." in pid else f + ".jpg", "rb").read()).decode()
+    return PHOTO["uri"][pid]
+
+
+def use_photos(ids, doc=False):
+    """doc=True also puts a photo at the top of each PDF page (doc() with a header)."""
+    PHOTO["plan"], PHOTO["i"], PHOTO["doc"] = list(ids), 0, doc
+
+
+def next_photo():
+    if not PHOTO["plan"]:
+        return None
+    pid = PHOTO["plan"][PHOTO["i"] % len(PHOTO["plan"])]
+    PHOTO["i"] += 1
+    return pid
+
+
+def pic(x, y, w, h, pid, rx=3):
+    """A real photo clipped to a rounded rectangle."""
+    cid = uid("pc")
+    return (f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"></rect></clipPath>'
+            f'<g clip-path="url(#{cid})">{real(round(x, 1), round(y, 1), round(w, 1), round(h, 1), pid)}</g>')
+
+
+def real(x, y, w, h, pid):
+    return f'<image href="{photo_uri(pid)}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice"></image>'
+
+
 def scene(x, y, w, h, dusk=False, person=None):
-    """Landscape: sky, sun, two ridges. Optional person (cx, scale)."""
+    """Landscape: sky, sun, two ridges. Optional person (cx, scale). A real photo when one is planned."""
+    if PHOTO["plan"]:
+        return real(x, y, w, h, next_photo())
     sky = "url(#g_dusk)" if dusk else "url(#g_sky)"
     back = "#7E9F8E" if dusk else "#93CFA9"
     front = "#3E6553" if dusk else "#4C9A6E"
@@ -98,10 +140,15 @@ def doc(x, y, w, h, cat="pdf", lines=5, ext=None, ring=False, scan=False, rot=0,
     lw = w * .68
     if header:
         s += f'<rect x="{px:.1f}" y="{top:.1f}" width="{lw * .55:.1f}" height="{max(2.5, h * .05):.1f}" rx="1.2" fill="{c}"></rect>'
-    gap = (h * .62) / max(lines, 1)
+    first, span = top + h * .1, h * .62
+    if PHOTO["doc"] and PHOTO["plan"] and header and lines >= 3:
+        ph = h * .3
+        s += pic(px, first, lw, ph, next_photo(), rx=2)
+        first, span, lines = first + ph + h * .06, span - ph - h * .06, max(2, lines - 3)
+    gap = span / max(lines, 1)
     widths = [1, .86, .94, .7, .9, .8, .95, .6]
     for i in range(lines):
-        yy = top + h * .1 + i * gap
+        yy = first + i * gap
         s += f'<rect x="{px:.1f}" y="{yy:.1f}" width="{lw * widths[i % len(widths)]:.1f}" height="{max(1.6, h * .03):.1f}" rx="1" fill="{"#CFC9BB" if scan else LINE}"></rect>'
     if ext:
         s += badge(x + w * .14, y + h - 15, ext, cat, small=True)
@@ -151,10 +198,14 @@ def wave(x, y, w, h, color, n=14, seed=0):
 def audio_card(x, y, w, h, cat="audio", ext=None, ring=False):
     c = CAT[cat]["c"]
     ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
-    s = (f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
-         f'<rect x="{x + 7}" y="{y + 7}" width="{h * .36:.1f}" height="{h * .36:.1f}" rx="{h * .1:.1f}" fill="url(#g_{cat})"></rect>'
-         f'<path d="M{x + 7 + h * .13:.1f} {y + 7 + h * .27:.1f} V{y + 7 + h * .1:.1f} L{x + 7 + h * .27:.1f} {y + 7 + h * .07:.1f}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path>'
-         f'{wave(x + 8, y + h * .55, w - 16, h * .32, c, n=16)}')
+    s = f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    pid = next_photo()
+    if pid:  # album art
+        s += pic(x + 7, y + 7, h * .36, h * .36, pid, rx=round(h * .07, 1))
+    else:
+        s += (f'<rect x="{x + 7}" y="{y + 7}" width="{h * .36:.1f}" height="{h * .36:.1f}" rx="{h * .1:.1f}" fill="url(#g_{cat})"></rect>'
+              f'<path d="M{x + 7 + h * .13:.1f} {y + 7 + h * .27:.1f} V{y + 7 + h * .1:.1f} L{x + 7 + h * .27:.1f} {y + 7 + h * .07:.1f}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path>')
+    s += wave(x + 8, y + h * .55, w - 16, h * .32, c, n=16)
     if ext:
         s += badge(x + w - len(ext) * 5.6 - 16, y + 8, ext, cat, small=True)
     return s
@@ -282,6 +333,15 @@ def resize_images():
 
 def remove_bg():
     cid1, cid2 = uid("rb"), uid("rb")
+    if PHOTO["plan"]:  # the photo on the left, the same photo cut out on a transparent checkerboard on the right
+        pid = PHOTO["plan"][0]
+        s = ('<rect x="40" y="18" width="180" height="106" rx="8" fill="#fff" filter="url(#f_sh2)"></rect>'
+             f'<clipPath id="{cid1}"><path d="M44 22 H136 L120 120 H44 Z"></path></clipPath>'
+             f'<clipPath id="{cid2}"><path d="M136 22 H216 V120 H120 Z"></path></clipPath>'
+             f'<g clip-path="url(#{cid1})">{real(44, 22, 172, 98, pid)}</g>'
+             f'<g clip-path="url(#{cid2})"><rect x="44" y="22" width="172" height="98" fill="url(#p_check)"></rect>{real(44, 22, 172, 98, pid + "-cutout.png")}</g>'
+             '<line x1="136" y1="22" x2="120" y2="120" stroke="#fff" stroke-width="3"></line>')
+        return s + sparkle(212, 30, 6, CAT["images"]["c"]) + sparkle(200, 46, 3.5, CAT["images"]["c"])
     s = ('<rect x="40" y="18" width="180" height="106" rx="8" fill="#fff" filter="url(#f_sh2)"></rect>'
          f'<clipPath id="{cid1}"><path d="M44 22 H136 L120 120 H44 Z"></path></clipPath>'
          f'<clipPath id="{cid2}"><path d="M136 22 H216 V120 H120 Z"></path></clipPath>'
@@ -294,6 +354,20 @@ def remove_bg():
 
 def ocr():
     c = CAT["images"]["c"]
+    pid = next_photo()
+    if pid:  # Live Text on a real photo: the text box is found and copied
+        s = '<rect x="26" y="20" width="150" height="100" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+        s += '<rect x="26" y="20" width="150" height="16" rx="8" fill="#F1F3F5"></rect><rect x="26" y="30" width="150" height="6" fill="#F1F3F5"></rect>'
+        s += ''.join(f'<circle cx="{36 + i * 8}" cy="28" r="2.4" fill="{col}"></circle>' for i, col in enumerate(["#FF5F57", "#FEBC2E", "#28C840"]))
+        s += pic(30, 38, 142, 78, pid, rx=4)
+        s += (f'<rect x="52" y="58" width="98" height="30" rx="4" fill="#fff" fill-opacity=".92"></rect>'
+              f'<text x="101" y="71" text-anchor="middle" font-size="8.5" font-weight="800" fill="{INK}">OPEN DAILY</text>'
+              f'<text x="101" y="82" text-anchor="middle" font-size="7" font-weight="600" fill="{INK}">8 am – 10 pm</text>'
+              f'<rect x="49" y="55" width="104" height="36" rx="5" fill="none" stroke="{c}" stroke-width="2"></rect>')
+        s += ''.join(f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="#fff" stroke="{c}" stroke-width="1.5"></circle>' for cx, cy in [(49, 55), (153, 55), (49, 91), (153, 91)])
+        s += ('<rect x="186" y="50" width="54" height="40" rx="10" fill="url(#g_images)" filter="url(#f_sh)"></rect>'
+              '<text x="213" y="75" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">Aa</text>')
+        return s + chip(213, 100, "Copied", "green")
     s = '<rect x="26" y="20" width="150" height="100" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
     s += '<rect x="26" y="20" width="150" height="16" rx="8" fill="#F1F3F5"></rect><rect x="26" y="30" width="150" height="6" fill="#F1F3F5"></rect>'
     s += ''.join(f'<circle cx="{36 + i * 8}" cy="28" r="2.4" fill="{col}"></circle>' for i, col in enumerate(["#FF5F57", "#FEBC2E", "#28C840"]))
@@ -402,7 +476,8 @@ def password():
 def searchable():
     c = CAT["pdf"]["c"]
     s = doc(36, 16, 92, 112, lines=7, scan=True, rot=-3)
-    s += f'<rect x="50" y="60" width="56" height="9" rx="2" fill="{c}" fill-opacity=".22" transform="rotate(-3 82 72)"></rect>'
+    hy = 83 if PHOTO["doc"] and PHOTO["plan"] else 60  # the found word sits on a text line, below the page's photo
+    s += f'<rect x="50" y="{hy}" width="56" height="9" rx="2" fill="{c}" fill-opacity=".22" transform="rotate(-3 82 72)"></rect>'
     s += (f'<circle cx="150" cy="78" r="26" fill="#fff" fill-opacity=".7" stroke="url(#g_pdf)" stroke-width="6" filter="url(#f_sh)"></circle>'
           f'<line x1="169" y1="97" x2="190" y2="118" stroke="url(#g_pdf)" stroke-width="8" stroke-linecap="round"></line>'
           f'<text x="150" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="{c}">invoice</text>')
@@ -415,13 +490,19 @@ def batch_rename():
     s = '<rect x="20" y="18" width="220" height="104" rx="10" fill="#fff" filter="url(#f_sh)"></rect>'
     olds = ["IMG_0412.JPG", "IMG_0413.JPG", "IMG_0414.JPG", "IMG_0415.JPG"]
     news = ["kitchen-01.jpg", "kitchen-02.jpg", "kitchen-03.jpg", "kitchen-04.jpg"]
+    tx = 34
+    if PHOTO["plan"]:  # a thumbnail in front of each photo
+        news = ["holiday-01.jpg", "holiday-02.jpg", "holiday-03.jpg", "holiday-04.jpg"]
+        tx = 48
     for i in range(4):
         y = 34 + i * 21
-        s += (f'<text x="34" y="{y + 4}" font-size="8.5" font-family="ui-monospace, Menlo, monospace" fill="#8B9096">{olds[i]}</text>'
-              f'<line x1="32" y1="{y + 1}" x2="104" y2="{y + 1}" stroke="#B9BEC3" stroke-width="1"></line>'
-              f'<path d="M114 {y + 1} h14 M124 {y - 2} l4 3 l-4 3" fill="none" stroke="#9AA2AA" stroke-width="1.4" stroke-linecap="round"></path>'
-              f'<rect x="136" y="{y - 7}" width="90" height="14" rx="4" fill="{c}" fill-opacity=".12"></rect>'
-              f'<text x="142" y="{y + 3.5}" font-size="8.5" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="{CAT["files"]["deep"]}">{news[i]}</text>')
+        if PHOTO["plan"]:
+            s += pic(28, y - 7, 16, 16, next_photo(), rx=3)
+        s += (f'<text x="{tx}" y="{y + 4}" font-size="8.5" font-family="ui-monospace, Menlo, monospace" fill="#8B9096">{olds[i]}</text>'
+              f'<line x1="{tx - 2}" y1="{y + 1}" x2="{tx + 70}" y2="{y + 1}" stroke="#B9BEC3" stroke-width="1"></line>'
+              f'<path d="M{tx + 78} {y + 1} h12 M{tx + 86} {y - 2} l4 3 l-4 3" fill="none" stroke="#9AA2AA" stroke-width="1.4" stroke-linecap="round"></path>'
+              f'<rect x="{tx + 96}" y="{y - 7}" width="{226 - tx - 96 + (0 if tx == 34 else 6)}" height="14" rx="4" fill="{c}" fill-opacity=".12"></rect>'
+              f'<text x="{tx + 101}" y="{y + 3.5}" font-size="8.5" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="{CAT["files"]["deep"]}">{news[i]}</text>')
     return s + sparkle(236, 18, 5, c)
 
 
@@ -487,10 +568,11 @@ def folder(x, y, w, h, cat, label):
             f'<text x="{x + w / 2}" y="{y + h - 7}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">{label}</text>')
 
 
-def file_icon(x, y, w, h, color, ext):
+def file_icon(x, y, w, h, color, ext, photo=False):
     f = w * .28
+    inside = pic(x + 3, y + f + 1, w - 6, h - f - 16, next_photo(), rx=1.5) if photo and PHOTO["plan"] else ""
     return (f'<path d="M{x} {y} H{x + w - f} L{x + w} {y + f} V{y + h} H{x} Z" fill="#fff" filter="url(#f_sh)"></path>'
-            f'<path d="M{x + w - f} {y} V{y + f} H{x + w} Z" fill="#E6E9EC"></path>'
+            f'<path d="M{x + w - f} {y} V{y + f} H{x + w} Z" fill="#E6E9EC"></path>{inside}'
             f'<rect x="{x + 3}" y="{y + h - 12}" width="{w - 6}" height="8" rx="2" fill="{color}"></rect>'
             f'<text x="{x + w / 2}" y="{y + h - 6}" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">{ext}</text>')
 
@@ -564,8 +646,14 @@ def merge_audio():
 
 def sub_card(x, y, w, h, ext, ring=False, mono=True):
     s = doc(x, y, w, h, "video", lines=0, header=False, ring=ring)
-    for i in range(3):
-        yy = y + 14 + i * 22
+    rows, y0 = range(3), y + 14
+    pid = next_photo()
+    if pid:
+        s += pic(x + 6, y + 6, w - 18, 34, pid, rx=3)
+        s += f'<rect x="{x + 14}" y="{y + 31}" width="{w - 34}" height="6" rx="2" fill="#000" fill-opacity=".6"></rect><rect x="{x + 18}" y="{y + 33}" width="{w - 42}" height="2" rx="1" fill="#fff"></rect>'
+        rows, y0 = range(1), y + 54
+    for i in rows:
+        yy = y0 + i * 22
         s += f'<text x="{x + 7}" y="{yy}" font-size="5.6" font-family="ui-monospace, Menlo, monospace" fill="{CAT["video"]["c"]}">00:0{i}:1{i},000 →</text>'
         s += f'<rect x="{x + 7}" y="{yy + 4}" width="{w * .7:.1f}" height="2.6" rx="1.3" fill="#C9CED3"></rect><rect x="{x + 7}" y="{yy + 9}" width="{w * .5:.1f}" height="2.6" rx="1.3" fill="#C9CED3"></rect>'
     return s + badge(x + w - len(ext) * 6.2 - 14, y + h - 17, ext, "video", green=ring)
@@ -577,6 +665,17 @@ def convert_subtitles():
 
 def shift_subtitles():
     c = CAT["video"]["c"]
+    pid = next_photo()
+    if pid:
+        s = video(16, 36, 86, 62, prog=.45)
+        s += '<rect x="28" y="74" width="62" height="10" rx="2.5" fill="#000" fill-opacity=".62"></rect><text x="59" y="81.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">See you there!</text>'
+        s += '<rect x="112" y="34" width="130" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect><rect x="112" y="84" width="130" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+        for i, x in enumerate([118, 150, 186, 214]):
+            w = [24, 26, 20, 16][i]
+            s += f'<rect x="{x}" y="38" width="{w}" height="12" rx="3" fill="#D3D8DD"></rect>'
+            s += f'<rect x="{x + 8}" y="88" width="{w}" height="12" rx="3" fill="{c}"></rect>'
+            s += f'<path d="M{x + 10} 56 L{x + 18} 82" stroke="#9AA2AA" stroke-width="1.2" stroke-dasharray="2 2"></path>'
+        return s + chip(177, 116, "+1.5 s", "green") + '<text x="112" y="27" font-size="8" font-weight="700" fill="#8B9096">Before</text><text x="112" y="77" font-size="8" font-weight="700" fill="#15803D">After</text>'
     s = '<rect x="18" y="34" width="224" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect><rect x="18" y="84" width="224" height="20" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
     for i, x in enumerate([28, 86, 150, 200]):
         s += f'<rect x="{x}" y="38" width="{[40, 50, 36, 30][i]}" height="12" rx="3" fill="#D3D8DD"></rect>'
@@ -625,9 +724,14 @@ def combine_images():
 
 def redact_pdf():
     s = doc(40, 14, 96, 116, lines=0, header=False)
+    pid = next_photo()
+    if pid:
+        s += pic(98, 24, 28, 34, pid, rx=2)
     for i in range(8):
         y = 30 + i * 11
         w = [62, 50, 66, 40, 58, 64, 44, 56][i]
+        if pid and i < 3:
+            w = min(w, 40)
         if i in (2, 5):
             s += f'<rect x="52" y="{y - 3}" width="{w}" height="8" rx="1.5" fill="#15181B"></rect>'
         else:
@@ -641,14 +745,20 @@ def redact_pdf():
 def fill_forms():
     c = CAT["pdf"]["c"]
     s = doc(28, 14, 92, 116, lines=0, header=False)
+    pid = next_photo()
+    fw = 44 if pid else 66
+    if pid:
+        s += pic(88, 28, 24, 30, pid, rx=2)
     for i, (lab, val) in enumerate([("Name", "Ada Park"), ("Date", "12/05/2026"), ("Amount", "$1,240")]):
         y = 38 + i * 26
-        s += f'<text x="40" y="{y}" font-size="6.5" fill="#8B9096">{lab}</text><rect x="40" y="{y + 3}" width="66" height="13" rx="2" fill="{c}" fill-opacity=".08" stroke="{c}" stroke-opacity=".5"></rect><text x="44" y="{y + 12}" font-size="7" font-weight="700" fill="{INK}">{val}</text>'
+        s += f'<text x="40" y="{y}" font-size="6.5" fill="#8B9096">{lab}</text><rect x="40" y="{y + 3}" width="{fw}" height="13" rx="2" fill="{c}" fill-opacity=".08" stroke="{c}" stroke-opacity=".5"></rect><text x="44" y="{y + 12}" font-size="7" font-weight="700" fill="{INK}">{val}</text>'
     s += arrow(128, 72, 148, 72)
     s += doc(156, 22, 82, 100, lines=0, ring=True, header=False)
+    if pid:
+        s += pic(206, 30, 22, 28, pid, rx=2)
     for i, val in enumerate(["Ada Park", "12/05/2026", "$1,240"]):
         y = 46 + i * 22
-        s += f'<text x="166" y="{y}" font-size="7" font-weight="700" fill="{INK}">{val}</text><line x1="166" x2="222" y1="{y + 3}" y2="{y + 3}" stroke="#C9CED3"></line>'
+        s += f'<text x="166" y="{y}" font-size="7" font-weight="700" fill="{INK}">{val}</text><line x1="166" x2="{200 if pid else 222}" y1="{y + 3}" y2="{y + 3}" stroke="#C9CED3"></line>'
     return s + chip(197, 126, "Flattened", "green")
 
 
@@ -698,7 +808,7 @@ def extract_pdf_images():
 
 def checksums():
     c = CAT["files"]["c"]
-    s = file_icon(28, 30, 54, 70, c, "DMG")
+    s = file_icon(28, 30, 54, 70, c, "MOV" if PHOTO["plan"] else "DMG", photo=True)
     s += '<rect x="96" y="26" width="146" height="78" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
     for i, (k, v) in enumerate([("SHA-256", "9f2c 41e8 77ab 03d1"), ("Expected", "9f2c 41e8 77ab 03d1")]):
         y = 44 + i * 26
@@ -709,7 +819,7 @@ def checksums():
 
 def split_join():
     c = CAT["files"]["c"]
-    s = file_icon(22, 26, 64, 84, c, "ZIP") + chip(54, 118, "2.4 GB")
+    s = file_icon(22, 26, 64, 84, c, "ZIP", photo=True) + chip(54, 118, "2.4 GB")
     s += arrow(94, 66, 118, 66)
     for i in range(3):
         s += file_icon(128 + i * 38, 36 + (i % 2) * 8, 32, 46, c, f".00{i + 1}")
@@ -730,7 +840,7 @@ def organize_files():
     s = ""
     pos = [(22, 22, -10, "images"), (44, 50, 8, "video"), (24, 80, -4, "pdf"), (58, 92, 12, "audio"), (66, 20, 6, "images")]
     for x, y, r, cat in pos:
-        s += f'<g transform="rotate({r} {x + 13} {y + 17})">{file_icon(x, y, 26, 34, CAT[cat]["c"], {"images": "JPG", "video": "MOV", "pdf": "PDF", "audio": "M4A"}[cat])}</g>'
+        s += f'<g transform="rotate({r} {x + 13} {y + 17})">{file_icon(x, y, 26, 34, CAT[cat]["c"], {"images": "JPG", "video": "MOV", "pdf": "PDF", "audio": "M4A"}[cat], photo=cat in ("images", "video"))}</g>'
     s += arrow(104, 70, 128, 70)
     for i, (cat, lab) in enumerate([("images", "Images"), ("video", "Videos"), ("pdf", "Docs")]):
         s += folder(140, 16 + i * 38, 96, 32, cat, lab)
@@ -744,6 +854,10 @@ def merge_csv():
           '<path d="M100 99 C122 99 124 72 144 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
           '<path d="M140 66 L145 70 L140 74" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>')
     s += table(152, 26, 88, 86, 7, 3, c)
+    if PHOTO["plan"]:
+        rh = 86 / 7
+        for r in range(1, 7):
+            s += f'<rect x="153" y="{26 + r * rh + .5:.1f}" width="28" height="{rh - 1:.1f}" fill="#fff"></rect>' + pic(160, 26 + r * rh + 1.5, rh - 3, rh - 3, next_photo(), rx=2)
     s += '<rect x="149.5" y="23.5" width="93" height="91" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
     return s + badge(206, 116, "CSV", "files", green=True)
 
