@@ -1,5 +1,7 @@
 # Working on FileCaddy (for coding agents)
 
+- **When unsure, follow [mactoolbox.app](https://mactoolbox.app)** (Toolbox for Mac by Nikhil Barik): the same model (pay-once Mac tool pack, $19/1 Mac, Dodo Payments as merchant of record, MCP for AI apps). Check how it handles a page, policy, price, wording or feature before deciding something new.
+
 - **Add a tool:** one file in `Sources/FitTools/<Category>/` implementing `FileTool` (with `Options`
   and presets), one line in `ToolRegistry.all`, and its form in `ToolForms.fields(for:)`. That's all:
   the app, `filecaddy` and the MCP server pick it up from those three places.

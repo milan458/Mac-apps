@@ -831,7 +831,7 @@ policyPage("terms/", "Terms", `The terms for buying and using ${site.name}: what
       `If your key or download doesn't arrive, email ${site.supportEmail} from the address you paid with and we'll send it again.`,
     ]],
     ["Your licence", [
-      `You may use ${site.name} on as many Macs as your plan allows (1, 3 or 5), for personal or work use. To move it to another Mac, deactivate it in Settings › Licence on the old one first.`,
+      `You may use ${site.name} on as many Macs as your plan allows (1, 3 or 5), for personal or work use. To move it to another Mac, deactivate it in Settings › Licence on the old one first. Team and volume licences for more Macs are available on request: email ${site.supportEmail}.`,
       "Please don't share, resell or publish your licence key, or try to get around the licence check. We may deactivate a key that is shared publicly, that was bought fraudulently, or whose payment was refunded or charged back.",
       `The app and its design belong to ${MAKER}. You get a licence to use it, not ownership of it. Open-source parts are used under their own licences.`,
     ]],
@@ -852,27 +852,30 @@ policyPage("terms/", "Terms", `The terms for buying and using ${site.name}: what
       `${site.name} is provided as is. We work hard to make it reliable and fix problems quickly, but we can't promise it will be free of errors or suit every purpose. To the extent the law allows, our total liability for any claim about ${site.name} is limited to the amount you paid for it. Nothing in these terms limits rights you have under consumer law that can't be excluded.`,
     ]],
     ["Changes and contact", [
-      `We may update these terms; the date above shows the latest version, and changes don't affect a purchase you've already made. For anything about these terms, your licence or a payment, email ${site.supportEmail}.`,
+      `We may update these terms for future purchases; the version in force when you bought applies to your purchase. For anything about these terms, your licence or a payment, email ${site.supportEmail}.`,
     ]],
   ]);
 
 policyPage("refund/", "Refund policy", `${site.name} refunds: a full refund within 3 days of buying, no questions asked. How to ask, and what happens to your licence.`,
   "Refund policy",
-  (root) => `If ${esc(site.name)} isn't right for you, you can get a full refund within ${LicenseRules_refundDays()} days of buying, for any plan, no questions asked.`,
+  (root) => `<b>Quick answer:</b> email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> within ${LicenseRules_refundDays()} days of buying and we refund you in full to the payment method you used, for any plan, no questions asked. Your licence key is deactivated after the refund.`,
   [
     ["How to ask for a refund", [
-      (root) => `Email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> from the address you bought with, within ${LicenseRules_refundDays()} days of your purchase. Include your order or payment ID from the receipt email from Dodo Payments, or simply reply with the receipt.`,
+      (root) => `Email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> from the address you bought with, within ${LicenseRules_refundDays()} days of your purchase. Include your order or payment ID: it's in the receipt Dodo Payments emailed you and on the page you saw after paying.`,
       "You don't need to give a reason, though we're grateful to hear what didn't work.",
     ]],
     ["How you're refunded", [
-      "We issue the full amount you paid, including any tax charged, through Dodo Payments, our merchant of record, to the card or account you paid with. We start the refund within 2 working days of your email.",
-      "Most banks show the money within 5 to 10 working days of the refund being issued.",
+      "The refund is for the full amount you paid, including any tax charged.",
+      "Dodo Payments, our merchant of record, sends it back to your original payment method. Your bank decides how long it takes to show up.",
     ]],
     ["Your licence after a refund", [
       `When the refund is issued, the licence key is deactivated, and ${site.name} stops working on the Macs it was activated on. Files you made with it are yours to keep.`,
     ]],
     ["After 3 days", [
       `After ${LicenseRules_refundDays()} days, purchases are final, except where the consumer law of your country gives you a right to a refund. If you were charged twice by mistake, we refund the extra charge at any time.`,
+    ]],
+    ["Your legal rights", [
+      "This policy is in addition to your legal rights as a buyer. It does not take any of them away.",
     ]],
     ["Before you dispute a charge", [
       "Please email us first: a refund is faster than a bank dispute, and we answer every message, usually within a day.",
