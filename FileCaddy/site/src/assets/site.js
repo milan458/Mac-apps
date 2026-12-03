@@ -182,3 +182,26 @@ packTiles.forEach((tile) => { if (tile.hasAttribute("data-coming")) tile.hidden 
 
 // "Share to my Mac…" on phones: the share sheet offers AirDrop, Messages, Mail and Notes.
 (function(){if(!navigator.share)return;document.querySelectorAll("[data-share]").forEach(function(b){b.hidden=false;b.addEventListener("click",function(){navigator.share({title:"FileCaddy for Mac",text:"Open this on your Mac:",url:location.origin+"/"}).catch(function(){})})})})();
+
+// "Email me the link" (phones): POST /api/send-link sends one email. If sending isn't set up (or fails),
+// open the visitor's mail app with the link filled in instead.
+document.querySelectorAll("form.sendLink").forEach(function (form) {
+  var msg = form.querySelector(".formMsg"), input = form.querySelector("input[type=email]"), btn = form.querySelector("button[type=submit]");
+  var mailto = function (to) { location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("FileCaddy for your Mac") + "&body=" + encodeURIComponent("Open this on your Mac: https://filecaddy.app/"); };
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var to = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { msg.textContent = "Enter your email address."; input.focus(); return; }
+    var h = location.hostname;
+    if (!location.protocol.startsWith("http") || h === "localhost" || h === "127.0.0.1" || h.endsWith("claude.ai") || h.includes("claudeusercontent")) { msg.textContent = "This is a preview, so nothing was sent."; return; }
+    btn.disabled = true; msg.textContent = "Sending…";
+    try {
+      var res = await fetch("/api/send-link", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok) { msg.textContent = "Sent. Check your inbox on your Mac (and spam, just in case)."; form.reset(); }
+      else if (data.fallback === "mailto") { msg.textContent = "Opening your mail app…"; mailto(to); }
+      else msg.textContent = data.error || "That didn't work. Please try again in a minute.";
+    } catch (err) { msg.textContent = "Couldn't reach the server. Check your connection and try again."; }
+    finally { btn.disabled = false; }
+  });
+});

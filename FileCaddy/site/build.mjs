@@ -120,10 +120,16 @@ const askAi = (question, path = "", label = `Ask AI about ${site.name}`) => {
     `<li><a href="${esc(url(q))}" target="_blank" rel="noopener" aria-label="${esc(`${label}: ask ${name} (opens in a new tab)`)}">${esc(name)}</a></li>`).join("")}</ul></div>`;
 };
 // On a phone: FileCaddy is a Mac app, so offer to send the link to the visitor's Mac.
-const phonePanel = (root) => `<div class="phoneOnly glass">
- <p><b>On your phone?</b> ${esc(site.name)} is a Mac app. Send yourself the link and open it on your Mac.</p>
- <div class="ctas"><a class="btn main small" href="mailto:?subject=${encodeURIComponent(`${site.name} for Mac`)}&amp;body=${encodeURIComponent(`Open this on your Mac: ${URL_BASE}/`)}">Email me the link</a><button class="btn ghost small" type="button" data-share hidden>Share to my Mac…</button></div>
-</div>`;
+// The email is sent by the Worker (POST /api/send-link, functions/api/send-link.js); nothing is stored.
+const phonePanel = (root) => `<form class="phoneOnly glass sendLink" action="/api/send-link" method="post" novalidate>
+ <p><b>On your phone?</b> ${esc(site.name)} is a Mac app. We'll email you the link to open on your Mac.</p>
+ <label class="sr" for="sl-${++phoneN}">Your email</label>
+ <input id="sl-${phoneN}" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+ <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+ <div class="ctas"><button class="btn main small" type="submit">Email me the link</button><button class="btn ghost small" type="button" data-share hidden>Share to my Mac…</button></div>
+ <p class="formMsg" role="status" aria-live="polite"></p>
+</form>`;
+let phoneN = 0;
 const policyLinks = (root) => `<a href="${root}terms/">Terms</a> · <a href="${root}refund/">Refund policy</a> · <a href="${root}privacy/">Privacy</a>`;
 const checkoutUrl = (p) => {
   const u = new URL(p.checkout);
@@ -955,6 +961,7 @@ addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the a
   <div class="prose" style="margin-top:36px">
    <h2>This website</h2>
    <p>This site uses no analytics and no cookies, and loads nothing from other companies: even the font is served from filecaddy.app. It's hosted on Cloudflare, which keeps standard server logs to run the service.</p>
+   <p>On a phone you can ask us to email you the link to open on your Mac. That sends one email, through our email provider Resend, and we don't keep your address or add it to any list.</p>
    <h2>Buying</h2>
    <p>Payments go through Dodo Payments, the merchant of record, which handles your card details, tax and receipt. We receive your email and licence details, never your card.</p>
    <h2>Questions</h2><p>Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>
