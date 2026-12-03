@@ -15,10 +15,11 @@ and copy `png/<id>.png` and `png/<id>-dark.png` into
 
 ## Real photos
 
-Tools that show a photo or a video use real photos from Unsplash (free for commercial use, no
+Every tool picture uses real photos from Unsplash (photos, video stills, album art, photos on PDF pages, ID photos, thumbnails) (free for commercial use, no
 attribution required: https://unsplash.com/license). They live in `photos/` named by their Unsplash id
 (`https://images.unsplash.com/photo-<id>`), and `photos.json` says which tool uses which, in drawing
-order. A tool not listed there keeps the drawn landscape.
+order. Tools in `docPhotos` also get a photo at the top of each PDF page. A tool not listed keeps the drawn
+landscape.
 
 - Change a tool's photo: download it into `photos/` (`?w=640&q=78&fm=jpg`), list its id in `photos.json`.
 - Remove Background also needs a cut-out of its photo: `python3 make_cutout.py <id>` (works for a subject
