@@ -298,6 +298,7 @@ struct OptionChipStyle: ButtonStyle {
             .frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(selected ? Theme.onAccent : Color.primary)
             .background(selected ? Theme.accent : Theme.field, in: shape)
+            .glassRim(shape)
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
     }

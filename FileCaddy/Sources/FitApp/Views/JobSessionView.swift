@@ -30,7 +30,7 @@ struct JobStage: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             if !session.isRunning && session.savedFiles.isEmpty && !resultText.isEmpty {
-                Rectangle().fill(Theme.stage)
+                StageLight()
                 ScrollView {
                     Text(resultText)
                         .font(.system(size: 13, design: .monospaced))

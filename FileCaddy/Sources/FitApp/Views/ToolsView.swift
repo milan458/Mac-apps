@@ -136,7 +136,8 @@ struct CategoryTab: View {
             .padding(.leading, category == nil ? 12 : 6)
             .padding(.trailing, 12)
             .frame(height: 30)
-            .background(selected ? Theme.accent : Theme.card, in: Capsule())
+            .background(selected ? Theme.accent : Theme.field, in: Capsule())
+            .glassRim(Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -182,8 +183,7 @@ struct ToolCard: View {
                 .padding(.top, 11)
                 .padding(.bottom, 13)
             }
-            .background(Theme.card)
-            .clipShape(shape)
+            .pane()
             .overlay(shape.strokeBorder(targeted || hovering ? Theme.accent : .clear, lineWidth: targeted ? 2.5 : 1.5))
             .contentShape(shape)
         }

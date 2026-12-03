@@ -247,7 +247,7 @@ private struct ManualSetupSheet: View {
         }
         .padding(20)
         .frame(width: 480)
-        .background(Theme.card)
+        .background(GlassBackdrop(dense: true))
     }
 
     private var steps: String {

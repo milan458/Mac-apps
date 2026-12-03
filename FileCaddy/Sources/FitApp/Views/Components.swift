@@ -274,33 +274,9 @@ enum Theme {
     /// Bright green for progress and success on the dark stage panel.
     static let stageGreen = Color(hex: 0x4ADE80)
 
-    static let paneRadius: CGFloat = 16
-    static let tileRadius: CGFloat = 12
-    static let gap: CGFloat = 8
-}
-
-extension View {
-    /// A pane of the window, or a card on the ground: filled, rounded.
-    func pane(radius: CGFloat = Theme.paneRadius) -> some View {
-        background(Theme.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-    }
-
-    /// A tile inside a pane.
-    func tile(padding: CGFloat = 12) -> some View {
-        self.padding(padding)
-            .background(Theme.field, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-    }
-
-    /// The dark translucent panel that sits on the stage.
-    func stagePanel() -> some View {
-        self.padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .foregroundStyle(.white)
-            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
-            .environment(\.colorScheme, .dark)
-    }
+    static let paneRadius: CGFloat = 22
+    static let tileRadius: CGFloat = 14
+    static let gap: CGFloat = 10
 }
 
 /// Filled accent button. (The system prominent style always puts white text on the tint, which
@@ -316,8 +292,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.secondary))
             .padding(.horizontal, large ? 18 : 13)
             .frame(maxWidth: large ? .infinity : nil, minHeight: large ? 44 : 28)
-            .background(isEnabled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.field),
-                        in: RoundedRectangle(cornerRadius: large ? 13 : 8, style: .continuous))
+            .background(isEnabled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.field), in: Capsule())
+            .glassRim(Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Rectangle())
     }
@@ -334,7 +310,8 @@ struct StageButtonStyle: ButtonStyle {
             .foregroundStyle(primary ? Color(hex: 0x08190F) : .white)
             .padding(.horizontal, 15)
             .frame(minHeight: 34)
-            .background(primary ? Theme.stageGreen : Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(primary ? Theme.stageGreen : Color.white.opacity(0.2), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(primary ? 0 : 0.3)))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Rectangle())
     }
@@ -358,7 +335,7 @@ struct IconButtonStyle: ButtonStyle {
             .font(.system(size: 14, weight: .medium))
             .foregroundStyle(.secondary)
             .frame(width: 28, height: 28)
-            .background(Color.primary.opacity(configuration.isPressed ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 8))
+            .background(Color.primary.opacity(configuration.isPressed ? 0.12 : 0.05), in: Circle())
             .contentShape(Rectangle())
     }
 }
@@ -381,8 +358,7 @@ struct PillPicker<Value: Hashable>: View {
                         .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                         .padding(.horizontal, 8)
                         .frame(maxWidth: .infinity, minHeight: 28)
-                        .background(on ? Color.dynamic(light: 0xFFFFFF, dark: 0x3A4A43) : .clear,
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .background(on ? Color.dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, darkAlpha: 0.2) : .clear, in: Capsule())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -390,7 +366,7 @@ struct PillPicker<Value: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .background(Theme.well, in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
@@ -420,7 +396,7 @@ struct StageBackground: View {
 
     var body: some View {
         ZStack {
-            Rectangle().fill(Theme.stage)
+            StageLight()
             if let url { StageImage(url: url).id(url) }
         }
         .accessibilityHidden(true)
@@ -458,7 +434,7 @@ private struct StageImage: View {
     }
 }
 
-/// Dashed drop target drawn on the stage.
+/// The drop target: a sheet of glass floating on the stage.
 struct StageDrop: View {
     let title: String
     let detail: String
@@ -466,22 +442,33 @@ struct StageDrop: View {
     let onChoose: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         VStack(spacing: 10) {
-            Image(systemName: "tray.and.arrow.down").font(.system(size: 38, weight: .light)).accessibilityHidden(true)
+            Image(systemName: "tray.and.arrow.down").font(.system(size: 30, weight: .light))
+                .frame(width: 72, height: 72)
+                .background(.white.opacity(0.16), in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.35)))
+                .padding(.bottom, 4)
+                .accessibilityHidden(true)
             Text(title).font(.system(size: 28, weight: .semibold)).multilineTextAlignment(.center)
-            Text(detail).font(.system(size: 14)).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.88))
-                .frame(maxWidth: 440)
+            Text(detail).font(.system(size: 14)).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.92))
+                .frame(maxWidth: 400)
             Button("Choose Files…", action: onChoose)
                 .buttonStyle(WhiteButtonStyle())
-                .padding(.top, 6)
+                .padding(.top, 8)
         }
-        .padding(16)
+        .padding(.horizontal, 36)
+        .padding(.vertical, 30)
         .foregroundStyle(.white)
+        .background(LinearGradient(colors: [.white.opacity(targeted ? 0.26 : 0.15), .white.opacity(targeted ? 0.14 : 0.05)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.12), .white.opacity(0.3)],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+        .scaleEffect(targeted ? 1.02 : 1)
+        .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.opacity(targeted ? 0.05 : 0.2), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .strokeBorder(.white.opacity(targeted ? 1 : 0.6), style: StrokeStyle(lineWidth: targeted ? 2.5 : 1.5, dash: [7, 5])))
-        .padding(22)
+        .background(StageLight(showsOrbs: true))
+        .overlay(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.9 : 0), lineWidth: 2.5))
     }
 }
 
@@ -493,7 +480,7 @@ struct WhiteButtonStyle: ButtonStyle {
             .foregroundStyle(Color(hex: 0x12261C))
             .padding(.horizontal, 18)
             .frame(minHeight: 38)
-            .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(.white, in: Capsule())
             .opacity(configuration.isPressed ? 0.85 : 1)
             .contentShape(Rectangle())
     }
@@ -527,7 +514,7 @@ extension View {
         formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .padding(.vertical, 8)
-            .background(Theme.card)
+            .background(GlassBackdrop(dense: true))
     }
 }
 

@@ -83,9 +83,8 @@ struct Sidebar: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 34)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .strokeBorder(searching ? Theme.accent : .clear, lineWidth: 1.5))
+        .background(Theme.well, in: Capsule())
+        .overlay(Capsule().strokeBorder(searching ? Theme.accent : .clear, lineWidth: 1.5))
         .help("Search tools (⌘F)")
     }
 
@@ -230,7 +229,7 @@ private struct SidebarRow<Label: View>: View {
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 32)
                 .background(selected ? Theme.mint : Color.primary.opacity(hovering ? 0.05 : 0),
-                            in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            in: Capsule())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -57,7 +57,7 @@ struct PurchaseSheet: View {
         }
         .padding(26)
         .frame(width: 480)
-        .background(Theme.card)
+        .background(GlassBackdrop(dense: true))
     }
 
     private func activate() {

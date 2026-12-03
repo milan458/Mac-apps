@@ -70,19 +70,17 @@ struct ToolScreen: View {
                 JobStage(session: stageSession) { dismissedSessions.insert(stageSession.id) }
             } else if workspace.files.isEmpty {
                 ZStack {
-                    Rectangle().fill(Theme.stage)
                     StageDrop(title: "Drop \(acceptedText) here", detail: descriptor.summary, targeted: targeted, onChoose: addFiles)
-                        .padding(.top, 44)
                 }
             } else {
                 switch workspace.id {
                 case "trim", "video-to-gif":
                     TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
-                        .background(Color(hex: 0x0B110E))
+                        .background(StageLight())
                         .environment(\.colorScheme, .dark)
                 case "resize-crop-video":
                     CropEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
-                        .background(Color(hex: 0x0B110E))
+                        .background(StageLight())
                         .environment(\.colorScheme, .dark)
                 default:
                     StageBackground(url: previewURL)
@@ -105,7 +103,7 @@ struct ToolScreen: View {
                 .padding(.leading, 11)
                 .padding(.trailing, 14)
                 .frame(height: 34)
-                .background(.black.opacity(0.55), in: Capsule())
+                .stageGlass(Capsule())
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -117,7 +115,7 @@ struct ToolScreen: View {
                 Image(systemName: favourite ? "star.fill" : "star")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 34, height: 34)
-                    .background(.black.opacity(0.55), in: Circle())
+                    .stageGlass(Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -180,7 +178,6 @@ struct ToolScreen: View {
         }
         if !workspace.files.isEmpty || session != nil {
             AddMoreStrip(text: addMoreText, targeted: targeted, onChoose: addFiles)
-                        .padding(.top, 44)
         }
     }
 
@@ -361,7 +358,7 @@ private struct LockedBanner: View {
                 .fixedSize()
         }
         .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
+        .pane()
     }
 }
 

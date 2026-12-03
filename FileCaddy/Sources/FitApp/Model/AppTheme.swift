@@ -62,9 +62,26 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Panes and cards.
     public var panel: Color { surface(light: 0xFFFFFF, 0, dark: 0x1B2421, 0.06) }
     /// Tiles and rows inside a pane.
-    public var field: Color { surface(light: 0xF2F4F3, 0.02, dark: 0x27342F, 0.08) }
+    public var field: Color { .dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, lightAlpha: 0.55, darkAlpha: 0.09) }
     /// Sunken tracks: search fields, segmented controls.
-    public var well: Color { surface(light: 0xECEFED, 0.02, dark: 0x0F1714, 0.06) }
+    public var well: Color { .dynamic(light: Self.mix(0x1F2A26, hue, 0.2), dark: 0x000000, lightAlpha: 0.09, darkAlpha: 0.28) }
+
+    // The coloured light in the window's corners: the theme's own colour and two neighbours of it.
+    private var glows: (a: UInt32, b: UInt32, c: UInt32) {
+        switch self {
+        case .meadow: return (0x2FBF71, 0x1FA8A0, 0xB7E36A)
+        case .ocean: return (0x2E9BEF, 0x5B7CFA, 0x5FE0E6)
+        case .sunset: return (0xFB8A3C, 0xE8527A, 0xFFC857)
+        case .grape: return (0x8B5CF6, 0x4F7DF5, 0xE58BEF)
+        case .rose: return (0xF4587A, 0xB45CF0, 0xFFB08A)
+        case .graphite: return (0x7A8699, 0x566173, 0xC3CAD6)
+        }
+    }
+    var glowA: Color { Color(hex: glows.a) }
+    var glowB: Color { Color(hex: glows.b) }
+    var glowC: Color { Color(hex: glows.c) }
+    var stageGlowA: Color { Color(hex: Self.mix(glows.a, 0x06120D, 0.4)) }
+    var stageGlowB: Color { Color(hex: Self.mix(glows.b, 0x06120D, 0.4)) }
     /// The big drop area, deep enough for white text in both appearances.
     public var stage: LinearGradient {
         LinearGradient(colors: [Color(hex: Self.mix(hue, 0x0B1A14, 0.35)), Color(hex: Self.mix(hue, 0x07120E, 0.62))],
@@ -164,11 +181,11 @@ enum KindStyle {
     /// Soft background behind a file thumbnail of this kind.
     static func soft(_ category: ToolCategory) -> Color {
         switch category {
-        case .video: return .dynamic(light: 0xFFF1EB, dark: 0x2B1C16)
-        case .audio: return .dynamic(light: 0xFFF6E5, dark: 0x2A2213)
-        case .images: return .dynamic(light: 0xEBF5FE, dark: 0x14212F)
-        case .pdf: return .dynamic(light: 0xF4EFFE, dark: 0x211A33)
-        case .files: return .dynamic(light: 0xE7F8F5, dark: 0x112622)
+        case .video: return .dynamic(light: 0xFFE3D6, dark: 0x2B1C16, lightAlpha: 0.6, darkAlpha: 0.55)
+        case .audio: return .dynamic(light: 0xFFEBC4, dark: 0x2A2213, lightAlpha: 0.6, darkAlpha: 0.55)
+        case .images: return .dynamic(light: 0xD6EBFF, dark: 0x14212F, lightAlpha: 0.6, darkAlpha: 0.55)
+        case .pdf: return .dynamic(light: 0xE6DAFF, dark: 0x211A33, lightAlpha: 0.6, darkAlpha: 0.55)
+        case .files: return .dynamic(light: 0xCFF3EC, dark: 0x112622, lightAlpha: 0.6, darkAlpha: 0.55)
         }
     }
 
@@ -234,14 +251,14 @@ extension Color {
     }
 
     /// A colour that switches with the window's light or dark appearance.
-    static func dynamic(light: UInt32, dark: UInt32, darkAlpha: CGFloat = 1) -> Color {
+    static func dynamic(light: UInt32, dark: UInt32, lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let hex = isDark ? dark : light
             return NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
                            green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255,
-                           alpha: isDark ? darkAlpha : 1)
+                           alpha: isDark ? darkAlpha : lightAlpha)
         })
     }
 }

@@ -155,7 +155,7 @@ struct LauncherView: View {
             .frame(height: 34)
         }
         .frame(width: 640, height: 430)
-        .background(Theme.card)
+        .background(GlassBackdrop(dense: true))
         .tint(Theme.accent)
         .onChange(of: query) { selection = 0 }
     }

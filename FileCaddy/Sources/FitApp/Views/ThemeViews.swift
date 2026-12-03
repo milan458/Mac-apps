@@ -40,7 +40,7 @@ struct ThemePopover: View {
         }
         .padding(16)
         .frame(width: 380)
-        .background(Theme.card)
+        .background(GlassBackdrop(dense: true))
         .tint(Theme.accent)
     }
 }
@@ -128,7 +128,7 @@ struct ThemeCard: View {
                     }
                     .padding(6)
                     .background(theme.panel, in: RoundedRectangle(cornerRadius: 5))
-                    RoundedRectangle(cornerRadius: 5).fill(theme.stage)
+                    StageLight(theme: theme).clipShape(RoundedRectangle(cornerRadius: 5))
                         .overlay(Image(systemName: "tray.and.arrow.down").font(.system(size: 13)).foregroundStyle(.white.opacity(0.9)))
                     VStack(spacing: 5) {
                         RoundedRectangle(cornerRadius: 3).fill(theme.field).frame(height: 11)

@@ -192,8 +192,7 @@ struct FileCard: View {
                 .padding(.top, 11)
                 .padding(.bottom, 13)
             }
-            .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
+            .pane()
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous)
                     .strokeBorder(selected ? Theme.accent : .clear, lineWidth: 2)
@@ -251,7 +250,7 @@ private struct FilePreview: View {
             StageBackground(url: url)
         } else {
             ZStack {
-                Rectangle().fill(Theme.stage)
+                StageLight()
                 VStack(spacing: 8) {
                     Image(systemName: "questionmark.folder").font(.system(size: 36, weight: .light))
                     Text("This file was moved or deleted.")

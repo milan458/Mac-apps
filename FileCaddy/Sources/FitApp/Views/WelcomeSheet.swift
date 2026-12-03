@@ -18,7 +18,7 @@ struct WelcomeSheet: View {
             .foregroundStyle(.white)
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.stage)
+            .background(StageLight())
             VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 16) {
                 row("tray.and.arrow.down", "Drop files anywhere",
@@ -42,7 +42,7 @@ struct WelcomeSheet: View {
             .padding(28)
         }
         .frame(width: 520)
-        .background(Theme.card)
+        .background(GlassBackdrop(dense: true))
     }
 
     private var licenceLine: String {

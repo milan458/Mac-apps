@@ -19,7 +19,6 @@ struct HomeView: View {
         Workbench {
             VStack(alignment: .leading, spacing: 12) {
                 ZStack {
-                    Rectangle().fill(Theme.stage)
                     StageDrop(title: "Drop files or a folder",
                               detail: "FileCaddy picks the right tool. Nothing leaves your Mac.",
                               targeted: targeted) {
@@ -29,6 +28,7 @@ struct HomeView: View {
                 }
                 .frame(minHeight: 270, maxHeight: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
+                .glassRim(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 .dropDestination(for: URL.self) { urls, _ in
                     guard !urls.isEmpty else { return false }
                     model.receive(urls)
@@ -236,6 +236,7 @@ struct FitUnderCard: View {
             .padding(.horizontal, 15)
             .padding(.vertical, 12)
             .background(targeted ? Theme.mint : Theme.field, in: shape)
+            .glassRim(shape)
             .overlay(shape.strokeBorder(targeted || hovering ? Theme.accent : .clear, lineWidth: targeted ? 2 : 1))
             .contentShape(shape)
         }
