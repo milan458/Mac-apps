@@ -59,7 +59,7 @@ struct CropEditor: View {
             .clipShape(RoundedRectangle(cornerRadius: 10))
 
             HStack(spacing: 10) {
-                Text(caption).font(.system(size: 13)).foregroundStyle(.secondary)
+                Text(caption).font(.system(size: 13)).foregroundStyle(.quiet)
                 Spacer()
                 if case .ready = load {
                     Button("Centre") { centre() }

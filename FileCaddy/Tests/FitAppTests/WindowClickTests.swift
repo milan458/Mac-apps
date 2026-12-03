@@ -5,9 +5,9 @@ import SwiftUI
 import XCTest
 @testable import FitApp
 
-/// Clicks real spots of the main window: decoration must never swallow clicks meant for the sidebar.
+/// Clicks real spots of the main window: decoration must never swallow clicks meant for the nav bar or a card.
 @MainActor
-final class SidebarClickTests: XCTestCase {
+final class WindowClickTests: XCTestCase {
     private func makeModel() async -> AppModel {
         let name = "click-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
@@ -47,26 +47,71 @@ final class SidebarClickTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(250))
     }
 
-    func testSidebarRowsTakeClicksOnEveryScreen() async {
+    private let size = NSSize(width: 1320, height: 840)
+    private var railX: CGFloat { size.width - NavRail.width / 2 }
+
+    func testNavBarTakesClicksOnEveryScreen() async {
         let model = await makeModel()
-        let window = await makeWindow(model, NSSize(width: 1320, height: 840))
+        let window = await makeWindow(model, size)
         defer { window.close() }
-        let starts: [AppModel.Route] = [.home, .files, .tool("compress-pdf"), .tool("trim")]
-        // The kinds of tools start at the same height on every screen: 34 points apart.
+        let starts: [AppModel.Route] = [.home, .files, .tools, .tool("compress-pdf"), .tool("trim")]
+        let places: [AppModel.Route] = [.home, .tools, .files]
         for start in starts {
-            for (index, category) in ToolCategory.allCases.enumerated() {
+            for (index, place) in places.enumerated() {
                 model.route = start
-                model.toolFilter = nil
                 try? await Task.sleep(for: .milliseconds(200))
-                await click(window, CGPoint(x: 90, y: SidebarClickTests.firstRowY + CGFloat(index) * 34))
-                XCTAssertEqual(model.route, .tools, "\(category) from \(start)")
-                XCTAssertEqual(model.toolFilter, category, "\(category) from \(start)")
+                await click(window, CGPoint(x: railX, y: 48 + CGFloat(index) * 66))
+                XCTAssertEqual(model.route, place, "from \(start)")
             }
         }
     }
 
-    /// Close, minimise and zoom sit inside the sidebar, level with its own buttons, and still take clicks.
-    func testWindowButtonsSitInTheSidebar() async throws {
+    /// A card's star only changes Favourites; the rest of the card opens the tool.
+    func testStarAddsAndRemovesFavourite() async {
+        let model = await makeModel()
+        model.route = .tools
+        let window = await makeWindow(model, size)
+        defer { window.close() }
+        let first = ToolCardItem.all[0].id
+        let before = model.preferences.isFavourite(first)
+        // The first of four cards in the centre column.
+        let width = (size.width - NavRail.width - WorkbenchLayout.sideWidth - WorkbenchLayout.leading - WorkbenchLayout.trailing - 36) / 4
+        let top = WorkbenchLayout.top + ScreenHeading.height + 12 + 38 + 12
+        let height = 7 + (width - 14) * 140 / 260 + ToolCard.labelHeight
+        let star = CGPoint(x: WorkbenchLayout.leading + width - 22, y: top + height - 23)
+        await click(window, star)
+        XCTAssertEqual(model.preferences.isFavourite(first), !before)
+        XCTAssertEqual(model.route, .tools)
+        await click(window, star)
+        XCTAssertEqual(model.preferences.isFavourite(first), before)
+        await click(window, CGPoint(x: WorkbenchLayout.leading + width / 2, y: top + 50))
+        XCTAssertEqual(model.route, .tool(first))
+    }
+
+    func testDroppedFilesFilterTools() async {
+        let model = await makeModel()
+        let pdf = [URL(fileURLWithPath: "/a.pdf")], heic = [URL(fileURLWithPath: "/a.heic")], jpg = [URL(fileURLWithPath: "/a.jpg")]
+        func names(_ files: [URL]) -> [String] { ToolCardItem.all.filter { $0.takes(files) }.map(\.id) }
+        XCTAssertTrue(names(pdf).contains("compress-pdf"))
+        XCTAssertFalse(names(pdf).contains("trim"))
+        XCTAssertTrue(names(heic).contains("heic-to-jpg"))
+        XCTAssertFalse(names(jpg).contains("heic-to-jpg"))
+        model.toolFilterFiles = pdf
+        model.open("merge-pdfs", files: pdf)
+        XCTAssertTrue(model.toolFilterFiles.isEmpty)
+        XCTAssertEqual(model.currentWorkspace?.files, pdf)
+    }
+
+    func testOneLetterSearchOnlyMatchesWordStarts() async {
+        let model = await makeModel()
+        let hits = model.search("p")
+        XCTAssertFalse(hits.isEmpty)
+        XCTAssertLessThan(hits.count, ToolCardItem.all.count * 3 / 4)
+        XCTAssertNil(ToolSearch.score("p", name: "Compress Video"))
+    }
+
+    /// Close, minimise and zoom sit level with the logo and still take clicks.
+    func testWindowButtonsSitBesideTheLogo() async throws {
         let model = await makeModel()
         let window = await makeWindow(model, NSSize(width: 1320, height: 840))
         defer { window.close() }
@@ -77,8 +122,8 @@ final class SidebarClickTests: XCTestCase {
             for (index, type) in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].enumerated() {
                 let button = try XCTUnwrap(window.standardWindowButton(type))
                 let frame = button.convert(button.bounds, to: nil)
-                XCTAssertGreaterThanOrEqual(frame.minX, Theme.gap + 12 + CGFloat(index) * 18, "\(index)")
-                XCTAssertLessThan(frame.maxX, Theme.gap + 90, "\(index)")
+                XCTAssertGreaterThanOrEqual(frame.minX, WorkbenchLayout.leading + CGFloat(index) * 18, "\(index)")
+                XCTAssertLessThan(frame.maxX, WorkbenchLayout.leading + 68, "\(index)")
                 XCTAssertEqual(window.frame.height - frame.midY, Theme.gap + WindowButtons.rowHeight / 2, accuracy: 1, "\(index)")
                 let hit = frameView.hitTest(frameView.convert(NSPoint(x: frame.midX, y: frame.midY), from: nil))
                 XCTAssertTrue(hit === button, "\(index): \(String(describing: hit))")
@@ -93,6 +138,4 @@ final class SidebarClickTests: XCTestCase {
             }
         }
     }
-
-    static let firstRowY: CGFloat = 168
 }

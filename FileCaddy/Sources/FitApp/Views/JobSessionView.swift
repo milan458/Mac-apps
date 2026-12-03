@@ -205,7 +205,7 @@ struct JobList: View {
                 Text("Files in this batch").font(.system(size: 15, weight: .semibold))
                 Spacer()
                 if session.isRunning {
-                    Text("\(session.finishedCount) of \(session.items.count) finished").foregroundStyle(.secondary).monospacedDigit()
+                    Text("\(session.finishedCount) of \(session.items.count) finished").foregroundStyle(.quiet).monospacedDigit()
                 } else {
                     Button("Clear", action: onClear).buttonStyle(LinkButtonStyle())
                 }
@@ -251,19 +251,19 @@ struct JobItemRow: View {
     private var detail: some View {
         switch item.status {
         case .queued:
-            Text("Waiting").foregroundStyle(.secondary)
+            Text("Waiting").foregroundStyle(.quiet)
         case .running:
-            Text("Working").foregroundStyle(.secondary)
+            Text("Working").foregroundStyle(.quiet)
         case .done(let report):
             let saved = report.saved.isEmpty ? nil : (report.saved.count == 1 ? "Saved as \(report.saved[0].lastPathComponent)" : "Saved \(report.saved.count) files")
             let text = ([saved, report.detail].compactMap { $0 } + report.notes).joined(separator: ". ").plainText
-            Text(text.isEmpty ? "Done" : text).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(text)
+            Text(text.isEmpty ? "Done" : text).foregroundStyle(.quiet).lineLimit(1).truncationMode(.middle).help(text)
         case .skipped(let reason):
-            Text(reason.plainText).foregroundStyle(.secondary).lineLimit(1).help(reason.plainText)
+            Text(reason.plainText).foregroundStyle(.quiet).lineLimit(1).help(reason.plainText)
         case .failed(let failure):
             Text(failure.description).foregroundStyle(.red).lineLimit(1).help(failure.description)
         case .cancelled:
-            Text("Nothing was saved for this file.").foregroundStyle(.secondary)
+            Text("Nothing was saved for this file.").foregroundStyle(.quiet)
         }
     }
 
@@ -271,7 +271,7 @@ struct JobItemRow: View {
     private var trailing: some View {
         switch item.status {
         case .queued:
-            Text(ByteSize.format(item.inputs.reduce(0) { $0 + ByteSize.of($1) })).foregroundStyle(.secondary).monospacedDigit()
+            Text(ByteSize.format(item.inputs.reduce(0) { $0 + ByteSize.of($1) })).foregroundStyle(.quiet).monospacedDigit()
         case .running(let fraction):
             Text("\(Int((fraction * 100).rounded()))%").fontWeight(.semibold).monospacedDigit()
         case .done(let report):

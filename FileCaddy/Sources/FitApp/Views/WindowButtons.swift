@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Moves the window's close, minimise and zoom buttons inside the sidebar, level with its own buttons.
+/// Moves the window's close, minimise and zoom buttons level with the app's logo and name.
 /// macOS puts them back when the window changes size or leaves full screen, so this follows along.
 struct WindowButtons: NSViewRepresentable {
-    /// The sidebar's top row.
+    /// The row with the logo.
     static let rowHeight: CGFloat = 48
     /// From the window's left edge to the close button.
-    static let leading: CGFloat = Theme.gap + 14
+    static let leading: CGFloat = WorkbenchLayout.leading
 
     func makeNSView(context: Context) -> NSView { Placer() }
     func updateNSView(_ view: NSView, context: Context) { (view as? Placer)?.place() }

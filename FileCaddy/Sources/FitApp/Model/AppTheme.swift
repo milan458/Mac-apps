@@ -66,6 +66,9 @@ public enum AppThemeID: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Sunken tracks: search fields, segmented controls.
     public var well: Color { .dynamic(light: Self.mix(0x1F2A26, hue, 0.2), dark: 0x000000, lightAlpha: 0.09, darkAlpha: 0.28) }
 
+    /// The window's clear glass: a blue-grey with a little of the theme's hue.
+    func clearBase(dark: Bool) -> Color { Color(hex: dark ? Self.mix(0x0E1518, hue, 0.08) : Self.mix(0x26343C, hue, 0.12)) }
+
     // The coloured light in the window's corners: the theme's own colour and two neighbours of it.
     private var glows: (a: UInt32, b: UInt32, c: UInt32) {
         switch self {
@@ -131,7 +134,7 @@ public final class ThemeStore: @unchecked Sendable {
             applyAppearance()
         }
     }
-    /// Shows the palette button next to Settings at the top of the sidebar.
+    /// Shows the palette button next to Settings in the nav bar.
     public var showsThemeButton: Bool {
         didSet { defaults.set(showsThemeButton, forKey: "showsThemeButton") }
     }

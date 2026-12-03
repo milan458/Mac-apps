@@ -36,6 +36,7 @@ struct FilesView: View {
     var body: some View {
         Group {
             if !model.history.isEnabled {
+                ScreenColumn {
                 ContentUnavailableView {
                     Label("The Files list is off", systemImage: "clock.badge.xmark")
                 } description: {
@@ -45,7 +46,9 @@ struct FilesView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .pane()
+                }
             } else if model.history.entries.isEmpty {
+                ScreenColumn {
                 ContentUnavailableView {
                     Label("No files yet", systemImage: "clock")
                 } description: {
@@ -55,6 +58,7 @@ struct FilesView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .pane()
+                }
             } else {
                 let entry = selected
                 Workbench {
@@ -70,12 +74,12 @@ struct FilesView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 let groups = DayGroup.group(filtered)
                                 if groups.isEmpty {
-                                    Text("Nothing matches these filters.").foregroundStyle(.secondary).padding(.top, 20)
+                                    Text("Nothing matches these filters.").foregroundStyle(.quiet).padding(.top, 20)
                                 }
                                 ForEach(groups) { group in
                                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                                         Text(group.title).font(.system(size: 15, weight: .semibold))
-                                        Text(group.meta).foregroundStyle(.secondary).monospacedDigit()
+                                        Text(group.meta).foregroundStyle(.quiet).monospacedDigit()
                                     }
                                     .padding(.horizontal, 6)
                                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 180, maximum: 280), spacing: 10)], spacing: 10) {
@@ -93,7 +97,7 @@ struct FilesView: View {
                     if let entry {
                         FileDetails(entry: entry)
                     } else {
-                        Text("Choose a file to see its details.").foregroundStyle(.secondary)
+                        Text("Choose a file to see its details.").foregroundStyle(.quiet)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
@@ -184,7 +188,7 @@ struct FileCard: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(entry.title).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
                         Text("\(entry.toolName), \(entry.date.formatted(date: .omitted, time: .shortened))")
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            .font(.caption).foregroundStyle(.quiet).lineLimit(1)
                     }
                     SizeBars(entry: entry)
                 }
@@ -192,9 +196,9 @@ struct FileCard: View {
                 .padding(.top, 11)
                 .padding(.bottom, 13)
             }
-            .pane()
+            .card()
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(selected ? Theme.accent : .clear, lineWidth: 2)
             )
             .contentShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
@@ -222,10 +226,10 @@ struct SizeBars: View {
                 .frame(height: 5)
             }
             HStack {
-                Text(ByteSize.format(entry.inputBytes)).foregroundStyle(.secondary)
+                Text(ByteSize.format(entry.inputBytes)).foregroundStyle(.quiet)
                 Spacer()
                 if entry.skipped {
-                    Text("Already optimised").foregroundStyle(.secondary)
+                    Text("Already optimised").foregroundStyle(.quiet)
                 } else {
                     Text(ByteSize.format(entry.outputBytes)).fontWeight(.bold).foregroundStyle(Theme.accent)
                 }
@@ -278,7 +282,7 @@ private struct FileDetails: View {
                         Text(entry.title).font(.system(size: 16, weight: .semibold)).lineLimit(2).truncationMode(.middle)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.skipped || entry.outputBytes == 0 ? "Size" : "Now").foregroundStyle(.secondary)
+                        Text(entry.skipped || entry.outputBytes == 0 ? "Size" : "Now").foregroundStyle(.quiet)
                         BigNumber(text: ByteSize.format(entry.outputBytes > 0 ? entry.outputBytes : entry.inputBytes), size: 46)
                     }
                     if let fraction = entry.savedFraction, fraction > 0 {
@@ -294,7 +298,7 @@ private struct FileDetails: View {
                         row("Made", entry.date.formatted(date: .abbreviated, time: .shortened))
                         if let url = entry.primaryURL { row("Folder", (url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath) }
                     }
-                    Text(note).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(note).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(18)
             }
@@ -315,7 +319,7 @@ private struct FileDetails: View {
                 .controlSize(.large)
                 Button("Remove from List") { model.history.remove(entry.id) }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .help("Only removes it from this list. The file stays where it is.")
             }
             .padding(18)
@@ -333,7 +337,7 @@ private struct FileDetails: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).foregroundStyle(.secondary)
+            Text(title).foregroundStyle(.quiet)
             Text(value).font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit()
         }
         .accessibilityElement(children: .combine)
@@ -341,7 +345,7 @@ private struct FileDetails: View {
 
     private func row(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).foregroundStyle(.secondary)
+            Text(title).foregroundStyle(.quiet)
             Spacer()
             Text(value).lineLimit(2).multilineTextAlignment(.trailing).truncationMode(.middle)
         }
@@ -442,7 +446,7 @@ struct QuickLookImage: View {
             } else {
                 Image(systemName: ToolIcon.symbol(for: FileKind.of(url)))
                     .font(.system(size: 28))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
         }
         .accessibilityHidden(true)

@@ -16,7 +16,7 @@ struct DroppedView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(FileSummary.countText(files)).font(.system(size: 26, weight: .bold))
-                    Text(ByteSize.format(files.reduce(0) { $0 + ByteSize.of($1) })).foregroundStyle(.secondary).monospacedDigit()
+                    Text(ByteSize.format(files.reduce(0) { $0 + ByteSize.of($1) })).foregroundStyle(.quiet).monospacedDigit()
                     Spacer()
                     Button("Clear") { model.clearDropped() }.buttonStyle(LinkButtonStyle())
                 }
@@ -33,7 +33,7 @@ struct DroppedView: View {
                 if tools.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("No single tool takes all of these files together. Drop one kind of file at a time, or pick a tool.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.quiet)
                             .fixedSize(horizontal: false, vertical: true)
                         Button("Browse Tools") { model.route = .tools }.buttonStyle(PrimaryButtonStyle())
                     }
@@ -44,7 +44,7 @@ struct DroppedView: View {
                     Divider().padding(.horizontal, 18)
                     Text("Use the arrow keys and Return, or press 1 to 9. Esc clears.")
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(18)
                 }
@@ -83,14 +83,14 @@ struct DroppedView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             FileThumbnail(url: url, size: CGSize(width: 220, height: 104), fills: true)
                             Text(url.lastPathComponent).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
-                            Text(ByteSize.format(ByteSize.of(url))).foregroundStyle(.secondary).monospacedDigit()
+                            Text(ByteSize.format(ByteSize.of(url))).foregroundStyle(.quiet).monospacedDigit()
                         }
                     }
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 18)
                 if files.count > shown.count {
-                    Text("and \(files.count - shown.count) more").foregroundStyle(.secondary).padding(.bottom, 18)
+                    Text("and \(files.count - shown.count) more").foregroundStyle(.quiet).padding(.bottom, 18)
                 }
             }
         }
@@ -167,14 +167,14 @@ private struct SuggestionRow: View {
                     Text(tool.descriptor.name).fontWeight(.semibold).lineLimit(1)
                     Text(hint ?? tool.descriptor.summary)
                         .font(.system(size: 12))
-                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 if index < 9 {
                     Text("\(index + 1)")
                         .monospacedDigit()
-                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
                 }
             }
             .foregroundStyle(isSelected ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.primary))

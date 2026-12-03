@@ -8,7 +8,7 @@ struct WelcomeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "tray.and.arrow.down").font(.system(size: 34, weight: .light)).padding(.bottom, 6)
+                Image("app-logo", bundle: .module).resizable().interpolation(.high).frame(width: 64, height: 64).padding(.bottom, 4)
                     .accessibilityHidden(true)
                 Text("Welcome to FileCaddy")
                     .font(.system(size: 30, weight: .semibold))
@@ -61,7 +61,7 @@ struct WelcomeSheet: View {
                 .background(Theme.mint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                Text(detail).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

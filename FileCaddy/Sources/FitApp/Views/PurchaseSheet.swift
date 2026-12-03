@@ -25,7 +25,7 @@ struct PurchaseSheet: View {
             .tile(padding: 16)
             Text("Using it on more Macs? 3 Macs are $29 and 5 Macs are $39, with one key.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
                 .fixedSize(horizontal: false, vertical: true)
 
             if showingKeyField {

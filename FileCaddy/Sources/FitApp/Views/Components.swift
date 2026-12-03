@@ -159,7 +159,7 @@ struct FileThumbnail: View {
                     .allowsHitTesting(false)
             } else {
                 Image(systemName: ToolIcon.symbol(for: FileKind.of(url)))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
         }
         .frame(minWidth: fills ? 0 : size.width, maxWidth: fills ? .infinity : size.width, minHeight: size.height, maxHeight: size.height)
@@ -271,6 +271,9 @@ enum Theme {
     /// Sunken tracks: search fields, segmented controls.
     static var well: Color { ThemeStore.shared.theme.well }
     static var stage: LinearGradient { ThemeStore.shared.theme.stage }
+    /// The star of a favourite, on glass and on a white card.
+    static let star = Color(hex: 0xFFD451)
+    static let starOnCard = Color(hex: 0xC98A00)
     static let hairline = Color.primary.opacity(0.09)
     /// Bright green for progress and success on the dark stage panel.
     static let stageGreen = Color(hex: 0x4ADE80)
@@ -290,7 +293,7 @@ struct PrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(size: large ? 15 : 13, weight: .semibold))
             .lineLimit(1)
-            .foregroundStyle(isEnabled ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.secondary))
+            .foregroundStyle(isEnabled ? AnyShapeStyle(Theme.onAccent) : AnyShapeStyle(.quiet))
             .padding(.horizontal, large ? 18 : 13)
             .frame(maxWidth: large ? .infinity : nil, minHeight: large ? 44 : 28)
             .background(isEnabled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.field), in: Capsule())
@@ -334,7 +337,7 @@ struct IconButtonStyle: ButtonStyle {
         configuration.label
             .labelStyle(.iconOnly)
             .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.quiet)
             .frame(width: 28, height: 28)
             .background(Color.primary.opacity(configuration.isPressed ? 0.12 : 0.05), in: Circle())
             .contentShape(Rectangle())
@@ -356,7 +359,7 @@ struct PillPicker<Value: Hashable>: View {
                         .font(.system(size: 13, weight: on ? .semibold : .regular))
                         .lineLimit(1)
                         .fixedSize()
-                        .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.quiet))
                         .padding(.horizontal, 8)
                         .frame(maxWidth: .infinity, minHeight: 28)
                         .background(on ? Color.dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, darkAlpha: 0.2) : .clear, in: Capsule())
@@ -373,19 +376,44 @@ struct PillPicker<Value: Hashable>: View {
     }
 }
 
-/// The two-pane layout every screen shares: a wide centre and an optional right pane.
+/// Distances every screen shares.
+enum WorkbenchLayout {
+    static let leading: CGFloat = 26
+    static let trailing: CGFloat = 20
+    static let bottom: CGFloat = 20
+    static let sideWidth: CGFloat = 300
+    /// Where a screen's own content starts, under the logo.
+    static let top = Theme.gap + WindowButtons.rowHeight
+}
+
+/// A screen: the logo row, then its content.
+struct ScreenColumn<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleRow()
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .padding(.leading, WorkbenchLayout.leading)
+        .padding(.trailing, WorkbenchLayout.trailing)
+        .padding(.bottom, WorkbenchLayout.bottom)
+    }
+}
+
+/// The two-part layout every screen shares: a wide centre and a slightly darker side panel.
 struct Workbench<Center: View, Side: View>: View {
     @ViewBuilder let center: Center
     @ViewBuilder let side: Side
 
     var body: some View {
-        HStack(spacing: Theme.gap) {
-            VStack(spacing: 0) { center }
+        HStack(spacing: 0) {
+            ScreenColumn { VStack(spacing: 0) { center } }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 0) { side }
-                .frame(width: 308)
+                .frame(width: WorkbenchLayout.sideWidth)
                 .frame(maxHeight: .infinity)
-                .pane()
+                .background(Color.black.opacity(0.16))
         }
     }
 }
@@ -444,7 +472,7 @@ struct StageDrop: View {
     let onChoose: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous)
         ViewThatFits(in: .vertical) {
             VStack(spacing: 10) {
                 icon(72).padding(.bottom, 4)
@@ -463,14 +491,12 @@ struct StageDrop: View {
             .padding(24)
         }
         .foregroundStyle(.white)
-        .background(LinearGradient(colors: [.white.opacity(targeted ? 0.26 : 0.15), .white.opacity(targeted ? 0.14 : 0.05)],
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LinearGradient(colors: [.white.opacity(targeted ? 0.36 : 0.22), .white.opacity(targeted ? 0.26 : 0.14)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
         .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.12), .white.opacity(0.3)],
                                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
-        .scaleEffect(targeted ? 1.02 : 1)
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(StageLight(showsOrbs: true))
+        .accessibilityElement(children: .contain)
         .contentShape(Rectangle())
         .overlay(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.9 : 0), lineWidth: 2.5))
     }

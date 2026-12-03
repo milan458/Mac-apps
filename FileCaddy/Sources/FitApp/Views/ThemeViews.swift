@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The palette button in the sidebar: six theme swatches and Auto · Light · Dark.
+/// The palette button in the nav bar: six theme swatches and Auto, Light or Dark.
 struct ThemeButton: View {
     @State private var showing = false
 
@@ -8,12 +8,11 @@ struct ThemeButton: View {
         Button {
             showing.toggle()
         } label: {
-            Label("Theme", systemImage: "paintpalette")
+            RailLabel(title: "Theme", symbol: "paintpalette")
         }
-        .buttonStyle(IconButtonStyle())
         .help("Theme")
-        .popover(isPresented: $showing, arrowEdge: .bottom) {
-            ThemePopover()
+        .popover(isPresented: $showing, arrowEdge: .leading) {
+            ThemePopover().offGlass()
         }
     }
 }
@@ -29,7 +28,7 @@ struct ThemePopover: View {
                 }
             }
             HStack {
-                Text("Appearance").foregroundStyle(.secondary)
+                Text("Appearance").foregroundStyle(.quiet)
                 Spacer()
                 PillPicker(label: "Appearance", items: AppearanceMode.allCases.map { ($0, $0.title) }, selection: $store.appearance)
                     .frame(width: 200)
@@ -89,7 +88,7 @@ struct ThemeSettings: View {
                 .pickerStyle(.segmented)
                 Text("Auto follows your Mac. Every theme has a light and a dark version.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             Section("Theme") {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), spacing: 16) {
@@ -100,17 +99,17 @@ struct ThemeSettings: View {
                 .padding(.vertical, 6)
                 Text("The theme colours buttons, selections and charts, and tints the window. Meadow is the FileCaddy green. Each kind of file keeps its own colour: video coral, audio amber, images blue, PDF violet.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             Section {
-                Toggle("Show the theme button in the sidebar", isOn: $store.showsThemeButton)
+                Toggle("Show the theme button in the nav bar", isOn: $store.showsThemeButton)
             }
         }
         .settingsForm()
     }
 }
 
-/// A small preview of the app in a theme: sidebar, stage, settings and a button.
+/// A small preview of the app in a theme: stage, settings, a button and the nav bar.
 struct ThemeCard: View {
     let theme: AppThemeID
     let selected: Bool
@@ -120,14 +119,6 @@ struct ThemeCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 4) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach([26.0, 20, 24, 16], id: \.self) { w in
-                            Capsule().fill(Color.primary.opacity(0.14)).frame(width: w, height: 5)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(6)
-                    .background(theme.panel, in: RoundedRectangle(cornerRadius: 5))
                     StageLight(theme: theme).clipShape(RoundedRectangle(cornerRadius: 5))
                         .overlay(Image(systemName: "tray.and.arrow.down").font(.system(size: 13)).foregroundStyle(.white.opacity(0.9)))
                     VStack(spacing: 5) {
@@ -139,6 +130,13 @@ struct ThemeCard: View {
                     .padding(5)
                     .frame(width: 38)
                     .background(theme.panel, in: RoundedRectangle(cornerRadius: 5))
+                    VStack(spacing: 5) {
+                        ForEach(0..<4, id: \.self) { i in
+                            Circle().fill(Color.primary.opacity(i == 0 ? 0.5 : 0.18)).frame(width: 7, height: 7)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(4)
                 }
                 .padding(5)
                 .frame(height: 84)
@@ -151,7 +149,7 @@ struct ThemeCard: View {
                 HStack(spacing: 6) {
                     Circle().fill(theme.gradient).frame(width: 11, height: 11)
                     Text(theme.name).fontWeight(.semibold)
-                    if theme == .meadow { Text("Default").foregroundStyle(.secondary).font(.caption) }
+                    if theme == .meadow { Text("Default").foregroundStyle(.quiet).font(.caption) }
                 }
             }
         }

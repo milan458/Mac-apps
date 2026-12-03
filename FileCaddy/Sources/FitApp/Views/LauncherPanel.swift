@@ -112,7 +112,7 @@ struct LauncherView: View {
         let sel = min(selection, max(0, list.count - 1))
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.quiet)
                 LauncherSearchField(text: $query, placeholder: "Search tools") { command in
                     switch command {
                     case .up: selection = max(0, sel - 1)
@@ -121,7 +121,7 @@ struct LauncherView: View {
                     case .cancel: onClose()
                     }
                 }
-                Text("⌃⌥Space").font(.caption).foregroundStyle(.secondary)
+                Text("⌃⌥Space").font(.caption).foregroundStyle(.quiet)
             }
             .padding(.horizontal, 18)
             .frame(height: 58)
@@ -129,7 +129,7 @@ struct LauncherView: View {
             VStack(spacing: 2) {
                 if list.isEmpty {
                     Text("No tool matches “\(query)”.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                 }
@@ -150,7 +150,7 @@ struct LauncherView: View {
                 Text("Esc to close")
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.quiet)
             .padding(.horizontal, 16)
             .frame(height: 34)
         }
@@ -170,7 +170,7 @@ private struct LauncherRow: View {
             KindIcon(symbol: ToolIcon.symbol(for: hit.toolID), category: hit.descriptor.categories.first ?? .files, size: 30)
             VStack(alignment: .leading, spacing: 1) {
                 Text(hit.name).font(.system(size: 14, weight: .medium))
-                Text(subtitle).font(.caption).lineLimit(1).foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.secondary))
+                Text(subtitle).font(.caption).lineLimit(1).foregroundStyle(selected ? AnyShapeStyle(Theme.onAccent.opacity(0.85)) : AnyShapeStyle(.quiet))
             }
             Spacer()
         }

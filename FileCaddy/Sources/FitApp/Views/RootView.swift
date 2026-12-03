@@ -1,7 +1,7 @@
 import FitCore
 import SwiftUI
 
-/// The main window: the sidebar on the left and the current screen beside it. Files dropped anywhere
+/// The main window: one sheet of clear glass with the current screen and the nav bar on the right. Files dropped anywhere
 /// on the window go to the model, which sends them to the open tool or to the smart picker.
 public struct RootView: View {
     let model: AppModel
@@ -12,13 +12,25 @@ public struct RootView: View {
 
     public var body: some View {
         @Bindable var bindable = model
-        HStack(spacing: Theme.gap) {
-            Sidebar()
+        HStack(spacing: 0) {
             DetailView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    if model.route == .home || model.route == .tools {
+                        SearchField()
+                            .padding(.top, WorkbenchLayout.top + (ScreenHeading.height - 40) / 2)
+                            .padding(.trailing, WorkbenchLayout.sideWidth + WorkbenchLayout.trailing)
+                    }
+                }
+            NavRail()
         }
-            .padding(Theme.gap)
-            .background(GlassBackdrop())
+            .onChange(of: model.searchRequests) {
+                guard model.route != .home, model.route != .tools else { return }
+                model.wantsSearch = true
+                model.route = .tools
+            }
+            .onGlass()
+            .background(GlassBackdrop(clear: true))
             .background(WindowButtons())
             .ignoresSafeArea(edges: .top)
             .font(.system(size: 13))

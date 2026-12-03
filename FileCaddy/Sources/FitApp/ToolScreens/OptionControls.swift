@@ -48,13 +48,13 @@ struct OptionsGrid: View {
             ForEach(list) { field in
                 VStack(alignment: .leading, spacing: 6) {
                     if case .toggle = field.kind {} else {
-                        Text(field.label).foregroundStyle(.secondary)
+                        Text(field.label).foregroundStyle(.quiet)
                     }
                     OptionFieldControl(field: field, options: options)
                     if let help = field.help {
                         Text(help)
                             .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.quiet)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -111,7 +111,7 @@ struct OptionFieldControl: View {
                         .labelsHidden()
                 }
                 if let unit {
-                    Text(unit).foregroundStyle(.secondary)
+                    Text(unit).foregroundStyle(.quiet)
                 }
             }
 
@@ -123,7 +123,7 @@ struct OptionFieldControl: View {
                     .accessibilityLabel(field.label)
                 Text(binding.wrappedValue.formatted(.number.precision(.fractionLength(2))))
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .frame(width: 34, alignment: .trailing)
                 }
                 HStack {
@@ -131,7 +131,7 @@ struct OptionFieldControl: View {
                     Spacer()
                     Text(high)
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.quiet)
             }
 
         case .text(let placeholder, let optional):
@@ -182,13 +182,31 @@ struct ChoicePicker: View {
     }
 
     private var menu: some View {
-        Picker(label, selection: selection) {
-            ForEach(choices, id: \.value) { choice in
-                Text(choice.label).tag(choice.value)
+        Menu {
+            Picker(label, selection: selection) {
+                ForEach(choices, id: \.value) { choice in
+                    Text(choice.label).tag(choice.value)
+                }
             }
+            .labelsHidden()
+            .pickerStyle(.inline)
+        } label: {
+            MenuLabel(text: choices.first { $0.value == selection.wrappedValue }?.label ?? label)
         }
-        .labelsHidden()
-        .pickerStyle(.menu)
+        .menuIndicator(.hidden)
+        .accessibilityLabel(label)
+    }
+}
+
+/// The face of a pop-up menu on the glass.
+struct MenuLabel: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(text)
+            Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold)).accessibilityHidden(true)
+        }
     }
 }
 
@@ -352,10 +370,10 @@ struct FilePathPicker: View {
     var body: some View {
         HStack(spacing: 8) {
             if path.isEmpty {
-                Text("None chosen").foregroundStyle(.secondary)
+                Text("None chosen").foregroundStyle(.quiet)
             } else {
                 Image(systemName: "doc")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
                     .accessibilityHidden(true)
                 Text(URL(fileURLWithPath: path).lastPathComponent)
                     .lineLimit(1)

@@ -63,7 +63,7 @@ struct TimeRangeEditor: View {
     }
 
     private func message(_ text: String) -> some View {
-        Label(text, systemImage: "timeline.selection").font(.callout).foregroundStyle(.secondary)
+        Label(text, systemImage: "timeline.selection").font(.callout).foregroundStyle(.quiet)
     }
 
     // MARK: Values
@@ -187,11 +187,11 @@ struct TimeRangeEditor: View {
         return HStack(spacing: 14) {
             Text("Keep \(TimeCode.format(s)) – \(TimeCode.format(e))").monospacedDigit()
             Text("\(TimeCode.format(e - s)) of \(TimeCode.format(media.duration))")
-                .monospacedDigit().foregroundStyle(.secondary)
+                .monospacedDigit().foregroundStyle(.quiet)
             Spacer()
             if workspace.files.count > 1 {
                 Text("Showing the first file; the times apply to each one.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
             Button("Keep All") {
                 options.set("start", .string(""))

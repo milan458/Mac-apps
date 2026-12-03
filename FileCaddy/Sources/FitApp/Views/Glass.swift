@@ -6,6 +6,8 @@ import SwiftUI
 struct GlassBackdrop: View {
     /// Less see-through, for sheets and settings, where text sits right on the backdrop.
     var dense = false
+    /// The main window: dark, clear glass in both appearances, so white text reads over any desktop.
+    var clear = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var scheme
 
@@ -13,7 +15,14 @@ struct GlassBackdrop: View {
         let theme = ThemeStore.shared.theme
         let dark = scheme == .dark
         ZStack {
-            if reduceTransparency {
+            if clear {
+                if reduceTransparency {
+                    Rectangle().fill(theme.clearBase(dark: dark))
+                } else {
+                    DesktopBlur(dark: true)
+                    Rectangle().fill(theme.clearBase(dark: dark).opacity(dark ? 0.62 : 0.4))
+                }
+            } else if reduceTransparency {
                 Rectangle().fill(theme.ground)
             } else {
                 DesktopBlur()
@@ -26,7 +35,7 @@ struct GlassBackdrop: View {
                 glow(theme.glowB, at: .bottomTrailing, reach: reach * 0.8, opacity: dark ? 0.4 : 0.5)
                 glow(theme.glowC, at: UnitPoint(x: 0.72, y: -0.05), reach: reach * 0.5, opacity: dark ? 0.26 : 0.42)
             }
-            .opacity(dense ? 0.5 : 1)
+            .opacity(dense ? 0.5 : clear ? (dark ? 0.2 : 0.26) : 1)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -39,11 +48,14 @@ struct GlassBackdrop: View {
 
 /// The desktop and other windows behind this one, blurred by macOS.
 private struct DesktopBlur: NSViewRepresentable {
+    var dark = false
+
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.blendingMode = .behindWindow
         view.material = .underWindowBackground
         view.state = .active
+        if dark { view.appearance = NSAppearance(named: .darkAqua) }
         return view
     }
 
@@ -80,7 +92,7 @@ private struct GlassPane: ViewModifier {
                 if reduceTransparency {
                     shape.fill(Theme.card)
                 } else {
-                    shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.11 : 0.72), .white.opacity(dark ? 0.04 : 0.52)],
+                    shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.16 : 0.72), .white.opacity(dark ? 0.1 : 0.52)],
                                               startPoint: .topLeading, endPoint: .bottomTrailing))
                 }
             }
@@ -110,7 +122,111 @@ private struct GlassShadow: View {
     }
 }
 
+/// A card on the glass: near-white with dark text, or dark glass in the dark appearance.
+private struct CardPane: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.appScheme) private var appScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let dark = appScheme == .dark
+        content
+            .foregroundStyle(dark ? .white : Color(hex: 0x1B2428), dark ? .white.opacity(0.78) : Color(hex: 0x56626A))
+            .background {
+                shape.fill(dark ? Color(hex: 0x151C20, alpha: reduceTransparency ? 1 : 0.72) : Color.white.opacity(reduceTransparency ? 1 : 0.94))
+            }
+            .clipShape(shape)
+            .overlay { GlassRim(shape: shape).allowsHitTesting(false) }
+            .environment(\.colorScheme, appScheme)
+            .environment(\.surface, .card)
+    }
+}
+
+private struct AppSchemeKey: EnvironmentKey { static let defaultValue = ColorScheme.light }
+
+extension EnvironmentValues {
+    /// The app's own light or dark appearance. Content on the window's glass is always drawn as dark.
+    var appScheme: ColorScheme {
+        get { self[AppSchemeKey.self] }
+        set { self[AppSchemeKey.self] = newValue }
+    }
+}
+
+/// What text sits on, so quieter text stays readable there.
+enum Surface { case window, glass, card }
+
+private struct SurfaceKey: EnvironmentKey { static let defaultValue = Surface.window }
+
+extension EnvironmentValues {
+    var surface: Surface {
+        get { self[SurfaceKey.self] }
+        set { self[SurfaceKey.self] = newValue }
+    }
+}
+
+/// Secondary text. The system's is too faint on clear glass, so this one knows what it's on.
+struct QuietStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        switch environment.surface {
+        case .window: return Color.secondary
+        case .glass: return Color.white.opacity(0.84)
+        case .card: return environment.colorScheme == .dark ? Color.white.opacity(0.78) : Color(hex: 0x56626A)
+        }
+    }
+}
+
+extension ShapeStyle where Self == QuietStyle {
+    static var quiet: QuietStyle { QuietStyle() }
+}
+
+/// Ordinary buttons and menus on the glass.
+struct GlassButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .lineLimit(1)
+            .foregroundStyle(.white.opacity(isEnabled ? 1 : 0.5))
+            .padding(.horizontal, 13)
+            .frame(minHeight: 30)
+            .background(Color.white.opacity(configuration.isPressed ? 0.28 : 0.16), in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(0.28)))
+            .contentShape(Capsule())
+    }
+}
+
+private struct OnGlass: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(.white, .white.opacity(0.84))
+            .environment(\.colorScheme, .dark)
+            .environment(\.appScheme, scheme)
+            .environment(\.surface, .glass)
+            .buttonStyle(GlassButtonStyle())
+            .menuStyle(.button)
+    }
+}
+
+private struct OffGlass: ViewModifier {
+    @Environment(\.appScheme) private var appScheme
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(Color.primary, Color.secondary).environment(\.colorScheme, appScheme).environment(\.surface, .window)
+    }
+}
+
 extension View {
+    /// White text and dark-mode controls, for what sits on the window's glass.
+    func onGlass() -> some View { modifier(OnGlass()) }
+    /// Back to the app's own appearance, for popovers.
+    func offGlass() -> some View { modifier(OffGlass()) }
+    /// A near-white card on the glass.
+    func card(radius: CGFloat = 20) -> some View { modifier(CardPane(radius: radius)) }
+
     /// A sheet of glass: a pane of the window, or a card on it.
     func pane(radius: CGFloat = Theme.paneRadius) -> some View { modifier(GlassPane(radius: radius)) }
 
@@ -145,7 +261,6 @@ extension View {
 /// colour that show through the glass in front.
 struct StageLight: View {
     var theme = ThemeStore.shared.theme
-    var showsOrbs = false
 
     var body: some View {
         GeometryReader { geo in
@@ -155,24 +270,11 @@ struct StageLight: View {
                 Rectangle().fill(theme.stage)
                 Rectangle().fill(RadialGradient(colors: [theme.stageGlowA.opacity(0.85), .clear], center: .topLeading, startRadius: 0, endRadius: reach * 0.75))
                 Rectangle().fill(RadialGradient(colors: [theme.stageGlowB.opacity(0.8), .clear], center: .bottomTrailing, startRadius: 0, endRadius: reach * 0.7))
-                if showsOrbs {
-                    let unit = min(w, h)
-                    orb(theme.glowA, theme.stageGlowA, unit * 1.15).position(x: w * 0.12, y: h * 0.12)
-                    orb(theme.glowB, theme.stageGlowB, unit * 1.3).position(x: w * 0.9, y: h * 0.88)
-                    orb(theme.glowC, theme.stageGlowA, unit * 0.75).position(x: w * 0.82, y: h * 0.08)
-                }
             }
         }
         .clipped()
         // Clipping hides the light outside the stage but leaves it clickable, over the sidebar.
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func orb(_ bright: Color, _ deep: Color, _ size: CGFloat) -> some View {
-        Circle()
-            .fill(RadialGradient(stops: [.init(color: bright.opacity(0.95), location: 0), .init(color: deep.opacity(0.75), location: 0.5), .init(color: deep.opacity(0), location: 1)],
-                                 center: .center, startRadius: 0, endRadius: size / 2))
-            .frame(width: size, height: size)
     }
 }

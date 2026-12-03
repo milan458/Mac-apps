@@ -123,6 +123,10 @@ public final class AppModel {
     public var toolFilter: ToolCategory?
     /// Goes up each time the search field should take the keyboard (⌘F).
     public var searchRequests = 0
+    /// ⌘F was pressed on a screen without the search field, so it takes the keyboard when it appears.
+    var wantsSearch = false
+    /// Files dropped on the Tools screen: only tools that take all of them stay.
+    public var toolFilterFiles: [URL] = []
     /// Presented as a sheet when a tool is run before FileCaddy is activated.
     public var showingPurchase = false
     /// A licence key from a filecaddy://activate link (the website's thank-you page after
@@ -231,6 +235,7 @@ public final class AppModel {
         guard let w = workspace(for: toolID) else { return }
         if let presetName { w.applyPreset(presetName) }
         if !files.isEmpty { w.add(files) }
+        toolFilterFiles = []
         route = .tool(toolID)
     }
 

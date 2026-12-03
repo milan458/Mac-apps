@@ -41,6 +41,8 @@ public enum ToolSearch {
         if words.contains(where: { $0.hasPrefix(q) }) { return 800 - n.count }
         if keywords.contains(where: { $0.lowercased() == q }) { return 750 }
         if keywords.contains(where: { $0.lowercased().hasPrefix(q) }) { return 700 }
+        // One letter is in nearly every name, so it only counts at the start of a word.
+        if q.count == 1 { return nil }
         let initials = String(words.compactMap(\.first))
         if initials.hasPrefix(q) { return 650 }
         if n.contains(q) { return 600 - n.count }

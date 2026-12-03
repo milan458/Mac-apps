@@ -76,11 +76,11 @@ struct ToolScreen: View {
                 switch workspace.id {
                 case "trim", "video-to-gif":
                     TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
-                        .background(StageLight())
+                        .background(Color.black.opacity(0.34))
                         .environment(\.colorScheme, .dark)
                 case "resize-crop-video":
                     CropEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
-                        .background(StageLight())
+                        .background(Color.black.opacity(0.34))
                         .environment(\.colorScheme, .dark)
                 default:
                     StageBackground(url: previewURL)
@@ -155,9 +155,9 @@ struct ToolScreen: View {
                 HStack(spacing: 10) {
                     Text(session?.isRunning == true ? "Next up" : (isCombine ? "Files, in order" : "Files"))
                         .font(.system(size: 15, weight: .semibold))
-                    if isCombine && workspace.files.count > 1 { Text("Drag to reorder").foregroundStyle(.secondary) }
+                    if isCombine && workspace.files.count > 1 { Text("Drag to reorder").foregroundStyle(.quiet) }
                     Spacer()
-                    Text(FileSummary.describe(workspace.files)).foregroundStyle(.secondary).monospacedDigit()
+                    Text(FileSummary.describe(workspace.files)).foregroundStyle(.quiet).monospacedDigit()
                     Button("Remove All") { workspace.removeAll() }.buttonStyle(LinkButtonStyle())
                 }
                 .padding(.horizontal, 6)
@@ -215,10 +215,10 @@ struct ToolScreen: View {
             VStack(alignment: .leading, spacing: 10) {
                 if descriptor.changesOriginals {
                     Label("Changes the original files", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .help("This tool renames, re-dates or moves the files themselves. Turn on Preview only to see the changes first.")
                 } else if session?.isRunning == true {
-                    Text("Changes apply to the next batch.").foregroundStyle(.secondary)
+                    Text("Changes apply to the next batch.").foregroundStyle(.quiet)
                 }
                 Button(runTitle) { model.run(workspace) }
                     .buttonStyle(PrimaryButtonStyle(large: true))
@@ -251,14 +251,14 @@ struct FileRow: View {
             Spacer()
             Text(ByteSize.format(ByteSize.of(url)))
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.quiet)
             Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .bold))
                     .frame(width: 20, height: 20)
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.quiet)
             .help("Remove")
             .accessibilityLabel("Remove \(url.lastPathComponent)")
         }
@@ -303,7 +303,7 @@ private struct WebAddressField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "link").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: "link").foregroundStyle(.quiet).accessibilityHidden(true)
                 TextField("Web address", text: $text, prompt: Text("Paste a web address, like https://example.com/page"))
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
@@ -316,7 +316,7 @@ private struct WebAddressField: View {
                 Text(error).font(.caption).foregroundStyle(.red)
             } else {
                 Text("Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.quiet)
             }
         }
         .padding(14)
@@ -369,7 +369,7 @@ private struct RejectedNotice: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "info.circle").foregroundStyle(.secondary)
+            Image(systemName: "info.circle").foregroundStyle(.quiet)
             Text(text).font(.callout)
             Spacer()
             Button(action: onDismiss) { Image(systemName: "xmark") }

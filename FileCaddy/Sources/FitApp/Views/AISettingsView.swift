@@ -23,7 +23,7 @@ struct AIAppsSettings: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Let AI apps use FileCaddy.").font(.title3.weight(.semibold))
                     Text("Connected apps can run every FileCaddy tool on files on this Mac: “get this video under Discord's limit”, “merge these PDFs”. FileCaddy still does the work on your Mac and never uploads anything; the AI app sees the tool results, such as file names, sizes and extracted text.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
@@ -33,7 +33,7 @@ struct AIAppsSettings: View {
                     Button("Refresh") { refresh() }
                 }
                 if let message {
-                    Text(message).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(message).font(.callout).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -56,7 +56,7 @@ struct AIAppsSettings: View {
                 }
                 .disabled(!access.enabled)
                 Text("Changes apply straight away, without restarting the AI app.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.quiet)
             }
 
             ForEach(AIClient.Group.allCases, id: \.self) { group in
@@ -76,7 +76,7 @@ struct AIAppsSettings: View {
                 }
                 Button("Install the filecaddy command for Terminal…") { installCommand() }
                 Text("Adds /usr/local/bin/filecaddy, so scripts and terminal agents can run `filecaddy list --json` or `filecaddy run compress-video --fit-under discord clip.mov`.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.caption).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 Button("Set-up guide for every AI app") { openURL(URL(string: "https://filecaddy.app/mcp/")!) }
                     .buttonStyle(LinkButtonStyle())
             }
@@ -105,7 +105,7 @@ struct AIAppsSettings: View {
                 .frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 2) {
                 Text(client.name)
-                Text(caption(client, status)).font(.caption).foregroundStyle(.secondary)
+                Text(caption(client, status)).font(.caption).foregroundStyle(.quiet)
             }
             Spacer()
             switch status {
@@ -118,7 +118,7 @@ struct AIAppsSettings: View {
             case .manualOnly:
                 Button("Show steps") { manualClient = client }
             case .unsupported:
-                Text("Not supported").font(.caption).foregroundStyle(.secondary)
+                Text("Not supported").font(.caption).foregroundStyle(.quiet)
             }
         }
         .help(client.note ?? "")

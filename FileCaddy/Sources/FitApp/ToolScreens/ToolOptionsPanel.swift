@@ -39,7 +39,7 @@ struct PresetBar: View {
         let presets = workspace.tool.presetNames
         if !presets.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Preset").foregroundStyle(.secondary)
+                Text("Preset").foregroundStyle(.quiet)
                 if presets.count <= 3 {
                     ViewThatFits(in: .horizontal) {
                         PillPicker(label: "Preset", items: presets.map { ($0, $0) }, selection: Binding(
@@ -56,7 +56,7 @@ struct PresetBar: View {
     }
 
     private func menu(_ presets: [String]) -> some View {
-        Menu(workspace.options.presetName ?? "Choose a preset") {
+        Menu {
             ForEach(presets, id: \.self) { name in
                 Button {
                     workspace.applyPreset(name)
@@ -68,7 +68,10 @@ struct PresetBar: View {
                     }
                 }
             }
+        } label: {
+            MenuLabel(text: workspace.options.presetName ?? "Choose a preset")
         }
+        .menuIndicator(.hidden)
         .accessibilityLabel("Preset")
     }
 }
@@ -126,7 +129,7 @@ struct CompressVideoPanel: View {
                                      targets: SizeTargets.video, allowNone: false)
                     Text("Each video comes out under the limit. Long videos drop to a lower resolution so they stay sharp.")
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
@@ -159,7 +162,7 @@ struct CompressVideoPanel: View {
                     Text("Encoder")
                     Spacer()
                     Text(encoderLine.isEmpty ? "Checking…" : encoderLine.plainText)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.quiet)
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -177,7 +180,7 @@ struct CompressVideoPanel: View {
 
     private func group<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).foregroundStyle(.secondary)
+            Text(title).foregroundStyle(.quiet)
             content()
         }
     }
@@ -223,7 +226,7 @@ struct CompressPDFPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Strength").foregroundStyle(.secondary)
+                Text("Strength").foregroundStyle(.quiet)
                 if let originalBytes {
                     HStack {
                         Text("Original")
@@ -235,18 +238,18 @@ struct CompressPDFPanel: View {
                     levelCard(level)
                 }
                 if !caption.isEmpty {
-                    Text(caption).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(caption).font(.system(size: 12)).foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             if case .failed(let message) = preview {
                 Label(message, systemImage: "exclamationmark.triangle")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.quiet)
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Or fit under").foregroundStyle(.secondary)
+                Text("Or fit under").foregroundStyle(.quiet)
                 SizeTargetPicker(value: options.stringBinding("fitUnder"), targets: SizeTargets.pdf, allowNone: true)
             }
 
