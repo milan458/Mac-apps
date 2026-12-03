@@ -128,6 +128,7 @@ const pageLd = (item, path, name) => ({
   ...(item.published ? { datePublished: item.published } : {}), ...(item.updated || item.published ? { dateModified: item.updated || item.published } : {}),
 });
 const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-labelledby="cta-${esc(ct)}"><div class="wrap cta glass">
+ ${appIcon(root, 72)}
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
  ${buyButton(root)}
 </div></section>`;
@@ -143,6 +144,16 @@ const write = (path, html) => {
 };
 
 // ---------- shared pieces ----------
+// Brand: Direction D, "The Buggy" (masters and renderer in FileCaddy/brand/). The glyph is inlined so it
+// follows the light/dark theme; the app icon is an image.
+const GLYPH = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+<rect x="39.8" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(-10 42.6 18.3)" style="fill:var(--gl-c1)"/><rect x="45.2" y="12.5" width="5.6" height="5.6" rx="1.6" style="fill:var(--gl-c2)"/><rect x="50.6" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(10 53.4 18.3)" style="fill:var(--gl-c3)"/><rect x="45.9" y="17.5" width="4.2" height="5" style="fill:var(--gl-c2)"/>
+<rect x="39" y="22" width="18" height="19" rx="4" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2"/>
+<rect x="6" y="14" width="30" height="4.5" rx="2.25" style="fill:var(--gl-cart)"/><rect x="10" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/><rect x="30" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/>
+<path d="M 8 35.5 H 56 Q 59 35.5 59 38.5 V 45.5 Q 59 48.5 56 48.5 H 8 Q 5 48.5 5 45.5 V 38.5 Q 5 35.5 8 35.5 Z" style="fill:var(--gl-cart);stroke:var(--gl-knock);stroke-width:2"/>
+<circle cx="17" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/><circle cx="46" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/>
+</svg>`;
+const appIcon = (root, size, cls = "appIcon", eager = false) => `<img class="${cls}" src="${asset(root, "brand/icon.svg")}" alt="" width="${size}" height="${size}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
 const icon = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
   theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
@@ -151,7 +162,7 @@ const icon = {
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
 <header class="siteHead">
  <nav aria-label="Main">
-  <a class="mark" href="${root}"><span class="logo" aria-hidden="true"><i></i></span>${esc(site.name)}</a>
+  <a class="mark" href="${root}">${GLYPH}${esc(site.name)}</a>
   <div class="navLinks">
    <a href="${root}tools/"${current === "tools" ? ' aria-current="page"' : ""}>Tools</a>
    <a href="${root}new/"${current === "new" ? ' aria-current="page"' : ""}>What's new</a>
@@ -236,6 +247,13 @@ const layout = ({ path, title, description, body, jsonld = [], current = "", ogT
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${abs("assets/og.png")}">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d100f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${asset(root, "site.css")}">
 <script>try{var t=localStorage.getItem("fc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -262,7 +280,7 @@ const crumbsLd = (items) => ({
 });
 const appLd = (extra = {}) => ({
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, operatingSystem: "macOS 14 or later",
-  applicationCategory: "UtilitiesApplication", url: URL_BASE + "/", author: authorLd(), creator: authorLd(), publisher: authorLd(),
+  applicationCategory: "UtilitiesApplication", url: URL_BASE + "/", image: abs("icons/icon-512.png"), author: authorLd(), creator: authorLd(), publisher: authorLd(),
   offers: { "@type": "Offer", price: String((arr(site.plans).find((p) => p.featured) || {}).price ?? 19), priceCurrency: "USD" },
   ...extra,
 });
@@ -432,6 +450,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   const body = (root) => `
 <section class="band center" aria-labelledby="hero-h" style="padding-bottom:clamp(28px,4vw,48px)">
  <div class="wrap">
+  ${appIcon(root, 112, "appIcon hero", true)}
   <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
   <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. ${esc(CADENCE_N)} new tools every week, all included.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
@@ -734,7 +753,7 @@ const pricingFaq = [
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
   layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 3-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
-    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<h1 class="page">Pay once. Keep it.</h1><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
+    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
 <section class="band tight"><div class="wrap split"><h2>Questions</h2>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
@@ -744,7 +763,7 @@ addPage({ path: "download/", title: "Download", summary: "How you get FileCaddy:
   layout({ path: "download/", ct: "web_download", title: `Download ${site.name} for Mac`, description: `${site.name} is a downloadable app for macOS 14 or later. Buy once ($${PRICE()}), download it, and activate it with the licence key from your receipt email.`,
     jsonld: [crumbsLd([["Download", "download/"]]), appLd()],
     body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Download"]])}
-  <h1 class="page">Get ${esc(site.name)} for Mac</h1>
+  <div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Get ${esc(site.name)} for Mac</h1></div>
   <p class="lead">${esc(site.name)} is a downloadable Mac app. Buy it once, download it, and activate it with your licence key: $${esc(PRICE())} for one Mac, ${esc(site.refund)}.</p>
   <div class="ctas">${buyButton(root)}${site.downloadUrl ? `<a class="btn ghost" href="${esc(site.downloadUrl)}">Download for Mac</a>` : ""}</div>
   <div class="prose">
@@ -770,6 +789,7 @@ addPage({ path: "download/", title: "Download", summary: "How you get FileCaddy:
 write("thanks/", layout({ path: "thanks/", noindex: true, ct: "web_thanks", title: `Thank you · ${site.name}`, description: "Your FileCaddy licence.",
   body: (root) => `<section class="band center"><div class="wrap narrow">
   <div id="paid">
+   ${appIcon(root, 96, "appIcon hero", true)}
    <h1 class="page">Thank you. ${esc(site.name)} is yours.</h1>
    <p class="lead">Your licence key is below and in the receipt email from Dodo Payments. Every tool we add in 1.x is included.</p>
    <div class="glass" id="keyBox" hidden style="padding:24px;text-align:left;margin:0 auto 24px;max-width:560px">

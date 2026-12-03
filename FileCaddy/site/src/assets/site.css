@@ -9,6 +9,7 @@
  --ink:light-dark(#111111,#eceeed);--soft:light-dark(#4b5563,#a8b0ab);--mute:light-dark(#6b7280,#8b938e);
  --line:light-dark(#e5e7eb,#262c29);--line2:light-dark(#d1d5db,#343b37);
  --green:light-dark(#15803d,#3ccf7a);--greenTop:light-dark(#2bb863,#4ade80);--onGreen:light-dark(#ffffff,#04210f);
+ --gl-cart:light-dark(#15803d,#3ccf7a);--gl-bag:light-dark(#1f2a26,#eceeed);--gl-c1:light-dark(#ee8b00,#ffc24d);--gl-c2:light-dark(#1f7fe0,#5ab8ff);--gl-c3:light-dark(#e8532a,#ff8a5b);--gl-knock:var(--bg);
  --tint:light-dark(#ecf8f0,#13301f);--tintLine:light-dark(#a7ddbb,#245c3b);
  --warn:light-dark(#8a5a00,#f2c46d);--warnBg:light-dark(#fff6e0,#33270b);
  /* older names, still used by tool.css */
@@ -39,9 +40,14 @@ img,svg{max-width:100%}
 .siteHead{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid transparent;padding:0 max(4vw,16px,env(safe-area-inset-left,0px))}
 .siteHead nav{display:flex;align-items:center;gap:20px;max-width:1280px;margin:0 auto;min-height:68px;flex-wrap:wrap}
 .mark{font-weight:700;font-size:17px;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:9px}
-.logo{width:28px;height:28px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.16);position:relative;display:inline-flex;align-items:flex-end;justify-content:center;padding-bottom:6px;flex:none}
-.logo::before{content:"";position:absolute;left:5px;right:5px;top:9px;border-top:1.5px dashed #15803d}
-.logo i{display:block;width:12px;height:8px;border-radius:2px;background:linear-gradient(#34c46a,#15803d)}
+.logo{width:32px;height:32px;flex:none;display:block}
+.mark{color:var(--ink)}
+/* The app icon (Direction D). */
+.appIcon{display:block;flex:none;width:72px;height:auto}
+.appIcon.hero{width:clamp(88px,9vw,112px);margin:0 auto 18px}
+.cta .appIcon{margin:0 auto 14px}
+.titled{display:flex;align-items:center;gap:16px}.titled h1{margin:0}.titled + .lead{margin-top:16px}
+@media(max-width:560px){.titled{gap:12px}.titled .appIcon{width:56px}}
 .navLinks{display:flex;gap:26px;font-size:14.5px;font-weight:500;flex:1;justify-content:center}
 .navLinks a{text-decoration:none;color:var(--soft)}.navLinks a:hover,.navLinks a[aria-current=page]{color:var(--ink)}
 .navTools{display:flex;gap:6px;align-items:center}
