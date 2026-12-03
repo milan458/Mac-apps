@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="FileCaddy app icon: a golf buggy carrying a bag of app icons">
+  <defs>
+    <linearGradient id="fcD-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #43d483;"></stop>
+      <stop offset="1" style="stop-color: #0e7a3a;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #ffffff; stop-opacity: 0.26;"></stop>
+      <stop offset="0.5" style="stop-color: #ffffff; stop-opacity: 0;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-body" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="750">
+      <stop offset="0" style="stop-color: #ffffff;"></stop>
+      <stop offset="1" style="stop-color: #d0dbd5;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-roof" gradientUnits="userSpaceOnUse" x1="0" y1="290" x2="0" y2="320">
+      <stop offset="0" style="stop-color: #46534d;"></stop>
+      <stop offset="1" style="stop-color: #2c3632;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-bag" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: #44524b;"></stop>
+      <stop offset="0.5" style="stop-color: #27312d;"></stop>
+      <stop offset="1" style="stop-color: #141a17;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #5ab8ff;"></stop>
+      <stop offset="1" style="stop-color: #1f7fe0;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #b18cff;"></stop>
+      <stop offset="1" style="stop-color: #7c3aed;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-orange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #ff8a5b;"></stop>
+      <stop offset="1" style="stop-color: #e8532a;"></stop>
+    </linearGradient>
+    <linearGradient id="fcD-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: #ffc24d;"></stop>
+      <stop offset="1" style="stop-color: #ee8b00;"></stop>
+    </linearGradient>
+    <clipPath id="fcD-clip">
+      <rect x="100" y="100" width="824" height="824" rx="185"></rect>
+    </clipPath>
+    <clipPath id="fcD-bodyclip">
+      <path d="M 196 744 C 184 706 190 664 226 646 Q 244 632 272 626 L 392 606 Q 404 604 406 618 L 412 700 H 456 V 632 Q 456 620 468 620 H 690 Q 700 620 702 630 L 704 640 H 836 Q 856 640 858 662 L 860 720 Q 860 744 838 744 H 776 A 80 80 0 0 0 624 744 H 372 A 80 80 0 0 0 220 744 Z"></path>
+    </clipPath>
+    <filter id="fcD-blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16"></feGaussianBlur>
+    </filter>
+    <filter id="fcD-blurwide" x="-40%" y="-300%" width="180%" height="700%">
+      <feGaussianBlur stdDeviation="16"></feGaussianBlur>
+    </filter>
+    <filter id="fcD-lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"></feGaussianBlur>
+      <feOffset dx="0" dy="5" result="off"></feOffset>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"></feFuncA></feComponentTransfer>
+      <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+  </defs>
+
+  <rect x="100" y="114" width="824" height="824" rx="185" fill="#000000" opacity="0.22" filter="url(#fcD-blur)"></rect>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#fcD-tile)"></rect>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#fcD-sheen)"></rect>
+  <ellipse cx="512" cy="1010" rx="660" ry="230" fill="#ffffff" opacity="0.13" style="clip-path: url(#fcD-clip);"></ellipse>
+
+  <g transform="translate(-36 8)">
+    <ellipse cx="560" cy="806" rx="370" ry="34" transform="rotate(-4 560 806)" fill="#022510" opacity="0.5" filter="url(#fcD-blurwide)"></ellipse>
+
+    <circle cx="342" cy="740" r="60" fill="#0d1210"></circle>
+    <circle cx="746" cy="740" r="60" fill="#0d1210"></circle>
+
+    <path d="M 196 744 C 184 706 190 664 226 646 Q 244 632 272 626 L 392 606 Q 404 604 406 618 L 412 700 H 456 V 632 Q 456 620 468 620 H 690 Q 700 620 702 630 L 704 640 H 836 Q 856 640 858 662 L 860 720 Q 860 744 838 744 H 776 A 80 80 0 0 0 624 744 H 372 A 80 80 0 0 0 220 744 Z" transform="translate(46 -30)" fill="#9fb0a7"></path>
+
+    <path d="M 230 644 L 392 606 L 438 576 L 276 614 Z" fill="#f4f8f6"></path>
+    <path d="M 412 700 L 456 700 L 502 670 L 458 670 Z" fill="#1b2320"></path>
+    <path d="M 456 620 L 690 620 L 736 590 L 502 590 Z" fill="#e6ece9"></path>
+    <path d="M 704 640 L 836 640 L 882 610 L 750 610 Z" fill="#e6ece9"></path>
+
+    <g fill="none" style="stroke: #8d9e95; stroke-width: 10; stroke-linecap: round;">
+      <path d="M 452 576 L 466 302"></path>
+      <path d="M 736 590 L 736 302"></path>
+    </g>
+
+    <path d="M 468 598 L 514 568 L 514 590 L 468 620 Z" fill="#141a17"></path>
+    <path d="M 468 598 L 682 598 L 728 568 L 514 568 Z" fill="#3a4641"></path>
+    <rect x="468" y="598" width="214" height="22" fill="#222b27"></rect>
+    <path d="M 646 600 L 658 498 L 704 468 L 692 570 Z" fill="#2a3430"></path>
+    <path d="M 658 498 L 704 468 L 706 478 L 660 508 Z" fill="#4a5852"></path>
+
+    <path d="M 432 606 L 460 522" fill="none" style="stroke: #161b19; stroke-width: 10; stroke-linecap: round;"></path>
+    <ellipse cx="464" cy="516" rx="32" ry="12" transform="rotate(-28 464 516)" fill="none" style="stroke: #161b19; stroke-width: 9;"></ellipse>
+
+    <path d="M 406 606 L 418 348 L 464 318 L 452 576 Z" fill="#ffffff" opacity="0.3"></path>
+    <path d="M 422 560 L 432 380 L 444 372 L 434 552 Z" fill="#ffffff" opacity="0.35"></path>
+
+    <g transform="rotate(5 804 636)">
+      <ellipse cx="804" cy="386" rx="62" ry="12" fill="#0d1210"></ellipse>
+      <g filter="url(#fcD-lift)">
+        <g transform="translate(736 278) rotate(-8 36 36)">
+          <rect x="0" y="0" width="72" height="72" rx="18" fill="url(#fcD-blue)"></rect>
+          <path d="M 16 52 L 31 32 L 42 45 L 49 37 L 58 52 Z" fill="#ffffff"></path>
+          <circle cx="49" cy="22" r="6" fill="#ffffff"></circle>
+        </g>
+        <g transform="translate(800 270) rotate(9 36 36)">
+          <rect x="0" y="0" width="72" height="72" rx="18" fill="url(#fcD-orange)"></rect>
+          <path d="M 28 22 Q 28 16 33 19 L 51 31 Q 56 36 51 41 L 33 53 Q 28 56 28 50 Z" fill="#ffffff"></path>
+        </g>
+        <g transform="translate(716 322) rotate(-14 36 36)">
+          <rect x="0" y="0" width="72" height="72" rx="18" fill="url(#fcD-amber)"></rect>
+          <rect x="16" y="30" width="7" height="12" rx="3.5" fill="#ffffff"></rect>
+          <rect x="25" y="22" width="7" height="28" rx="3.5" fill="#ffffff"></rect>
+          <rect x="34" y="16" width="7" height="40" rx="3.5" fill="#ffffff"></rect>
+          <rect x="43" y="24" width="7" height="24" rx="3.5" fill="#ffffff"></rect>
+          <rect x="52" y="31" width="7" height="10" rx="3.5" fill="#ffffff"></rect>
+        </g>
+        <g transform="translate(790 318) rotate(12 36 36)">
+          <rect x="0" y="0" width="72" height="72" rx="18" fill="url(#fcD-purple)"></rect>
+          <rect x="17" y="21" width="38" height="7" rx="3.5" fill="#ffffff"></rect>
+          <rect x="17" y="33" width="28" height="7" rx="3.5" fill="#ffffff"></rect>
+          <rect x="17" y="45" width="34" height="7" rx="3.5" fill="#ffffff"></rect>
+        </g>
+      </g>
+      <rect x="742" y="392" width="124" height="246" rx="30" fill="url(#fcD-bag)"></rect>
+      <rect x="742" y="458" width="124" height="22" fill="#15803d"></rect>
+      <rect x="762" y="508" width="84" height="94" rx="18" fill="#1a2220"></rect>
+      <rect x="752" y="410" width="10" height="210" rx="5" fill="#ffffff" opacity="0.12"></rect>
+      <rect x="732" y="382" width="144" height="34" rx="17" fill="#ffffff"></rect>
+      <rect x="738" y="404" width="132" height="8" rx="4" fill="#cdd8d2"></rect>
+    </g>
+
+    <path d="M 196 744 C 184 706 190 664 226 646 Q 244 632 272 626 L 392 606 Q 404 604 406 618 L 412 700 H 456 V 632 Q 456 620 468 620 H 690 Q 700 620 702 630 L 704 640 H 836 Q 856 640 858 662 L 860 720 Q 860 744 838 744 H 776 A 80 80 0 0 0 624 744 H 372 A 80 80 0 0 0 220 744 Z" fill="url(#fcD-body)"></path>
+    <g style="clip-path: url(#fcD-bodyclip);">
+      <rect x="180" y="712" width="700" height="12" fill="#15803d"></rect>
+      <rect x="180" y="652" width="700" height="6" fill="#ffffff" opacity="0.7"></rect>
+    </g>
+    <rect x="178" y="728" width="44" height="18" rx="9" fill="#1b2320"></rect>
+    <circle cx="214" cy="674" r="10" fill="#ffd27a"></circle>
+
+    <g fill="none" style="stroke: #e9efeb; stroke-width: 12; stroke-linecap: round;">
+      <path d="M 404 606 L 418 330"></path>
+      <path d="M 690 620 L 690 330"></path>
+    </g>
+    <path d="M 380 320 L 702 320 L 748 290 L 426 290 Z" fill="url(#fcD-roof)"></path>
+    <path d="M 376 320 L 422 290 V 308 L 376 338 Z" fill="#0e1311"></path>
+    <path d="M 376 320 H 706 V 334 Q 706 340 700 340 H 382 Q 376 340 376 334 Z" fill="#161b19"></path>
+
+    <circle cx="296" cy="770" r="62" fill="#161b19"></circle>
+    <circle cx="296" cy="770" r="32" fill="#e3eae6"></circle>
+    <circle cx="296" cy="770" r="22" fill="#c3cfc8"></circle>
+    <circle cx="296" cy="770" r="8" fill="#7d8b84"></circle>
+    <circle cx="700" cy="770" r="62" fill="#161b19"></circle>
+    <circle cx="700" cy="770" r="32" fill="#e3eae6"></circle>
+    <circle cx="700" cy="770" r="22" fill="#c3cfc8"></circle>
+    <circle cx="700" cy="770" r="8" fill="#7d8b84"></circle>
+  </g>
+</svg>
