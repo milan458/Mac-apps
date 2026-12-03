@@ -2,8 +2,8 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// Home: one big place to drop files, what's running, the tools used most, and on the right the
-/// "make it fit" limits and the month's savings.
+/// Home: a place to drop files above the latest files and the month's savings, then the tools used
+/// most. On the right, the "make it fit" limits and quick jobs.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var targeted = false
@@ -26,7 +26,7 @@ struct HomeView: View {
                         if !urls.isEmpty { model.receive(urls) }
                     }
                 }
-                .frame(minHeight: 270, maxHeight: .infinity)
+                .frame(minHeight: 200, maxHeight: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 .glassRim(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 .dropDestination(for: URL.self) { urls, _ in
@@ -36,6 +36,14 @@ struct HomeView: View {
                 } isTargeted: { targeted = $0 }
 
                 RunningStrip()
+                HStack(spacing: Theme.gap) {
+                    LatestFiles()
+                    MonthSummary()
+                        .padding(18)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .pane()
+                }
+                .frame(minHeight: 196, maxHeight: .infinity)
                 suggested
             }
         } side: {
@@ -54,14 +62,24 @@ struct HomeView: View {
                         }
                     }
                     LicenseBox().padding(.top, 6)
+                    quickJobs.padding(.top, 10)
                 }
                 .padding(18)
             }
             .scrollIndicators(.never)
-            Divider().padding(.horizontal, 18)
-            MonthSummary().padding(18)
         }
         .navigationTitle("Home")
+    }
+
+    /// Everyday jobs that don't need a size, under the limits.
+    private var quickJobs: some View {
+        let all = ToolCardItem.all
+        let items = ["heic-to-jpg", "merge-pdfs", "remove-background", "trim", "extract-text", "sign-pdf"]
+            .compactMap { id in all.first { $0.id == id } }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("Quick jobs").font(.system(size: 15, weight: .semibold)).padding(.bottom, 4)
+            ForEach(items) { QuickJobRow(item: $0) }
+        }
     }
 
     /// Favourite and recent tools first, then the most common jobs.
@@ -94,6 +112,105 @@ struct HomeView: View {
     private func cards(_ items: [ToolCardItem]) -> some View {
         HStack(spacing: 10) {
             ForEach(items) { ToolCard(item: $0, compact: true).frame(minWidth: 158, maxWidth: .infinity) }
+        }
+    }
+}
+
+/// One line that opens a tool. Files dropped on it open there.
+private struct QuickJobRow: View {
+    @Environment(AppModel.self) private var model
+    let item: ToolCardItem
+    @State private var hovering = false
+    @State private var targeted = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        Button { model.open(item.id) } label: {
+            HStack(spacing: 10) {
+                KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 26)
+                Text(item.name).fontWeight(.medium).lineLimit(1)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 38)
+            .background(targeted ? Theme.mint : Color.primary.opacity(hovering ? 0.06 : 0), in: shape)
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            model.open(item.id, files: FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+        .padding(.horizontal, -8)
+    }
+}
+
+/// The newest files FileCaddy made, with how much smaller they got.
+private struct LatestFiles: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let entries = model.history.entries
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Latest files").font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                Spacer()
+                if !entries.isEmpty {
+                    Button("See all") { model.route = .files }.buttonStyle(LinkButtonStyle())
+                }
+            }
+            if entries.isEmpty {
+                Text("Files you make show up here, with how much space you saved.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                // As many rows as there's room for.
+                ViewThatFits(in: .vertical) {
+                    ForEach([5, 4, 3, 2, 1], id: \.self) { count in
+                        VStack(spacing: 2) { ForEach(entries.prefix(count)) { row($0) } }
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .pane()
+    }
+
+    private func row(_ entry: HistoryEntry) -> some View {
+        Button {
+            model.selectedEntry = entry.id
+            model.route = .files
+        } label: {
+            // The badge gives way before the name and sizes do.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    label(entry)
+                    if !entry.skipped, entry.outputBytes > 0, entry.outputBytes < entry.inputBytes {
+                        SavingsBadge(before: entry.inputBytes, after: entry.outputBytes).fixedSize()
+                    }
+                }
+                label(entry)
+            }
+            .frame(height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func label(_ entry: HistoryEntry) -> some View {
+        HStack(spacing: 10) {
+            if let url = entry.primaryURL { FileThumbnail(url: url, size: CGSize(width: 48, height: 34)) }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.title).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
+                Text(SizeText.change(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .frame(minWidth: 0, idealWidth: 130, maxWidth: .infinity, alignment: .leading)
         }
     }
 }

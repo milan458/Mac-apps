@@ -18,7 +18,8 @@ public struct RootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
             .padding(Theme.gap)
-        .background(GlassBackdrop())
+            .background(GlassBackdrop())
+            .background(WindowButtons())
             .ignoresSafeArea(edges: .top)
             .font(.system(size: 13))
             .tint(Theme.accent)

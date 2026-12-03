@@ -46,7 +46,7 @@ struct Sidebar: View {
 
     /// Sits in the title bar row, to the right of the window's close, minimise and zoom buttons.
     private var header: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 6) {
             Spacer()
             if ThemeStore.shared.showsThemeButton { ThemeButton() }
             SettingsLink { Label("Settings", systemImage: "gearshape") }
@@ -61,9 +61,8 @@ struct Sidebar: View {
             .buttonStyle(IconButtonStyle())
             .help("Choose files or a folder (⌘O)")
         }
-        .frame(height: 44)
-        .padding(.trailing, -6)
-        .padding(.bottom, -6)
+        .frame(height: WindowButtons.rowHeight)
+        .padding(.bottom, -4)
     }
 
     private func search(_ text: Binding<String>) -> some View {
@@ -179,7 +178,8 @@ struct Sidebar: View {
             .help("Show this job")
         }
         let recent = Array(model.history.entries.prefix(2))
-        if !recent.isEmpty {
+        // Home shows the latest files itself.
+        if !recent.isEmpty, model.route != .home {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Recent files").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary).padding(.horizontal, 4)
                 ForEach(recent) { entry in

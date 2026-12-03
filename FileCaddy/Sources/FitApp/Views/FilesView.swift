@@ -399,7 +399,7 @@ struct CompareSlider: View {
     private func image(_ image: NSImage?, _ size: CGSize) -> some View {
         Group {
             if let image {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill).allowsHitTesting(false)
             } else {
                 Color.primary.opacity(0.05)
             }

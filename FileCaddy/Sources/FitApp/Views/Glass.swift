@@ -164,6 +164,8 @@ struct StageLight: View {
             }
         }
         .clipped()
+        // Clipping hides the light outside the stage but leaves it clickable, over the sidebar.
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 

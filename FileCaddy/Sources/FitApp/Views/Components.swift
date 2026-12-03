@@ -156,6 +156,7 @@ struct FileThumbnail: View {
                 Image(nsImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
+                    .allowsHitTesting(false)
             } else {
                 Image(systemName: ToolIcon.symbol(for: FileKind.of(url)))
                     .foregroundStyle(.secondary)
@@ -399,6 +400,7 @@ struct StageBackground: View {
             StageLight()
             if let url { StageImage(url: url).id(url) }
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
@@ -443,32 +445,54 @@ struct StageDrop: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        VStack(spacing: 10) {
-            Image(systemName: "tray.and.arrow.down").font(.system(size: 30, weight: .light))
-                .frame(width: 72, height: 72)
-                .background(.white.opacity(0.16), in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(0.35)))
-                .padding(.bottom, 4)
-                .accessibilityHidden(true)
-            Text(title).font(.system(size: 28, weight: .semibold)).multilineTextAlignment(.center)
-            Text(detail).font(.system(size: 14)).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.92))
-                .frame(maxWidth: 400)
-            Button("Choose Files…", action: onChoose)
-                .buttonStyle(WhiteButtonStyle())
-                .padding(.top, 8)
+        ViewThatFits(in: .vertical) {
+            VStack(spacing: 10) {
+                icon(72).padding(.bottom, 4)
+                words(.center)
+                chooseButton.padding(.top, 8)
+            }
+            .padding(.horizontal, 36)
+            .padding(.vertical, 28)
+            HStack(spacing: 18) {
+                icon(60)
+                VStack(alignment: .leading, spacing: 8) {
+                    words(.leading)
+                    chooseButton.padding(.top, 2)
+                }
+            }
+            .padding(24)
         }
-        .padding(.horizontal, 36)
-        .padding(.vertical, 30)
         .foregroundStyle(.white)
         .background(LinearGradient(colors: [.white.opacity(targeted ? 0.26 : 0.15), .white.opacity(targeted ? 0.14 : 0.05)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
         .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.12), .white.opacity(0.3)],
                                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
         .scaleEffect(targeted ? 1.02 : 1)
-        .padding(20)
+        .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StageLight(showsOrbs: true))
+        .contentShape(Rectangle())
         .overlay(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.9 : 0), lineWidth: 2.5))
+    }
+
+    private func icon(_ size: CGFloat) -> some View {
+        Image(systemName: "tray.and.arrow.down").font(.system(size: size * 0.42, weight: .light))
+            .frame(width: size, height: size)
+            .background(.white.opacity(0.16), in: Circle())
+            .overlay(Circle().strokeBorder(.white.opacity(0.35)))
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func words(_ alignment: TextAlignment) -> some View {
+        Text(title).font(.system(size: 26, weight: .semibold)).multilineTextAlignment(alignment)
+        Text(detail).font(.system(size: 14)).multilineTextAlignment(alignment).foregroundStyle(.white.opacity(0.92))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 400, alignment: alignment == .center ? .center : .leading)
+    }
+
+    private var chooseButton: some View {
+        Button("Choose Files…", action: onChoose).buttonStyle(WhiteButtonStyle())
     }
 }
 
