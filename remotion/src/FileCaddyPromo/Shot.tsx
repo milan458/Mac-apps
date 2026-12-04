@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, Img, interpolate, useCurrentFrame } from "remotion";
+import { Easing, Img, OffthreadVideo, interpolate, useCurrentFrame } from "remotion";
 
 export type Cam = { f: number; cx: number; cy: number; s: number };
 
@@ -14,7 +14,8 @@ export const Shot: React.FC<{
   h: number;
   keys: Cam[];
   centerY?: number;
-}> = ({ src, w, h, keys, centerY = 540 }) => {
+  video?: boolean;
+}> = ({ src, w, h, keys, centerY = 540, video = false }) => {
   const frame = useCurrentFrame();
   const fs = keys.map((k) => k.f);
   const opts = {
@@ -33,10 +34,7 @@ export const Shot: React.FC<{
   const cx = fit(at((k) => k.cx), W, 960);
   const cy = fit(at((k) => k.cy), H, Math.min(centerY, 1080 - centerY));
 
-  return (
-    <Img
-      src={src}
-      style={{
+  const style: React.CSSProperties = {
         position: "absolute",
         left: 960 - cx * W,
         top: centerY - cy * H,
@@ -45,7 +43,6 @@ export const Shot: React.FC<{
         borderRadius: 18 * Math.max(1, s * 2),
         boxShadow: "0 40px 120px -20px rgba(0,0,0,0.85)",
         border: "1px solid rgba(255,255,255,0.1)",
-      }}
-    />
-  );
+  };
+  return video ? <OffthreadVideo muted src={src} style={style} /> : <Img src={src} style={style} />;
 };
