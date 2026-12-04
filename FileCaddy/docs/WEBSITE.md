@@ -159,3 +159,59 @@ Small in the US but large elsewhere (check the India database before building): 
 
 Every free tool page: title "<Tool> (Free, No Upload)", the job done on the page, a size or batch
 limit that the app removes, "Get FileCaddy for Mac" for Mac visitors, and links between related tools.
+
+### Beyond the US, and developer tools (Semrush, December 2026)
+
+US numbers are one country and the exact phrase only. A page also ranks for its variants (8mb.video
+gets 45,000 visits from 888 phrases), and the same tool, translated, has far bigger markets.
+
+**Country split for the same jobs** (volume / KD; non-US volumes in Semrush tend to run high, so
+read them as relative):
+
+| Job | US | UK | India | Brazil | Indonesia | France | Germany | Spain / Mexico |
+|---|---|---|---|---|---|---|---|---|
+| Merge PDF | 135k / 26 | 49.5k / 58 | 3.35M / 66 | **juntar pdf 1.5M / 34** | gabung pdf 1.5M / 48 | fusionner pdf 201k / 51 | pdf zusammenfügen 301k / 61 | unir pdf 368k / 79, 550k / 87 |
+| Compress PDF | 135k / 79 | 60.5k / 74 | 2.24M / 70 | comprimir pdf 450k / 43 | kompres pdf 1.22M / 48 | **compresser pdf 201k / 38** | pdf verkleinern 60.5k / 63 | 165k / 72, 301k / 80 |
+| Compress video | 33.1k / 34 | 8.1k / 46 | 60.5k / 40 | 60.5k / 47 | **kompres video 135k / 40** | **12.1k / 32** | 12.1k / 49 | 22.2k / 63, 12.1k / 57 |
+| HEIC to JPG | 246k / 69 | **33.1k / 4** | 165k / 67 | 22.2k / 36 | 60.5k / 42 | 12.1k / 31 | 6.6k / 38 | **12.1k / 13**, 14.8k / 32 |
+| MKV to MP4 | 22.2k / 27 | 5.4k / 22 | 12.1k / 38 | 2.4k / 25 | – | 480 / 27 | 1k / 27 | 2.9k / 23, 3.6k / 26 |
+| Remove PDF password | 6.6k / 28 | 3.6k / 37 | 165k / 51 | 6.6k / 30 | – | 390 / 26 | 5.4k / 36 | 2.9k / 29, 6.6k / 46 |
+
+**India's "fit under a size" searches** (form uploads; exactly FileCaddy's tagline): compress pdf to
+200kb 165k / 36, compress pdf to 100kb 110k / 43, compress image to 50kb 74k / 23, resize image to
+20kb 74k / 23, compress image to 100kb 60.5k / 30, image size reduce in kb 60.5k / 43, compress
+image to 20kb 49.5k / 21, compress pdf to 1mb 33.1k / 43, signature resize 14.8k / 6. About 650,000
+searches at KD 6–43. Indonesia has the same pattern (kompres foto 200kb 22.2k / 26).
+Few of these visitors buy a Mac app; the value is reach, links and authority for the whole domain.
+
+**Developer tools** (US). Searches for a Mac dev-tools app are tiny (developer tools mac 140,
+devutils 110, devtoys 320), the same as for other Mac apps; the volume is in the single web tools:
+
+| Search | Volume | KD | Who ranks now |
+|---|---|---|---|
+| text compare | 27,100 | **2** | small unknown sites, Play Store, YouTube |
+| unix timestamp converter | 18,100 | **0** | small unknown sites (epochutils, toolk.io…) |
+| uuid generator / guid generator | 14,800 / 6,600 | 39 / 39 | |
+| jwt decode | 12,100 | **13** | |
+| hex to rgb | 6,600 | **13** | |
+| json to csv | 4,400 | 36 | |
+| yaml to json / json to yaml | 2,400 / 1,300 | 19 / 22 | |
+| html to markdown | 2,400 | 40 | |
+| cron expression generator | 1,300 | 31 | (CPC $4.53) |
+| Hard: json formatter 74k / 76, base64 decode 40.5k / 66, diff checker 27.1k / 73, epoch converter 27.1k / 70, regex tester 12.1k / 78, lorem ipsum 40.5k / 73 | | | |
+
+About 95,000 US searches at KD 0–40, each tool small to build (plain JavaScript), and developers on
+Macs are the best buyers for a Mac app. India adds json formatter 246k (KD 70) and base64 decode 60.5k.
+
+### Revised priorities
+
+1. **Developer tools in the browser**: text compare, unix timestamp converter, JWT decode, UUID/GUID,
+   hex to RGB, JSON↔YAML/CSV, cron. Cheapest to build, weakest competition, best buyers. They also
+   seed the dev-tools section of the app.
+2. **Merge PDF**, then the video engine pages and the Discord cluster (as above).
+3. **Translate the winning tool pages** (same code, translated text, hreflang): Portuguese first
+   (juntar pdf KD 34, comprimir pdf KD 43), then French (compresser pdf KD 38, compresser video
+   KD 32), Spanish (heic a jpg KD 13), Indonesian (kompres video KD 40).
+4. **"Fit under a size" tools** (compress image/PDF to N KB, signature resize): India and
+   Indonesia volume, the product's own promise, and links and authority for the whole domain.
+5. Easy country wins for single pages: HEIC to JPG in the UK (33.1k, KD 4) and Spain (KD 13).
