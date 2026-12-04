@@ -200,7 +200,7 @@ private struct HeroSlideView: View {
 
     var body: some View {
         let wide = size.width >= 560
-        let textWidth = wide ? size.width * 0.5 : size.width * 0.62
+        let textWidth = wide ? size.width * 0.46 : size.width * 0.62
         ZStack(alignment: .topLeading) {
             background
             OffEdgeIllustration(toolID: slide.toolID, width: min(340, size.width * (wide ? 0.5 : 0.46)))
@@ -208,7 +208,7 @@ private struct HeroSlideView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             if wide {
                 ResultWindow(file: slide.file, change: slide.change, done: slide.done)
-                    .offset(x: max(textWidth + 8, size.width - 178 - 120), y: 64)
+                    .offset(x: max(26 + textWidth + 22, size.width - 178 - 120), y: 64)
             }
             content.frame(width: textWidth, alignment: .leading).padding(26)
                 .frame(width: size.width, height: size.height, alignment: .topLeading)
