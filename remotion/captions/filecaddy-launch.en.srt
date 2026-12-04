@@ -1,0 +1,155 @@
+1
+00:00:00,840 --> 00:00:04,303
+File too large. Attachment too big.
+
+2
+00:00:04,880 --> 00:00:06,130
+Upload failed.
+
+3
+00:00:06,460 --> 00:00:08,600
+Every app has a size limit.
+
+4
+00:00:08,620 --> 00:00:11,450
+And every one of them is very proud of it.
+
+5
+00:00:12,460 --> 00:00:14,920
+So you upload your tax return to a free
+
+6
+00:00:14,940 --> 00:00:16,920
+website you found at midnight…
+
+7
+00:00:16,940 --> 00:00:18,710
+and hope for the best.
+
+8
+00:00:19,540 --> 00:00:22,070
+Or… you use FileCaddy.
+
+9
+00:00:22,100 --> 00:00:25,480
+51 file tools, in one Mac app.
+
+10
+00:00:25,500 --> 00:00:27,040
+Everything runs on your Mac.
+
+11
+00:00:27,060 --> 00:00:28,630
+Nothing gets uploaded.
+
+12
+00:00:28,993 --> 00:00:30,043
+Ever.
+
+13
+00:00:30,100 --> 00:00:33,310
+Here are the five people reach for first.
+
+14
+00:00:34,000 --> 00:00:35,770
+Video too big for Discord?
+
+15
+00:00:35,920 --> 00:00:38,020
+Pick the limit, and FileCaddy works out
+
+16
+00:00:38,040 --> 00:00:41,100
+the rest. 34 megabytes goes in.
+
+17
+00:00:41,120 --> 00:00:42,650
+9 comes out.
+
+18
+00:00:43,400 --> 00:00:46,740
+A 64-megabyte PDF, and a form that only
+
+19
+00:00:46,760 --> 00:00:51,370
+takes 5? Done. 97% smaller.
+
+20
+00:00:51,530 --> 00:00:53,650
+The text doesn't even notice.
+
+21
+00:00:54,400 --> 00:00:57,100
+iPhone photos your office PC refuses to
+
+22
+00:00:57,120 --> 00:01:02,490
+open? A whole folder of HEIC, now JPG.
+
+23
+00:01:02,800 --> 00:01:04,010
+Dates kept.
+
+24
+00:01:04,600 --> 00:01:08,850
+Backgrounds? Gone. A whole folder at once.
+
+25
+00:01:09,500 --> 00:01:11,640
+And voice memos turn into text and
+
+26
+00:01:11,660 --> 00:01:14,790
+subtitles, without ever leaving your Mac.
+
+27
+00:01:15,637 --> 00:01:18,760
+It also converts, trims, merges, signs,
+
+28
+00:01:18,780 --> 00:01:21,160
+redacts, renames, watermarks…
+
+29
+00:01:21,180 --> 00:01:23,400
+and reads the text in your screenshots.
+
+30
+00:01:23,420 --> 00:01:24,920
+Plus a few dozen more.
+
+31
+00:01:24,940 --> 00:01:26,950
+Even your AI apps can use them.
+
+32
+00:01:27,880 --> 00:01:30,020
+It never overwrites your original.
+
+33
+00:01:30,040 --> 00:01:31,940
+It never hands you a bigger file.
+
+34
+00:01:31,960 --> 00:01:33,860
+No account. No subscription.
+
+35
+00:01:33,880 --> 00:01:36,330
+No pop-up begging you to go Pro.
+
+36
+00:01:36,440 --> 00:01:39,460
+Pay once, $19, and it's yours.
+
+37
+00:01:39,480 --> 00:01:41,170
+We're a little proud of that.
+
+38
+00:01:42,000 --> 00:01:45,557
+FileCaddy. Fit any file under any limit.
+
+39
+00:01:46,400 --> 00:01:48,560
+Get it at filecaddy.app.

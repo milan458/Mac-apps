@@ -15,7 +15,9 @@ export const Shot: React.FC<{
   keys: Cam[];
   centerY?: number;
   video?: boolean;
-}> = ({ src, w, h, keys, centerY = 540, video = false }) => {
+  /** Playback speed for video. */
+  rate?: number;
+}> = ({ src, w, h, keys, centerY = 540, video = false, rate = 1 }) => {
   const frame = useCurrentFrame();
   const fs = keys.map((k) => k.f);
   const opts = {
@@ -44,5 +46,5 @@ export const Shot: React.FC<{
         boxShadow: "0 40px 120px -20px rgba(0,0,0,0.85)",
         border: "1px solid rgba(255,255,255,0.1)",
   };
-  return video ? <OffthreadVideo muted src={src} style={style} /> : <Img src={src} style={style} />;
+  return video ? <OffthreadVideo muted src={src} style={style} playbackRate={rate} /> : <Img src={src} style={style} />;
 };
