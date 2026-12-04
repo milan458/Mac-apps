@@ -33,11 +33,18 @@ async function sha(s) {
 
 // Counts one use of `key`; false once it's over the limit. Fails open if KV isn't bound.
 async function allow(env, key, [max, ttl]) {
-  if (!env.WAITLIST) return true;
-  const n = parseInt((await env.WAITLIST.get(key)) || "0", 10);
-  if (n >= max) return false;
-  await env.WAITLIST.put(key, String(n + 1), { expirationTtl: ttl });
+  if (!(await under(env, key, max))) return false;
+  await bump(env, key, ttl);
   return true;
+}
+async function under(env, key, max) {
+  if (!env.WAITLIST) return true;
+  return parseInt((await env.WAITLIST.get(key)) || "0", 10) < max;
+}
+async function bump(env, key, ttl) {
+  if (!env.WAITLIST) return;
+  const n = parseInt((await env.WAITLIST.get(key)) || "0", 10);
+  await env.WAITLIST.put(key, String(n + 1), { expirationTtl: ttl });
 }
 
 // Cloudflare Turnstile: true when the token is valid (or Turnstile isn't set up).
@@ -100,13 +107,18 @@ export async function onRequestPost({ request, env }) {
   if (!(await human(env, (form.get("cf-turnstile-response") || "").toString(), ip))) {
     return json({ error: "Please wait for the check to finish, then try again.", retry: true }, 400);
   }
-  if (!(await allow(env, `sl:ip:${await sha(ip)}`, LIMITS.ip)) || !(await allow(env, `sl:em:${await sha(email)}`, LIMITS.email))) {
+  // Every attempt counts against the IP; only emails that actually go out count against the address
+  // and the site-wide daily cap (so a failed send never locks someone out).
+  if (!(await allow(env, `sl:ip:${await sha(ip)}`, LIMITS.ip))) {
+    return json({ error: "Too many tries. Please try again in an hour." }, 429);
+  }
+  const toKey = `sl:to:${await sha(email)}`;
+  if (!(await under(env, toKey, LIMITS.email[0]))) {
     return json({ error: "We've already sent that link. Check your inbox (and spam), or try again later." }, 429);
   }
-
   // Site-wide cap per UTC day: past it, nobody gets a server email (the page opens their mail app).
-  const day = new Date().toISOString().slice(0, 10);
-  if (!(await allow(env, `sl:day:${day}`, [parseInt(env.SEND_DAILY_MAX || "150", 10), 172800]))) {
+  const dayKey = `sl:day:${new Date().toISOString().slice(0, 10)}`;
+  if (!(await under(env, dayKey, parseInt(env.SEND_DAILY_MAX || "150", 10)))) {
     return json({ fallback: "mailto" }, 503);
   }
 
@@ -121,5 +133,7 @@ export async function onRequestPost({ request, env }) {
     console.error("send-link: Resend refused", res.status, (await res.text()).slice(0, 300));
     return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
   }
+  await bump(env, toKey, LIMITS.email[1]);
+  await bump(env, dayKey, 172800);
   return json({ ok: true });
 }
