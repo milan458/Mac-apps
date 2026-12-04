@@ -415,31 +415,33 @@ const homeStage = (root) => {
  *  the right. Each screen rings one feature (.awHl) so the page can point at it. Sizes are fixed px; the
  *  stage scales the whole thing. */
 const tn = (name) => tools.find((t) => t.name === name) || { name, category: "files" };
-const awIco = { home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", files: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2", open: "M12 5v14M5 12h14", set: "M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4", search: "M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-5-5", drop: "M12 4v11M7 10l5 5 5-5M5 19h14", star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z", folder: "M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" };
+const awIco = { theme: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 3.5v17M12 7.5a4.5 4.5 0 0 1 0 9", home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", files: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2", open: "M12 5v14M5 12h14", set: "M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4", search: "M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-5-5", drop: "M12 4v11M7 10l5 5 5-5M5 19h14", star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z", folder: "M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" };
 const awSvg = (k, cls = "") => `<svg class="awI ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${awIco[k]}"/></svg>`;
-const awRail = (on) => `<div class="awRail">${[["home", "Home"], ["tools", "Tools"], ["files", "Files"]].map(([k, l]) => `<span class="${k === on ? "on" : ""}">${awSvg(k)}${l}</span>`).join("")}<i></i><span>${awSvg("open")}Open</span><span>${awSvg("set")}Settings</span></div>`;
+const awRail = (on) => `<div class="awRail">${[["home", "Home"], ["tools", "Tools"], ["files", "Files"]].map(([k, l]) => `<span class="${k === on ? "on" : ""}">${awSvg(k)}${l}</span>`).join("")}<i></i><span>${awSvg("open")}Open</span><span>${awSvg("theme")}Theme</span><span>${awSvg("set")}Settings</span></div>`;
 const awTop = (extra = "") => `<div class="awTop"><span class="lights"><i></i><i></i><i></i></span><b>${esc(site.name)}</b>${extra}</div>`;
-const awFavs = () => `<div class="awPane"><h5>${awSvg("star", "gold")}Favourites</h5>${["Compress Video", "HEIC to JPG", "Compress PDF", "Remove Background"].map((n) => `<p class="awFav">${toolIcon(tn(n), 26)}<span>${esc(n)}</span>${awSvg("star", "gold")}</p>`).join("")}</div>`;
+const awFavs = () => `<div class="awPane"><h5>${awSvg("star", "gold")}Favourites</h5>${["Compress Video", "Compress PDF", "HEIC to JPG"].map((n) => `<p class="awFav">${toolIcon(tn(n), 26)}<span>${esc(n)}</span>${awSvg("star", "gold")}</p>`).join("")}</div>`;
 const awResult = (name, line, ok) => `<div class="awRes"><span class="lights"><i></i><i></i><i></i></span><b>${esc(name)}</b><strong>${line}</strong><em>${tick}${esc(ok)}</em></div>`;
+const awLatest = () => `<div class="awLatest"><h5 class="awH">Latest files</h5><p>${toolIcon(tn("Compress PDF"), 26)}<span><b>Report Q4.pdf</b><small>63.9 MB to 1.3 MB</small></span></p><p>${toolIcon(tn("Compress Video"), 26)}<span><b>Screen Recording.mp4</b><small>330.6 MB to 22.8 MB</small></span></p></div>`;
 const awHome = () => {
-  const list = [["Make a video fit Discord", "Compress Video"], ["Cut a clip out of a long video", "Trim Video & Audio"], ["Copy text out of a screenshot", "Extract Text (OCR)"], ["Make a PDF small enough to email", "Compress PDF"]];
-  const fits = [["Discord", "Video", "20 MB"], ["WhatsApp", "Video", "16 MB"], ["Email", "Any file", "25 MB"], ["Web form", "PDF", "30 MB"]];
+  const list = [["Make a video fit Discord", "Compress Video", ""], ["Cut a clip out of a long video", "Trim Video & Audio", ""], ["Copy text out of a screenshot", "Extract Text (OCR)", "On-device AI"], ["Turn a voice memo into text", "Transcribe", "On-device AI"], ["Make a PDF small enough to email", "Compress PDF", ""], ["Combine PDFs into one file", "Merge PDFs", ""]];
+  const fits = [["Discord", "Video", "20 MB"], ["WhatsApp", "Video", "16 MB"], ["Email", "Video or PDF", "25 MB"], ["Claude upload", "PDF", "30 MB"]];
+  const shelf = [["Remove Metadata", "Strip location from photos", "sky", "Private", "EXIF, GPS"], ["Fix File & Photo Dates", "Fix wrong photo dates", "mint", "New", "uses each photo's date"], ["Rotate & Flip Video", "Turn a sideways video upright", "peach", "", "MP4, MOV"], ["Compress Video", "Send a long video on WhatsApp", "peach", "", "fits 16 MB"]];
   return `<div class="aw" data-screen="home"><div class="awMain">
   ${awTop(`<span class="awSaved"><b>413.1 MB</b> saved this month</span><span class="awSearch">${awSvg("search")}Search ${TOOL_COUNT} tools</span>`)}
   <div class="awRow2">
-   <div class="awHero">${toolIcon(tn("Compress Video"), 44)}<small>Compress Video <u>Most used</u></small><h4>Shrink a video for Discord</h4><p>Gets a 412 MB clip under 20 MB. It still looks the same.</p><span class="awBtn">Drop a video</span>
-    ${awResult("Beach day.mov", "412 MB → 18.6 MB", "Fits Discord")}</div>
-   <div class="awDrop">${awSvg("drop")}<b>Drop files or a folder</b><small>${esc(site.name)} picks the right tool.</small><span class="awBtn lt">Choose Files…</span></div>
+   <div class="awHero">${toolIcon(tn("Remove Background"), 44)}<small>Remove Background <u>New</u></small><span class="awPager"><i></i><i class="on"></i><i></i><i></i>2 of 4</span><h4>Cut out the background</h4><p>On-device AI finds the subject. Nothing is uploaded.</p><span class="awBtn inv">Drop a photo</span>
+    ${awResult("Buddy.jpg", "Subject found", "Saved as PNG")}<span class="awCut" aria-hidden="true"><i></i></span></div>
+   <div class="awDrop">${awSvg("drop")}<b>Drop files or a folder</b><small>${esc(site.name)} picks the right tool.</small><span class="awBtn">Choose Files…</span></div>
   </div>
-  <h5 class="awH">Popular this week <small>What people run most</small></h5>
+  <h5 class="awH">Popular this week <small>What people run most</small><em>See all ${TOOL_COUNT}</em></h5>
   <div class="awPop">
    <div class="awOne"><i>1</i>${toolIcon(tn("HEIC to JPG"), 38)}<h4>Turn iPhone photos into JPGs</h4><small>HEIC to JPG · Images</small>${awResult("IMG_2041.HEIC", "3.1 MB → JPG", "Done")}</div>
-   <div class="awList">${list.map(([job, n], i) => `<p><i>${i + 2}</i>${toolIcon(tn(n), 30)}<span><b>${esc(job)}</b><small>${esc(n)}</small></span></p>`).join("")}</div>
+   <div class="awList">${list.map(([job, n, tag], i) => `<p><i>${i + 2}</i>${toolIcon(tn(n), 30)}<span><b>${esc(job)}</b><small>${esc(n)}${tag ? ` <u>${tag}</u>` : ""}</small></span></p>`).join("")}</div>
   </div>
-  <h5 class="awH">Fix a phone file <small>Things your iPhone hands you</small></h5>
-  <div class="awShelf">${[["HEIC to JPG", "Turn iPhone photos into JPGs", "sky", ""], ["Screen Recording to MP4", "Fix a screen recording", "peach", ""], ["Remove Metadata", "Strip location from photos", "mint", "Private"], ["Fix File & Photo Dates", "Fix wrong photo dates", "mint", "New"]].map(([n, job, c, tag]) => `<p class="${c}">${toolIcon(tn(n), 30)}${tag ? `<u>${tag}</u>` : ""}<b>${esc(job)}</b><small>${esc(n)}</small></p>`).join("")}</div>
+  <h5 class="awH">Fix a phone file <small>Things your iPhone hands you</small><em>See all</em></h5>
+  <div class="awShelf">${shelf.map(([n, job, c, tag, note]) => `<p class="${c}">${toolIcon(tn(n), 30)}${tag ? `<u>${tag}</u>` : ""}<b>${esc(job)}</b><small>${esc(n)} · ${esc(note)}</small></p>`).join("")}</div>
  </div>
- <div class="awSide"><h5 class="awH">Make it fit</h5><div class="awFits awHl">${fits.map(([a, b, c]) => `<p><b>${a}</b><small>${b}</small><strong>${c}</strong></p>`).join("")}</div>${awFavs()}</div>
+ <div class="awSide"><h5 class="awH">Make it fit</h5><div class="awFits awHl">${fits.map(([a, b, c]) => `<p><b>${a}</b><small>${b}</small><strong>${c}</strong></p>`).join("")}</div>${awFavs()}<i class="awGrow"></i>${awLatest()}</div>
  ${awRail("home")}</div>`;
 };
 const awTools = () => {
@@ -451,13 +453,13 @@ const awTools = () => {
   <div class="awCats awHl"><span class="on">All <em>${TOOL_COUNT}</em></span>${CAT_ORDER.map((id) => `<span>${sq(id, 18)}${esc(catById[id].name)} <em>${toolsIn(id).filter((t) => t.status !== "coming").length}</em></span>`).join("")}</div>
   <div class="awChips">${["Make it smaller", "Convert", "Cut and trim", "Make it fit", "Privacy", "Subtitles", "On-device AI"].map((c) => `<span>${c}</span>`).join("")}</div>
   <div class="awBanners">
-   <div class="awBan mint"><small>Fix File &amp; Photo Dates <u class="g">New</u></small><h4>Put photos back in the right order</h4><span class="awBtn dk">Open tool</span>${awResult("IMG_0412.JPG", "Jan 1 → Aug 14, 2024", "Fixed")}</div>
-   <div class="awBan sky"><small>Extract Text (OCR) <u class="p">On-device AI</u></small><h4>Copy text out of any screenshot</h4><span class="awBtn dk">Open tool</span>${awResult("Receipt.png", "214 words found", "Copied")}</div>
+   <div class="awBan mint"><small>Fix File &amp; Photo Dates <u class="g">New</u></small><h4>Put photos back in the right order</h4><span class="awBtn inv">Open tool</span>${awResult("IMG_0412.JPG", "Jan 1 → Aug 14, 2024", "Fixed")}</div>
+   <div class="awBan sky"><small>Extract Text (OCR) <u class="p">On-device AI</u></small><h4>Copy text out of any screenshot</h4><span class="awBtn inv">Open tool</span>${awResult("Receipt.png", "214 words found", "Copied")}</div>
   </div>
   ${[["video", 0, 6], ["audio", 6, 9]].map(([c, from, to]) => `<h5 class="awH"><i class="awDot ${c}"></i>${esc(catById[c].name)} <small>${toolsIn(c).filter((t) => t.status !== "coming").length} tools</small></h5>
   <div class="awGrid">${grid.slice(from, to).map((n, i) => `<p>${toolIcon(tn(n), 34)}<span><b>${esc(n)}</b><small>${esc(sub[n])}</small></span>${awSvg("star", c === "video" && (i === 0 || i === 2) ? "gold" : "off")}</p>`).join("")}</div>`).join("")}
  </div>
- <div class="awSide">${awFavs()}<div class="awPane"><h5>Drop files to filter</h5><small>Drop a file here and only the tools that can open it stay.</small><div class="awDz">${awSvg("drop")}</div></div></div>
+ <div class="awSide">${awFavs()}<div class="awPane"><h5>Drop files to filter</h5><small>Drop a file here and only the tools that can open it stay.</small><div class="awDz">${awSvg("drop")}</div></div><i class="awGrow"></i>${awLatest()}</div>
  ${awRail("tools")}</div>`;
 };
 const awFiles = () => {
@@ -475,8 +477,8 @@ const awFiles = () => {
   <h5 class="awH">Recent files</h5>
   <div class="awRecent">${rows.map(([f, n, sz, when]) => `<p>${toolIcon(tn(n), 28)}<b>${esc(f)}</b><small>${esc(n)}</small><span>${esc(sz)}</span><small>${when}</small><u>Show in Finder</u></p>`).join("")}</div>
  </div>
- <div class="awSide"><h5 class="awH">Saved to</h5><div class="awPane"><p class="awFav">${toolIcon({ name: "x", category: "files" }, 28)}<span><b>${esc(site.name)}</b><br><small>~/Downloads/${esc(site.name)}</small></span></p><small>128 files · 1.2 GB</small><span class="awBtn lt wide">${awSvg("folder")}Open in Finder</span></div>
-  <div class="awClean"><small>Clean up</small><b>1.8 <em>GB</em></b><small>34 originals now have smaller copies. Move them to the Trash?</small><span class="awBtn dk">Review originals</span></div><h5 class="awH">Streak</h5><div class="awPane"><div class="awStreak">${[0,2,3,0,2,0,0,3,2,0,4,2,0,2,0,3,2,2,0,3,0,2,4,3,0,2,3,4].map((v) => `<i class="s${v}"></i>`).join("")}</div><small>Active 19 of the last 28 days</small></div></div>
+ <div class="awSide"><h5 class="awH">Saved to</h5><div class="awPane"><p class="awFav">${toolIcon({ name: "x", category: "files" }, 28)}<span><b>${esc(site.name)}</b><br><small>~/Downloads/${esc(site.name)}</small></span></p><small>128 files · 1.2 GB</small><span class="awBtn wide">${awSvg("folder")}Open in Finder</span></div>
+  <div class="awClean"><small>Clean up</small><b>1.8 <em>GB</em></b><small>34 originals now have smaller copies. Move them to the Trash?</small><span class="awBtn inv">Review originals</span></div><h5 class="awH">Streak</h5><div class="awPane"><div class="awStreak">${[0,2,3,0,2,0,0,3,2,0,4,2,0,2,0,3,2,2,0,3,0,2,4,3,0,2,3,4].map((v) => `<i class="s${v}"></i>`).join("")}</div><small>Active 19 of the last 28 days</small></div></div>
  ${awRail("files")}</div>`;
 };
 const AW = { home: awHome, tools: awTools, files: awFiles };
