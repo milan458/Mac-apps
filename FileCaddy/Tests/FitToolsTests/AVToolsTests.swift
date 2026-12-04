@@ -4,6 +4,7 @@ import CoreVideo
 import Foundation
 import FitCore
 @testable import FitTools
+import FitObjC
 import ImageIO
 import XCTest
 
@@ -270,14 +271,15 @@ enum AVFixtures {
     }
 
     /// A 3-second stereo 44.1 kHz 16-bit WAV with a sine tone.
-    static func wav(in dir: URL, name: String = "tone.wav", seconds: Double = 3) throws -> URL {
+    static func wav(in dir: URL, name: String = "tone.wav", seconds: Double = 3,
+                    sampleRate: Double = 44_100, channels: Int = 2) throws -> URL {
         let url = dir.appendingPathComponent(name)
-        let frames = AVAudioFrameCount(seconds * 44_100)
+        let frames = AVAudioFrameCount(seconds * sampleRate)
         do {
             let file = try AVAudioFile(forWriting: url, settings: [
                 AVFormatIDKey: kAudioFormatLinearPCM,
-                AVSampleRateKey: 44_100,
-                AVNumberOfChannelsKey: 2,
+                AVSampleRateKey: sampleRate,
+                AVNumberOfChannelsKey: channels,
                 AVLinearPCMBitDepthKey: 16,
                 AVLinearPCMIsFloatKey: false,
                 AVLinearPCMIsBigEndianKey: false,
@@ -288,7 +290,7 @@ enum AVFixtures {
             let channels = buffer.floatChannelData!
             for c in 0..<Int(file.processingFormat.channelCount) {
                 for i in 0..<Int(frames) {
-                    channels[c][i] = Float(sin(2 * .pi * 440 * Double(i) / 44_100) * 0.4)
+                    channels[c][i] = Float(sin(2 * .pi * 440 * Double(i) / sampleRate) * 0.4)
                 }
             }
             try file.write(from: buffer)
@@ -470,6 +472,24 @@ final class AVToolsTests: XCTestCase {
             let d = try await AVFixtures.duration(report.saved[0])
             XCTAssertEqual(d, 3, accuracy: 0.15, format)
         }
+    }
+
+    /// 22 kHz mono (voice recordings, `say` output) can't take 256 kbps AAC; the encoder used to refuse the file.
+    func testConvertAudioLowSampleRateMonoToM4A() async throws {
+        let input = try AVFixtures.wav(in: dir, name: "voice.wav", sampleRate: 22_050, channels: 1)
+        let outcomes = try await runTool("convert-audio", [input], into: dir, set: ["format=m4a"])
+        let report = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
+        XCTAssertEqual(report.saved[0].pathExtension, "m4a")
+        let d = try await AVFixtures.duration(report.saved[0])
+        XCTAssertEqual(d, 3, accuracy: 0.15)
+    }
+
+    func testExporterExceptionBecomesAnError() {
+        let reason = FCExceptionCatcher.run {
+            NSException(name: .invalidArgumentException, reason: "test reason", userInfo: nil).raise()
+        }
+        XCTAssertEqual(reason, "NSInvalidArgumentException: test reason")
+        XCTAssertNil(FCExceptionCatcher.run {})
     }
 
     func testConvertAudioToMP3ExplainsWhy() async throws {

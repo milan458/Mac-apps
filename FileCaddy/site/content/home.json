@@ -1,0 +1,174 @@
+{
+  "_note": "Homepage content. shelves: Setapp-style picture cards (tool slug + job-style title + optional factual badge). startHere: the six tool rows. showcase: tools shown in the 'Every tool, at work' slideshow (need an illustration in src/assets/tools).",
+  "shelves": [
+    {
+      "id": "share",
+      "name": "Share it anywhere",
+      "lead": "Get a file under the limit of wherever it's going.",
+      "items": [
+        {
+          "slug": "compress-video-mac",
+          "job": "Make a video fit Discord",
+          "badge": "Free in your browser too"
+        },
+        {
+          "slug": "compress-pdf-mac",
+          "job": "Get a PDF under an upload limit"
+        },
+        {
+          "slug": "compress-images-mac",
+          "job": "Shrink photos for email"
+        },
+        {
+          "slug": "video-to-gif-mac",
+          "job": "Turn a clip into a GIF"
+        },
+        {
+          "slug": "screen-recording-to-mp4-mac",
+          "job": "Send a screen recording to Windows"
+        },
+        {
+          "slug": "trim-video-mac",
+          "job": "Cut the boring bits"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "name": "Paperwork",
+      "lead": "Contracts, scans and forms, done without printing.",
+      "items": [
+        {
+          "slug": "merge-pdf-mac",
+          "job": "Put every scan in one PDF"
+        },
+        {
+          "slug": "sign-pdf-mac",
+          "job": "Sign a contract without printing"
+        },
+        {
+          "slug": "ocr-pdf-mac",
+          "job": "Make a scan searchable",
+          "badge": "On-device"
+        },
+        {
+          "slug": "redact-pdf-mac",
+          "job": "Black out an account number"
+        },
+        {
+          "slug": "jpg-to-pdf-mac",
+          "job": "Turn phone photos into a PDF"
+        },
+        {
+          "slug": "pdf-password-mac",
+          "job": "Lock a PDF with a password"
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "name": "iPhone photos",
+      "lead": "Whole camera rolls, a folder at a time.",
+      "items": [
+        {
+          "slug": "heic-to-jpg-mac",
+          "job": "Open iPhone photos anywhere",
+          "badge": "Whole folders"
+        },
+        {
+          "slug": "remove-background-mac",
+          "job": "Cut out a product photo",
+          "badge": "On-device"
+        },
+        {
+          "slug": "resize-images-mac",
+          "job": "Resize 500 photos at once"
+        },
+        {
+          "slug": "remove-metadata-mac",
+          "job": "Strip location before posting"
+        },
+        {
+          "slug": "batch-rename-files-mac",
+          "job": "Rename a shoot by date"
+        },
+        {
+          "slug": "fix-file-dates-mac",
+          "job": "Fix dates after an export"
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "name": "Audio and words",
+      "lead": "Meetings, podcasts and subtitles.",
+      "items": [
+        {
+          "slug": "transcribe-audio-mac",
+          "job": "Turn a meeting into text",
+          "badge": "On-device"
+        },
+        {
+          "slug": "extract-audio-from-video-mac",
+          "job": "Pull the sound out of a video"
+        },
+        {
+          "slug": "convert-audio-mac",
+          "job": "Make any audio play anywhere"
+        },
+        {
+          "slug": "merge-audio-files-mac",
+          "job": "Join voice memos into one"
+        },
+        {
+          "slug": "convert-subtitles-mac",
+          "job": "Turn SRT into VTT"
+        },
+        {
+          "slug": "extract-text-from-image-mac",
+          "job": "Copy text out of a screenshot"
+        }
+      ]
+    }
+  ],
+  "startHere": [
+    {
+      "slug": "compress-video-mac",
+      "job": "Make a video fit Discord"
+    },
+    {
+      "slug": "heic-to-jpg-mac",
+      "job": "Open iPhone photos anywhere"
+    },
+    {
+      "slug": "compress-pdf-mac",
+      "job": "Get a PDF under an upload limit"
+    },
+    {
+      "slug": "merge-pdf-mac",
+      "job": "Put every scan in one PDF"
+    },
+    {
+      "slug": "transcribe-audio-mac",
+      "job": "Turn a meeting into text"
+    },
+    {
+      "slug": "remove-background-mac",
+      "job": "Cut out a product photo"
+    }
+  ],
+  "showcase": [
+    "compress-video-mac",
+    "heic-to-jpg-mac",
+    "compress-pdf-mac",
+    "transcribe-audio-mac",
+    "remove-background-mac",
+    "merge-pdf-mac",
+    "video-to-gif-mac",
+    "batch-rename-files-mac",
+    "sign-pdf-mac",
+    "extract-audio-from-video-mac",
+    "resize-images-mac",
+    "redact-pdf-mac"
+  ]
+}

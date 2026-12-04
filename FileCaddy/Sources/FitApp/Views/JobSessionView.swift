@@ -114,7 +114,7 @@ struct JobStage: View {
     private var detail: String {
         if let problem { return problem.reason.plainText }
         if let r = report {
-            if r.inputBytes > 0, r.outputBytes > 0, r.outputBytes < r.inputBytes {
+            if session.tool.reportsSavings, r.inputBytes > 0, r.outputBytes > 0, r.outputBytes < r.inputBytes {
                 let pct = Int((1 - Double(r.outputBytes) / Double(r.inputBytes)) * 100)
                 return "Was \(ByteSize.format(r.inputBytes)). It is now \(pct)% smaller."
             }

@@ -67,27 +67,28 @@ final class WindowClickTests: XCTestCase {
         }
     }
 
-    /// A card's star only changes Favourites; the rest of the card opens the tool.
-    func testStarAddsAndRemovesFavourite() async {
+    /// A row's star only changes Favourites; the rest of the row opens the tool.
+    func testStarAddsAndRemovesFavourite() async throws {
         let model = await makeModel()
         model.route = .tools
+        // A search shows the rows straight under the heading, with no filters or banners above them.
+        model.searchText = "Compress Video"
+        let first = try XCTUnwrap(model.search(model.searchText).first).id
         let window = await makeWindow(model, size)
         defer { window.close() }
-        let first = ToolCardItem.all[0].id
         let before = model.preferences.isFavourite(first)
-        // The first card in the centre column, as wide as the grid makes it.
+        // The first row in the centre column, as wide as the grid makes it.
         let room = window.frame.width - NavRail.width - WorkbenchLayout.sideWidth - WorkbenchLayout.leading - WorkbenchLayout.trailing
-        let columns = ((room + 12) / (176 + 12)).rounded(.down)
+        let columns = max(1, ((room + 12) / (250 + 12)).rounded(.down))
         let width = (room - (columns - 1) * 12) / columns
-        let top = WorkbenchLayout.top + ScreenHeading.height + 12 + 38 + 12
-        let height = 7 + (width - 14) * 140 / 260 + ToolCard.labelHeight
-        let star = CGPoint(x: WorkbenchLayout.leading + width - 22, y: top + height - 23)
+        let top = WorkbenchLayout.top + ScreenHeading.height + 14 + 4
+        let star = CGPoint(x: WorkbenchLayout.leading + width - 19, y: top + 19)
         await click(window, star)
         XCTAssertEqual(model.preferences.isFavourite(first), !before)
         XCTAssertEqual(model.route, .tools)
         await click(window, star)
         XCTAssertEqual(model.preferences.isFavourite(first), before)
-        await click(window, CGPoint(x: WorkbenchLayout.leading + width / 2, y: top + 50))
+        await click(window, CGPoint(x: WorkbenchLayout.leading + width / 2, y: top + 60))
         XCTAssertEqual(model.route, .tool(first))
     }
 

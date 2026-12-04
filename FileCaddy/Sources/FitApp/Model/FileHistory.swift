@@ -21,13 +21,13 @@ public struct HistoryEntry: Codable, Identifiable, Hashable, Sendable {
 
     /// Bytes given back, or 0 when nothing was saved.
     public var savedBytes: Int64 {
-        guard !skipped, outputBytes > 0, inputBytes > outputBytes else { return 0 }
+        guard ToolDescriptor.sizeToolIDs.contains(toolID), !skipped, outputBytes > 0, inputBytes > outputBytes else { return 0 }
         return inputBytes - outputBytes
     }
 
     /// 0…1 share of the original that was saved, when sizes are comparable.
     public var savedFraction: Double? {
-        guard !skipped, inputBytes > 0, outputBytes > 0 else { return nil }
+        guard ToolDescriptor.sizeToolIDs.contains(toolID), !skipped, inputBytes > 0, outputBytes > 0 else { return nil }
         return max(0, 1 - Double(outputBytes) / Double(inputBytes))
     }
 
@@ -155,6 +155,25 @@ public final class FileHistory {
                   let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
             let inWeek = entries.filter { $0.date >= start && $0.date < end }
             return Week(start: start, savedBytes: inWeek.reduce(0) { $0 + $1.savedBytes }, files: inWeek.count)
+        }
+    }
+
+    public struct Day: Identifiable, Sendable {
+        public let start: Date
+        public let savedBytes: Int64
+        public let files: Int
+        public var id: Date { start }
+    }
+
+    /// Every day of the month `now` is in, first to last, days to come included.
+    public func daysOfMonth(calendar: Calendar = .current, now: Date = Date()) -> [Day] {
+        guard let month = calendar.dateInterval(of: .month, for: now) else { return [] }
+        let byDay = Dictionary(grouping: entries.filter { $0.date >= month.start && $0.date < month.end }) { calendar.startOfDay(for: $0.date) }
+        return (0..<(calendar.range(of: .day, in: .month, for: now)?.count ?? 0)).compactMap { offset -> Day? in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: month.start) else { return nil }
+            let start = calendar.startOfDay(for: date)
+            let made = byDay[start] ?? []
+            return Day(start: start, savedBytes: made.reduce(0) { $0 + $1.savedBytes }, files: made.count)
         }
     }
 

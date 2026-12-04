@@ -178,6 +178,14 @@ final class ImageToolsTests: XCTestCase {
         XCTAssertEqual(r.saved[0].pathExtension, "txt")
     }
 
+    /// Dark text on a transparent background (a PNG export) used to come back as "No text was found".
+    func testExtractTextFromTransparentImage() async throws {
+        let src = try Fixtures.textImage(in: inDir, name: "clear.png", transparent: true)
+        let outcomes = try await runTool("extract-text", [src], into: outDir)
+        let r = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
+        XCTAssertTrue(r.text?.uppercased().contains("HELLO") == true, r.text ?? "")
+    }
+
     func testExtractTextUsesEmbeddedPDFText() async throws {
         let src = try Fixtures.pdf(in: inDir, pages: 2, textPrefix: "Chapter")
         let outcomes = try await runTool("extract-text", [src], into: outDir)

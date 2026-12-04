@@ -2,8 +2,8 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// Home: a place to drop files beside what's been saved this month, then common jobs. On the right,
-/// the "make it fit" limits, the favourites and the newest files.
+/// Home: a slideshow of favourite jobs beside the drop zone, this week's popular jobs, and a shelf of
+/// fixes for phone files. On the right, the "make it fit" limits, the favourites and the newest files.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var targeted = false
@@ -15,32 +15,37 @@ struct HomeView: View {
         (SizeTargets.claude, "compress-pdf", "PDF"),
     ]
 
-    private static let jobs = ["compress-video", "convert-images", "merge-pdfs", "remove-background",
-                               "heic-to-jpg", "trim", "extract-text", "transcribe", "compress-pdf", "sign-pdf"]
-
     var body: some View {
         Workbench {
             GeometryReader { geo in
-                VStack(alignment: .leading, spacing: 12) {
-                    ScreenHeading(title: "Make a file smaller", detail: "Nothing leaves your Mac.")
-                    RunningStrip()
-                    HStack(spacing: 14) {
-                        StageDrop(title: "Drop files or a folder", detail: "FileCaddy picks the right tool.", targeted: targeted) {
-                            let urls = OpenPanel.chooseFiles()
-                            if !urls.isEmpty { model.receive(urls) }
+                let width = geo.size.width
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        RunningStrip()
+                        HStack(spacing: 14) {
+                            HeroCarousel()
+                            DropZone(title: "Drop files or a folder", detail: "FileCaddy picks the right tool.", targeted: targeted) {
+                                let urls = OpenPanel.chooseFiles()
+                                if !urls.isEmpty { model.receive(urls) }
+                            }
+                            .dropDestination(for: URL.self) { urls, _ in
+                                guard !urls.isEmpty else { return false }
+                                model.receive(urls)
+                                return true
+                            } isTargeted: { targeted = $0 }
+                            .frame(width: min(250, max(186, width * 0.25)))
                         }
-                        .dropDestination(for: URL.self) { urls, _ in
-                            guard !urls.isEmpty else { return false }
-                            model.receive(urls)
-                            return true
-                        } isTargeted: { targeted = $0 }
-                        .frame(width: max(0, (geo.size.width - 14) * 0.575))
-                        MonthSummary()
+                        .frame(height: HeroCarousel.height)
+                        PopularShelf(width: width)
+                        PhoneFixShelf()
                     }
-                    .frame(minHeight: 120, maxHeight: .infinity)
-                    jobGrid(geo.size)
+                    .padding(.top, 6)
+                    .padding(.bottom, WorkbenchLayout.bottom)
+                    .frame(width: width, alignment: .leading)
                 }
+                .scrollIndicators(.never)
             }
+            .padding(.bottom, -WorkbenchLayout.bottom)
         } side: {
             SidePanel {
                 VStack(alignment: .leading, spacing: 10) {
@@ -58,35 +63,451 @@ struct HomeView: View {
                 LicenseBox()
                 FavouritesPanel()
             }
+        } accessory: {
+            // Dropped when the window is too narrow for it beside the logo and the search field.
+            ViewThatFits(in: .horizontal) {
+                MonthSaved()
+                Color.clear.frame(width: 0, height: 0)
+            }
+            .padding(.trailing, SearchField.width + 18)
         }
         .navigationTitle("Home")
     }
+}
 
-    /// Two rows of four; one row when the window isn't tall enough for two.
+/// "413.1 MB saved this month" in the logo row. Opens Files.
+private struct MonthSaved: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let monthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
+        let saved = model.history.savedBytes(since: monthStart)
+        Button { model.route = .files } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(ByteSize.format(saved)).font(.system(size: 17, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("saved this month").font(.system(size: 13)).foregroundStyle(.quiet)
+            }
+            .lineLimit(1)
+            .fixedSize()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("See what FileCaddy saved in Files")
+    }
+}
+
+// MARK: - Hero
+
+private struct HeroSlide: Identifiable {
+    let toolID: String
+    let badge: ToolBadge?
+    let headline: String
+    let pitch: String
+    let action: String
+    let file: String
+    let change: String
+    let done: String
+    var ember = false
+    var id: String { toolID }
+
+    static let all = [
+        HeroSlide(toolID: "compress-video", badge: .mostUsed, headline: "Shrink a video for Discord",
+                  pitch: "Gets a 412 MB clip under 20 MB. It still looks the same.", action: "Drop a video",
+                  file: "Beach day.mov", change: "412 MB → 18.6 MB", done: "Fits Discord", ember: true),
+        HeroSlide(toolID: "remove-background", badge: .new, headline: "Cut out the background",
+                  pitch: "On-device AI finds the subject. Nothing is uploaded.", action: "Drop a photo",
+                  file: "Buddy.jpg", change: "Subject found", done: "Saved as PNG"),
+        HeroSlide(toolID: "merge-pdfs", badge: nil, headline: "Make many PDFs into one",
+                  pitch: "Put them in order, then save one tidy file.", action: "Drop PDFs",
+                  file: "Q4 report.pdf", change: "3 files, 24 pages", done: "Merged"),
+        HeroSlide(toolID: "transcribe", badge: .ai, headline: "Turn a voice memo into text",
+                  pitch: "Get a transcript or subtitles in 50+ languages, offline.", action: "Drop audio",
+                  file: "Voice memo 14.m4a", change: "12 min → 1,840 words", done: "Transcript ready"),
+    ]
+}
+
+/// Four jobs, one at a time, each filling the whole box. Moves on by itself unless the pointer is on it.
+private struct HeroCarousel: View {
+    static let height: CGFloat = 276
+    @State private var index = 0
+    @State private var forward = true
+    @State private var hovering = false
+
+    var body: some View {
+        let slides = HeroSlide.all
+        GeometryReader { geo in
+            ZStack {
+                HeroSlideView(slide: slides[index], size: geo.size)
+                    .id(index)
+                    .transition(.asymmetric(insertion: .move(edge: forward ? .trailing : .leading),
+                                            removal: .move(edge: forward ? .leading : .trailing)))
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(alignment: .topTrailing) { controls(slides.count).padding(14) }
+        }
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
+        .onHover { hovering = $0 }
+        .task(id: index) {
+            try? await Task.sleep(for: .seconds(8))
+            if !Task.isCancelled && !hovering { go(index + 1, count: slides.count) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Featured tools")
+    }
+
+    private func go(_ next: Int, count: Int) {
+        forward = next > index || (index == count - 1 && next == count)
+        withAnimation(.smooth(duration: 0.45)) { index = (next + count) % count }
+    }
+
+    /// Dots, "1 of 4" and the arrows, in a small white pill.
+    private func controls(_ count: Int) -> some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(0..<count, id: \.self) { k in
+                    Button { go(k, count: count) } label: {
+                        Capsule().fill(Color(hex: 0x14141E, alpha: k == index ? 0.75 : 0.25))
+                            .frame(width: k == index ? 18 : 7, height: 7)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Show feature \(k + 1)")
+                }
+            }
+            Text("\(index + 1) of \(count)").font(.system(size: 12, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(Color(hex: 0x1B2428))
+                .fixedSize()
+            HStack(spacing: 4) {
+                ArrowButton(symbol: "chevron.left", label: "Previous", dark: true) { go(index - 1, count: count) }
+                ArrowButton(symbol: "chevron.right", label: "Next", dark: true) { go(index + 1, count: count) }
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .frame(height: 36)
+        .background(.white.opacity(0.92), in: Capsule())
+        .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
+    }
+}
+
+private struct HeroSlideView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.appScheme) private var appScheme
+    let slide: HeroSlide
+    let size: CGSize
+    @State private var targeted = false
+
+    var body: some View {
+        let wide = size.width >= 560
+        let textWidth = wide ? size.width * 0.46 : size.width * 0.62
+        ZStack(alignment: .topLeading) {
+            background
+            OffEdgeIllustration(toolID: slide.toolID, width: min(340, size.width * (wide ? 0.5 : 0.46)))
+                .offset(x: 30, y: 36)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            if wide {
+                ResultWindow(file: slide.file, change: slide.change, done: slide.done)
+                    .offset(x: max(26 + textWidth + 22, size.width - 178 - 120), y: 64)
+            }
+            content.frame(width: textWidth, alignment: .leading).padding(26)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+        }
+        .frame(width: size.width, height: size.height)
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.95 : 0), lineWidth: 2.5))
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            model.open(slide.toolID, files: FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+    }
+
     @ViewBuilder
-    private func jobGrid(_ size: CGSize) -> some View {
-        let all = ToolCardItem.all
-        let items = Self.jobs.compactMap { id in all.first { $0.id == id } }
-        let columns = size.width > 1080 ? 5 : 4
-        let cardWidth = (size.width - CGFloat(columns - 1) * 12) / CGFloat(columns)
-        let cardHeight = (cardWidth - 14) * 140 / 260 + ToolCard.labelHeight + 7
-        let left = size.height - ScreenHeading.height - 12 - (model.jobs.activeItems.isEmpty ? 0 : 130)
-        let rows = left - 36 - cardHeight * 2 - 12 >= 190 ? 2 : 1
-        HStack {
-            Text("Start a job").font(.system(size: 18, weight: .semibold))
-            Spacer()
-            Button("See all \(all.count)") {
-                model.toolFilter = nil
-                model.route = .tools
+    private var background: some View {
+        if slide.ember {
+            LinearGradient(stops: [.init(color: Color(hex: 0x2A0C07), location: 0), .init(color: Color(hex: 0x7A2412), location: 0.55),
+                                   .init(color: Color(hex: 0xC8481F), location: 1)], startPoint: .top, endPoint: .bottom)
+        } else {
+            LinearGradient(colors: Tint.colors(KindStyle.category(forTool: slide.toolID), dark: appScheme == .dark), startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    private var light: Bool { !slide.ember && appScheme == .light }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                ToolArt(toolID: slide.toolID, size: 64)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(ToolNames.name(for: slide.toolID)).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    if let badge = slide.badge { BadgePill(badge: badge) }
+                }
+            }
+            Spacer(minLength: 12)
+            Text(slide.headline).font(.system(size: 27, weight: .bold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(slide.pitch).font(.system(size: 14)).foregroundStyle(.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 7)
+            Spacer(minLength: 14)
+            Group {
+                if light {
+                    Button(slide.action) { model.open(slide.toolID) }.buttonStyle(DarkButtonStyle())
+                } else {
+                    Button(slide.action) { model.open(slide.toolID) }.buttonStyle(WhiteButtonStyle())
+                }
+            }
+            .help("Open \(ToolNames.name(for: slide.toolID)). You can also drop files on this card.")
+        }
+        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(light ? Color(hex: 0x1B2428) : .white, light ? Color(hex: 0x4A5560) : .white.opacity(0.86))
+        .environment(\.surface, light ? .card : .glass)
+        .environment(\.colorScheme, light ? .light : .dark)
+    }
+}
+
+// MARK: - Popular this week
+
+private struct PopularShelf: View {
+    @Environment(AppModel.self) private var model
+    let width: CGFloat
+
+    /// Number one gets the big card; two to seven are rows.
+    private static let ranked: [(id: String, job: String)] = [
+        ("heic-to-jpg", "Turn iPhone photos into JPGs"), ("compress-video", "Make a video fit Discord"),
+        ("trim", "Cut a clip out of a long video"), ("extract-text", "Copy text out of a screenshot"),
+        ("transcribe", "Turn a voice memo into text"), ("compress-pdf", "Make a PDF small enough to email"),
+        ("merge-pdfs", "Combine PDFs into one file"),
+    ]
+
+    var body: some View {
+        let rows = Array(Self.ranked.enumerated().dropFirst())
+        let wide = width >= 860
+        VStack(alignment: .leading, spacing: 12) {
+            ShelfTitle(title: "Popular this week", detail: "What people run most") {
+                SeeAllButton(title: "See all \(ToolCardItem.all.count)") {
+                    model.toolFilter = nil
+                    model.route = .tools
+                }
+            }
+            if wide {
+                HStack(alignment: .top, spacing: 16) {
+                    FeaturedCard(id: Self.ranked[0].id, job: Self.ranked[0].job)
+                        .frame(width: (width * 0.37).rounded(), height: 198)
+                    columns(rows)
+                }
+            } else {
+                FeaturedCard(id: Self.ranked[0].id, job: Self.ranked[0].job).frame(height: 176)
+                columns(rows)
+            }
+        }
+    }
+
+    private func columns(_ rows: [(offset: Int, element: (id: String, job: String))]) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            ForEach([0, 1], id: \.self) { column in
+                VStack(spacing: 0) {
+                    ForEach(rows.filter { ($0.offset - 1) % 2 == column }, id: \.offset) { row in
+                        PopularRow(rank: row.offset + 1, id: row.element.id, job: row.element.job)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+private struct FeaturedCard: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+    let job: String
+    @State private var targeted = false
+
+    var body: some View {
+        let category = KindStyle.category(forTool: id)
+        GeometryReader { geo in
+            let roomy = geo.size.width >= 380
+            Button { model.open(id) } label: {
+                ZStack(alignment: .topLeading) {
+                    OffEdgeIllustration(toolID: id, width: min(250, geo.size.width * (roomy ? 0.5 : 0.42)), tilt: -4)
+                        .offset(x: 30, y: roomy ? 40 : 26)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    if roomy {
+                        ResultWindow(file: "IMG_2041.HEIC", change: "3.1 MB → JPG", done: "Done")
+                            .offset(x: geo.size.width - 178 - 16, y: 16)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .center, spacing: 10) {
+                            Text("1").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(.quiet).opacity(0.7)
+                            ToolArt(toolID: id, size: 50)
+                        }
+                        Spacer(minLength: 8)
+                        Text(job).font(.system(size: 21, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+                        Text("\(ToolNames.name(for: id)) · \(category.title)").font(.system(size: 12.5)).foregroundStyle(.quiet).padding(.top, 4)
+                        Text("Opens anywhere: Windows, Android, any upload form.").font(.system(size: 12.5)).foregroundStyle(.quiet)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    }
+                    .frame(width: roomy ? geo.size.width - 178 - 36 : geo.size.width * 0.58, alignment: .leading)
+                    .frame(maxHeight: .infinity, alignment: .topLeading)
+                    .padding(18)
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .fontWeight(.medium)
+            .tintCard(category, radius: 22)
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.95 : 0), lineWidth: 2.5))
         }
-        .frame(height: 24)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns), spacing: 12) {
-            ForEach(items.prefix(columns * rows)) { ToolCard(item: $0) }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            model.open(id, files: FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+        .accessibilityLabel("Number 1: \(job), \(ToolNames.name(for: id))")
+    }
+}
+
+private struct PopularRow: View {
+    @Environment(AppModel.self) private var model
+    let rank: Int
+    let id: String
+    let job: String
+    @State private var hovering = false
+    @State private var targeted = false
+
+    var body: some View {
+        Button { model.open(id) } label: {
+            HStack(spacing: 11) {
+                Text("\(rank)").font(.system(size: 14, weight: .semibold)).monospacedDigit().foregroundStyle(.quiet).frame(width: 14)
+                ToolArt(toolID: id, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(job).font(.system(size: 13.5, weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { toolName; if let badge = ToolCatalog.badge(id), badge != .mostUsed { BadgePill(badge: badge, small: true) } }
+                        toolName
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 66)
+            .background(Color.white.opacity(targeted ? 0.22 : hovering ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.14)).frame(height: 1).padding(.leading, 8) }
+        .onHover { hovering = $0 }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            model.open(id, files: FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+        .accessibilityLabel("Number \(rank): \(job), \(ToolNames.name(for: id))")
+    }
+
+    private var toolName: some View {
+        Text(ToolNames.name(for: id)).font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1)
+    }
+}
+
+// MARK: - Fix a phone file
+
+private struct PhoneFix: Identifiable {
+    let toolID: String
+    let job: String
+    let detail: String
+    let symbol: String
+    var badge: ToolBadge?
+    var id: String { toolID }
+
+    static let all = [
+        PhoneFix(toolID: "heic-to-jpg", job: "Turn iPhone photos into JPGs", detail: "HEIC to JPG · JPG or PNG", symbol: "iphone"),
+        PhoneFix(toolID: "screen-recording-to-mp4", job: "Fix a screen recording", detail: "Screen Recording to MP4 · MOV to MP4", symbol: "record.circle"),
+        PhoneFix(toolID: "remove-metadata", job: "Strip location from photos", detail: "Remove Metadata · EXIF, GPS", symbol: "location.slash", badge: .privacy),
+        PhoneFix(toolID: "fix-file-dates", job: "Fix wrong photo dates", detail: "Fix File Dates · uses each photo's date", symbol: "calendar", badge: .new),
+        PhoneFix(toolID: "rotate-flip-video", job: "Turn a sideways video upright", detail: "Rotate & Flip Video · MP4, MOV", symbol: "rotate.right"),
+        PhoneFix(toolID: "compress-video", job: "Send a long video on WhatsApp", detail: "Compress Video · fits 16 MB", symbol: "paperplane"),
+        PhoneFix(toolID: "transcribe", job: "Turn a voice memo into text", detail: "Transcribe · 50+ languages", symbol: "waveform", badge: .ai),
+        PhoneFix(toolID: "compress-images", job: "Make photos small enough to email", detail: "Compress Images · JPG, HEIC", symbol: "envelope"),
+    ]
+}
+
+private struct PhoneFixShelf: View {
+    @Environment(AppModel.self) private var model
+    @State private var first = 0
+
+    var body: some View {
+        let items = PhoneFix.all
+        VStack(alignment: .leading, spacing: 12) {
+            ShelfTitle(title: "Fix a phone file", detail: "Things your iPhone hands you") {
+                HStack(spacing: 10) {
+                    SeeAllButton(title: "See all") {
+                        model.toolFilter = nil
+                        model.route = .tools
+                    }
+                    ArrowButton(symbol: "chevron.left", label: "Scroll back") { first = max(0, first - 2) }
+                        .disabled(first == 0)
+                    ArrowButton(symbol: "chevron.right", label: "Scroll on") { first = min(items.count - 1, first + 2) }
+                        .disabled(first >= items.count - 2)
+                }
+            }
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 14) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { offset, item in
+                            PhoneFixCard(item: item).id(offset)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .scrollIndicators(.never)
+                .onChange(of: first) { _, value in
+                    withAnimation(.smooth) { proxy.scrollTo(value, anchor: .leading) }
+                }
+            }
+            .padding(.vertical, -4)
+        }
+    }
+}
+
+private struct PhoneFixCard: View {
+    @Environment(AppModel.self) private var model
+    let item: PhoneFix
+    @State private var targeted = false
+
+    var body: some View {
+        Button { model.open(item.toolID) } label: {
+            ZStack(alignment: .topLeading) {
+                Image(systemName: item.symbol)
+                    .font(.system(size: 92, weight: .light))
+                    .opacity(0.12)
+                    .rotationEffect(.degrees(-10))
+                    .offset(x: 22, y: 20)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    ToolArt(toolID: item.toolID, size: 46)
+                    Spacer(minLength: 6)
+                    Text(item.job).font(.system(size: 15, weight: .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Text(item.detail).font(.system(size: 11.5)).foregroundStyle(.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            .frame(width: 214, height: 154)
+            .overlay(alignment: .topTrailing) {
+                if let badge = item.badge { BadgePill(badge: badge, small: true).padding(12) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .tintCard(KindStyle.category(forTool: item.toolID), radius: 20)
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(targeted ? 0.95 : 0), lineWidth: 2.5))
+        .dropDestination(for: URL.self) { urls, _ in
+            guard !urls.isEmpty else { return false }
+            model.open(item.toolID, files: FileIntake.expand(urls))
+            return true
+        } isTargeted: { targeted = $0 }
+        .accessibilityLabel("\(item.job). \(item.detail)")
     }
 }
 
@@ -128,64 +549,6 @@ private struct RunningStrip: View {
     }
 }
 
-/// Space saved this month, and the newest files that got smaller.
-private struct MonthSummary: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let monthStart = Calendar.current.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let entries = model.history.entries(since: monthStart)
-        let shrunk = entries.filter { !$0.skipped && $0.outputBytes > 0 && $0.outputBytes < $0.inputBytes }
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Saved this month").font(.system(size: 14, weight: .medium)).foregroundStyle(.quiet)
-            if entries.isEmpty {
-                BigNumber(text: "0 MB", size: 48)
-                Spacer(minLength: 0)
-                Text("Your savings add up here.").foregroundStyle(.quiet).lineLimit(2)
-            } else {
-                BigNumber(text: ByteSize.format(model.history.savedBytes(since: monthStart)), size: 52)
-                Spacer(minLength: 0)
-                // As many files as there's room for.
-                ViewThatFits(in: .vertical) {
-                    ForEach([3, 2, 1, 0], id: \.self) { count in
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(shrunk.prefix(count)) { row($0) }
-                            if count > 0 && !shrunk.isEmpty {
-                                Text("Each bar shows how much of the file is left.").font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1).minimumScaleFactor(0.75)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .card()
-    }
-
-    private func row(_ entry: HistoryEntry) -> some View {
-        Button {
-            model.selectedEntry = entry.id
-            model.route = .files
-        } label: {
-            VStack(spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(entry.title).font(.system(size: 12.5, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 0)
-                    Text(SizeText.change(entry)).font(.system(size: 12)).foregroundStyle(.quiet).lineLimit(1).fixedSize()
-                }
-                GeometryReader { geo in
-                    Capsule().fill(Color.primary.opacity(0.12))
-                    Capsule().fill(Theme.accent)
-                        .frame(width: max(6, geo.size.width * Double(entry.outputBytes) / Double(max(1, entry.inputBytes))))
-                }
-                .frame(height: 7)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
 
 /// A "Discord 20 MB" target: click to open the tool with that target, or drop files on it.
 struct FitUnderCard: View {
