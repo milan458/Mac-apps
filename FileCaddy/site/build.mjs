@@ -158,10 +158,9 @@ const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
 // in content/site.json (see _redirects below). Until then /buy/<id>/ leads to /pricing/.
 const paidPlans = () => arr(site.plans).filter((p) => p.price && p.id);
 const buyHref = (root, p) => `${root}buy/${p.id}/`;
-const featuredPlan = () => arr(site.plans).find((p) => p.featured) || paidPlans()[0];
 const buyButton = (root, cls = "btn main", label = "Get it now") => {
-  const f = featuredPlan();
-  return `<a class="${cls}" href="${f && f.checkout ? buyHref(root, f) : `${root}pricing/`}">${esc(label)}</a>`;
+  // Buttons quote the 1 Mac price while 3 Macs is the highlighted plan, so they open the pricing card instead of a checkout.
+  return `<a class="${cls}" href="${root}pricing/">${esc(label)}</a>`;
 };
 // "Ask AI about FileCaddy": opens each AI app with a question that names this page as the source and
 // points to llms-full.txt, so the answer cites filecaddy.app (as mactoolbox.app does).
@@ -218,7 +217,8 @@ const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-l
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
  ${buyButton(root)}
 </div></section>`;
-const PRICE = () => (arr(site.plans).find((p) => p.featured) || {}).price ?? 19;
+// The price we quote in copy is the lowest one (1 Mac); the highlighted plan is the one preselected on the pricing card.
+const PRICE = () => paidPlans().length ? Math.min(...paidPlans().map((p) => p.price)) : 19;
 const tryText = () => `$${PRICE()} once for the whole pack, including every tool we add. ${site.refund}.`;
 
 const pages = []; // { path, title, summary, kind, keywords, text, index }
@@ -230,15 +230,8 @@ const write = (path, html) => {
 };
 
 // ---------- shared pieces ----------
-// Brand: Direction D, "The Buggy" (masters and renderer in FileCaddy/brand/). The glyph is inlined so it
-// follows the light/dark theme; the app icon is an image.
-const GLYPH = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-<rect x="39.8" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(-10 42.6 18.3)" style="fill:var(--gl-c1)"/><rect x="45.2" y="12.5" width="5.6" height="5.6" rx="1.6" style="fill:var(--gl-c2)"/><rect x="50.6" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(10 53.4 18.3)" style="fill:var(--gl-c3)"/><rect x="45.9" y="17.5" width="4.2" height="5" style="fill:var(--gl-c2)"/>
-<rect x="39" y="22" width="18" height="19" rx="4" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2"/>
-<rect x="6" y="14" width="30" height="4.5" rx="2.25" style="fill:var(--gl-cart)"/><rect x="10" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/><rect x="30" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/>
-<path d="M 8 35.5 H 56 Q 59 35.5 59 38.5 V 45.5 Q 59 48.5 56 48.5 H 8 Q 5 48.5 5 45.5 V 38.5 Q 5 35.5 8 35.5 Z" style="fill:var(--gl-cart);stroke:var(--gl-knock);stroke-width:2"/>
-<circle cx="17" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/><circle cx="46" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/>
-</svg>`;
+// Brand: Direction D, "The Buggy" (masters and renderer in FileCaddy/brand/). The app icon is an image, used in the header
+// and everywhere else the brand shows.
 const appIcon = (root, size, cls = "appIcon", eager = false) => `<img class="${cls}" src="${asset(root, "brand/icon.svg")}" alt="" width="${size}" height="${size}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
 const icon = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -248,7 +241,7 @@ const icon = {
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
 <header class="siteHead">
  <nav aria-label="Main">
-  <a class="mark" href="${root}">${GLYPH}${esc(site.name)}</a>
+  <a class="mark" href="${root}">${appIcon(root, 32, "logo", true)}${esc(site.name)}</a>
   <div class="navLinks">
    <a href="${root}tools/"${current === "tools" ? ' aria-current="page"' : ""}>Tools</a>
    <a href="${root}new/"${current === "new" ? ' aria-current="page"' : ""}>What's new</a>
@@ -368,7 +361,7 @@ const crumbsLd = (items) => ({
 const appLd = (extra = {}) => ({
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, operatingSystem: "macOS 14 or later",
   applicationCategory: "UtilitiesApplication", url: URL_BASE + "/", image: abs("icons/icon-512.png"), author: authorLd(), creator: authorLd(), publisher: authorLd(),
-  offers: { "@type": "Offer", price: String((arr(site.plans).find((p) => p.featured) || {}).price ?? 19), priceCurrency: "USD" },
+  offers: { "@type": "Offer", price: String(PRICE()), priceCurrency: "USD" },
   ...extra,
 });
 const faqLd = (faq) => ({
@@ -461,16 +454,32 @@ const packTile = (root, t, when) => when
 const toolGrid = (root, list) => `<ul class="packGrid">${list.map((t) => packTile(root, t)).join("")}</ul>`;
 const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<li class="tile"[^>]*>|<\/li>$/g, "")}</div>`;
 
-const pricing = (root, withHeading = true) => `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
+// One pricing card, as on mactoolbox.app: pick the number of Macs, see one price and one button.
+// Radios + :has() switch the plan, so it works without JavaScript.
+const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+const pricing = (root, withHeading = true) => {
+  const plans = paidPlans(), first = plans.find((p) => p.featured) || plans[0];
+  const includes = ["Every tool, nothing locked", `Every 1.x update free, new tools included`, "Licence key by email, straight after paying", "Works offline for 30 days at a time", "Signed and notarized by Apple"];
+  return `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
  <div class="wrap">
-  ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
-  <p class="lead" style="font-size:17px;margin:0">No subscription. New tools every week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
-  <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? "Get it now" : "Download"}</a></div>`).join("")}
+  ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>
+  <p class="lead">No subscription. New tools every week, and every tool added in 1.x is yours at no extra cost.</p>` : `<h2 id="price-h" class="sr">Plans</h2>`}
+  <div class="pCard glass">
+   <style>${plans.map((p) => `.pCard:has(#pp-${p.id}:checked) [data-plan="${p.id}"]`).join(",")}{display:block}</style>
+   <div class="pTop">
+    <div class="pHead">${appIcon(root, 52, "appIcon")}<div><b>${esc(site.name)}</b><span>All ${TOOL_COUNT} tools and every 1.x update, on your Macs.</span></div></div>
+    <fieldset class="pSeg"><legend class="sr">How many Macs</legend>${plans.map((p) => `<input class="sr" type="radio" name="plan" id="pp-${esc(p.id)}"${p === first ? " checked" : ""}><label for="pp-${esc(p.id)}">${esc(p.name)}</label>`).join("")}</fieldset>
+    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p><a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
+    <p class="pFine">${esc(site.requirements)} · <b>Notarized by Apple</b> · ${esc(site.refund)}</p>
+    <p class="pFine pPay">${lockIcon}<span>Checkout by Dodo Payments, our merchant of record. One-time payment in US dollars; tax is added at checkout where it applies.</span></p>
+   </div>
+   <ul class="pList">${includes.map((x) => `<li>${tick}${esc(x)}</li>`).join("")}</ul>
+   <dl class="pMeta"><div><dt>Requires</dt><dd>${esc(site.requirements)}</dd></div><div><dt>Refunds</dt><dd><a href="${root}refund/">Within 7 days, no questions</a></dd></div></dl>
   </div>
-  <p class="note">One-time payments in US dollars; tax is added at checkout where it applies. You get a downloadable Mac app and a licence key by email straight after paying. Checkout by Dodo Payments, our merchant of record. ${policyLinks(root)}</p>
+  <p class="note pNote">Need more Macs, or an invoice for your company? Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>. ${policyLinks(root)}</p>
  </div>
 </section>`;
+};
 
 const networkCalls = [
   ["Licence check", "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Works offline for 30 days."],
@@ -640,8 +649,8 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
   <h2 id="mac-h">Already on your Mac, and what ${esc(site.name)} adds</h2>
   <p class="lead">macOS does a lot for free. ${esc(site.name)} picks up where its built-in apps stop.</p>
   <ul class="cmp">${arr(compare.builtIns).map((r) => `<li><h3>${r.slug ? `<a href="${root}${esc(r.slug)}/">${esc(r.job)}</a>` : esc(r.job)}</h3><p><b>What macOS does for free:</b> ${esc(r.macos)}</p><p><b>What ${esc(site.name)} adds:</b> ${esc(r.fileCaddy)}</p></li>`).join("")}
-   <li class="cmpBuy"><h3>Price</h3><p>Built-in apps: included with macOS.<br><b>${esc(site.name)}: $${esc(PRICE())} once.</b></p><p>Keep using the built-in apps for quick jobs. Reach for ${esc(site.name)} when you need more than they offer.</p>${buyButton(root, "btn main", `Get ${esc(site.name)}`)}${askAi(`Compare the built-in macOS apps (Preview, QuickTime Player, Finder) with ${site.name} for Mac. What does each do, and where does ${site.name} add something?`, "", "Ask AI to compare")}</li>
   </ul>
+  ${askAi(`Compare the built-in macOS apps (Preview, QuickTime Player, Finder) with ${site.name} for Mac. What does each do, and where does ${site.name} add something?`, "", "Ask AI to compare")}
  </div>
 </section>` : ""}
 
@@ -652,7 +661,7 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
  </div>
 </section>
 
-${pricing(root).replace('<section class="band"', '<section class="band center"').replace('font-size:17px;margin:0"', 'font-size:17px;margin:0 auto"')}
+${pricing(root).replace('<section class="band"', '<section class="band pHome"')}
 
 <section class="band tight" aria-labelledby="faq-h">
  <div class="wrap split"><div><h2 id="faq-h">You ask, we answer</h2>${askAi(`I have a question about ${site.name} for Mac: how it works, what it costs, and whether it is private.`)}</div>${faqHtml(homeFaq)}</div>
