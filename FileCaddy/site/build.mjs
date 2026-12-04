@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } fr
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ENGINES, devToolHtml } from "./devtools.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = process.env.CONTENT_DIR || join(here, "content");
@@ -34,7 +35,8 @@ const home = readJson("home.json", {});
 // Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
 const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
 // A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
-const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"] };
+const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"],
+  ...Object.fromEntries(Object.values(ENGINES).map((e) => [e.js, [e.js, "devtool.js"]])) };
 const asset = (root, file) => `${root}assets/${file}?v=${assetV(...(ASSET_DEPS[file] || [file]))}`;
 
 const URL_BASE = (site.url || "https://filecaddy.app").replace(/\/$/, "");
@@ -148,6 +150,10 @@ const badges = (t) => (t.status === "coming" ? '<span class="badge soon">Coming 
 // Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
 const MAKER = "Inertia Projects";
 const indexable = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+// Free browser tools are grouped for the hub page, footer and "more tools" lists.
+const webGroup = (w) => w.group || (ENGINES[w.engine] ? "dev" : "video");
+const WEB_GROUPS = [["dev", "Developer tools", "Decode, convert and compare, all in your browser."], ["video", "Video", "Shrink and convert video without uploading it."]];
+const webList = (root, list) => `<ul class="webList">${list.map((o) => `<li><a href="${root}${esc(o.slug)}/"><b>${esc(o.name)}</b><span>${esc(o.blurb || o.intro)}</span></a></li>`).join("")}</ul>`;
 const fmtDate = (d) => {
   if (!d) return "";
   const t = new Date(`${d}T00:00:00Z`);
@@ -270,8 +276,9 @@ const footer = (root) => {
    <div><h2>Learn</h2><ul>
     <li><a href="${root}guides/">Guides</a></li>${guides.slice(0, 6).map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}
     <li><a href="${root}glossary/">Glossary</a></li>
-    <li><a href="${root}mcp/">Use with AI apps (MCP)</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
+    <li><a href="${root}mcp/">Use with AI apps (MCP)</a></li>
    </ul></div>
+   ${webtools.length ? `<div><h2><a href="${root}free-tools/">Free online tools</a></h2><ul>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.short || w.name)}</a></li>`).join("")}</ul></div>` : ""}
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
     <li><a href="${root}new/">What's new</a></li>
@@ -937,7 +944,9 @@ for (const w of webtools) {
   const targets = arr(w.targets);
   const def = targets.find((t) => t.default) || targets[0];
   const text = [w.h1, w.intro, ...arr(w.steps).flat(), ...arr(w.faq).flatMap((f) => [f.q, f.a])].filter(Boolean).join("\n");
-  const tool = (root) => `<section id="tool" class="webtool glass" data-state="idle" data-suffix="${esc(w.suffix || "small")}" aria-label="${esc(w.name)}">
+  const dev = ENGINES[w.engine];
+  const siblings = webtools.filter((o) => o !== w && webGroup(o) === webGroup(w));
+  const tool = (root) => dev ? devToolHtml(w) : `<section id="tool" class="webtool glass" data-state="idle" data-suffix="${esc(w.suffix || "small")}" aria-label="${esc(w.name)}">
   <input id="file" type="file" accept="video/*,.mkv,.mov,.webm" hidden>
   <div data-show="idle"><div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-sub">
    <svg class="dropIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -959,24 +968,41 @@ for (const w of webtools) {
     layout({ path, current: "tools", noindex: !indexable(w), ct, title: w.metaTitle || `${w.h1} · ${site.name}`, description: w.metaDescription || w.intro || "",
       head: (root) => `\n<link rel="stylesheet" href="${asset(root, "tool.css")}">`,
       jsonld: [crumbsLd([["All tools", "tools/"], [w.h1, path]]),
-        { "@context": "https://schema.org", "@type": "WebApplication", name: `${w.name} by ${site.name}`, url: abs(path), applicationCategory: "MultimediaApplication",
-          operatingSystem: "Any (runs in the browser)", browserRequirements: "A browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
+        { "@context": "https://schema.org", "@type": "WebApplication", name: `${w.name} by ${site.name}`, url: abs(path), applicationCategory: dev ? "DeveloperApplication" : "MultimediaApplication",
+          operatingSystem: "Any (runs in the browser)", browserRequirements: dev ? "Any modern browser with JavaScript" : "A browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: authorLd(), publisher: authorLd(),
           ...(w.published ? { datePublished: w.published } : {}), ...(w.updated || w.published ? { dateModified: w.updated || w.published } : {}) },
         ...(arr(w.faq).length ? [faqLd(w.faq)] : [])],
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["All tools", "tools/"], [w.h1]])}
   <h1 class="page">${esc(w.h1)}</h1>${byline(root, w)}<p class="lead">${esc(w.intro)}</p>
   ${arr(w.badges).length ? `<p class="toolBadges">${arr(w.badges).map((b) => `<span>${esc(b)}</span>`).join("")}</p>` : ""}
-  ${tool(root)}
+  ${dev ? `</div><div class="wrap devWide">${tool(root)}</div><div class="wrap narrow">` : tool(root)}
   <div class="prose">
    <h2>How to use it</h2><ol class="guideSteps">${arr(w.steps).map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ol>
    ${w.table ? `<h2>${esc(w.table.h2)}</h2><div class="tableScroll"><table class="dataTable"><thead><tr>${arr(w.table.head).map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${arr(w.table.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${w.table.note ? `<p class="note">${esc(w.table.note)}</p>` : ""}` : ""}
   </div>
   ${arr(w.faq).length ? `<h2>Questions</h2>${arr(w.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
   ${relGuides.length ? `<h2 style="margin-top:36px;font-size:26px">Guides</h2><ul>${relGuides.map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}</ul>` : ""}
-  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2>${toolGrid(root, relTools)}` : ""}</div></section>
+  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2>${toolGrid(root, relTools)}` : ""}
+  ${siblings.length ? `<h2 style="margin-top:36px;font-size:26px">More free ${webGroup(w) === "dev" ? "developer " : ""}tools</h2>${webList(root, siblings)}` : ""}</div></section>
 ${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac needs`, tryText())}${madeLine(w)}
-<script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
+<script type="module" src="${asset(root, dev ? dev.js : "video-tool.js")}"></script>` }));
+}
+
+// Hub for the free browser tools: /free-tools/
+if (webtools.length) {
+  const path = "free-tools/", ct = "web_free_tools", live = webtools.filter(indexable);
+  const title = "Free online tools: developer tools and a video compressor";
+  const desc = "Free tools that run in your browser: text compare, Unix timestamp converter, JWT decoder, UUID generator, hex to RGB, YAML and CSV converters, cron and more. Nothing is uploaded.";
+  addPage({ path, title: "Free online tools", summary: desc, kind: "Page", text: webtools.map((w) => `${w.name}: ${w.intro}`).join("\n"), index: live.length > 0 },
+    layout({ path, current: "tools", noindex: !live.length, ct, title: `Free Online Tools, No Upload · ${site.name}`, description: desc.slice(0, 158),
+      jsonld: [crumbsLd([["Free online tools", path]]), { "@context": "https://schema.org", "@type": "ItemList", name: title,
+        itemListElement: webtools.map((w, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`${w.slug}/`), name: w.name })) }],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Free online tools"]])}
+  <h1 class="page">Free online tools</h1><p class="lead">Small tools that run entirely in your browser. No sign-up, no limits, and nothing you paste or drop is uploaded.</p>
+  ${WEB_GROUPS.map(([g, name, lead]) => { const list = webtools.filter((w) => webGroup(w) === g); return list.length ? `<h2 style="margin-top:32px">${esc(name)}</h2><p>${esc(lead)}</p>${webList(root, list)}` : ""; }).join("")}
+  <h2 style="margin-top:40px">Need it on your Mac?</h2><p>${esc(site.name)} is ${TOOL_COUNT} file tools in one Mac app: video, audio, images and PDFs, all on-device, for one price. <a href="${root}tools/">See every tool</a>.</p>
+ </div></section>${ctaBand(root, ct, "Every file tool your Mac needs", tryText())}` }));
 }
 
 // AI apps (MCP server and CLI): /mcp/. The app's Settings › AI apps links here.
@@ -1246,9 +1272,13 @@ write("404.html", layout({ path: "404.html", noindex: true, title: `Page not fou
 
 // ---------- static assets, SEO files ----------
 cpSync(join(here, "src"), out, { recursive: true });
-{ // stamp the engine import so a new fit-video.js is never served from a year-long cache
-  const f = join(out, "assets", "video-tool.js");
-  if (existsSync(f)) writeFileSync(f, readFileSync(f, "utf8").replace("from './fit-video.js'", `from './fit-video.js?v=${assetV("fit-video.js")}'`));
+// Stamp each module's imports (fit-video.js, devtool.js) so a changed helper is never served from a year-long cache.
+for (const [file, deps] of Object.entries(ASSET_DEPS)) {
+  const f = join(out, "assets", file);
+  if (!existsSync(f)) continue;
+  let src = readFileSync(f, "utf8");
+  for (const d of deps.slice(1)) src = src.split(`from './${d}'`).join(`from './${d}?v=${assetV(d)}'`);
+  writeFileSync(f, src);
 }
 
 const today = new Date().toISOString().slice(0, 10);

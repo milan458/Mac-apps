@@ -208,6 +208,9 @@ Macs are the best buyers for a Mac app. India adds json formatter 246k (KD 70) a
 1. **Developer tools in the browser**: text compare, unix timestamp converter, JWT decode, UUID/GUID,
    hex to RGB, JSON↔YAML/CSV, cron. Cheapest to build, weakest competition, best buyers. They also
    seed the dev-tools section of the app.
+   *Built 4 December 2026:* /text-compare/, /unix-timestamp-converter/, /jwt-decoder/, /uuid-generator/,
+   /hex-to-rgb/, /yaml-to-json/, /json-to-csv/, /cron-expression-generator/, and the /free-tools/ hub.
+   Each stays noindex until it's reviewed and tested by hand.
 2. **Merge PDF**, then the video engine pages and the Discord cluster (as above).
 3. **Translate the winning tool pages** (same code, translated text, hreflang): Portuguese first
    (juntar pdf KD 34, comprimir pdf KD 43), then French (compresser pdf KD 38, compresser video
