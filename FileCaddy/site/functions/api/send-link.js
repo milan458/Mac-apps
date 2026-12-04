@@ -13,13 +13,17 @@
 // the page opens the visitor's mail app instead, so the form never dead-ends.
 //
 // Abuse limits, cheapest first: honeypot field; Cloudflare rate limit (SEND_LIMITER, 3 a minute per IP,
-// counted at the edge); Turnstile; KV counters (6 an hour per IP, 2 a day per address); daily cap.
+// counted at the edge); Turnstile; KV counters (20 attempts an hour per IP, 3 sent a day per address);
+// daily cap.
 // The email's text is fixed, so the worst anyone can do is send our link to addresses they type.
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const SITE = "https://filecaddy.app";
 const SUPPORT = "support@filecaddy.app";
-const LIMITS = { ip: [6, 3600], email: [2, 86400] }; // [max sends, per seconds]
+// [max, key lifetime in seconds]. Counters are per clock hour / UTC day (the window is in the key), so
+// retrying doesn't push the window back. The IP limit is generous because phone carriers put many
+// people behind one IP; the edge limit (3 a minute) and the daily cap bound the total anyway.
+const LIMITS = { ip: [20, 3700], email: [3, 90000] };
 const FROM = "FileCaddy <hello@mail.filecaddy.app>";
 
 function json(body, status = 200) {
@@ -109,15 +113,16 @@ export async function onRequestPost({ request, env }) {
   }
   // Every attempt counts against the IP; only emails that actually go out count against the address
   // and the site-wide daily cap (so a failed send never locks someone out).
-  if (!(await allow(env, `sl:ip:${await sha(ip)}`, LIMITS.ip))) {
-    return json({ error: "Too many tries. Please try again in an hour." }, 429);
+  const now = new Date().toISOString(), day = now.slice(0, 10), hour = now.slice(0, 13);
+  if (!(await allow(env, `sl:iph:${await sha(ip)}:${hour}`, LIMITS.ip))) {
+    return json({ error: "Too many tries from this connection. Please try again later." }, 429);
   }
-  const toKey = `sl:to:${await sha(email)}`;
+  const toKey = `sl:td:${await sha(email)}:${day}`;
   if (!(await under(env, toKey, LIMITS.email[0]))) {
     return json({ error: "We've already sent that link. Check your inbox (and spam), or try again later." }, 429);
   }
   // Site-wide cap per UTC day: past it, nobody gets a server email (the page opens their mail app).
-  const dayKey = `sl:day:${new Date().toISOString().slice(0, 10)}`;
+  const dayKey = `sl:day:${day}`;
   if (!(await under(env, dayKey, parseInt(env.SEND_DAILY_MAX || "150", 10)))) {
     return json({ fallback: "mailto" }, 503);
   }
