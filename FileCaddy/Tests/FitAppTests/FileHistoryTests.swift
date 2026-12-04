@@ -51,6 +51,23 @@ final class FileHistoryTests: XCTestCase {
         XCTAssertEqual(h.averageSaving(since: .distantPast) ?? 0, 0.7, accuracy: 0.001)
     }
 
+    func testDaysOfMonthCoverTheMonthAndLeaveOutOthers() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York")) // clocks change on 1 November
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 20)))
+        func on(_ month: Int, _ day: Int, _ hour: Int, saved: Int64) throws -> HistoryEntry {
+            let date = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)))
+            return entry(daysAgo: Date().timeIntervalSince(date) / 86_400, before: 1000 + saved, after: 1000)
+        }
+        let h = FileHistory(defaults: defaults, directory: dir)
+        h.insert([try on(11, 1, 23, saved: 5), try on(11, 2, 1, saved: 7), try on(11, 2, 9, saved: 3),
+                  try on(10, 31, 23, saved: 100), try on(12, 1, 1, saved: 100)])
+        let days = h.daysOfMonth(calendar: calendar, now: now)
+        XCTAssertEqual(days.count, 30)
+        XCTAssertEqual(days.prefix(3).map(\.savedBytes), [5, 10, 0])
+        XCTAssertEqual(days.reduce(0) { $0 + $1.files }, 3)
+    }
+
     func testTurningOffClearsTheList() {
         let h = FileHistory(defaults: defaults, directory: dir)
         h.insert([entry(daysAgo: 0, before: 100, after: 40)])
