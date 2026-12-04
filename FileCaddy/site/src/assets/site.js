@@ -225,30 +225,58 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
 // Home collections: tab chips switch the shelf; arrows page the rail. Without JS every shelf shows.
 (function () {
   var tabs = document.querySelectorAll(".hTabs [role=tab]"), shelves = document.querySelectorAll("[data-shelf]");
-  if (!tabs.length) return;
-  var show = function (tab) {
-    tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
-    shelves.forEach(function (s) { s.hidden = s.id !== tab.getAttribute("aria-controls"); });
-    shelves.forEach(function (s) { if (!s.hidden) sync(s); });
-  };
   var sync = function (s) {
-    var r = s.querySelector(".jRail"), b = s.querySelectorAll(".hArr");
+    var r = s.querySelector(".jRail, .scRail"), b = s.querySelectorAll(".hArr[data-dir]");
     if (!r || b.length < 2) return;
     b[0].disabled = r.scrollLeft < 4; b[1].disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
   };
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { show(t); });
-    t.addEventListener("keydown", function (e) {
-      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
-      var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n);
-    });
-  });
-  shelves.forEach(function (s) {
-    var r = s.querySelector(".jRail");
-    s.querySelectorAll(".hArr").forEach(function (b) {
+  var page = function (s) {
+    var r = s.querySelector(".jRail, .scRail");
+    s.querySelectorAll(".hArr[data-dir]").forEach(function (b) {
       b.addEventListener("click", function () { r.scrollBy({ left: Number(b.dataset.dir) * r.clientWidth * 0.85, behavior: "smooth" }); });
     });
     r.addEventListener("scroll", function () { sync(s); }, { passive: true });
+    sync(s);
+  };
+  shelves.forEach(page);
+  if (tabs.length) {
+    var show = function (tab) {
+      tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
+      shelves.forEach(function (s) { s.hidden = s.id !== tab.getAttribute("aria-controls"); if (!s.hidden) sync(s); });
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { show(t); });
+      t.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+        var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n);
+      });
+    });
+    show(tabs[0]);
+  }
+
+  // Showcase: one slide at a time, a counter and progress bar, autoplay that pauses on hover, focus or the button.
+  document.querySelectorAll("[data-showcase]").forEach(function (box) {
+    var r = box.querySelector(".scRail"), slides = r.children, n = slides.length;
+    var count = box.querySelector(".scCount b"), bar = box.querySelector(".scProg i"), play = box.querySelector("[data-play]");
+    var prev = box.querySelector("[data-dir='-1']"), nextB = box.querySelector("[data-dir='1']");
+    var step = function () { return slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : r.clientWidth; };
+    var at = function () { return Math.min(n - 1, Math.round(r.scrollLeft / step())); };
+    var update = function () {
+      var i = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4 ? n - 1 : at();
+      count.textContent = String(i + 1).padStart(2, "0"); bar.style.width = ((i + 1) / n * 100) + "%";
+      prev.disabled = i === 0; nextB.disabled = i === n - 1;
+    };
+    var go = function (d) {
+      var i = at() + d; if (i >= n || r.scrollLeft + r.clientWidth >= r.scrollWidth - 4 && d > 0) i = 0;
+      r.scrollTo({ left: Math.max(0, i) * step(), behavior: "smooth" });
+    };
+    prev.addEventListener("click", function () { go(-1); }); nextB.addEventListener("click", function () { go(1); });
+    r.addEventListener("scroll", update, { passive: true }); update();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var paused = reduce, hold = false; setInterval(function () { if (!paused && !hold && !document.hidden) go(1); }, 4000);
+    var label = function () { play.setAttribute("aria-pressed", String(paused)); play.setAttribute("aria-label", paused ? "Play the slideshow" : "Pause the slideshow"); };
+    play.addEventListener("click", function () { paused = !paused; label(); }); label();
+    ["mouseenter", "focusin", "touchstart"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
   });
-  show(tabs[0]);
 })();
