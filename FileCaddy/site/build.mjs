@@ -214,7 +214,7 @@ const pageLd = (item, path, name) => ({
 });
 const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-labelledby="cta-${esc(ct)}"><div class="wrap cta glass">
  ${appIcon(root, 72)}
- <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
+ <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 auto 20px">${esc(text)}</p>
  ${buyButton(root)}
 </div></section>`;
 // The price we quote in copy is the lowest one (1 Mac); the highlighted plan is the one preselected on the pricing card.
