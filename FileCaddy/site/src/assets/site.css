@@ -472,6 +472,26 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .cmp li{padding:22px 24px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .cmp h3{margin:0;font-size:18px}.cmp h3 a{text-decoration:none}.cmp h3 a:hover{text-decoration:underline}
 .cmp p{margin:0;color:var(--soft);font-size:15px;line-height:1.55}.cmp p b{color:var(--ink);font-weight:600}
-.cmp .cmpBuy{background:var(--tint);border-color:var(--tintLine)}
-.cmp .cmpBuy .btn{align-self:flex-start;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.jWin,.scProg i{transition:none}.jWin{transform:none}}
+
+/* Pricing: one card with a plan switch (mactoolbox.app pattern) */
+.pCard{max-width:520px;margin:28px 0 0;overflow:hidden;text-align:left;border-radius:26px;box-shadow:var(--shadow)}
+.pHome .wrap{display:grid;justify-items:center;text-align:center}.pHome .lead{margin-inline:auto}.pHome .pCard{width:100%}
+.pTop{padding:24px 24px 20px}
+.pHead{display:flex;align-items:center;gap:14px}.pHead .appIcon{width:52px}
+.pHead div{display:flex;flex-direction:column;line-height:1.35}.pHead b{font-size:18px}.pHead span{font-size:14.5px;color:var(--soft)}
+.pSeg{display:flex;gap:2px;margin:20px 0 0;padding:4px;border:0;border-radius:999px;background:var(--alt);min-inline-size:0}
+.pSeg label{flex:1;text-align:center;padding:9px 6px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--soft);cursor:pointer}
+.pSeg input:checked+label{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.pSeg input:focus-visible+label{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:2px}
+.pPlan{display:none}
+.pPlan .amt{font-size:64px;margin-top:22px}.pPlan .amt small{font-size:16px}
+.pDetail{margin:6px 0 18px;color:var(--soft);font-size:15px}
+.pPlan .btn{display:flex;min-height:52px;border-radius:999px;font-size:16px}
+.pFine{margin:14px 0 0;font-size:13px;color:var(--mute);line-height:1.5}.pFine b{color:var(--ink);font-weight:600}
+.pPay{display:flex;gap:10px;align-items:flex-start}.pPay svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.pList{list-style:none;margin:0;padding:20px 24px;border-top:1px solid var(--line);display:grid;gap:12px;font-size:15.5px}
+.pList li{display:flex;gap:12px;align-items:center}.pList svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pMeta{margin:0 24px;padding:18px 0 22px;border-top:1px solid var(--line);display:grid;gap:14px}
+.pMeta dt{font-size:13px;color:var(--mute)}.pMeta dd{margin:2px 0 0;font-weight:600;font-size:15px}.pMeta a{color:var(--green);text-decoration:none}
+.pNote{max-width:520px}

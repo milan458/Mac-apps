@@ -461,16 +461,32 @@ const packTile = (root, t, when) => when
 const toolGrid = (root, list) => `<ul class="packGrid">${list.map((t) => packTile(root, t)).join("")}</ul>`;
 const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<li class="tile"[^>]*>|<\/li>$/g, "")}</div>`;
 
-const pricing = (root, withHeading = true) => `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
+// One pricing card, as on mactoolbox.app: pick the number of Macs, see one price and one button.
+// Radios + :has() switch the plan, so it works without JavaScript.
+const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
+const pricing = (root, withHeading = true) => {
+  const plans = paidPlans(), first = plans.find((p) => p.featured) || plans[0];
+  const includes = ["Every tool, nothing locked", `Every 1.x update free, new tools included`, "Licence key by email, straight after paying", "Works offline for 30 days at a time", "Signed and notarized by Apple"];
+  return `<section class="band${withHeading ? "" : " tight"}" id="pricing" aria-labelledby="price-h">
  <div class="wrap">
-  ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>` : `<h2 id="price-h" class="sr">Plans</h2>`}
-  <p class="lead" style="font-size:17px;margin:0">No subscription. New tools every week, and every tool added in 1.x is yours at no extra cost. ${esc(site.refund)}.</p>
-  <div class="prices">
-   ${arr(site.plans).map((p) => `<div class="price glass${p.featured ? " pick" : ""}"><h3>${esc(p.name)}</h3><div class="amt">$${esc(p.price)}${p.price ? "<small>once</small>" : ""}</div><p>${esc(p.detail)}</p><a class="btn ${p.featured ? "main" : "ghost"} small" href="${p.price ? buyHref(root, p, "web_pricing") : go(root, "web_pricing_free")}">${p.price ? "Get it now" : "Download"}</a></div>`).join("")}
+  ${withHeading ? `<h2 id="price-h">Pay once. Every new tool included.</h2>
+  <p class="lead">No subscription. New tools every week, and every tool added in 1.x is yours at no extra cost.</p>` : `<h2 id="price-h" class="sr">Plans</h2>`}
+  <div class="pCard glass">
+   <style>${plans.map((p) => `.pCard:has(#pp-${p.id}:checked) [data-plan="${p.id}"]`).join(",")}{display:block}</style>
+   <div class="pTop">
+    <div class="pHead">${appIcon(root, 52, "appIcon")}<div><b>${esc(site.name)}</b><span>All ${TOOL_COUNT} tools and every 1.x update, on your Macs.</span></div></div>
+    <fieldset class="pSeg"><legend class="sr">How many Macs</legend>${plans.map((p) => `<input class="sr" type="radio" name="plan" id="pp-${esc(p.id)}"${p === first ? " checked" : ""}><label for="pp-${esc(p.id)}">${esc(p.name)}</label>`).join("")}</fieldset>
+    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p><a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
+    <p class="pFine">${esc(site.requirements)} · <b>Notarized by Apple</b> · ${esc(site.refund)}</p>
+    <p class="pFine pPay">${lockIcon}<span>Checkout by Dodo Payments, our merchant of record. One-time payment in US dollars; tax is added at checkout where it applies.</span></p>
+   </div>
+   <ul class="pList">${includes.map((x) => `<li>${tick}${esc(x)}</li>`).join("")}</ul>
+   <dl class="pMeta"><div><dt>Requires</dt><dd>${esc(site.requirements)}</dd></div><div><dt>Refunds</dt><dd><a href="${root}refund/">Within 7 days, no questions</a></dd></div></dl>
   </div>
-  <p class="note">One-time payments in US dollars; tax is added at checkout where it applies. You get a downloadable Mac app and a licence key by email straight after paying. Checkout by Dodo Payments, our merchant of record. ${policyLinks(root)}</p>
+  <p class="note pNote">Need more Macs, or an invoice for your company? Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>. ${policyLinks(root)}</p>
  </div>
 </section>`;
+};
 
 const networkCalls = [
   ["Licence check", "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Works offline for 30 days."],
@@ -640,8 +656,8 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
   <h2 id="mac-h">Already on your Mac, and what ${esc(site.name)} adds</h2>
   <p class="lead">macOS does a lot for free. ${esc(site.name)} picks up where its built-in apps stop.</p>
   <ul class="cmp">${arr(compare.builtIns).map((r) => `<li><h3>${r.slug ? `<a href="${root}${esc(r.slug)}/">${esc(r.job)}</a>` : esc(r.job)}</h3><p><b>What macOS does for free:</b> ${esc(r.macos)}</p><p><b>What ${esc(site.name)} adds:</b> ${esc(r.fileCaddy)}</p></li>`).join("")}
-   <li class="cmpBuy"><h3>Price</h3><p>Built-in apps: included with macOS.<br><b>${esc(site.name)}: $${esc(PRICE())} once.</b></p><p>Keep using the built-in apps for quick jobs. Reach for ${esc(site.name)} when you need more than they offer.</p>${buyButton(root, "btn main", `Get ${esc(site.name)}`)}${askAi(`Compare the built-in macOS apps (Preview, QuickTime Player, Finder) with ${site.name} for Mac. What does each do, and where does ${site.name} add something?`, "", "Ask AI to compare")}</li>
   </ul>
+  ${askAi(`Compare the built-in macOS apps (Preview, QuickTime Player, Finder) with ${site.name} for Mac. What does each do, and where does ${site.name} add something?`, "", "Ask AI to compare")}
  </div>
 </section>` : ""}
 
@@ -652,7 +668,7 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
  </div>
 </section>
 
-${pricing(root).replace('<section class="band"', '<section class="band center"').replace('font-size:17px;margin:0"', 'font-size:17px;margin:0 auto"')}
+${pricing(root).replace('<section class="band"', '<section class="band pHome"')}
 
 <section class="band tight" aria-labelledby="faq-h">
  <div class="wrap split"><div><h2 id="faq-h">You ask, we answer</h2>${askAi(`I have a question about ${site.name} for Mac: how it works, what it costs, and whether it is private.`)}</div>${faqHtml(homeFaq)}</div>
