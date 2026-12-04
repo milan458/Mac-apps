@@ -20,3 +20,14 @@ run_worker_first = ["/api/*", "/google*.html"]
 [[kv_namespaces]]
 binding = "WAITLIST"
 id = "29f86a1d65354a2b86b6878d5799219d"
+
+# Burst limit for "email me the link": 3 requests a minute per IP, counted by Cloudflare at the edge
+# (KV counters in send-link.js can be overrun by a burst; this can't).
+[[ratelimits]]
+name = "SEND_LIMITER"
+namespace_id = "1001"
+simple = { limit = 3, period = 60 }
+
+# Workers Logs (dashboard › the Worker › Logs), so errors such as a refused email can be read later.
+[observability]
+enabled = true

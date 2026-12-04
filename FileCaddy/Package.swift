@@ -27,9 +27,11 @@ products += [
     .executable(name: "FileCaddyApp", targets: ["FileCaddyApp"]),
 ]
 targets += [
-    .target(name: "FitTools", dependencies: ["FitCore"], swiftSettings: swift5),
+    // A tiny Objective-C helper: turns exceptions raised by Apple frameworks into errors.
+    .target(name: "FitObjC"),
+    .target(name: "FitTools", dependencies: ["FitCore", "FitObjC"], swiftSettings: swift5),
     .executableTarget(name: "filecaddy", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
-    .testTarget(name: "FitToolsTests", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
+    .testTarget(name: "FitToolsTests", dependencies: ["FitCore", "FitTools", "FitObjC"], swiftSettings: swift5),
     // The SwiftUI app: all screens and app services. The Xcode project (project.yml) wraps it
     // in a real .app bundle with Sparkle; `swift run FileCaddyApp` runs it unbundled for quick checks.
     .target(name: "FitApp", dependencies: ["FitCore", "FitTools"], resources: [.process("Resources")], swiftSettings: swift5),

@@ -76,13 +76,17 @@ public struct ConvertAudioTool: FileTool {
             let stereo = min(channels, 2)
             var kbps = [128, 192, 256, 320].min(by: { abs($0 - o.bitrate) < abs($1 - o.bitrate) }) ?? 256
             if stereo == 1 { kbps = min(kbps, 160) }
+            let aacRate = AudioSettings.aacSampleRate(for: rate)
+            let bitrate = AudioSettings.aacBitrate(requested: kbps * 1_000, sampleRate: aacRate, channels: stereo)
             settings = [
                 AVFormatIDKey: kAudioFormatMPEG4AAC,
-                AVSampleRateKey: AudioSettings.aacSampleRate(for: rate),
+                AVSampleRateKey: aacRate,
                 AVNumberOfChannelsKey: stereo,
-                AVEncoderBitRateKey: kbps * 1_000,
+                AVEncoderBitRateKey: bitrate,
             ]
-            detail = "AAC \(kbps) kbps"
+            detail = bitrate < kbps * 1_000
+                ? "AAC \(bitrate / 1_000) kbps (the most this \(stereo == 1 ? "mono" : "stereo") \(Int(aacRate / 1_000)) kHz audio can use)"
+                : "AAC \(bitrate / 1_000) kbps"
         case .wav, .aiff:
             settings = AudioSettings.filePCM(sampleRate: rate, channels: channels, bigEndian: o.format == .aiff)
             detail = "16-bit PCM"

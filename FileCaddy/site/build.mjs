@@ -122,11 +122,14 @@ const askAi = (question, path = "", label = `Ask AI about ${site.name}`) => {
 };
 // On a phone: FileCaddy is a Mac app, so offer to send the link to the visitor's Mac.
 // The email is sent by the Worker (POST /api/send-link, functions/api/send-link.js); nothing is stored.
-const phonePanel = (root) => `<form class="phoneOnly glass sendLink" action="/api/send-link" method="post" novalidate>
+// With site.turnstileSiteKey set, site.js loads Cloudflare Turnstile into .tsBox when the visitor first
+// taps the field (the Worker checks it once TURNSTILE_SECRET is set).
+const phonePanel = (root) => `<form class="phoneOnly glass sendLink" action="/api/send-link" method="post" novalidate${site.turnstileSiteKey ? ` data-turnstile="${esc(site.turnstileSiteKey)}"` : ""}>
  <p><b>On your phone?</b> ${esc(site.name)} is a Mac app. We'll email you the link to open on your Mac.</p>
  <label class="sr" for="sl-${++phoneN}">Your email</label>
  <input id="sl-${phoneN}" type="email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
  <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+ ${site.turnstileSiteKey ? `<div class="tsBox"></div>` : ""}
  <div class="ctas"><button class="btn main small" type="submit">Email me the link</button><button class="btn ghost small" type="button" data-share hidden>Share to my Mac…</button></div>
  <p class="formMsg" role="status" aria-live="polite"></p>
 </form>`;
@@ -433,9 +436,9 @@ const homeFaq = [
   ]],
   ["Buying", [
     { q: "Is it a subscription?", a: "No. You pay once and keep the app. Every 1.x update is free; if there's ever a 2.0, owners get a discount." },
-    { q: "Is there a free trial?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 3 days for a full refund, no questions asked." },
+    { q: "Is there a free trial?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund, no questions asked." },
     { q: "Can I move my licence to a new Mac?", a: "Yes, yourself: Settings › Licence › Deactivate this Mac, then enter the key on the new one." },
-    { q: "Can I get a refund?", a: "Yes, within 3 days of buying, no questions asked." },
+    { q: "Can I get a refund?", a: "Yes, within 7 days of buying, no questions asked." },
   ]],
   ["The app", [
     { q: "Will it make my files worse?", a: "It never overwrites originals and never saves a result that's bigger than what you started with. Results are saved next to the original with a suffix like “-compressed”." },
@@ -776,13 +779,13 @@ ${testBox(a)}${sourcesHtml(a)}${ctaBand(root, ct, "Every file tool your Mac need
 // Pricing
 const pricingFaq = [
   { q: "Is there a subscription?", a: "No. One payment, and the app is yours. Every 1.x update is free." },
-  { q: "Is there a free trial or a free version?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 3 days for a full refund." },
+  { q: "Is there a free trial or a free version?", a: "No. Every tool needs a licence. If FileCaddy isn't right for you, ask within 7 days for a full refund." },
   { q: "Can I move my licence?", a: "Yes. Settings › Licence › Deactivate this Mac, then enter your key on the new Mac." },
-  { q: "Refunds?", a: "Within 3 days of buying, no questions asked. Email " + site.supportEmail + " with your receipt." },
+  { q: "Refunds?", a: "Within 7 days of buying, no questions asked. Email " + site.supportEmail + " with your receipt." },
   { q: "Who handles payment?", a: "Dodo Payments, which charges the right tax for your country and sends the receipt and licence key." },
 ];
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
-  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 3-day refund.",
+  layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
     body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
@@ -852,9 +855,9 @@ document.getElementById("activate").href="filecaddy://activate?key="+encodeURICo
 var b=document.getElementById("copyKey");b.addEventListener("click",function(){navigator.clipboard.writeText(k).then(function(){b.textContent="Copied"})});
 history.replaceState(null,"",location.pathname)})();</script>` }));
 
-// Terms and refund policy. Plain words; the 3-day refund matches the app (LicenseRules.refundDays).
-const POLICY_UPDATED = "2026-12-03";
-const LicenseRules_refundDays = () => 3;
+// Terms and refund policy. Plain words; the 7-day refund matches the app (LicenseRules.refundDays).
+const POLICY_UPDATED = "2026-12-04";
+const LicenseRules_refundDays = () => 7;
 const planList = () => paidPlans().map((p) => `${p.name} $${p.price}`).join(", ");
 const policyPage = (path, title, description, h1, lead, sections) => addPage({ path, title, summary: description, kind: "Page" },
   layout({ path, title: `${title} · ${site.name}`, description,
@@ -908,7 +911,7 @@ policyPage("terms/", "Terms", `The terms for buying and using ${site.name}: what
     ]],
   ]);
 
-policyPage("refund/", "Refund policy", `${site.name} refunds: a full refund within 3 days of buying, no questions asked. How to ask, and what happens to your licence.`,
+policyPage("refund/", "Refund policy", `${site.name} refunds: a full refund within 7 days of buying, no questions asked. How to ask, and what happens to your licence.`,
   "Refund policy",
   (root) => `<b>Quick answer:</b> email <a href="mailto:${esc(site.supportEmail)}?subject=Refund">${esc(site.supportEmail)}</a> within ${LicenseRules_refundDays()} days of buying and we refund you in full to the payment method you used, for any plan, no questions asked. Your licence key is deactivated after the refund.`,
   [
@@ -923,7 +926,7 @@ policyPage("refund/", "Refund policy", `${site.name} refunds: a full refund with
     ["Your licence after a refund", [
       `When the refund is issued, the licence key is deactivated, and ${site.name} stops working on the Macs it was activated on. Files you made with it are yours to keep.`,
     ]],
-    ["After 3 days", [
+    ["After 7 days", [
       `After ${LicenseRules_refundDays()} days, purchases are final, except where the consumer law of your country gives you a right to a refund. If you were charged twice by mistake, we refund the extra charge at any time.`,
     ]],
     ["Your legal rights", [
@@ -940,7 +943,7 @@ const supportFaq = [
   { q: "How do I move FileCaddy to a new Mac?", a: "On the old Mac: Settings › Licence › Deactivate this Mac. Then enter the same key on the new Mac. If the old Mac is gone, email us and we'll free the activation." },
   { q: "My key says it's already active on its maximum number of Macs", a: "Deactivate it on a Mac you no longer use, or upgrade to a 3- or 5-Mac licence. Email us if you can't reach the old Mac." },
   { q: "How do I get updates?", a: "FileCaddy checks once a day and asks before installing. FileCaddy › Check for Updates… checks now. Every 1.x update is free." },
-  { q: "Can I get a refund?", a: `Yes, within 3 days of buying, no questions asked. Email ${site.supportEmail} with your receipt. The full policy is at ${URL_BASE}/refund/.` },
+  { q: "Can I get a refund?", a: `Yes, within 7 days of buying, no questions asked. Email ${site.supportEmail} with your receipt. The full policy is at ${URL_BASE}/refund/.` },
   { q: "A tool failed on one of my files", a: "Copy the message FileCaddy shows (it names the file and the reason) and email it to us, with the file's Media Info if it's a video. We read every report." },
 ];
 addPage({ path: "support/", title: "Support", summary: "Licence keys, moving to a new Mac, updates, refunds and problem reports.", kind: "Page" },
@@ -962,7 +965,7 @@ addPage({ path: "privacy/", title: "Privacy", summary: "Every network call the a
   <div class="prose" style="margin-top:36px">
    <h2>This website</h2>
    <p>This site uses no analytics and no cookies, and loads nothing from other companies: even the font is served from filecaddy.app. It's hosted on Cloudflare, which keeps standard server logs to run the service.</p>
-   <p>On a phone you can ask us to email you the link to open on your Mac. That sends one email, through our email provider Resend, and we don't keep your address or add it to any list.</p>
+   <p>On a phone you can ask us to email you the link to open on your Mac. That sends one email, through our email provider Resend, and we don't keep your address or add it to any list.${site.turnstileSiteKey ? ` To keep bots from misusing it, the form loads Cloudflare Turnstile when you tap into it, which checks that a person is using the page.` : ""}</p>
    <h2>Buying</h2>
    <p>Payments go through Dodo Payments, the merchant of record, which handles your card details, tax and receipt. We receive your email and licence details, never your card.</p>
    <h2>Questions</h2><p>Email <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>

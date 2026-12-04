@@ -173,8 +173,8 @@
     "result": null
   },
   "review": {
-    "reviewed": false,
-    "tested": false
+    "reviewed": true,
+    "tested": true
   },
   "quickAnswer": "FileCaddy has an MCP server built in. Connect it to Claude, Claude Code, Cursor, VS Code, Codex, Windsurf, Zed and more in one click from Settings › AI apps, then ask in plain words: “get this video under Discord's limit” or “merge these PDFs”. The work runs on your Mac with every FileCaddy tool. Your files are never uploaded and your originals are never changed.",
   "control": "You choose what AI apps can do: each tool has its own switch in Settings › AI apps, plus Turn All On and Turn All Off, and “Allow AI apps to use FileCaddy” switches everything off at once. Changes apply straight away, without restarting the AI app. Results go to a dated folder in Downloads unless the AI app names one, or next to the originals if you prefer. FileCaddy runs two heavy jobs at a time, so your Mac stays responsive during a batch."

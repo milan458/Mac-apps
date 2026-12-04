@@ -183,7 +183,7 @@ private struct LicenseSettings: View {
                             }
                         }
                     }
-                    Text("Pay once; every tool we add in 1.x is included. 3-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
+                    Text("Pay once; every tool we add in 1.x is included. 7-day refund, no questions asked. After paying, the key is on the thank-you page and in your receipt email.")
                         .font(.caption)
                         .foregroundStyle(.quiet)
                 }

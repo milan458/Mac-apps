@@ -107,13 +107,16 @@ enum Fixtures {
 
     /// An image of black text on white, for OCR tests.
     @discardableResult
-    static func textImage(in dir: URL, name: String = "text.png", text: String = "HELLO FITUNDER 2026") throws -> URL {
+    static func textImage(in dir: URL, name: String = "text.png", text: String = "HELLO FITUNDER 2026",
+                          transparent: Bool = false) throws -> URL {
         let width = 1400, height = 400
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
         let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
-        ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+                            bitmapInfo: transparent ? CGImageAlphaInfo.premultipliedLast.rawValue : CGImageAlphaInfo.noneSkipLast.rawValue)!
+        if !transparent {
+            ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
         drawText(text, in: ctx, at: CGPoint(x: 60, y: 160), size: 80)
         let url = dir.appendingPathComponent(name)
         let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)!

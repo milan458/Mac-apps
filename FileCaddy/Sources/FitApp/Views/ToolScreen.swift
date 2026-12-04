@@ -346,7 +346,7 @@ private struct LockedBanner: View {
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
             (Text("FileCaddy isn't activated on this Mac. ").bold()
-                + Text("Every tool needs a licence: $19 once, no subscription, 3-day refund."))
+                + Text("Every tool needs a licence: $19 once, no subscription, 7-day refund."))
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)

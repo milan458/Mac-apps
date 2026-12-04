@@ -6,7 +6,7 @@
   "pitch": "Compress, convert and fix videos, PDFs, images and audio on your Mac. Nothing is uploaded, and you pay once.",
   "supportEmail": "support@filecaddy.app",
   "requirements": "macOS 14 Sonoma or later, Apple silicon and Intel",
-  "refund": "3-day refund, no questions",
+  "refund": "7-day refund, no questions",
   "updates": "All 1.x updates free",
   "plans": [
     {
@@ -32,7 +32,8 @@
       "checkout": null
     }
   ],
-  "downloadUrl": null,
+  "turnstileSiteKey": "",
+  "downloadUrl": "https://github.com/milan458/filecaddy-releases/releases/latest/download/FileCaddy.dmg",
   "releasesRepo": "milan458/filecaddy-releases",
   "_payments": "checkout: paste each product's Dodo Payments link (https://checkout.dodopayments.com/buy/pdt_…). /buy/<id>/ redirects there with redirect_url set to /thanks/. Leave null before launch: /buy/ then goes to /pricing/."
 }

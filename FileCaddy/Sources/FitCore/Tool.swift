@@ -33,6 +33,13 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
     public let mode: ToolMode
     /// Compress tools: if the result isn't smaller than the input, keep the original and say so.
     public let outputMustBeSmaller: Bool
+
+    /// Tools whose job is making files smaller. Only these report "saved 12 MB": Extract Audio or
+    /// Media Info also make a smaller file, but that's not space given back.
+    public static let sizeToolIDs: Set<String> = [
+        "compress-video", "compress-images", "compress-pdf", "compress-audio", "screen-recording-to-mp4", "resize-images",
+    ]
+    public var reportsSavings: Bool { outputMustBeSmaller || Self.sizeToolIDs.contains(id) }
     /// Extra words the search box should match ("heic", "shrink", "jpg").
     public let keywords: [String]
     /// Lower sorts first in the smart picker when several tools fit the dropped files.

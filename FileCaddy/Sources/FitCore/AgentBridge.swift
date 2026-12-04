@@ -216,11 +216,12 @@ public enum AgentBridge {
             let overall = fractions.reduce(0, +) / Double(max(items.count, 1))
             await progress(overall, items.count > 1 ? "\(finished) of \(items.count) done" : nil)
         }
-        return (resultJSON(tool: name, items: items, outcomes: outcomes), JobSummary(outcomes))
+        return (resultJSON(tool: name, items: items, outcomes: outcomes, reportsSavings: tool.descriptor.reportsSavings),
+                JobSummary(outcomes, reportsSavings: tool.descriptor.reportsSavings))
     }
 
-    public static func resultJSON(tool: String, items: [[URL]], outcomes: [ItemOutcome]) -> JSONValue {
-        let summary = JobSummary(outcomes)
+    public static func resultJSON(tool: String, items: [[URL]], outcomes: [ItemOutcome], reportsSavings: Bool = true) -> JSONValue {
+        let summary = JobSummary(outcomes, reportsSavings: reportsSavings)
         let rows: [JSONValue] = zip(items, outcomes).map { inputs, outcome in
             var row: [String: JSONValue] = ["inputs": .array(inputs.map { .string($0.path) })]
             switch outcome {

@@ -23,7 +23,7 @@ public enum VisionText {
         } else {
             request.recognitionLanguages = languages
         }
-        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let handler = VNImageRequestHandler(cgImage: onWhite(image), options: [:])
         do {
             try handler.perform([request])
         } catch {
@@ -34,6 +34,23 @@ public enum VisionText {
             guard let top = obs.topCandidates(1).first else { return nil }
             return Line(text: top.string, box: obs.boundingBox, confidence: top.confidence)
         }
+    }
+
+    /// Text recognition reads transparent pixels as black, so dark text on a transparent background
+    /// (PNG exports, screenshots of documents) comes out invisible. Put such images on white first.
+    static func onWhite(_ image: CGImage) -> CGImage {
+        switch image.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast: return image
+        default: break
+        }
+        guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return image }
+        let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(rect)
+        context.draw(image, in: rect)
+        return context.makeImage() ?? image
     }
 
     /// Joins lines into plain text, starting a new paragraph where there's a large vertical gap.

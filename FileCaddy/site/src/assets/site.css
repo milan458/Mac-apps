@@ -349,4 +349,5 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .phoneOnly input[type=email]{width:100%;min-height:48px;padding:0 14px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:16px "Inter",sans-serif}
 .phoneOnly .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .phoneOnly .formMsg{margin:10px 0 0;min-height:0}
+.phoneOnly .tsBox:not(:empty){margin:0 0 12px}
 @media (hover:none) and (pointer:coarse){.phoneOnly{display:block}}

@@ -4,15 +4,27 @@
 // by a hash, never the address itself).
 //
 // Setup (Cloudflare dashboard › the filecaddy Worker › Settings › Variables and Secrets):
-//   RESEND_API_KEY  (secret)  an API key from Resend, with filecaddy.app verified as a sending domain
-//   SEND_FROM       (optional) defaults to "FileCaddy <hello@filecaddy.app>"
-// Without RESEND_API_KEY this answers 503 { fallback: "mailto" } and the page opens the visitor's
-// mail app instead, so the form never dead-ends.
+//   RESEND_API_KEY    (secret)   a Resend API key, with mail.filecaddy.app verified as a sending domain
+//   TURNSTILE_SECRET  (secret)   Cloudflare Turnstile secret; with it, every request needs a Turnstile
+//                                token (put the matching site key in content/site.json › turnstileSiteKey)
+//   SEND_FROM         (optional) defaults to "FileCaddy <hello@mail.filecaddy.app>"
+//   SEND_DAILY_MAX    (optional) emails a day for the whole site, default 150
+// Without RESEND_API_KEY, or once the daily cap is reached, this answers 503 { fallback: "mailto" } and
+// the page opens the visitor's mail app instead, so the form never dead-ends.
+//
+// Abuse limits, cheapest first: honeypot field; Cloudflare rate limit (SEND_LIMITER, 3 a minute per IP,
+// counted at the edge); Turnstile; KV counters (20 attempts an hour per IP, 3 sent a day per address);
+// daily cap.
+// The email's text is fixed, so the worst anyone can do is send our link to addresses they type.
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const SITE = "https://filecaddy.app";
 const SUPPORT = "support@filecaddy.app";
-const LIMITS = { ip: [6, 3600], email: [2, 86400] }; // [max sends, per seconds]
+// [max, key lifetime in seconds]. Counters are per clock hour / UTC day (the window is in the key), so
+// retrying doesn't push the window back. The IP limit is generous because phone carriers put many
+// people behind one IP; the edge limit (3 a minute) and the daily cap bound the total anyway.
+const LIMITS = { ip: [20, 3700], email: [3, 90000] };
+const FROM = "FileCaddy <hello@mail.filecaddy.app>";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -25,11 +37,34 @@ async function sha(s) {
 
 // Counts one use of `key`; false once it's over the limit. Fails open if KV isn't bound.
 async function allow(env, key, [max, ttl]) {
-  if (!env.WAITLIST) return true;
-  const n = parseInt((await env.WAITLIST.get(key)) || "0", 10);
-  if (n >= max) return false;
-  await env.WAITLIST.put(key, String(n + 1), { expirationTtl: ttl });
+  if (!(await under(env, key, max))) return false;
+  await bump(env, key, ttl);
   return true;
+}
+async function under(env, key, max) {
+  if (!env.WAITLIST) return true;
+  return parseInt((await env.WAITLIST.get(key)) || "0", 10) < max;
+}
+async function bump(env, key, ttl) {
+  if (!env.WAITLIST) return;
+  const n = parseInt((await env.WAITLIST.get(key)) || "0", 10);
+  await env.WAITLIST.put(key, String(n + 1), { expirationTtl: ttl });
+}
+
+// Cloudflare Turnstile: true when the token is valid (or Turnstile isn't set up).
+async function human(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) return false;
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    return !!(await r.json()).success;
+  } catch {
+    return false;
+  }
 }
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -70,16 +105,40 @@ export async function onRequestPost({ request, env }) {
   if (!env.RESEND_API_KEY) return json({ fallback: "mailto" }, 503);
 
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  if (!(await allow(env, `sl:ip:${await sha(ip)}`, LIMITS.ip)) || !(await allow(env, `sl:em:${await sha(email)}`, LIMITS.email))) {
+  if (env.SEND_LIMITER && !(await env.SEND_LIMITER.limit({ key: ip })).success) {
+    return json({ error: "Too many tries. Please wait a minute." }, 429);
+  }
+  if (!(await human(env, (form.get("cf-turnstile-response") || "").toString(), ip))) {
+    return json({ error: "Please wait for the check to finish, then try again.", retry: true }, 400);
+  }
+  // Every attempt counts against the IP; only emails that actually go out count against the address
+  // and the site-wide daily cap (so a failed send never locks someone out).
+  const now = new Date().toISOString(), day = now.slice(0, 10), hour = now.slice(0, 13);
+  if (!(await allow(env, `sl:iph:${await sha(ip)}:${hour}`, LIMITS.ip))) {
+    return json({ error: "Too many tries from this connection. Please try again later." }, 429);
+  }
+  const toKey = `sl:td:${await sha(email)}:${day}`;
+  if (!(await under(env, toKey, LIMITS.email[0]))) {
     return json({ error: "We've already sent that link. Check your inbox (and spam), or try again later." }, 429);
+  }
+  // Site-wide cap per UTC day: past it, nobody gets a server email (the page opens their mail app).
+  const dayKey = `sl:day:${day}`;
+  if (!(await under(env, dayKey, parseInt(env.SEND_DAILY_MAX || "150", 10)))) {
+    return json({ fallback: "mailto" }, 503);
   }
 
   const m = message(email);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: env.SEND_FROM || "FileCaddy <hello@filecaddy.app>", to: [email], reply_to: SUPPORT, subject: m.subject, text: m.text, html: m.html }),
+    body: JSON.stringify({ from: env.SEND_FROM || FROM, to: [email], reply_to: SUPPORT, subject: m.subject, text: m.text, html: m.html }),
   });
-  if (!res.ok) return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
+  if (!res.ok) {
+    // Shows in Cloudflare › the Worker › Logs (Resend's reason, e.g. an unverified "from" domain; no address).
+    console.error("send-link: Resend refused", res.status, (await res.text()).slice(0, 300));
+    return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
+  }
+  await bump(env, toKey, LIMITS.email[1]);
+  await bump(env, dayKey, 172800);
   return json({ ok: true });
 }
