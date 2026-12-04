@@ -417,7 +417,7 @@ const homeStage = (root) => {
 const tn = (name) => tools.find((t) => t.name === name) || { name, category: "files" };
 const awIco = { theme: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 3.5v17M12 7.5a4.5 4.5 0 0 1 0 9", home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", files: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2", open: "M12 5v14M5 12h14", set: "M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4", search: "M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-5-5", drop: "M12 4v11M7 10l5 5 5-5M5 19h14", star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z", folder: "M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" };
 const awSvg = (k, cls = "") => `<svg class="awI ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${awIco[k]}"/></svg>`;
-const awRail = (on) => `<div class="awRail">${[["home", "Home"], ["tools", "Tools"], ["files", "Files"]].map(([k, l]) => `<span class="${k === on ? "on" : ""}">${awSvg(k)}${l}</span>`).join("")}<i></i><span>${awSvg("open")}Open</span><span>${awSvg("theme")}Theme</span><span>${awSvg("set")}Settings</span></div>`;
+const awRail = (on, compact = false) => `<div class="awRail">${[["home", "Home"], ["tools", "Tools"], ["files", "Files"]].map(([k, l]) => `<span class="${k === on ? "on" : ""}">${awSvg(k)}${l}</span>`).join("")}<i></i>${compact ? "" : `<span>${awSvg("open")}Open</span><span>${awSvg("theme")}Theme</span>`}<span>${awSvg("set")}Settings</span></div>`;
 const awTop = (extra = "") => `<div class="awTop"><span class="lights"><i></i><i></i><i></i></span><b>${esc(site.name)}</b>${extra}</div>`;
 const awFavs = () => `<div class="awPane"><h5>${awSvg("star", "gold")}Favourites</h5>${["Compress Video", "Compress PDF", "HEIC to JPG"].map((n) => `<p class="awFav">${toolIcon(tn(n), 26)}<span>${esc(n)}</span>${awSvg("star", "gold")}</p>`).join("")}</div>`;
 const awResult = (name, line, ok) => `<div class="awRes"><span class="lights"><i></i><i></i><i></i></span><b>${esc(name)}</b><strong>${line}</strong><em>${tick}${esc(ok)}</em></div>`;
@@ -487,6 +487,35 @@ const AW_NOTE = {
   tools: ["Every tool, by kind of file", `${TOOL_COUNT} tools, find one by the job`],
   files: ["See what you saved", "Every result, and nothing uploaded"],
 };
+/** "How to start": the three steps as one small piece of the app: drop a file, say where it's going, done. */
+const howArt = () => `<div class="stageBox how" role="img" aria-label="Illustration: a video dropped on ${esc(site.name)}, Discord chosen, and the result under 20 MB">
+ <div class="stageIn" aria-hidden="true"><div class="desk">${wallpaper(560, 460).replace(/\b(wSky|wSun|wA|wB|wC)\b/g, "$1-how")}
+  <div class="aw awHow"><div class="awMain">
+   <div class="awDrop"><span class="awChip">${sq("video", 22)}<span><b>standup.mov</b><small>412 MB</small></span></span>${awSvg("drop")}<b>Drop files or a folder</b><small>${esc(site.name)} picks the right tool.</small></div>
+   <h5 class="awH">Make it fit</h5>
+   <div class="awFits">${[["Discord", "Video", "20 MB", 1], ["WhatsApp", "Video", "16 MB"], ["Email", "Video or PDF", "25 MB"]].map(([a, b, c, on]) => `<p${on ? ' class="awHl"' : ""}><b>${a}</b><small>${b}</small><strong>${c}</strong></p>`).join("")}</div>
+   <div class="awRecent awJobs"><p>${sq("video", 26)}<b>standup.mov</b><span>412 MB → <strong>19.2 MB</strong></span><em>95%</em><i>${tick}</i></p></div>
+  </div></div>
+  <div class="pillf" style="left:50%;bottom:14px;transform:translateX(-50%)">${tick}<span>Fits Discord · saved next to the original</span></div>
+ </div></div>
+</div>`;
+/** The share image is a screenshot of this page (node og.cjs, after a build). It is not linked or indexed. */
+const ogCard = () => `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(site.name)} share image</title>
+<link rel="stylesheet" href="${asset("../", "site.css")}"><style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{position:relative;background:linear-gradient(180deg,#bfe2fb,#e6f4fd 70%,#f3fbf6);font-family:Inter,system-ui,sans-serif;color:#111}
+.ogL{position:absolute;left:64px;top:0;bottom:0;width:440px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.ogM{display:flex;align-items:center;gap:14px;font-size:38px;font-weight:800;letter-spacing:-.035em}
+.ogL h1{margin:0;font-size:62px;line-height:1.04;font-weight:700;letter-spacing:-.035em}
+.ogT{display:grid;gap:8px;font-size:21px;font-weight:500;color:#3f4a56}.ogT span::before{content:"✓ ";color:#15803d;font-weight:700}
+.ogR{position:absolute;left:520px;top:86px;width:1040px}
+.ogR .awNote{display:none}
+</style></head><body>${ICON_DEFS}
+<div class="ogL"><div class="ogM"><img src="${asset("../", "brand/icon.svg")}" width="60" height="60" alt="">${esc(site.name)}</div>
+<h1>Fit any file under any limit.</h1>
+<div class="ogT"><span>Video, PDF, image, audio</span><span>Runs on your Mac</span><span>Pay once</span></div></div>
+<div class="ogR">${appStage("home")}</div>
+</body></html>`;
 /** One drawn screen on the drawn desktop. */
 const appStage = (screen, cls = "") => `<div class="stageBox app ${cls}" role="img" aria-label="Illustration: the ${esc(site.name)} ${screen[0].toUpperCase() + screen.slice(1)} screen on a Mac desktop">
  <div class="stageIn" aria-hidden="true"><div class="desk">${wallpaper(1180, 700).replace(/\b(wSky|wSun|wA|wB|wC)\b/g, `$1-${screen}`)}${menubar}${AW[screen]()}
@@ -516,12 +545,14 @@ const toolStage = (t) => {
   return `<div class="stageBox tool" role="img" aria-label="${esc(label)}">
  <div class="stageIn" aria-hidden="true">
   <div class="desk">${wallpaper(1080, 520)}${menubar}${files}
-   <div class="win" style="left:190px;top:64px;width:700px">${winBar("Tools")}
-    <div class="whead">${sq(t.category, 28)}<b>${esc(t.name)}</b><span class="sp"></span>${chips.map((c, i) => `<span class="wchip${i === 0 ? " on" : ""}">${esc(c)}</span>`).join("")}</div>
-    ${rowsHtml}
-    <div class="wfoot">${tick}Originals untouched · saved next to them</div>
-   </div>
-   <div class="pillf" style="left:760px;top:380px">${tick}<span>${esc(done)}</span></div>
+   <div class="aw awTool"><div class="awMain">
+    ${awTop(`<span class="awSaved">Tools</span>`)}
+    <div class="awToolHead">${toolIcon(t, 40)}<div><h3>${esc(t.name)}</h3><small>Drop files, pick a setting, done.</small></div></div>
+    ${chips.length ? `<div class="awCats awHl">${chips.map((c, i) => `<span${i === 0 ? ' class="on"' : ""}>${esc(c)}</span>`).join("")}</div>` : ""}
+    <div class="awRecent awJobs">${rows.map((r) => `<p>${sq(t.category, 26)}<b>${esc(r.name)}</b><span>${r.after ? `${esc(r.before || "")} → <strong>${esc(r.after)}</strong>` : esc(r.before ? `${r.before}${r.note ? " · " + r.note : ""}` : r.note || "")}</span><em>${esc(r.after ? pct(r.before, r.after) : "")}</em><i>${tick}</i></p>`).join("")}</div>
+    <div class="awToolFoot">${tick}<small>Originals untouched · saved next to them</small></div>
+   </div>${awRail("tools", true)}</div>
+   <div class="pillf" style="left:630px;top:446px">${tick}<span>${esc(done)}</span></div>
   </div>
   ${float(t.category, 80, 12, 300, -9)}${float(t.category, 56, 1120, 110, 10)}
  </div>
@@ -718,7 +749,7 @@ ${startHere.length ? `<section class="band tight" aria-labelledby="start-h">
 
 <section class="band alt" aria-labelledby="how-h">
  <div class="wrap hHow">
-  <div class="hStack" aria-hidden="true"><i class="files"></i><i class="pdf"></i><i class="images"></i><i class="video"></i></div>
+  ${howArt()}
   <div>
    <h2 id="how-h">How to start using ${esc(site.name)}</h2>
    <p class="lead">No account and nothing else to install.</p>
@@ -1221,6 +1252,7 @@ cpSync(join(here, "src"), out, { recursive: true });
 }
 
 const today = new Date().toISOString().slice(0, 10);
+write("og-card/index.html", ogCard());
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.filter((p) => p.index).map((p) => `  <url><loc>${esc(abs(p.path))}</loc><lastmod>${today}</lastmod></url>`).join("\n")}

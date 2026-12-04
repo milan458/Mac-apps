@@ -54,29 +54,7 @@ ims[0].save(sys.argv[2], format="ICO", sizes=[(48, 48), (32, 32), (16, 16)], app
 Image.open(f"{t}/app-icon-256.png").save(sys.argv[3], "WEBP", quality=90, method=6)
 `, tmp, join(site, "favicon.ico"), join(site, "assets", "brand", "app-icon-256.webp")]);
 
-  // Social share image, 1200 × 630.
-  const font = readFileSync(join(site, "assets", "fonts", "inter-latin-wght-normal.woff2")).toString("base64");
-  await page.setViewportSize({ width: 1200, height: 630 });
-  await page.setContent(`<html><head><style>
-@font-face{font-family:Inter;font-weight:100 900;src:url(data:font/woff2;base64,${font}) format("woff2")}
-body{margin:0;width:1200px;height:630px;font-family:Inter;color:#111;background:
- radial-gradient(520px 420px at 930px 300px,rgba(60,207,122,.28),transparent 70%),
- radial-gradient(420px 320px at 0 640px,rgba(60,207,122,.16),transparent 70%),#f4f7f5;
- display:flex;align-items:center;box-sizing:border-box;padding:0 72px 0 80px;gap:24px}
-.l{flex:1;display:flex;flex-direction:column;gap:34px}
-.mark{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:800;letter-spacing:-.035em}
-h1{margin:0;font-size:76px;line-height:1.04;font-weight:700;letter-spacing:-.035em}
-.t{display:flex;gap:24px;font-size:22px;font-weight:500;color:#4b5563;white-space:nowrap}
-.t span::before{content:"✓ ";color:#15803d;font-weight:700}
-</style></head><body>
-<div class="l"><div class="mark"><img src="${dataUrl(glyph)}" width="64" height="64">FileCaddy</div>
-<h1>Fit any file<br>under any limit.</h1>
-<div class="t"><span>Video, PDF, image, audio</span><span>On-device</span><span>Pay once</span></div></div>
-<img src="${dataUrl(icon)}" width="440" height="440">
-</body></html>`);
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
-  writeFileSync(join(site, "assets", "og.png"), await page.screenshot());
+  // The social share image (site/src/assets/og.png) is made by site/og.cjs from the site build.
 
   // ---- Mac app icon ----
   for (const s of [16, 32, 128, 256, 512]) {

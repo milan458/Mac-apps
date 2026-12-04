@@ -590,3 +590,15 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .awNote{left:50%;bottom:8px;transform:translateX(-50%);padding:9px 18px 9px 12px}.awNote svg{color:#15803d}.awNote>span{display:flex;gap:8px;align-items:baseline}
 .awDot{width:9px;height:9px;border-radius:50%;align-self:center}.awDot.video{background:#e8452a}.awDot.audio{background:#f08a00}
 .awStreak{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.awStreak i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.14)}.awStreak .s2{background:#4c9a72}.awStreak .s3{background:#3fbf7f}.awStreak .s4{background:#34d67a}
+/* Tool pages and "How to start": the same glass, smaller. */
+.stageBox.tool .aw{left:140px;top:48px;width:800px;height:430px}
+.awToolHead{display:flex;align-items:center;gap:12px}.awToolHead h3{font-size:20px;letter-spacing:-.02em;line-height:1.15}
+.awTool .awCats>span{height:26px}
+.awJobs p{grid-template-columns:26px minmax(0,1.2fr) auto 44px 18px;padding:8px 12px}.awJobs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.awJobs span{color:var(--awMute);white-space:nowrap}.awJobs strong{color:#fff}
+.awJobs em{font-weight:800;color:#7ee2ad;text-align:right}.awJobs i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#34d67a;color:#0b2a18}.awJobs i svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.awToolFoot{margin-top:auto;display:flex;align-items:center;gap:8px}.awToolFoot>svg{width:14px;height:14px;fill:none;stroke:#7ee2ad;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.awToolFoot .awBtn{margin-left:auto}
+.stageBox.how{max-width:560px;aspect-ratio:560/460}.stageBox.how .stageIn{width:560px;height:460px;transform:scale(tan(atan2(100cqw,560px)))}
+.stageBox.how .desk{inset:0;border-radius:28px}
+.aw.awHow{left:40px;top:36px;width:480px;height:312px}.awHow .awMain{gap:10px}
+.awHow .awDrop{position:relative;height:118px;gap:4px}.awHow .awFits{grid-template-columns:repeat(3,1fr)}
+.awChip{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;padding:6px 10px 6px 7px;border-radius:11px;background:#fff;color:#15181c;box-shadow:0 10px 22px rgba(0,0,0,.25);transform:rotate(-5deg);text-align:left}.awChip span:not(.sq){display:grid;line-height:1.2}.awChip small{color:#59616b}
