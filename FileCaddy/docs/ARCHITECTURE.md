@@ -58,4 +58,8 @@ lives in `FitTools`, which `Package.swift` only defines on macOS.
 
 Apple frameworks only, for now. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
 dynamically linked build without x264/x265 (VideoToolbox does H.264/HEVC). No Ghostscript (AGPL):
-Compress PDF uses PDFKit's image re-encoding plus our own rasterising of scanned pages.
+Compress PDF uses PDFKit's image re-encoding plus our own rasterising of scanned pages. That work runs
+in the bundled `filecaddy` helper (`filecaddy _pdf-engine`, see `PDFEngineProcess`): on macOS 27,
+freeing a document written with PDFKit's "optimise images for screen" option can crash in
+CoreGraphics on some image-heavy PDFs, so the helper verifies the file and exits without freeing it.
+A crash in Apple's code then ends one job with a message instead of quitting the app.

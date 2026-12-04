@@ -454,6 +454,12 @@ do {
         exit(connect(arguments, remove: false))
     case "disconnect":
         exit(connect(arguments, remove: true))
+    case PDFEngineProcess.command:
+        // Internal: the app and this command run Compress PDF's PDFKit work in a separate process.
+        guard LicenseRules.canUse(CompressPDFTool().descriptor, in: AgentCatalog.licenseState()) else { exit(Exit.locked) }
+        PDFEngineProcess.childMain(arguments) { line in
+            FileHandle.standardOutput.write(Data((line + "\n").utf8))
+        }
     case "version", "--version":
         if json { emit(["version": .string(AgentCatalog.version()), "command": .string(AgentCatalog.commandPath())]) } else { print(AgentCatalog.version()) }
     case "--help", "-h", "help":
