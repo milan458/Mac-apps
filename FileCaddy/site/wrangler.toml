@@ -27,3 +27,7 @@ id = "29f86a1d65354a2b86b6878d5799219d"
 name = "SEND_LIMITER"
 namespace_id = "1001"
 simple = { limit = 3, period = 60 }
+
+# Workers Logs (dashboard › the Worker › Logs), so errors such as a refused email can be read later.
+[observability]
+enabled = true
