@@ -496,30 +496,30 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .pMeta dt{font-size:13px;color:var(--mute)}.pMeta dd{margin:2px 0 0;font-weight:600;font-size:15px}.pMeta a{color:var(--green);text-decoration:none}
 .pNote{max-width:520px}
 
-/* The drawn 1.0.4 app: dark smoky glass in both themes; the theme changes the cards (pale in light, deep in dark).
+/* The drawn 1.0.4 app: the clear-glass shell (rgba(38,52,60,.5), blurred, wallpaper showing through) in both themes; the theme changes the cards (pale in light, deep in dark).
    Fixed px; the stage scales it. */
 .stageBox.app{aspect-ratio:1300/760}.stageBox.app .stageIn{height:760px}
 .appShow{display:grid;justify-items:center;gap:18px}.appShow .asPane{display:none;width:100%}
 .asSeg{width:min(100%,340px)}
 .pageStage{margin:clamp(24px,4vw,44px) 0 8px}
-.aw{--awInk:#fff;--awMute:rgba(255,255,255,.68);--awPane:rgba(255,255,255,.07);--awLine:rgba(255,255,255,.14);
- --awCard:light-dark(#f3f4f6,rgba(255,255,255,.07));--awCardInk:light-dark(#15181c,#fff);--awCardMute:light-dark(#59616b,rgba(255,255,255,.68));
+.aw{--awInk:#fff;--awMute:rgba(255,255,255,.78);--awPane:rgba(255,255,255,.14);--awLine:rgba(255,255,255,.22);
+ --awCard:light-dark(rgba(255,255,255,.93),rgba(255,255,255,.12));--awCardInk:light-dark(#15181c,#fff);--awCardMute:light-dark(#59616b,rgba(255,255,255,.68));
  --awSky:light-dark(linear-gradient(180deg,#eef5ff,#bcd9fb),linear-gradient(180deg,#22344f,#182b4a));--awMint:light-dark(linear-gradient(180deg,#ecfaf4,#a9e3d2),linear-gradient(180deg,#1f3b36,#18362f));--awPeach:light-dark(linear-gradient(180deg,#fdeee8,#f6c3b0),linear-gradient(180deg,#4a2c22,#57301f));--awGold:light-dark(linear-gradient(180deg,#fff3da,#f8d08f),linear-gradient(180deg,#4a3a1c,#57401a));
  --awTintInk:light-dark(#14202e,#fff);--awTintMute:light-dark(#3f5266,rgba(255,255,255,.72));
  position:absolute;left:96px;top:50px;width:988px;height:620px;display:flex;border-radius:22px;overflow:hidden;color:var(--awInk);font-size:11.5px;line-height:1.35;
- background:radial-gradient(120% 90% at 30% 0,rgba(72,70,78,.9),rgba(24,24,28,.94) 60%),#1b1b1f;box-shadow:0 34px 70px rgba(0,30,25,.4),0 0 0 .5px rgba(0,0,0,.5)}
+ background:light-dark(rgba(38,52,60,.5),rgba(16,24,28,.62));-webkit-backdrop-filter:blur(34px) saturate(1.3);backdrop-filter:blur(34px) saturate(1.3);border:1px solid rgba(255,255,255,.28);box-shadow:0 34px 70px rgba(0,30,25,.35)}
 .aw p,.aw h3,.aw h4,.aw h5{margin:0}.aw small{color:var(--awMute);font-size:10.5px}.aw u{text-decoration:none}.aw em{font-style:normal}
 .awI{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .awI.gold{fill:#f5b400;stroke:#f5b400}.awI.off{opacity:.4}
 .awMain{flex:1;min-width:0;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
-.awSide{width:206px;flex:none;padding:16px 14px;display:flex;flex-direction:column;gap:11px;background:rgba(0,0,0,.14)}
+.awSide{width:206px;flex:none;padding:16px 14px;display:flex;flex-direction:column;gap:11px;background:rgba(0,0,0,.16)}
 .awGrow{flex:1}
 .awRail{width:66px;flex:none;padding:14px 8px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.24);font-size:10px;font-weight:700}
 .awRail span{display:grid;justify-items:center;gap:3px;padding:8px 0;border-radius:13px;color:#fff}.awRail .awI{width:17px;height:17px}
 .awRail .on{background:#fff;color:#15181c}.awRail i{flex:1}
 .awTop{display:flex;align-items:center;gap:10px;height:30px}.awTop>b{font-size:14px}
 .awSaved{margin-left:auto;color:var(--awMute)}.awSaved b{color:#fff;font-size:13px}
-.awSearch{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.4);color:var(--awMute);min-width:200px}
+.awSearch{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.28);color:var(--awMute);min-width:200px}
 .awH{font-size:14px;font-weight:700;display:flex;align-items:baseline;gap:8px}.awH small{font-weight:500}.awH em{margin-left:auto;font-size:11px}
 .awBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 13px;border-radius:999px;background:#fff;color:#15181c;font-weight:700;font-size:11px;width:max-content}
 .awBtn.inv{background:light-dark(#12211b,#fff);color:light-dark(#fff,#15181c)}.awBtn.wide{width:100%;margin-top:8px}
@@ -580,7 +580,7 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .awBars{height:92px;display:flex;align-items:flex-end;gap:4px}.awBars i{flex:1;border-radius:3px 3px 0 0;background:rgba(255,255,255,.38)}.awBars .top{background:#f5b400}
 .awKind{display:flex;align-items:center;gap:14px}.awKind>span:last-child{display:grid;gap:5px}.awKind small{display:flex;align-items:center;gap:6px}.awKind small b{color:#fff}
 .awKind i{width:8px;height:8px;border-radius:2px}.awKind i.video{background:#e8452a}.awKind i.pdf{background:#7c3aed}.awKind i.images{background:#1f7fe0}.awKind i.audio{background:#f08a00}
-.awDonut{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-content:center;justify-items:center;background:radial-gradient(closest-side,#2a2a30 56%,transparent 57%),conic-gradient(#e8452a 0 61%,#7c3aed 0 79%,#1f7fe0 0 93%,#f08a00 0)}
+.awDonut{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-content:center;justify-items:center;background:radial-gradient(closest-side,rgba(30,40,46,.92) 56%,transparent 57%),conic-gradient(#e8452a 0 61%,#7c3aed 0 79%,#1f7fe0 0 93%,#f08a00 0)}
 .awDonut b{font-size:17px;line-height:1}.awDonut small{font-size:8.5px}
 .awRecent{display:grid;gap:6px}
 .awRecent p{display:grid;grid-template-columns:28px 1.1fr 1fr 1.1fr .7fr auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--awPane);border:1px solid var(--awLine)}
