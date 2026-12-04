@@ -17,8 +17,9 @@ public struct RootView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay(alignment: .topTrailing) {
                     if model.route == .home || model.route == .tools {
+                        // In the logo row on Home, level with the heading on Tools.
                         SearchField()
-                            .padding(.top, WorkbenchLayout.top + (ScreenHeading.height - 40) / 2)
+                            .padding(.top, model.route == .home ? SearchField.homeTop : WorkbenchLayout.top + (ScreenHeading.height - 40) / 2)
                             .padding(.trailing, WorkbenchLayout.sideWidth + WorkbenchLayout.trailing)
                     }
                 }
