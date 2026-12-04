@@ -221,3 +221,34 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
     finally { btn.disabled = false; if (key && wid !== null && window.turnstile) { token = ""; window.turnstile.reset(wid); } }
   });
 });
+
+// Home collections: tab chips switch the shelf; arrows page the rail. Without JS every shelf shows.
+(function () {
+  var tabs = document.querySelectorAll(".hTabs [role=tab]"), shelves = document.querySelectorAll("[data-shelf]");
+  if (!tabs.length) return;
+  var show = function (tab) {
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
+    shelves.forEach(function (s) { s.hidden = s.id !== tab.getAttribute("aria-controls"); });
+    shelves.forEach(function (s) { if (!s.hidden) sync(s); });
+  };
+  var sync = function (s) {
+    var r = s.querySelector(".jRail"), b = s.querySelectorAll(".hArr");
+    if (!r || b.length < 2) return;
+    b[0].disabled = r.scrollLeft < 4; b[1].disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
+  };
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { show(t); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n);
+    });
+  });
+  shelves.forEach(function (s) {
+    var r = s.querySelector(".jRail");
+    s.querySelectorAll(".hArr").forEach(function (b) {
+      b.addEventListener("click", function () { r.scrollBy({ left: Number(b.dataset.dir) * r.clientWidth * 0.85, behavior: "smooth" }); });
+    });
+    r.addEventListener("scroll", function () { sync(s); }, { passive: true });
+  });
+  show(tabs[0]);
+})();

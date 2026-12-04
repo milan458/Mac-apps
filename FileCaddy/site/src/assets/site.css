@@ -351,3 +351,103 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .phoneOnly .formMsg{margin:10px 0 0;min-height:0}
 .phoneOnly .tsBox:not(:empty){margin:0 0 12px}
 @media (hover:none) and (pointer:coarse){.phoneOnly{display:block}}
+
+/* Home, Setapp-style rhythm: a sky hero, tinted shelves of jobs, a featured card beside a numbered list. */
+.hSky{position:relative;padding:clamp(36px,6vw,80px) max(4vw,16px) 0;background:
+ radial-gradient(60% 50% at 80% 0%,light-dark(#d8ecff,#12263a) 0%,transparent 70%),
+ radial-gradient(50% 45% at 10% 10%,light-dark(#e3f7ee,#0f2a1d) 0%,transparent 70%),
+ linear-gradient(180deg,light-dark(#eef6ff,#0f1a22) 0%,var(--bg) 92%)}
+.hSky h1{font-size:clamp(40px,6vw,76px);margin-top:18px}
+.hSky .lead{margin-bottom:28px}
+.hSky .note{margin-top:14px}
+.hNew{display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--soft);text-decoration:none;box-shadow:var(--shadow)}
+.hNew>span:first-child{background:var(--green);color:var(--onGreen);font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px}
+.hNew:hover{color:var(--ink)}
+.hStage{margin-top:clamp(32px,5vw,64px)}
+.hBadge{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.01em;white-space:nowrap;background:color-mix(in srgb,var(--k,var(--green)) 14%,var(--card));color:color-mix(in srgb,var(--k,var(--green)) 80%,var(--ink));border:1px solid color-mix(in srgb,var(--k,var(--green)) 25%,transparent)}
+.video{--k:var(--video)}.audio{--k:var(--audio)}.images{--k:var(--images)}.pdf{--k:var(--pdf)}.files{--k:var(--files)}
+
+/* Collections: tab chips, then a scrolling rail of big tinted cards (the first one deep). */
+.hTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 8px}
+.hTabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--alt);color:var(--soft);font:600 14.5px "Inter",sans-serif;cursor:pointer}
+.hTabs button:hover{color:var(--ink)}
+.hTabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.hShelf{margin-top:28px}.hShelf[hidden]{display:none}
+.hShelfBar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.hShelfBar h3{margin:0;font-size:20px;letter-spacing:-.02em;display:flex;flex-direction:column;gap:2px}
+.hShelfBar h3 span{font-size:15px;font-weight:400;color:var(--soft);letter-spacing:0}
+.hArrows{display:flex;gap:8px;flex:none}
+.hArr{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:3px}
+.hArr:hover{border-color:var(--line2)}.hArr:disabled{opacity:.35;cursor:default}
+.jRail{list-style:none;margin:0 calc(-1*max(4vw,16px));padding:4px max(4vw,16px) 18px;display:grid;grid-auto-flow:column;grid-auto-columns:min(400px,82vw);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(4vw,16px);scrollbar-width:none}
+.jRail::-webkit-scrollbar{display:none}
+@media(min-width:1360px){.jRail{margin-inline:0;padding-inline:0;scroll-padding-inline:0}}
+.jCard{scroll-snap-align:start;border-radius:24px;overflow:hidden;background:color-mix(in srgb,var(--k) 9%,var(--card));border:1px solid color-mix(in srgb,var(--k) 18%,var(--line));transition:transform .2s ease,box-shadow .2s ease}
+.jCard:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px color-mix(in srgb,var(--k) 55%,transparent)}
+.jCard a{display:flex;flex-direction:column;height:100%;padding:24px 24px 0;text-decoration:none;color:inherit;text-align:left}
+.jTop{display:flex;align-items:center;gap:12px}
+.jTop .sq{border-radius:13px}
+.jTop>span:nth-child(2){display:flex;flex-direction:column;flex:1;line-height:1.25}
+.jTop b{font-size:17px}.jTop small{font-size:13px;color:var(--mute);font-weight:500}
+.jBadge{display:flex;margin-top:16px}.jBadge+.jJob{margin-top:12px}
+.jJob{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:22px 0 8px;text-wrap:balance}
+.jSum{color:var(--soft);font-size:15px;line-height:1.5}
+.jGo{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;margin:18px 0 22px;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--k) 30%,var(--line));background:var(--card)}
+.jCard .ill{margin:auto -24px 0;background:transparent;border-top:1px solid color-mix(in srgb,var(--k) 18%,var(--line))}
+.jCard.deep{background:linear-gradient(160deg,color-mix(in srgb,var(--k) 70%,#0b0d14),color-mix(in srgb,var(--k) 30%,#07080c));border-color:transparent;color:#fff}
+.jCard.deep .jTop small,.jCard.deep .jSum{color:rgba(255,255,255,.78)}
+.jCard.deep .jGo{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.jCard.deep .hBadge{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}
+.jCard.deep .ill{border-top-color:rgba(255,255,255,.15)}
+
+/* Featured card + ranked list */
+.hHead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.hHead h2{margin:0}
+.hAll{font-weight:600;color:var(--green);text-decoration:none}
+.hDuo{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.hDuo{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.hFeat{display:flex;flex-direction:column;gap:12px;padding:clamp(24px,3vw,36px);border-radius:28px;text-decoration:none;color:#fff;background:
+ radial-gradient(80% 70% at 100% 0%,color-mix(in srgb,var(--k) 55%,transparent),transparent 70%),
+ linear-gradient(150deg,color-mix(in srgb,var(--k) 62%,#0b0d14),#0b0d14)}
+.hFeat .hBadge{align-self:flex-start;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);color:#fff}
+.hFeat h3{font-size:clamp(28px,3vw,40px);letter-spacing:-.03em;line-height:1.05;margin:6px 0 0}
+.hFeat p{margin:0;color:rgba(255,255,255,.8);max-width:36em}
+.hPresets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.hPresets span{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.hPresets span.on{background:#fff;color:#111}
+.hRows{display:grid;gap:8px;margin-top:4px}
+.hRows>span{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.hRows b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hRows em{font-style:normal;font-size:14px;color:rgba(255,255,255,.85)}
+.hFeat .jGo{margin:6px 0 0;background:#fff;color:#111;border-color:#fff}
+.hRank{list-style:none;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:28px;background:var(--card);display:grid}
+.hRank li+li{border-top:1px solid var(--line)}
+.hRank a{display:flex;align-items:center;gap:14px;padding:14px 10px;text-decoration:none;color:inherit;border-radius:14px}
+.hRank a:hover{background:var(--alt)}
+.hNum{flex:none;width:28px;font-size:20px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;text-align:center}
+.hRank .sq{border-radius:12px}
+.hTx{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.hTx b{font-size:16px}.hTx span{font-size:14px;color:var(--soft)}
+.hGet{flex:none;padding:6px 14px;border-radius:999px;background:var(--alt);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--green)}
+
+/* Kinds of file */
+.hKinds{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(160px,42%),1fr))}
+.hKinds a{display:flex;flex-direction:column;gap:4px;height:100%;padding:20px;border-radius:20px;text-decoration:none;color:inherit;background:color-mix(in srgb,var(--k,var(--green)) 8%,var(--card));border:1px solid color-mix(in srgb,var(--k,var(--green)) 16%,var(--line))}
+.hKinds a:hover{border-color:color-mix(in srgb,var(--k,var(--green)) 40%,var(--line))}
+.hKinds .sq{border-radius:12px;margin-bottom:10px}
+.hKinds b{font-size:17px}.hKinds .n{font-size:13.5px;font-weight:600;color:color-mix(in srgb,var(--k,var(--green)) 75%,var(--ink))}
+.hKinds .ex{font-size:13.5px;color:var(--soft);margin-top:6px}
+.hKinds .wk a{border-style:dashed;background:transparent}
+.hKinds .wk .hBadge{align-self:flex-start;margin-bottom:12px}
+
+/* How to start, promises */
+.hSteps{list-style:none;margin:32px auto 32px;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:1040px;text-align:left}
+.hSteps li{padding:26px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.hSteps .hNum{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--green);font-size:18px;margin-bottom:16px}
+.hSteps h3{margin:0 0 6px;font-size:19px;letter-spacing:-.015em}
+.hSteps p{margin:0;color:var(--soft);font-size:15px}
+.hProm{list-style:none;margin:0;padding:0;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hProm .sq{border-radius:11px;margin-bottom:14px}
+.hProm h3{margin:0 0 6px;font-size:18px;letter-spacing:-.015em}
+.hProm p{margin:0;color:var(--soft);font-size:15px}
+@media(prefers-reduced-motion:reduce){.jCard{transition:none}.jCard:hover{transform:none}}

@@ -30,6 +30,7 @@ const compare = readJson("compare.json", {});
 const roadmap = readJson("roadmap.json", {});
 const webtools = readJson("webtools.json", []);
 const aiPage = readJson("ai.json", null);
+const home = readJson("home.json", {});
 // Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
 const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
 // A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
@@ -462,73 +463,97 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
     { name: "standup.mov", before: "412 MB", after: "9.6 MB" }, { name: "demo.mov", before: "58.2 MB", after: "9.4 MB" },
     { name: "bug.mp4", before: "31.5 MB", after: "8.9 MB" }, { name: "spinner.mp4", before: "6.1 MB", note: "Already fits" },
   ];
-  const actionSlugs = ["compress-video-mac", "compress-pdf-mac", "heic-to-jpg-mac", "merge-pdf-mac"];
   const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
-  const half = Math.ceil(readyTools.length / 2);
-  // Each row is drawn twice so it can loop; the copy is hidden from screen readers and the keyboard.
-  const chipRow = (root, list, hidden) => list.map((t) => `<a class="chipn" href="${root}${esc(t.slug)}/"${hidden ? ' tabindex="-1" aria-hidden="true"' : ""}>${sq(t.category)}${esc(t.name)}</a>`).join("");
-  const marquee = (root) => `<div class="mq" role="region" aria-label="Every tool in the pack">
-   <div class="track">${chipRow(root, readyTools.slice(0, half))}${chipRow(root, readyTools.slice(0, half), true)}</div>
-   <div class="track r">${chipRow(root, readyTools.slice(half))}${chipRow(root, readyTools.slice(half), true)}</div>
-  </div>`;
   const fitRows = [...heroRows.slice(0, 2).map((r) => ["video", r.name, r.after ? `${r.before} → ${r.after}` : r.note]),
     ...arr(toolBySlug["compress-pdf-mac"]?.window?.rows).slice(0, 1).map((r) => ["pdf", r.name, r.after ? `${r.before} → ${r.after}` : r.note])];
   const next = arr(planned[0] && planned[0].tools);
-  const heic = toolBySlug["heic-to-jpg-mac"];
+  // Setapp-style rhythm: sky hero with the app on a desktop, colour-tinted shelves of jobs,
+  // a featured card beside a numbered list, kinds of file, how to start, promises, pricing, FAQ.
+  const job = (i) => ({ ...i, t: toolBySlug[i.slug] });
+  const shelves = arr(home.shelves).map((s) => ({ ...s, items: arr(s.items).map(job).filter((i) => i.t) })).filter((s) => s.items.length);
+  const startHere = arr(home.startHere).map(job).filter((i) => i.t);
+  const pill = (b) => (b ? `<span class="hBadge">${esc(b)}</span>` : "");
+  const jobCard = (root, i, deep) => `<li class="jCard ${esc(i.t.category)}${deep ? " deep" : ""}"><a href="${root}${esc(i.t.slug)}/">
+   <span class="jTop">${sq(i.t.category, 46)}<span><b>${esc(i.t.name)}</b><small>${esc(catById[i.t.category].name)}</small></span></span>
+   ${i.badge ? `<span class="jBadge">${pill(i.badge)}</span>` : ""}
+   <span class="jJob">${esc(i.job)}</span>
+   <span class="jSum">${esc(i.t.summary)}</span>
+   <span class="jGo">See how it works <span aria-hidden="true">→</span></span>
+   ${ill(root, i.t)}
+  </a></li>`;
+  const feat = startHere[0];
   const body = (root) => `
-<section class="band center" aria-labelledby="hero-h" style="padding-bottom:clamp(28px,4vw,48px)">
- <div class="wrap">
-  ${appIcon(root, 112, "appIcon hero", true)}
-  <h1 id="hero-h">${TOOL_COUNT} Mac tools for every file.<br>One tidy app.</h1>
-  <p class="lead">Compress, convert and fix video, audio, images and PDFs. Drop a file, say where it's going, done. New tools every week. Pay once.</p>
-  <div class="ctas">${buyButton(root)}<a class="btn ghost" href="${root}tools/">See all ${TOOL_COUNT} tools</a></div>
-  <p class="note">$${esc(PRICE())} once · ${esc(site.refund)} · ${esc(site.requirements)}</p>
+<section class="hSky" aria-labelledby="hero-h">
+ <div class="wrap center">
+  ${next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(planned[0].label || "Next")}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
+  <h1 id="hero-h">Every file tool your Mac needs.<br>One tidy app.</h1>
+  <p class="lead">${TOOL_COUNT} tools for video, audio, images and PDFs. Drop a file, say where it's going, done. Everything runs on your Mac, new tools arrive every week, and you pay once.</p>
+  <div class="ctas">${buyButton(root, "btn main", `Get it for $${esc(PRICE())}`)}<a class="btn ghost" href="#shelves">Explore the tools</a></div>
+  <p class="note">${esc(site.refund)} · ${esc(site.requirements)} · <a href="${root}download/">Already bought? Download</a></p>
   ${phonePanel(root)}
-  ${askAi(`Is ${site.name} for Mac worth it, is it safe, and how is it different from the apps built into macOS?`)}
-  <p class="note">Already bought? <a href="${root}download/">Download ${esc(site.name)}</a></p>
  </div>
+ <div class="wrap hStage">${homeStage(root)}</div>
 </section>
 
-<section class="band tight" style="padding-bottom:clamp(40px,6vw,80px)"><div class="wrap">${homeStage(root)}</div></section>
-
-<section class="band tight" style="padding-left:0;padding-right:0">${marquee(root)}</section>
-
-<section class="band" aria-labelledby="fit-h">
- <div class="wrap">
-  <h2 id="fit-h" class="center" style="margin-bottom:32px">Say where it's going. ${esc(site.name)} does the rest.</h2>
-  <div class="bento">
-   <div class="bx w7"><h3>Fit under any limit</h3><p>Pick Discord 20 MB, Email 25 MB or WhatsApp instead of a codec. Each attempt starts from the original, and if the result wouldn't be smaller, you keep the original.</p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px">${["Discord 20 MB", "Email 25 MB", "WhatsApp", "Balanced", "Custom size…"].map((x, i) => `<span class="tagp${i ? "" : " on"}">${x}</span>`).join("")}</div>
-    ${fitRows.map(([c, n, z]) => `<div class="frow">${sq(c, 30)}<b>${esc(n)}</b><span class="num">${esc(z)}</span></div>`).join("")}
-    <p style="margin-top:14px"><a href="${root}compress-video-mac/" style="font-weight:600;color:var(--green);text-decoration:none">How Compress Video works →</a></p></div>
-   <div class="bx g w5"><h3>Whole folders at once</h3><p>Drop a folder of 500 iPhone photos and get JPGs with their dates kept.</p>${heic ? `<a class="pic" href="${root}${esc(heic.slug)}/" aria-label="${esc(heic.name)}">${ill(root, heic)}</a>` : ""}</div>
-   <div class="bx g w5"><h3>Your files never leave your Mac</h3><p>Every tool runs on your Mac. No account, no analytics.</p>
-    <ul class="ticks"><li>${tick}Nothing is uploaded</li><li>${tick}Originals are never overwritten</li><li>${tick}Notarized by Apple</li></ul>
-    <p style="margin-top:14px"><a href="${root}privacy/" style="font-weight:600;color:var(--green);text-decoration:none">Every time the app goes online →</a></p></div>
-   <div class="bx w7"><h3>Bigger every week</h3><p>${TOOL_COUNT} tools today and new ones every week through the app's normal update, included in every licence.${next.length ? ` Planned for ${esc(planned[0].date)}:` : ""}</p>
-    ${next.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">${next.slice(0, 5).map((x) => `<span class="chipn" style="height:34px;font-size:13.5px">${sq(x.category)}${esc(x.name)}</span>`).join("")}${next.length > 5 ? `<a class="chipn" style="height:34px;font-size:13.5px;padding-left:14px" href="${root}new/">+${next.length - 5} more</a>` : ""}</div>` : ""}</div>
-  </div>
+<section class="band" id="shelves" aria-labelledby="shelf-h">
+ <div class="wrap center">
+  <h2 id="shelf-h">Whatever the file,<br>${esc(site.name)} has the tool for it.</h2>
+  <p class="lead">Pick the job, not the codec. Every tool below is in the one app, for one price.</p>
+  <div class="hTabs" role="tablist" aria-label="Collections">${shelves.map((s, n) => `<button type="button" role="tab" id="tab-${esc(s.id)}" aria-controls="shelf-${esc(s.id)}" aria-selected="${n === 0}">${esc(s.name)}</button>`).join("")}</div>
  </div>
+ ${shelves.map((s) => `<div class="wrap hShelf" id="shelf-${esc(s.id)}" role="tabpanel" aria-labelledby="tab-${esc(s.id)}" data-shelf>
+  <div class="hShelfBar"><h3>${esc(s.name)}<span>${esc(s.lead)}</span></h3><span class="hArrows"><button type="button" class="hArr" data-dir="-1" aria-label="Previous tools in ${esc(s.name)}">‹</button><button type="button" class="hArr" data-dir="1" aria-label="More tools in ${esc(s.name)}">›</button></span></div>
+  <ul class="jRail">${s.items.map((i, k) => jobCard(root, i, k === 0)).join("")}</ul>
+ </div>`).join("")}
 </section>
 
-<section class="band tight" id="pack" aria-labelledby="pack-grid-h">
+${feat ? `<section class="band tight" aria-labelledby="start-h">
  <div class="wrap">
-  <div class="packBar">
-   <h2 id="pack-grid-h">What's in the pack</h2>
-   <div class="packTabs" role="tablist" aria-label="Filter tools">
-    <button type="button" role="tab" aria-selected="true" data-filter="all">All <em>${TOOL_COUNT}</em></button>
-    ${CAT_ORDER.map((id) => `<button type="button" role="tab" aria-selected="false" data-filter="${id}">${sq(id, 22)}${esc(catById[id].name)} <em>${toolsIn(id).filter((t) => t.status !== "coming").length}</em></button>`).join("")}
-    <button type="button" role="tab" aria-selected="false" data-filter="coming">Coming next <em>${PLANNED_COUNT + tools.filter((t) => t.status === "coming").length}</em></button>
-   </div>
+  <div class="hHead"><h2 id="start-h">Six jobs to start with</h2><a class="hAll" href="${root}tools/">See all ${TOOL_COUNT} tools →</a></div>
+  <div class="hDuo">
+   <a class="hFeat ${esc(feat.t.category)}" href="${root}${esc(feat.t.slug)}/">
+    <span class="hBadge">Fit under any limit</span>
+    <h3>${esc(feat.job)}</h3>
+    <p>Pick Discord, Email or WhatsApp instead of a codec. Each attempt starts from the original, and if the result wouldn't be smaller, you keep the original.</p>
+    <span class="hPresets">${["Discord 20 MB", "Email 25 MB", "WhatsApp", "Custom size…"].map((x, k) => `<span${k ? "" : ' class="on"'}>${x}</span>`).join("")}</span>
+    <span class="hRows">${fitRows.map(([c, nm, z]) => `<span>${sq(c, 28)}<b>${esc(nm)}</b><em class="num">${esc(z)}</em></span>`).join("")}</span>
+    <span class="jGo">How ${esc(feat.t.name)} works <span aria-hidden="true">→</span></span>
+   </a>
+   <ol class="hRank">${startHere.map((i, k) => `<li><a href="${root}${esc(i.t.slug)}/"><span class="hNum">${k + 1}</span>${sq(i.t.category, 44)}<span class="hTx"><b>${esc(i.t.name)}</b><span>${esc(i.job)}</span></span><span class="hGet">Open</span></a></li>`).join("")}</ol>
   </div>
-  <ul class="packGrid" id="packGrid">
-   ${readyTools.map((t) => packTile(root, t)).join("")}
-   ${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}
-   ${planned.flatMap((w) => arr(w.tools).map((t) => packTile(root, t, w.date))).join("")}
+ </div>
+</section>` : ""}
+
+<section class="band tight" aria-labelledby="kinds-h">
+ <div class="wrap">
+  <div class="hHead"><h2 id="kinds-h">Browse by kind of file</h2></div>
+  <ul class="hKinds">${CAT_ORDER.map((id) => { const list = toolsIn(id).filter((t) => t.status !== "coming"); return `<li class="${id}"><a href="${root}${esc(catById[id].slug)}/">${sq(id, 40)}<b>${esc(catById[id].label)}</b><span class="n">${plural(list.length, "tool")}</span><span class="ex">${esc(list.slice(0, 3).map((t) => t.name).join(" · "))}</span></a></li>`; }).join("")}
+   ${next.length ? `<li class="wk"><a href="${root}new/"><span class="hBadge">New every week</span><b>Coming next</b><span class="n">${plural(PLANNED_COUNT, "tool")} planned</span><span class="ex">${esc(next.slice(0, 3).map((x) => x.name).join(" · "))}</span></a></li>` : ""}
   </ul>
-  <p class="note">Coming next is planned, not promised; the order changes with what people ask for. <a href="${root}new/">See the weekly drops</a>.</p>
  </div>
 </section>
+
+<section class="band alt" aria-labelledby="how-h">
+ <div class="wrap center">
+  <h2 id="how-h">How to start using ${esc(site.name)}</h2>
+  <p class="lead">No account and nothing else to install.</p>
+  <ol class="hSteps">
+   <li><span class="hNum">1</span><h3>Get the app</h3><p>$${esc(PRICE())} once for the whole pack, with a licence key by email straight after paying.</p></li>
+   <li><span class="hNum">2</span><h3>Drop a file</h3><p>On the window, the Dock icon or a tool. Whole folders work too.</p></li>
+   <li><span class="hNum">3</span><h3>Say where it's going</h3><p>Discord, email, a form's upload limit. ${esc(site.name)} saves the result next to the original.</p></li>
+  </ol>
+  <div class="ctas">${buyButton(root, "btn main", "Get it now")}</div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="prom-h">
+ <div class="wrap">
+  <h2 id="prom-h" class="center" style="margin-bottom:32px">Built to be trusted with your files</h2>
+  <ul class="hProm">${promises.map(([a, b], k) => `<li>${sq(CAT_ORDER[k % CAT_ORDER.length], 36)}<h3>${esc(a)}</h3><p>${esc(b)}</p></li>`).join("")}</ul>
+ </div>
+</section>
+
+${pricing(root).replace('<section class="band"', '<section class="band center alt"').replace('font-size:17px;margin:0"', 'font-size:17px;margin:0 auto"')}
 
 ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
  <div class="wrap">
@@ -549,10 +574,8 @@ ${arr(compare.builtIns).length ? `<section class="band" aria-labelledby="mac-h">
  </div>
 </section>
 
-${pricing(root).replace('<section class="band"', '<section class="band center"')}
-
-<section class="band tight" aria-labelledby="faq-h">
- <div class="wrap split"><div><h2 id="faq-h">Questions</h2>${askAi(`I have a question about ${site.name} for Mac: how it works, what it costs, and whether it is private.`)}</div>${faqHtml(homeFaq)}</div>
+<section class="band" aria-labelledby="faq-h">
+ <div class="wrap split"><div><h2 id="faq-h">You ask, we answer</h2>${askAi(`I have a question about ${site.name} for Mac: how it works, what it costs, and whether it is private.`)}</div>${faqHtml(homeFaq)}</div>
 </section>
 
 ${ctaBand(root, "web_home", `Every tool for $${PRICE()}`, tryText())}`;
