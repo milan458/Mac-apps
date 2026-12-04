@@ -1,54 +1,27 @@
-# Remotion video
+# FileCaddy videos (Remotion)
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
-
-Welcome to your Remotion project!
-
-## Commands
-
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
+```bash
+npm install
 ```
 
-**Start Preview**
-
-```console
+```bash
 npm run dev
 ```
 
-**Render video**
+Opens Remotion Studio. **FileCaddyPromo** is the 34-second promo (1920×1080, 30 fps).
 
-```console
-npx remotion render
+```bash
+npx remotion render FileCaddyPromo out/filecaddy-promo.mp4
 ```
 
-**Upgrade Remotion**
+## Where things go
 
-```console
-npx remotion upgrade
-```
+| Folder | What |
+|---|---|
+| `public/app/` | Stills and clips cut from the app's screen recordings (personal files cropped out). |
+| `public/brand/` | App icon (direction D) and glyphs, copied from `FileCaddy/brand/`. |
+| `public/fonts/` | Inter, as on filecaddy.app. |
+| `public/music/` | Put a music track here and set the `music` prop in Studio (e.g. `track.mp3`). |
+| `src/FileCaddyPromo/scenes/` | One file per scene, in order: Hook, Home, Result, Chooser, Tools, Privacy, End. |
 
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+New recordings: cut a clip or still into `public/app/` with ffmpeg and point a scene at it with `staticFile("app/…")`.
