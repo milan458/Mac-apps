@@ -64,6 +64,15 @@ export const Montage: React.FC = () => {
   const aiIn = usePop(ai, 16, 160);
   return (
     <Backdrop>
+      <Sequence durationInFrames={beats[0].at}>
+        <AbsoluteFill
+          style={{ alignItems: "center", justifyContent: "center" }}
+        >
+          <Say at={4} size={120} color={C.soft}>
+            It also…
+          </Say>
+        </AbsoluteFill>
+      </Sequence>
       {beats.map((b, i) => (
         <Sequence
           key={b.word}

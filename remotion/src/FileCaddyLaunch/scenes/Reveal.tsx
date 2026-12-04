@@ -77,7 +77,7 @@ export const Reveal: React.FC = () => {
       {/* Icon, name, and the tool count. */}
       <AbsoluteFill
         style={{
-          opacity: 1 - toShot,
+          opacity: Math.max(0, 1 - toShot * 2),
           alignItems: "center",
           justifyContent: "center",
         }}

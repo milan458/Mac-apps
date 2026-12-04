@@ -38,11 +38,10 @@ const Wave: React.FC<{ playing: boolean }> = ({ playing }) => {
 
 export const TranscribeTool: React.FC = () => {
   const frame = useCurrentFrame();
-  const voice = wf(S, "vo09", "voice");
   const text = wf(S, "vo09", "text");
   const subs = wf(S, "vo09", "subtitles");
   const without = wf(S, "vo09", "without");
-  const memo = usePop(voice - 6, 14, 180);
+  const memo = usePop(2, 14, 180);
   const tx = usePop(text - 4, 14, 180);
   const sr = usePop(subs, 14, 180);
   const local = usePop(without, 12, 200);

@@ -64,9 +64,12 @@ export const TOTAL = sec(112);
 
 /** Absolute second at which a word of a line is spoken (first match of its start, case-insensitive). */
 export const wordAt = (id: VoId, word: string, nth = 0) => {
-  const hits = line(id).words.filter((w) =>
-    w.w.toLowerCase().startsWith(word.toLowerCase()),
-  );
+  const bare = (t: string) => t.toLowerCase().replace(/[^a-z0-9$%-]/g, "");
+  const exact = line(id).words.filter((w) => bare(w.w) === bare(word));
+  const hits =
+    exact.length > nth
+      ? exact
+      : line(id).words.filter((w) => bare(w.w).startsWith(bare(word)));
   const hit = hits[nth];
   if (!hit) throw new Error(`No word "${word}" #${nth} in ${id}`);
   return CUES[id] + hit.s;

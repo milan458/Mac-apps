@@ -260,7 +260,7 @@ export const project = (
 /** A white "flash" when a scene opens, to sell the hard cut on the beat. */
 export const Flash: React.FC<{ at?: number }> = ({ at = 0 }) => {
   const frame = useCurrentFrame();
-  const o = interpolate(frame, [at, at + 6], [0.22, 0], clamp);
+  const o = interpolate(frame, [at, at + 6], [0.14, 0], clamp);
   if (frame < at || frame > at + 6) return null;
   return <AbsoluteFill style={{ backgroundColor: `rgba(255,255,255,${o})` }} />;
 };

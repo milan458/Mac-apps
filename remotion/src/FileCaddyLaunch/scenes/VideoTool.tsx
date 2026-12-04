@@ -97,13 +97,13 @@ export const VideoTool: React.FC = () => {
   const frame = useCurrentFrame();
   const video = wf(S, "vo05", "Video");
   const pick = wf(S, "vo05", "Pick");
-  const rest = wf(S, "vo05", "FileCaddy");
+  const rest = wf(S, "vo05", "works") - 4;
   const in34 = wf(S, "vo05", "34");
   const out9 = wf(S, "vo05", "9");
 
   const grow = interpolate(frame, [video, video + 22], [0, 33.8], clamp);
   const shrink = interpolate(frame, [out9 - 4, out9 + 14], [33.8, 9.3], clamp);
-  const click = usePop(pick + 14, 10, 260);
+  const click = usePop(pick + 6, 10, 260);
   const ring = project(HOME.w, HOME.h, CAM, DISCORD.x, DISCORD.y);
   const panel = usePop(rest, 18, 150);
   const leftIn = useEase(rest, rest + 12);
@@ -209,10 +209,20 @@ export const VideoTool: React.FC = () => {
               gap: 34,
             }}
           >
-            <Say at={in34} size={130} color={frame >= out9 ? C.soft : C.ink}>
+            <Say
+              at={in34}
+              size={112}
+              color={frame >= out9 ? C.soft : C.ink}
+              style={{ whiteSpace: "nowrap" }}
+            >
               33.8 MB
             </Say>
-            <Say at={out9} size={130} color={C.green}>
+            <Say
+              at={out9}
+              size={112}
+              color={C.green}
+              style={{ whiteSpace: "nowrap" }}
+            >
               → 9.3 MB
             </Say>
           </div>

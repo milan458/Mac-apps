@@ -122,6 +122,11 @@ export const Promises: React.FC = () => {
   return (
     <Backdrop>
       <When from={0} to={pay}>
+        <div style={{ position: "absolute", left: 130, top: 72 }}>
+          <Say at={4} size={40} color={C.soft} weight={600}>
+            The fine print:
+          </Say>
+        </div>
         <div
           style={{
             position: "absolute",
