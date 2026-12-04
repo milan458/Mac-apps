@@ -141,7 +141,7 @@ struct ToolsView: View {
         VStack(alignment: .leading, spacing: 12) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    HStack(spacing: 8) { kindTabs }
+                    HStack(spacing: 6) { kindTabs }
                     Spacer(minLength: 0)
                     sortPicker
                 }
@@ -293,7 +293,7 @@ private struct KindPill: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 if let category { CategoryArt(category: category, size: 24) }
                 Text(title).fontWeight(.semibold)
                 Text("\(count)").monospacedDigit().opacity(0.7)
@@ -302,8 +302,8 @@ private struct KindPill: View {
             .lineLimit(1)
             .fixedSize()
             .foregroundStyle(selected ? Color(hex: 0x1B2428) : .white)
-            .padding(.leading, category == nil ? 16 : 8)
-            .padding(.trailing, 14)
+            .padding(.leading, category == nil ? 14 : 7)
+            .padding(.trailing, 12)
             .frame(height: 38)
             .background(Color.white.opacity(selected ? 1 : 0.14), in: Capsule())
             .overlay(Capsule().strokeBorder(.white.opacity(selected ? 0 : 0.28)))
@@ -410,6 +410,7 @@ struct ToolRow: View {
     let item: ToolCardItem
     @State private var hovering = false
     @State private var targeted = false
+    @State private var textWidth: CGFloat = 0
 
     var body: some View {
         let entry = ToolCatalog.entry(item.id)
@@ -419,14 +420,26 @@ struct ToolRow: View {
             HStack(alignment: .center, spacing: 12) {
                 ToolArt(toolID: item.id, size: 60)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.82)
+                    let name = Text(item.name).font(.system(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.82)
+                    let place = badgePlace(entry)
+                    if let badge = entry.badge, place == .name {
+                        HStack(spacing: 6) { name; BadgePill(badge: badge, small: true) }
+                    } else {
+                        name
+                    }
                     Text(entry.job).font(.system(size: 12.5)).foregroundStyle(.quiet).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     if !entry.formats.isEmpty {
-                        Text(entry.formats).font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        let formats = Text(entry.formats).font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        if let badge = entry.badge, place == .formats {
+                            HStack(spacing: 6) { formats; BadgePill(badge: badge, small: true) }
+                        } else {
+                            formats
+                        }
                     }
                 }
                 .padding(.trailing, 26)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 - 26 }
             }
             .padding(.leading, 12)
             .padding(.trailing, 8)
@@ -434,9 +447,6 @@ struct ToolRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topLeading) {
-            if let badge = entry.badge { BadgePill(badge: badge, small: true).padding(.leading, 6).padding(.top, 5) }
-        }
         .overlay(alignment: .topTrailing) {
             StarButton(id: item.id, name: item.name).padding(.trailing, 4).padding(.top, 4)
         }
@@ -456,6 +466,20 @@ struct ToolRow: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.name). \(entry.job)")
+    }
+
+    private enum BadgePlace { case name, formats, none }
+
+    /// Beside the name when both fit, else after the formats, else left out, so no line gets cut short.
+    private func badgePlace(_ entry: ToolCatalog.Entry) -> BadgePlace {
+        guard let badge = entry.badge, textWidth > 0 else { return .name }
+        func width(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width
+        }
+        let pill = width(badge.rawValue, 10, .bold) + 12 + 6
+        if width(item.name, 14, .semibold) + pill <= textWidth { return .name }
+        if !entry.formats.isEmpty, width(entry.formats, 11.5, .regular) + pill <= textWidth { return .formats }
+        return .none
     }
 }
 
