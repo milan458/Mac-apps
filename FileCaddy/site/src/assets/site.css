@@ -602,3 +602,10 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .aw.awHow{left:40px;top:36px;width:480px;height:312px}.awHow .awMain{gap:10px}
 .awHow .awDrop{position:relative;height:118px;gap:4px}.awHow .awFits{grid-template-columns:repeat(3,1fr)}
 .awChip{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:7px;padding:6px 10px 6px 7px;border-radius:11px;background:#fff;color:#15181c;box-shadow:0 10px 22px rgba(0,0,0,.25);transform:rotate(-5deg);text-align:left}.awChip span:not(.sq){display:grid;line-height:1.2}.awChip small{color:#59616b}
+
+/* lists of free tools */
+.webList{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.webList a{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;background:var(--card)}
+.webList a:hover{border-color:var(--green)}
+.webList b{display:block;margin-bottom:2px}
+.webList span{display:block;color:var(--soft);font-size:14px;line-height:1.45}

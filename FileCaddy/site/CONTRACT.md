@@ -23,7 +23,7 @@
 - After launch, 6 to 7 tools join every week (`content/roadmap.json`); each gets a page here when it ships.
 - Category hubs `/<slug>/`: video-tools-mac, audio-tools-mac, image-tools-mac, pdf-tools-mac, file-tools-mac
 - `/glossary/` and `/glossary/<slug>/` · `/guides/` and `/guides/<slug>/`
-- Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`
+- Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`, and their hub `/free-tools/`
 - `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/search-index.json`, `/_headers`
 
 ## content/tools.json — array of
@@ -65,6 +65,13 @@ as tools and guides; `test.automated` records the automated browser run, `test.r
    "steps": [["Choose your video.", "…"]], "table": { "h2": "…", "head": [], "rows": [[]], "note": "…" }, "faq": [{ "q": "…", "a": "…" }],
    "tools": ["compress-video-mac"], "guides": ["send-large-video-discord"] }`
 Download token: `web_w_<slug>`.
+Optional for every tool: `"group"` (`"dev"` or `"video"`, for the hub and footer), `"short"` (footer label) and `"blurb"`
+(one line for the hub and "More free tools" lists).
+
+Engines: `fit-video` (above, `src/assets/video-tool.js`) and the developer tools, whose markup is in `devtools.mjs` and
+script in `src/assets/dev-<name>.js` (shared helpers in `devtool.js`): `diff` (text compare), `timestamp`, `jwt`, `uuid`,
+`color`, `yaml` (uses `src/vendor/js-yaml-4.1.0`, MIT), `csv` and `cron`. Developer tools need no `targets` or `suffix`;
+`table.rows` cells may contain `\n` for line breaks.
 
 ## content/compare.json — homepage "what macOS already does"
 `{ "builtIns": [{ "job": "Compress a video to a size limit", "macos": "Not available (QuickTime exports fixed resolutions)", "fileCaddy": "Any size: Discord 10 MB, email 25 MB…", "slug": "compress-video-mac" }],
