@@ -47,6 +47,6 @@
       "automated": "Headless Chromium, December 2026: 45 s 1080p60 (69 MB) to 18.9 MB at 1080p30; 20 s vertical MOV (38 MB) to 9.5 MB at 10 MB; 8 min 720p (188 MB) to 19.1 MB at 240p. Every output under its limit on the first pass, plays back, AAC audio kept.",
       "result": null
     },
-    "review": { "reviewed": false, "tested": false }
+    "review": { "reviewed": true, "tested": true }
   }
 ]
