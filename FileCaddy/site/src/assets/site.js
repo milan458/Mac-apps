@@ -187,6 +187,18 @@ packTiles.forEach((tile) => { if (tile.hasAttribute("data-coming")) tile.hidden 
 // open the visitor's mail app with the link filled in instead.
 document.querySelectorAll("form.sendLink").forEach(function (form) {
   var msg = form.querySelector(".formMsg"), input = form.querySelector("input[type=email]"), btn = form.querySelector("button[type=submit]");
+  // Cloudflare Turnstile (only when the form has a site key): load it the first time the field is used.
+  var key = form.getAttribute("data-turnstile"), box = form.querySelector(".tsBox"), token = "", wid = null;
+  var loadTs = function () {
+    if (!key || !box || loadTs.done) return; loadTs.done = true;
+    var go = function () { wid = window.turnstile.render(box, { sitekey: key, appearance: "interaction-only", size: "flexible", "response-field": false,
+      callback: function (t) { token = t; }, "expired-callback": function () { token = ""; }, "error-callback": function () { token = ""; } }); };
+    if (window.turnstile) return go();
+    var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; sc.async = true; sc.onload = go;
+    document.head.appendChild(sc);
+  };
+  var waitToken = function (ms) { return new Promise(function (ok) { var t0 = Date.now(); (function poll() { if (token || Date.now() - t0 > ms) ok(token); else setTimeout(poll, 150); })(); }); };
+  form.addEventListener("focusin", loadTs);
   var mailto = function (to) { location.href = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("FileCaddy for your Mac") + "&body=" + encodeURIComponent("Open this on your Mac: https://filecaddy.app/"); };
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -196,12 +208,16 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
     if (!location.protocol.startsWith("http") || h === "localhost" || h === "127.0.0.1" || h.endsWith("claude.ai") || h.includes("claudeusercontent")) { msg.textContent = "This is a preview, so nothing was sent."; return; }
     btn.disabled = true; msg.textContent = "Sending…";
     try {
-      var res = await fetch("/api/send-link", { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      var body = new FormData(form);
+      var tok = null;
+      if (key) { loadTs(); if (!token) msg.textContent = "Checking you're not a bot…"; tok = await waitToken(window.turnstile ? 15000 : 6000); body.set("cf-turnstile-response", tok); }
+      var res = await fetch("/api/send-link", { method: "POST", body: body, headers: { Accept: "application/json" } });
       var data = await res.json().catch(function () { return {}; });
       if (res.ok) { msg.textContent = "Sent. Check your inbox on your Mac (and spam, just in case)."; form.reset(); }
-      else if (data.fallback === "mailto") { msg.textContent = "Opening your mail app…"; mailto(to); }
+      // No check token at all (Turnstile blocked by a content blocker, or not on this page yet): use the mail app.
+      else if (data.fallback === "mailto" || (data.retry && !tok)) { msg.textContent = "Opening your mail app…"; mailto(to); }
       else msg.textContent = data.error || "That didn't work. Please try again in a minute.";
     } catch (err) { msg.textContent = "Couldn't reach the server. Check your connection and try again."; }
-    finally { btn.disabled = false; }
+    finally { btn.disabled = false; if (key && wid !== null && window.turnstile) { token = ""; window.turnstile.reset(wid); } }
   });
 });

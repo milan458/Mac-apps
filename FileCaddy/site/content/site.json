@@ -32,6 +32,7 @@
       "checkout": null
     }
   ],
+  "turnstileSiteKey": "",
   "downloadUrl": null,
   "releasesRepo": "milan458/filecaddy-releases",
   "_payments": "checkout: paste each product's Dodo Payments link (https://checkout.dodopayments.com/buy/pdt_…). /buy/<id>/ redirects there with redirect_url set to /thanks/. Leave null before launch: /buy/ then goes to /pricing/."
