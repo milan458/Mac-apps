@@ -35,8 +35,11 @@ public struct JobSummary: Sendable {
     /// Bytes in vs out over the items that produced files.
     public let inputBytes: Int64
     public let outputBytes: Int64
+    /// False for tools that don't make files smaller on purpose; the headline then leaves out "saved".
+    public let reportsSavings: Bool
 
-    public init(_ outcomes: [ItemOutcome]) {
+    public init(_ outcomes: [ItemOutcome], reportsSavings: Bool = true) {
+        self.reportsSavings = reportsSavings
         var d = 0, s = 0, f = 0, c = 0
         var inB: Int64 = 0, outB: Int64 = 0
         for o in outcomes {
@@ -61,7 +64,7 @@ public struct JobSummary: Sendable {
         if failed > 0 { parts.append("\(failed) failed") }
         if cancelled > 0 { parts.append("\(cancelled) cancelled") }
         var line = parts.joined(separator: ", ")
-        if inputBytes > outputBytes && outputBytes > 0 {
+        if reportsSavings && inputBytes > outputBytes && outputBytes > 0 {
             line += " · saved \(ByteSize.format(inputBytes - outputBytes))"
         }
         return line
@@ -120,7 +123,7 @@ public struct JobRunner: Sendable {
                         }
                     }
                 }
-                continuation.yield(.allFinished(JobSummary(outcomes)))
+                continuation.yield(.allFinished(JobSummary(outcomes, reportsSavings: tool.descriptor.reportsSavings)))
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }

@@ -2,6 +2,7 @@ import AVFoundation
 import CoreMedia
 import Foundation
 import FitCore
+import FitObjC
 
 /// Join audio files, in the order given, into one M4A, with an optional gap or crossfade between them.
 public struct MergeAudioTool: FileTool {
@@ -172,17 +173,25 @@ public struct MergeAudioTool: FileTool {
 
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                session.exportAsynchronously {
-                    switch session.status {
-                    case .completed:
-                        continuation.resume()
-                    case .cancelled:
-                        continuation.resume(throwing: CancellationError())
-                    default:
-                        continuation.resume(throwing: ToolFailure(
-                            "Merging failed: \(session.error?.localizedDescription ?? "unknown error").",
-                            suggestion: "One of the files may use a format that can't be combined; convert it to M4A first."))
+                // Some files make AVFoundation raise an Objective-C exception here instead of failing,
+                // which would end the app. Turn it into an error so the tool can fall back or explain.
+                let raised = FCExceptionCatcher.run {
+                    session.exportAsynchronously {
+                        switch session.status {
+                        case .completed:
+                            continuation.resume()
+                        case .cancelled:
+                            continuation.resume(throwing: CancellationError())
+                        default:
+                            continuation.resume(throwing: ToolFailure(
+                                "Merging failed: \(session.error?.localizedDescription ?? "unknown error").",
+                                suggestion: "One of the files may use a format that can't be combined; convert it to M4A first."))
+                        }
                     }
+                }
+                if let raised {
+                    continuation.resume(throwing: ToolFailure("Apple's exporter couldn't merge these files (\(raised)).",
+                        suggestion: "Please send us this message; it names the exact problem."))
                 }
             }
         } onCancel: {

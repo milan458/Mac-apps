@@ -70,7 +70,8 @@ public final class JobSession: Identifiable {
 
     /// Bytes saved so far across finished items.
     public var savedBytes: Int64 {
-        items.reduce(Int64(0)) { total, item in
+        guard tool.reportsSavings else { return 0 }
+        return items.reduce(Int64(0)) { total, item in
             if case .done(let r) = item.status, r.inputBytes > r.outputBytes, r.outputBytes > 0 {
                 return total + (r.inputBytes - r.outputBytes)
             }
@@ -98,7 +99,7 @@ public final class JobSession: Identifiable {
             if self.finishedAt == nil {
                 // Stream ended without a summary (cancelled): mark what never finished.
                 for i in self.items.indices where !self.items[i].isFinished { self.items[i].status = .cancelled }
-                self.summary = JobSummary(self.items.map(Self.outcome))
+                self.summary = JobSummary(self.items.map(Self.outcome), reportsSavings: self.tool.reportsSavings)
                 self.finishedAt = Date()
             }
             onFinish(self)
@@ -112,7 +113,8 @@ public final class JobSession: Identifiable {
             items[i].status = .running(0)
         case .progress(let i, let f):
             guard items.indices.contains(i), case .running = items[i].status else { return }
-            items[i].status = .running(f)
+            // A bad value from a framework (NaN, infinity) would crash the percentage text.
+            items[i].status = .running(f.isFinite ? min(max(f, 0), 1) : 0)
         case .finished(let i, let outcome):
             guard items.indices.contains(i) else { return }
             switch outcome {

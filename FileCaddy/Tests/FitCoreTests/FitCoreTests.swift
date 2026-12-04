@@ -429,6 +429,16 @@ final class JobRunnerTests: XCTestCase {
         XCTAssertEqual(r.sizeSummary, "100 bytes → 40 bytes (−60%)")
     }
 
+    /// Only tools that make files smaller on purpose say "saved"; Extract Audio or Media Info don't.
+    func testSavedOnlyForSizeTools() async throws {
+        let ins = try inputs(1)
+        let outcomes = await JobRunner().runToCompletion(tool: tool(smaller: true), inputs: ins, options: try options(["outputBytes=40"]))
+        XCTAssertTrue(JobSummary(outcomes).headline.contains("saved 60 bytes"), JobSummary(outcomes).headline)
+        XCTAssertEqual(JobSummary(outcomes, reportsSavings: false).headline, "1 done")
+        XCTAssertTrue(ToolDescriptor(id: "compress-pdf", name: "", summary: "", categories: [.pdf], accepts: [.pdf]).reportsSavings)
+        XCTAssertFalse(ToolDescriptor(id: "extract-audio", name: "", summary: "", categories: [.audio], accepts: [.video]).reportsSavings)
+    }
+
     func testFailuresAndSkipsCarryReasons() async throws {
         let ins = try inputs(2)
         let failed = await JobRunner().runToCompletion(tool: tool(), inputs: ins, options: try options(["fail=true"]))

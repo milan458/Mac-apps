@@ -15,7 +15,7 @@ let usage = """
 filecaddy: fit any file under any limit, on your Mac.
 
 USAGE
-  filecaddy list                         List tools (★ = free tier)
+  filecaddy list                         List tools
   filecaddy describe <tool>              Presets, defaults and the input schema of a tool (also: help <tool>)
   filecaddy targets                      Size targets usable with --fit-under
   filecaddy suggest <files…>             Tools that fit these files

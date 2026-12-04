@@ -21,13 +21,13 @@ public struct HistoryEntry: Codable, Identifiable, Hashable, Sendable {
 
     /// Bytes given back, or 0 when nothing was saved.
     public var savedBytes: Int64 {
-        guard !skipped, outputBytes > 0, inputBytes > outputBytes else { return 0 }
+        guard ToolDescriptor.sizeToolIDs.contains(toolID), !skipped, outputBytes > 0, inputBytes > outputBytes else { return 0 }
         return inputBytes - outputBytes
     }
 
     /// 0…1 share of the original that was saved, when sizes are comparable.
     public var savedFraction: Double? {
-        guard !skipped, inputBytes > 0, outputBytes > 0 else { return nil }
+        guard ToolDescriptor.sizeToolIDs.contains(toolID), !skipped, inputBytes > 0, outputBytes > 0 else { return nil }
         return max(0, 1 - Double(outputBytes) / Double(inputBytes))
     }
 

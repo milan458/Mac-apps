@@ -4,6 +4,7 @@ import CoreMedia
 import CoreVideo
 import Foundation
 import FitCore
+import FitObjC
 import VideoToolbox
 
 // MARK: - Codecs and containers
@@ -538,6 +539,20 @@ enum AudioSettings {
         for r in [32_000.0, 24_000, 22_050, 16_000, 12_000, 11_025, 8_000] where source >= r { return r }
         return 44_100
     }
+
+    /// The AAC bitrate (bits per second) nearest to `requested` that the encoder accepts at this
+    /// sample rate and channel count. A 22 kHz mono voice recording can't take 256 kbps, for example,
+    /// and asking for it makes the encoder refuse the whole file.
+    static func aacBitrate(requested: Int, sampleRate: Double, channels: Int) -> Int {
+        guard let pcm = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate,
+                                      channels: AVAudioChannelCount(max(1, channels)), interleaved: false),
+              let aac = AVAudioFormat(settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: sampleRate,
+                                                 AVNumberOfChannelsKey: max(1, channels)]),
+              let converter = AVAudioConverter(from: pcm, to: aac),
+              let rates = converter.applicableEncodeBitRates?.map(\.intValue).filter({ $0 > 0 }), !rates.isEmpty
+        else { return requested }
+        return rates.filter { $0 <= requested }.max() ?? rates.min() ?? requested
+    }
 }
 
 /// Decodes the audio of any AVFoundation-readable file (including video) into a WAV or AIFF.
@@ -709,17 +724,25 @@ enum Exporter {
 
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                session.exportAsynchronously {
-                    switch session.status {
-                    case .completed:
-                        continuation.resume()
-                    case .cancelled:
-                        continuation.resume(throwing: CancellationError())
-                    default:
-                        continuation.resume(throwing: ToolFailure(
-                            "Export failed: \(session.error?.localizedDescription ?? "unknown error").",
-                            suggestion: "The file may use a codec that can't be copied into this format."))
+                // Some files make AVFoundation raise an Objective-C exception here instead of failing,
+                // which would end the app. Turn it into an error so the tool can fall back or explain.
+                let raised = FCExceptionCatcher.run {
+                    session.exportAsynchronously {
+                        switch session.status {
+                        case .completed:
+                            continuation.resume()
+                        case .cancelled:
+                            continuation.resume(throwing: CancellationError())
+                        default:
+                            continuation.resume(throwing: ToolFailure(
+                                "Export failed: \(session.error?.localizedDescription ?? "unknown error").",
+                                suggestion: "The file may use a codec that can't be copied into this format."))
+                        }
                     }
+                }
+                if let raised {
+                    continuation.resume(throwing: ToolFailure("Apple's exporter couldn't take this file (\(raised)).",
+                        suggestion: "Please send us this message; it names the exact problem."))
                 }
             }
         } onCancel: {
