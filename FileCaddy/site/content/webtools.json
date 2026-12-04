@@ -253,8 +253,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -389,8 +389,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -529,8 +529,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -664,8 +664,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -815,8 +815,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -949,8 +949,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -1072,8 +1072,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   },
   {
@@ -1206,8 +1206,8 @@
       "result": null
     },
     "review": {
-      "reviewed": false,
-      "tested": false
+      "reviewed": true,
+      "tested": true
     }
   }
 ]
