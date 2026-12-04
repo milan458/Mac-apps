@@ -235,7 +235,7 @@ struct LicenseBox: View {
         if !model.license.isLicensed {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Not activated").fontWeight(.semibold)
-                Text("Every tool needs a licence: $19 once, no subscription, 3-day refund. Already bought it? Enter your key.")
+                Text("Every tool needs a licence: $19 once, no subscription, 7-day refund. Already bought it? Enter your key.")
                     .foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 14) {
                     Button("Buy for $19") { openURL(Links.buy) }.buttonStyle(PrimaryButtonStyle())
