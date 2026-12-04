@@ -411,6 +411,92 @@ const homeStage = (root) => {
 </div>`;
 };
 
+/** The 1.0.4 app, drawn (not a screenshot): Home, Tools and Files in one glass window with the nav rail on
+ *  the right. Each screen rings one feature (.awHl) so the page can point at it. Sizes are fixed px; the
+ *  stage scales the whole thing. */
+const tn = (name) => tools.find((t) => t.name === name) || { name, category: "files" };
+const awIco = { home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", tools: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", files: "M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0M12 7.5V12l3 2", open: "M12 5v14M5 12h14", set: "M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4", search: "M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-5-5", drop: "M12 4v11M7 10l5 5 5-5M5 19h14", star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z", folder: "M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" };
+const awSvg = (k, cls = "") => `<svg class="awI ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${awIco[k]}"/></svg>`;
+const awRail = (on) => `<div class="awRail">${[["home", "Home"], ["tools", "Tools"], ["files", "Files"]].map(([k, l]) => `<span class="${k === on ? "on" : ""}">${awSvg(k)}${l}</span>`).join("")}<i></i><span>${awSvg("open")}Open</span><span>${awSvg("set")}Settings</span></div>`;
+const awTop = (extra = "") => `<div class="awTop"><span class="lights"><i></i><i></i><i></i></span><b>${esc(site.name)}</b>${extra}</div>`;
+const awFavs = () => `<div class="awPane"><h5>${awSvg("star", "gold")}Favourites</h5>${["Compress Video", "HEIC to JPG", "Compress PDF", "Remove Background"].map((n) => `<p class="awFav">${toolIcon(tn(n), 26)}<span>${esc(n)}</span>${awSvg("star", "gold")}</p>`).join("")}</div>`;
+const awResult = (name, line, ok) => `<div class="awRes"><span class="lights"><i></i><i></i><i></i></span><b>${esc(name)}</b><strong>${line}</strong><em>${tick}${esc(ok)}</em></div>`;
+const awHome = () => {
+  const list = [["Make a video fit Discord", "Compress Video"], ["Cut a clip out of a long video", "Trim Video & Audio"], ["Copy text out of a screenshot", "Extract Text (OCR)"], ["Make a PDF small enough to email", "Compress PDF"]];
+  const fits = [["Discord", "Video", "20 MB"], ["WhatsApp", "Video", "16 MB"], ["Email", "Any file", "25 MB"], ["Web form", "PDF", "30 MB"]];
+  return `<div class="aw" data-screen="home"><div class="awMain">
+  ${awTop(`<span class="awSaved"><b>413.1 MB</b> saved this month</span><span class="awSearch">${awSvg("search")}Search ${TOOL_COUNT} tools</span>`)}
+  <div class="awRow2">
+   <div class="awHero">${toolIcon(tn("Compress Video"), 44)}<small>Compress Video <u>Most used</u></small><h4>Shrink a video for Discord</h4><p>Gets a 412 MB clip under 20 MB. It still looks the same.</p><span class="awBtn">Drop a video</span>
+    ${awResult("Beach day.mov", "412 MB → 18.6 MB", "Fits Discord")}</div>
+   <div class="awDrop">${awSvg("drop")}<b>Drop files or a folder</b><small>${esc(site.name)} picks the right tool.</small><span class="awBtn lt">Choose Files…</span></div>
+  </div>
+  <h5 class="awH">Popular this week <small>What people run most</small></h5>
+  <div class="awPop">
+   <div class="awOne"><i>1</i>${toolIcon(tn("HEIC to JPG"), 38)}<h4>Turn iPhone photos into JPGs</h4><small>HEIC to JPG · Images</small>${awResult("IMG_2041.HEIC", "3.1 MB → JPG", "Done")}</div>
+   <div class="awList">${list.map(([job, n], i) => `<p><i>${i + 2}</i>${toolIcon(tn(n), 30)}<span><b>${esc(job)}</b><small>${esc(n)}</small></span></p>`).join("")}</div>
+  </div>
+  <h5 class="awH">Fix a phone file <small>Things your iPhone hands you</small></h5>
+  <div class="awShelf">${[["HEIC to JPG", "Turn iPhone photos into JPGs", "sky", ""], ["Screen Recording to MP4", "Fix a screen recording", "peach", ""], ["Remove Metadata", "Strip location from photos", "mint", "Private"], ["Fix File & Photo Dates", "Fix wrong photo dates", "mint", "New"]].map(([n, job, c, tag]) => `<p class="${c}">${toolIcon(tn(n), 30)}${tag ? `<u>${tag}</u>` : ""}<b>${esc(job)}</b><small>${esc(n)}</small></p>`).join("")}</div>
+ </div>
+ <div class="awSide"><h5 class="awH">Make it fit</h5><div class="awFits awHl">${fits.map(([a, b, c]) => `<p><b>${a}</b><small>${b}</small><strong>${c}</strong></p>`).join("")}</div>${awFavs()}</div>
+ ${awRail("home")}</div>`;
+};
+const awTools = () => {
+  const grid = ["Compress Video", "Convert Video", "Trim Video & Audio", "Resize & Crop Video", "Video to GIF", "Screen Recording to MP4", "Transcribe", "Extract Audio", "Compress Audio"];
+  const sub = { "Compress Video": "Make a video smaller", "Convert Video": "Change MOV, MKV or AVI", "Trim Video & Audio": "Cut a clip out", "Resize & Crop Video": "Make it vertical", "Video to GIF": "Turn a clip into a GIF", "Screen Recording to MP4": "Fix a screen recording", "Transcribe": "Turn speech into text", "Extract Audio": "Pull the sound out", "Compress Audio": "Make a podcast smaller" };
+  return `<div class="aw" data-screen="tools"><div class="awMain">
+  ${awTop()}
+  <div class="awTitle"><div><h3>Tools</h3><small>${TOOL_COUNT} tools, every one runs on your Mac. Star the ones you use.</small></div><span class="awSearch">${awSvg("search")}Search tools or a job, like “smaller video”</span></div>
+  <div class="awCats awHl"><span class="on">All <em>${TOOL_COUNT}</em></span>${CAT_ORDER.map((id) => `<span>${sq(id, 18)}${esc(catById[id].name)} <em>${toolsIn(id).filter((t) => t.status !== "coming").length}</em></span>`).join("")}</div>
+  <div class="awChips">${["Make it smaller", "Convert", "Cut and trim", "Make it fit", "Privacy", "Subtitles", "On-device AI"].map((c) => `<span>${c}</span>`).join("")}</div>
+  <div class="awBanners">
+   <div class="awBan mint"><small>Fix File &amp; Photo Dates <u class="g">New</u></small><h4>Put photos back in the right order</h4><span class="awBtn dk">Open tool</span>${awResult("IMG_0412.JPG", "Jan 1 → Aug 14, 2024", "Fixed")}</div>
+   <div class="awBan sky"><small>Extract Text (OCR) <u class="p">On-device AI</u></small><h4>Copy text out of any screenshot</h4><span class="awBtn dk">Open tool</span>${awResult("Receipt.png", "214 words found", "Copied")}</div>
+  </div>
+  ${[["video", 0, 6], ["audio", 6, 9]].map(([c, from, to]) => `<h5 class="awH"><i class="awDot ${c}"></i>${esc(catById[c].name)} <small>${toolsIn(c).filter((t) => t.status !== "coming").length} tools</small></h5>
+  <div class="awGrid">${grid.slice(from, to).map((n, i) => `<p>${toolIcon(tn(n), 34)}<span><b>${esc(n)}</b><small>${esc(sub[n])}</small></span>${awSvg("star", c === "video" && (i === 0 || i === 2) ? "gold" : "off")}</p>`).join("")}</div>`).join("")}
+ </div>
+ <div class="awSide">${awFavs()}<div class="awPane"><h5>Drop files to filter</h5><small>Drop a file here and only the tools that can open it stay.</small><div class="awDz">${awSvg("drop")}</div></div></div>
+ ${awRail("tools")}</div>`;
+};
+const awFiles = () => {
+  const bars = [12, 22, 10, 9, 4, 14, 30, 24, 28, 18, 20, 100, 6, 26, 21, 22, 3, 4, 8, 18, 14, 70, 9, 20, 24, 10, 36, 22, 20];
+  const rows = [["Lake trip.mov", "Compress Video", "412 MB → 19.2 MB", "2 min ago"], ["Report Q4.pdf", "Compress PDF", "18.2 MB → 2.1 MB", "1 hr ago"], ["Beach day.jpg", "HEIC to JPG", "4.8 MB → 610 KB", "Yesterday"], ["Screen Recording 2.mp4", "Compress Video", "177.6 MB → 18.4 MB", "Yesterday"]];
+  const kinds = [["video", "Video", "252.0 MB"], ["pdf", "PDF", "74.4 MB"], ["images", "Images", "57.8 MB"], ["audio", "Audio", "28.9 MB"]];
+  return `<div class="aw" data-screen="files"><div class="awMain">
+  ${awTop()}
+  <div class="awTitle"><div><h3>Files</h3><small>Everything ${esc(site.name)} made, and how much room it gave back.</small></div><span class="awSeg"><span>Today</span><span>This week</span><span class="on">Last 30 days</span><span>All time</span></span></div>
+  <div class="awStats"><p class="awHl mintF"><small>Space saved</small><b>413.1 <em>MB</em></b><small>↑ 18% on the 30 days before</small></p><p><small>Files processed</small><b>128</b><small>41 videos, 52 images, 35 other</small></p><p><small>Average file</small><b>71% <em>smaller</em></b><small>Best: Lake trip.mov, 95%</small></p><p><small>Uploaded anywhere</small><b>0 <em>bytes</em></b><small>Everything stayed on this Mac</small></p></div>
+  <div class="awCharts">
+   <div class="awPane"><h5>Space saved each day <small>Last 30 days</small></h5><div class="awBars">${bars.map((h) => `<i${h === 100 ? ' class="top"' : ""} style="height:${h}%"></i>`).join("")}</div></div>
+   <div class="awPane"><h5>Saved by kind</h5><div class="awKind"><span class="awDonut"><b>413</b><small>MB saved</small></span><span>${kinds.map(([c, n, v]) => `<small><i class="${c}"></i><b>${n}</b> ${v}</small>`).join("")}</span></div></div>
+  </div>
+  <h5 class="awH">Recent files</h5>
+  <div class="awRecent">${rows.map(([f, n, sz, when]) => `<p>${toolIcon(tn(n), 28)}<b>${esc(f)}</b><small>${esc(n)}</small><span>${esc(sz)}</span><small>${when}</small><u>Show in Finder</u></p>`).join("")}</div>
+ </div>
+ <div class="awSide"><h5 class="awH">Saved to</h5><div class="awPane"><p class="awFav">${toolIcon({ name: "x", category: "files" }, 28)}<span><b>${esc(site.name)}</b><br><small>~/Downloads/${esc(site.name)}</small></span></p><small>128 files · 1.2 GB</small><span class="awBtn lt wide">${awSvg("folder")}Open in Finder</span></div>
+  <div class="awClean"><small>Clean up</small><b>1.8 <em>GB</em></b><small>34 originals now have smaller copies. Move them to the Trash?</small><span class="awBtn dk">Review originals</span></div><h5 class="awH">Streak</h5><div class="awPane"><div class="awStreak">${[0,2,3,0,2,0,0,3,2,0,4,2,0,2,0,3,2,2,0,3,0,2,4,3,0,2,3,4].map((v) => `<i class="s${v}"></i>`).join("")}</div><small>Active 19 of the last 28 days</small></div></div>
+ ${awRail("files")}</div>`;
+};
+const AW = { home: awHome, tools: awTools, files: awFiles };
+const AW_NOTE = {
+  home: ["Say where it's going", "Discord, WhatsApp, email: it fits the limit"],
+  tools: ["Every tool, by kind of file", `${TOOL_COUNT} tools, find one by the job`],
+  files: ["See what you saved", "Every result, and nothing uploaded"],
+};
+/** One drawn screen on the drawn desktop. */
+const appStage = (screen, cls = "") => `<div class="stageBox app ${cls}" role="img" aria-label="Illustration: the ${esc(site.name)} ${screen[0].toUpperCase() + screen.slice(1)} screen on a Mac desktop">
+ <div class="stageIn" aria-hidden="true"><div class="desk">${wallpaper(1180, 700).replace(/\b(wSky|wSun|wA|wB|wC)\b/g, `$1-${screen}`)}${menubar}${AW[screen]()}
+  <div class="pillf awNote">${tick}<span><b>${esc(AW_NOTE[screen][0])}</b><span class="m">${esc(AW_NOTE[screen][1])}</span></span></div>
+ </div></div>
+</div>`;
+/** Homepage hero: the three screens with a switch, CSS only. */
+const appShow = () => `<div class="appShow"><style>${["home", "tools", "files"].map((s) => `.appShow:has(#as-${s}:checked) [data-show="${s}"]`).join(",")}{display:block}</style>
+ <fieldset class="pSeg asSeg"><legend class="sr">Which screen of the app to show</legend>${["home", "tools", "files"].map((s, i) => `<input class="sr" type="radio" name="appscreen" id="as-${s}"${i === 0 ? " checked" : ""}><label for="as-${s}">${s[0].toUpperCase() + s.slice(1)}</label>`).join("")}</fieldset>
+ ${["home", "tools", "files"].map((s) => `<div class="asPane" data-show="${s}">${appStage(s)}</div>`).join("")}
+</div>`;
+
 /** Tool pages: the tool's own screen on the desktop, with its example files. */
 const toolStage = (t) => {
   const rows = (arr(t.window?.rows).length ? t.window.rows : [{ name: "example file", note: "Ready" }]).slice(0, 4);
@@ -575,7 +661,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   <p class="note">${esc(site.refund)} · ${esc(site.requirements)} · <a href="${root}download/">Already bought? Download</a></p>
   ${phonePanel(root)}
  </div>
- <div class="wrap hStage">${homeStage(root)}</div>
+ <div class="wrap hStage">${appShow()}</div>
 </section>
 
 <section class="band" id="shelves" aria-labelledby="shelf-h">
@@ -679,6 +765,7 @@ addPage({ path: "tools/", title: "All tools", summary: "Every FileCaddy tool, by
     jsonld: [crumbsLd([["All tools", "tools/"]])],
     body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["All tools"]])}
   <h1 class="page">All ${TOOL_COUNT} tools</h1><p class="lead">The whole ${esc(site.name)} pack today, ${esc(CADENCE)}, all in one $${esc(PRICE())} licence. <a href="${root}new/">What's coming next</a>.</p>
+  <div class="pageStage">${appStage("tools")}</div>
   ${CAT_ORDER.map((id) => `<h2 style="margin-top:44px;display:flex;align-items:center;gap:12px">${sq(id, 34)}<a href="${root}${esc(catById[id].slug)}/" style="text-decoration:none">${esc(catById[id].name)}</a></h2>${toolGrid(root, toolsIn(id))}`).join("")}
  </div></section>${ctaBand(root, "web_tools", "Every tool, one app", tryText())}` }));
 
@@ -913,6 +1000,7 @@ addPage({ path: "download/", title: "Download", summary: "How you get FileCaddy:
   <p class="lead">${esc(site.name)} is a downloadable Mac app. Buy it once, download it, and activate it with your licence key: $${esc(PRICE())} for one Mac, ${esc(site.refund)}.</p>
   <div class="ctas">${buyButton(root)}${site.downloadUrl ? `<a class="btn ghost" href="${esc(site.downloadUrl)}">Download for Mac</a>` : ""}</div>
   ${phonePanel(root)}
+  <div class="pageStage">${appStage("home")}</div>
   <div class="prose">
    <h2>How you get it</h2>
    <ol class="guideSteps">
