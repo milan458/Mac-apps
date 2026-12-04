@@ -36,14 +36,14 @@ Add `--json` to any command for one JSON value on stdout.
 
 | Command | JSON |
 |---|---|
-| `filecaddy list` | `[{id, title, description, categories, accepts, free}]` |
-| `filecaddy describe <tool>` | `{id, title, description, aiDescription, categories, accepts, combinesFiles, free, neverLarger, presets: [{name, detail}], defaults, inputSchema}` |
+| `filecaddy list` | `[{id, title, description, categories, accepts}]` |
+| `filecaddy describe <tool>` | `{id, title, description, aiDescription, categories, accepts, combinesFiles, neverLarger, presets: [{name, detail}], defaults, inputSchema}` |
 | `filecaddy targets` | `[{id, name, bytes, label, detail}]` |
 | `filecaddy suggest <files…>` | `{files: [{path, kind, bytes}], tools: [{id, title, description}]}` |
 | `filecaddy run <tool> … <files…>` | `{ok, tool, summary, items: [{inputs, status, outputs, inputBytes, outputBytes, notes, detail, text, reason, suggestion}]}` |
 | `filecaddy rename … <files…>` | `{applied, renamed, wouldRename, entries: [{from, to, change, problem}]}` |
 | `filecaddy connect [<app> \| --all]` | status of every AI app, or what was changed |
-| `filecaddy status` | `{version, command, aiAccess, licence, paidToolsAvailable, freeTools, turnedOff, resultsFolder}` |
+| `filecaddy status` | `{version, command, aiAccess, licence: {state, note}, toolsAvailable, turnedOff, resultsFolder}` |
 | `filecaddy version` | `{version, command}` |
 | `filecaddy help <tool>` | same as `describe` |
 
