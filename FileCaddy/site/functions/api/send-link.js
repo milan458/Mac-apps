@@ -116,6 +116,10 @@ export async function onRequestPost({ request, env }) {
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({ from: env.SEND_FROM || FROM, to: [email], reply_to: SUPPORT, subject: m.subject, text: m.text, html: m.html }),
   });
-  if (!res.ok) return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
+  if (!res.ok) {
+    // Shows in Cloudflare › the Worker › Logs (Resend's reason, e.g. an unverified "from" domain; no address).
+    console.error("send-link: Resend refused", res.status, (await res.text()).slice(0, 300));
+    return json({ fallback: "mailto", error: "We couldn't send it just now." }, 502);
+  }
   return json({ ok: true });
 }
