@@ -21,6 +21,7 @@ In a cloud container without internet to remotion.media, pass the preinstalled b
 
 | Id | Size | What |
 |---|---|---|
+| `LaunchFilm` | 1920x1080, 77.5 s | The "Too big" launch film ([script](https://claude.ai/artifact/PAuBixBY2LDFrgRoRkvGrw)). Voice: ElevenLabs "Justin Case" (eleven_v4). Music: ElevenLabs Music (eleven_music_v2_5). |
 | `LaunchSample` | 1920x1080, 12 s | Sample teaser: title card → Home → Tools → Files → end card. Copy is placeholder. |
 | `PostSquare` | 1080x1080 | Instagram / LinkedIn post |
 | `PostPortrait` | 1080x1350 | Instagram portrait post |
@@ -33,6 +34,13 @@ In a cloud container without internet to remotion.media, pass the preinstalled b
   or `npx remotion still PostSquare out/x.png --props='{"layout":"square","kicker":"…","headline":"…","screen":"tools"}'`.
 
 New screenshots: export the window (2640x1680 with transparent corners) and save as webp in `public/screens/`.
+
+## The launch film
+
+`src/film/`: one component per scene (`scenes.tsx`), timed by `timing.json`. `scripts/build-film-timing.py <voice.mp3> <music.mp3>`
+cuts the narration into one clip per scene (`public/audio/vo-N.mp3`) from its word timings and writes `timing.json`;
+edit the plan in that script to retime scenes. Captions come from the same timings (`captions` prop).
+Render: `npx remotion render LaunchFilm out/filecaddy-launch-film.mp4`.
 
 ## Agent skill
 

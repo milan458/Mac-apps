@@ -1,0 +1,189 @@
+{
+ "music": "audio/music.mp3",
+ "scenes": [
+  {
+   "id": "hook",
+   "duration": 5.5,
+   "voiceAt": 2.4,
+   "voiceLength": 1.49,
+   "lines": [
+    {
+     "text": "You know this feeling.",
+     "start": 0.12,
+     "end": 1.24
+    }
+   ]
+  },
+  {
+   "id": "usual",
+   "duration": 9,
+   "voiceAt": 0.5,
+   "voiceLength": 7.63,
+   "lines": [
+    {
+     "text": "So you find some converter site.",
+     "start": 0.12,
+     "end": 1.84
+    },
+    {
+     "text": "You upload a private file to a stranger,",
+     "start": 2.36,
+     "end": 4.52
+    },
+    {
+     "text": "or you pay for one more subscription.",
+     "start": 5.06,
+     "end": 7.38
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "duration": 6,
+   "voiceAt": 0.3,
+   "voiceLength": 2.63,
+   "lines": [
+    {
+     "text": "Or you just drop it on FileCaddy.",
+     "start": 0.12,
+     "end": 2.38
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "duration": 14,
+   "voiceAt": 0.4,
+   "voiceLength": 7.49,
+   "lines": [
+    {
+     "text": "Tell it where the file is going:",
+     "start": 0.12,
+     "end": 1.42
+    },
+    {
+     "text": "Discord, WhatsApp, email.",
+     "start": 1.78,
+     "end": 3.6
+    },
+    {
+     "text": "FileCaddy makes it fit,",
+     "start": 4.12,
+     "end": 5.42
+    },
+    {
+     "text": "and it still looks the same.",
+     "start": 5.82,
+     "end": 7.24
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "duration": 16,
+   "voiceAt": 0.3,
+   "voiceLength": 13.37,
+   "lines": [
+    {
+     "text": "And it's not only size.",
+     "start": 0.12,
+     "end": 1.42
+    },
+    {
+     "text": "Open iPhone photos anywhere.",
+     "start": 1.86,
+     "end": 3.56
+    },
+    {
+     "text": "Sign a contract.",
+     "start": 4.06,
+     "end": 4.88
+    },
+    {
+     "text": "Turn a meeting into text.",
+     "start": 5.3,
+     "end": 6.72
+    },
+    {
+     "text": "Cut out a product photo.",
+     "start": 7.18,
+     "end": 8.34
+    },
+    {
+     "text": "Fifty-one tools in one app.",
+     "start": 8.9,
+     "end": 10.78
+    },
+    {
+     "text": "Drop a file, and it picks the right one.",
+     "start": 11.24,
+     "end": 13.12
+    }
+   ]
+  },
+  {
+   "id": "private",
+   "duration": 12,
+   "voiceAt": 0.5,
+   "voiceLength": 8.91,
+   "lines": [
+    {
+     "text": "All of it runs on your Mac.",
+     "start": 0.12,
+     "end": 1.42
+    },
+    {
+     "text": "Nothing is uploaded.",
+     "start": 1.96,
+     "end": 2.9
+    },
+    {
+     "text": "Not your contracts, not your photos, not your meetings.",
+     "start": 3.36,
+     "end": 6.34
+    },
+    {
+     "text": "Your originals stay right where they were.",
+     "start": 6.76,
+     "end": 8.66
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "duration": 5,
+   "voiceAt": 0.3,
+   "voiceLength": 2.83,
+   "lines": [
+    {
+     "text": "It even works inside AI apps like Claude.",
+     "start": 0.12,
+     "end": 2.58
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "duration": 10,
+   "voiceAt": 0.5,
+   "voiceLength": 5.75,
+   "lines": [
+    {
+     "text": "FileCaddy.",
+     "start": 0.12,
+     "end": 0.72
+    },
+    {
+     "text": "Pay once, nineteen dollars, and it's yours.",
+     "start": 1.16,
+     "end": 3.68
+    },
+    {
+     "text": "Make every file fit.",
+     "start": 4.1,
+     "end": 5.5
+    }
+   ]
+  }
+ ]
+}
