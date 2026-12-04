@@ -89,7 +89,9 @@ public enum PDFEngineProcess {
         stdout.fileHandleForReading.readabilityHandler = nil
         stderr.fileHandleForReading.readabilityHandler = nil
         let rest = (try? stdout.fileHandleForReading.readToEnd()) ?? Data()
-        let all = lines.feed(rest) + lines.flush()
+        _ = lines.feed(rest)
+        _ = lines.flush()
+        let all = lines.seen
         try Task.checkCancellation()
 
         let name = input.lastPathComponent
@@ -155,10 +157,17 @@ public enum PDFEngineProcess {
     }
 }
 
-/// Splits a byte stream into lines; safe to feed from the pipe's reader thread.
+/// Splits a byte stream into lines; safe to feed from the pipe's reader thread. Keeps every
+/// line, since the live reader and the final drain each see only part of the output.
 private final class LineBuffer: @unchecked Sendable {
     private var pending = Data()
+    private var lines: [String] = []
     private let lock = NSLock()
+
+    var seen: [String] {
+        lock.lock(); defer { lock.unlock() }
+        return lines
+    }
 
     func feed(_ data: Data) -> [String] {
         lock.lock(); defer { lock.unlock() }
@@ -168,13 +177,16 @@ private final class LineBuffer: @unchecked Sendable {
             lines.append(String(decoding: pending[pending.startIndex..<i], as: UTF8.self))
             pending.removeSubrange(pending.startIndex...i)
         }
+        self.lines += lines
         return lines
     }
 
     func flush() -> [String] {
         lock.lock(); defer { lock.unlock() }
         guard !pending.isEmpty else { return [] }
-        defer { pending.removeAll() }
-        return [String(decoding: pending, as: UTF8.self)]
+        let last = String(decoding: pending, as: UTF8.self)
+        pending.removeAll()
+        lines.append(last)
+        return [last]
     }
 }
