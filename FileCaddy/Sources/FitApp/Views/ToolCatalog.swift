@@ -1,0 +1,109 @@
+import FitCore
+import SwiftUI
+
+/// The short labels on a tool: "Most used", "New", "On-device AI", "Private".
+enum ToolBadge: String {
+    case mostUsed = "Most used", new = "New", ai = "On-device AI", privacy = "Private"
+
+    var color: Color {
+        switch self {
+        case .mostUsed: Color(hex: 0xE5484D)
+        case .new: Color(hex: 0x16A34A)
+        case .ai: Color(hex: 0x6D28D9)
+        case .privacy: Color(hex: 0x0F766E)
+        }
+    }
+}
+
+/// The jobs on the Tools screen's filter chips.
+enum ToolJob: String, CaseIterable, Identifiable {
+    case smaller = "Make it smaller", convert = "Convert", cut = "Cut and trim", fit = "Make it fit",
+         privacy = "Privacy", subtitles = "Subtitles", pages = "Pages", ai = "On-device AI"
+    var id: String { rawValue }
+}
+
+/// What each tool is for, in plain words, for the Home and Tools screens.
+enum ToolCatalog {
+    struct Entry {
+        let job: String
+        let formats: String
+        var badge: ToolBadge?
+        var jobs: Set<ToolJob> = []
+    }
+
+    static func entry(_ id: String) -> Entry { entries[id] ?? Entry(job: ToolNames.name(for: id), formats: "") }
+    static func job(_ id: String) -> String { entry(id).job }
+    static func formats(_ id: String) -> String { entry(id).formats }
+    static func badge(_ id: String) -> ToolBadge? { entry(id).badge }
+
+    /// The order "Most used" falls back to before this Mac has run anything.
+    static let popularity = ["compress-video", "heic-to-jpg", "compress-pdf", "trim", "extract-text", "transcribe", "merge-pdfs",
+                             "remove-background", "convert-video", "convert-images", "screen-recording-to-mp4", "compress-images",
+                             "video-to-gif", "resize-images", "pdf-to-images", "images-to-pdf", "sign-pdf", "extract-audio"]
+
+    static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
+
+    /// The newest tools first. Tools that shipped together keep their registry order.
+    static let newest = ["fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+                         "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
+                         "web-to-pdf", "extract-pdf-images"]
+
+    private static let entries: [String: Entry] = [
+        // Video
+        "compress-video": Entry(job: "Make a video smaller to send", formats: "MP4, MOV, M4V", badge: .mostUsed, jobs: [.smaller, .fit]),
+        "convert-video": Entry(job: "Change a MOV into an MP4 that plays anywhere", formats: "MP4, MOV", jobs: [.convert]),
+        "trim": Entry(job: "Cut a clip out of a long video", formats: "No re-encode", jobs: [.cut]),
+        "resize-crop-video": Entry(job: "Make it vertical for Reels", formats: "9:16, 1:1, 16:9, 4:5", jobs: [.cut, .smaller]),
+        "video-to-gif": Entry(job: "Turn a clip into a GIF", formats: "Loops, sensible sizes", jobs: [.convert]),
+        "screen-recording-to-mp4": Entry(job: "Fix a screen recording to share", formats: "MOV to MP4", jobs: [.smaller, .convert]),
+        "split-video": Entry(job: "Cut a long video into parts", formats: "By length, count or size", jobs: [.cut, .fit]),
+        "rotate-flip-video": Entry(job: "Turn a sideways video upright", formats: "MP4, MOV", jobs: [.cut]),
+        "extract-frames": Entry(job: "Save stills from a video", formats: "JPG, PNG", jobs: [.convert]),
+        "media-info": Entry(job: "See why a video is so big", formats: "Codec, bitrate, size", jobs: []),
+        "convert-subtitles": Entry(job: "Change subtitles to SRT or VTT", formats: "SRT, VTT, TXT", jobs: [.convert, .subtitles]),
+        "shift-subtitles": Entry(job: "Fix subtitles that are out of sync", formats: "SRT, VTT", jobs: [.subtitles]),
+        // Audio
+        "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
+        "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
+        "transcribe": Entry(job: "Turn speech into text", formats: "TXT, SRT, 50+ languages", badge: .ai, jobs: [.subtitles, .ai]),
+        "compress-audio": Entry(job: "Make a podcast file smaller", formats: "M4A, AAC", badge: .new, jobs: [.smaller, .fit]),
+        "merge-audio": Entry(job: "Join recordings into one file", formats: "Gaps or crossfades", jobs: []),
+        // Images
+        "compress-images": Entry(job: "Make photos smaller to send", formats: "JPG, PNG, HEIC", jobs: [.smaller, .fit]),
+        "convert-images": Entry(job: "Change images to another format", formats: "JPG, PNG, HEIC, WebP, TIFF", jobs: [.convert]),
+        "heic-to-jpg": Entry(job: "Turn iPhone photos into JPGs", formats: "HEIC to JPG, dates kept", badge: .mostUsed, jobs: [.convert]),
+        "resize-images": Entry(job: "Make images a set size", formats: "Width, height or %", jobs: [.smaller]),
+        "remove-background": Entry(job: "Cut out the background", formats: "Saved as PNG", badge: .ai, jobs: [.ai]),
+        "extract-text": Entry(job: "Copy text out of a screenshot", formats: "Images and scans", badge: .ai, jobs: [.ai]),
+        "remove-metadata": Entry(job: "Strip location from photos", formats: "EXIF, GPS, camera", badge: .privacy, jobs: [.privacy]),
+        "images-to-gif": Entry(job: "Turn photos into an animated GIF", formats: "Any image", jobs: [.convert]),
+        "watermark": Entry(job: "Put your name on many photos", formats: "Text or logo", jobs: []),
+        "crop-images": Entry(job: "Crop many images to one shape", formats: "Ratios, borders", jobs: [.cut]),
+        "rotate-flip-images": Entry(job: "Fix photos that show sideways", formats: "Any image", jobs: []),
+        "combine-images": Entry(job: "Put photos side by side", formats: "Row, stack or grid", jobs: []),
+        // PDF
+        "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
+        "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
+        "split-pdf": Entry(job: "Pull pages out of a PDF", formats: "Ranges or every page", jobs: [.pages, .cut]),
+        "organize-pages": Entry(job: "Reorder, rotate or delete pages", formats: "Saved as a new PDF", jobs: [.pages]),
+        "images-to-pdf": Entry(job: "Turn photos and scans into a PDF", formats: "JPG, PNG, HEIC", jobs: [.convert, .pages]),
+        "pdf-to-images": Entry(job: "Save PDF pages as pictures", formats: "JPG, PNG, HEIC", jobs: [.convert]),
+        "sign-pdf": Entry(job: "Sign a PDF without printing it", formats: "Saves a signed copy", jobs: [.pages]),
+        "pdf-password": Entry(job: "Lock or unlock a PDF", formats: "Password", jobs: [.privacy]),
+        "make-searchable": Entry(job: "Make a scanned PDF searchable", formats: "Text you can copy", badge: .ai, jobs: [.ai, .pages]),
+        "redact-pdf": Entry(job: "Remove text from a PDF for good", formats: "Not just a black box", badge: .new, jobs: [.privacy]),
+        "fill-flatten-forms": Entry(job: "Lock a filled form's answers", formats: "Flattened PDF", jobs: [.pages, .privacy]),
+        "add-page-numbers": Entry(job: "Number a PDF's pages", formats: "Any position", jobs: [.pages]),
+        "crop-pdf": Entry(job: "Trim a PDF's white margins", formats: "Auto or by amount", jobs: [.pages, .cut]),
+        "grayscale-pdf": Entry(job: "Turn a colour PDF grey", formats: "Grey or black and white", jobs: [.smaller]),
+        "web-to-pdf": Entry(job: "Save a web page as a PDF", formats: "Address, link or HTML", jobs: [.convert]),
+        "extract-pdf-images": Entry(job: "Get the photos out of a PDF", formats: "Full resolution", jobs: [.convert]),
+        // Files
+        "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
+        "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
+        "split-join-files": Entry(job: "Split a big file to send it", formats: "Joined back, checked", jobs: [.fit, .cut]),
+        "fix-file-dates": Entry(job: "Put photos back in the right order", formats: "Uses each photo's date", badge: .new, jobs: []),
+        "organize-files": Entry(job: "Sort a messy folder", formats: "By kind, date or extension", jobs: []),
+        "merge-csv": Entry(job: "Combine spreadsheets into one", formats: "CSV, matched by header", jobs: []),
+    ]
+}

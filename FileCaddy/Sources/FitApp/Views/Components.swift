@@ -387,12 +387,14 @@ enum WorkbenchLayout {
 }
 
 /// A screen: the logo row, then its content.
-struct ScreenColumn<Content: View>: View {
+struct ScreenColumn<Content: View, Accessory: View>: View {
     @ViewBuilder let content: Content
+    /// Shown in the logo row, left of where the search field floats (Home's "saved this month").
+    @ViewBuilder var accessory: Accessory
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TitleRow()
+            TitleRow { accessory }
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(.leading, WorkbenchLayout.leading)
@@ -401,20 +403,36 @@ struct ScreenColumn<Content: View>: View {
     }
 }
 
+extension ScreenColumn where Accessory == EmptyView {
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+        self.accessory = EmptyView()
+    }
+}
+
 /// The two-part layout every screen shares: a wide centre and a slightly darker side panel.
-struct Workbench<Center: View, Side: View>: View {
+struct Workbench<Center: View, Side: View, Accessory: View>: View {
     @ViewBuilder let center: Center
     @ViewBuilder let side: Side
+    @ViewBuilder var accessory: Accessory
 
     var body: some View {
         HStack(spacing: 0) {
-            ScreenColumn { VStack(spacing: 0) { center } }
+            ScreenColumn { VStack(spacing: 0) { center } } accessory: { accessory }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 0) { side }
                 .frame(width: WorkbenchLayout.sideWidth)
                 .frame(maxHeight: .infinity)
                 .background(Color.black.opacity(0.16))
         }
+    }
+}
+
+extension Workbench where Accessory == EmptyView {
+    init(@ViewBuilder center: () -> Center, @ViewBuilder side: () -> Side) {
+        self.center = center()
+        self.side = side()
+        self.accessory = EmptyView()
     }
 }
 
