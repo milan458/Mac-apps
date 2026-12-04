@@ -158,10 +158,9 @@ const go = (root, ct) => `${root}go/download?ct=${encodeURIComponent(ct)}`;
 // in content/site.json (see _redirects below). Until then /buy/<id>/ leads to /pricing/.
 const paidPlans = () => arr(site.plans).filter((p) => p.price && p.id);
 const buyHref = (root, p) => `${root}buy/${p.id}/`;
-const featuredPlan = () => arr(site.plans).find((p) => p.featured) || paidPlans()[0];
 const buyButton = (root, cls = "btn main", label = "Get it now") => {
-  const f = featuredPlan();
-  return `<a class="${cls}" href="${f && f.checkout ? buyHref(root, f) : `${root}pricing/`}">${esc(label)}</a>`;
+  // Buttons quote the 1 Mac price while 3 Macs is the highlighted plan, so they open the pricing card instead of a checkout.
+  return `<a class="${cls}" href="${root}pricing/">${esc(label)}</a>`;
 };
 // "Ask AI about FileCaddy": opens each AI app with a question that names this page as the source and
 // points to llms-full.txt, so the answer cites filecaddy.app (as mactoolbox.app does).
@@ -218,7 +217,8 @@ const ctaBand = (root, ct, heading, text) => `<section class="band tight" aria-l
  <h2 id="cta-${esc(ct)}">${esc(heading)}</h2><p class="lead" style="margin:0 0 20px">${esc(text)}</p>
  ${buyButton(root)}
 </div></section>`;
-const PRICE = () => (arr(site.plans).find((p) => p.featured) || {}).price ?? 19;
+// The price we quote in copy is the lowest one (1 Mac); the highlighted plan is the one preselected on the pricing card.
+const PRICE = () => paidPlans().length ? Math.min(...paidPlans().map((p) => p.price)) : 19;
 const tryText = () => `$${PRICE()} once for the whole pack, including every tool we add. ${site.refund}.`;
 
 const pages = []; // { path, title, summary, kind, keywords, text, index }
@@ -230,15 +230,8 @@ const write = (path, html) => {
 };
 
 // ---------- shared pieces ----------
-// Brand: Direction D, "The Buggy" (masters and renderer in FileCaddy/brand/). The glyph is inlined so it
-// follows the light/dark theme; the app icon is an image.
-const GLYPH = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-<rect x="39.8" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(-10 42.6 18.3)" style="fill:var(--gl-c1)"/><rect x="45.2" y="12.5" width="5.6" height="5.6" rx="1.6" style="fill:var(--gl-c2)"/><rect x="50.6" y="15.5" width="5.6" height="5.6" rx="1.6" transform="rotate(10 53.4 18.3)" style="fill:var(--gl-c3)"/><rect x="45.9" y="17.5" width="4.2" height="5" style="fill:var(--gl-c2)"/>
-<rect x="39" y="22" width="18" height="19" rx="4" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2"/>
-<rect x="6" y="14" width="30" height="4.5" rx="2.25" style="fill:var(--gl-cart)"/><rect x="10" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/><rect x="30" y="16" width="3.5" height="21" rx="1" style="fill:var(--gl-cart)"/>
-<path d="M 8 35.5 H 56 Q 59 35.5 59 38.5 V 45.5 Q 59 48.5 56 48.5 H 8 Q 5 48.5 5 45.5 V 38.5 Q 5 35.5 8 35.5 Z" style="fill:var(--gl-cart);stroke:var(--gl-knock);stroke-width:2"/>
-<circle cx="17" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/><circle cx="46" cy="50" r="6" style="fill:var(--gl-bag);stroke:var(--gl-knock);stroke-width:2.5"/>
-</svg>`;
+// Brand: Direction D, "The Buggy" (masters and renderer in FileCaddy/brand/). The app icon is an image, used in the header
+// and everywhere else the brand shows.
 const appIcon = (root, size, cls = "appIcon", eager = false) => `<img class="${cls}" src="${asset(root, "brand/icon.svg")}" alt="" width="${size}" height="${size}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
 const icon = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -248,7 +241,7 @@ const icon = {
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
 <header class="siteHead">
  <nav aria-label="Main">
-  <a class="mark" href="${root}">${GLYPH}${esc(site.name)}</a>
+  <a class="mark" href="${root}">${appIcon(root, 32, "logo", true)}${esc(site.name)}</a>
   <div class="navLinks">
    <a href="${root}tools/"${current === "tools" ? ' aria-current="page"' : ""}>Tools</a>
    <a href="${root}new/"${current === "new" ? ' aria-current="page"' : ""}>What's new</a>
@@ -368,7 +361,7 @@ const crumbsLd = (items) => ({
 const appLd = (extra = {}) => ({
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: site.name, operatingSystem: "macOS 14 or later",
   applicationCategory: "UtilitiesApplication", url: URL_BASE + "/", image: abs("icons/icon-512.png"), author: authorLd(), creator: authorLd(), publisher: authorLd(),
-  offers: { "@type": "Offer", price: String((arr(site.plans).find((p) => p.featured) || {}).price ?? 19), priceCurrency: "USD" },
+  offers: { "@type": "Offer", price: String(PRICE()), priceCurrency: "USD" },
   ...extra,
 });
 const faqLd = (faq) => ({
