@@ -5,8 +5,8 @@ import FitCore
 import PDFKit
 
 /// Batch Print: prints many PDFs, images and documents with the same settings. Each file is
-/// turned into a PDF laid out on the paper (Core Graphics for PDFs and images, the text system
-/// for .txt, .rtf, .doc, .docx and .odt) and handed to the printer with `PMPrinterPrintWithFile`.
+/// turned into a PDF laid out on the paper (Core Graphics for PDFs and images, NSLayoutManager
+/// page by page for .txt, .rtf, .doc, .docx and .odt) and handed to the printer with `PMPrinterPrintWithFile`.
 /// In the app the print dialog is shown once before the run; the CLI takes a printer by name.
 public struct BatchPrintTool: FileTool {
     public struct Options: ToolOptions {
@@ -280,36 +280,40 @@ public struct BatchPrintTool: FileTool {
         let ext = url.pathExtension.lowercased()
         let text = try (textExtensions.contains(ext) ? plainText(url) : loadDocument(url))
         let margin: CGFloat = 54
-        let info = NSPrintInfo(dictionary: [:])
-        info.paperSize = paper
-        info.topMargin = margin
-        info.bottomMargin = margin
-        info.leftMargin = margin
-        info.rightMargin = margin
-        info.horizontalPagination = .fit
-        info.verticalPagination = .automatic
-        info.isHorizontallyCentered = false
-        info.isVerticallyCentered = false
+        let area = CGSize(width: paper.width - 2 * margin, height: paper.height - 2 * margin)
+        let storage = NSTextStorage(attributedString: text.length > 0 ? text : NSAttributedString(string: " "))
+        let layout = NSLayoutManager()
+        storage.addLayoutManager(layout)
+        // One text container per page, until every glyph has a place.
+        var pages: [NSRange] = []
+        let total = layout.numberOfGlyphs
+        var laidOut = 0
+        repeat {
+            let container = NSTextContainer(size: area)
+            container.lineFragmentPadding = 0
+            layout.addTextContainer(container)
+            let range = layout.glyphRange(for: container)
+            if range.length == 0 && !pages.isEmpty { break }
+            pages.append(range)
+            laidOut = NSMaxRange(range)
+        } while laidOut < total && pages.count < 5000
 
-        let width = paper.width - 2 * margin
-        let view = NSTextView(frame: NSRect(x: 0, y: 0, width: width, height: 100))
-        view.appearance = NSAppearance(named: .aqua)
-        view.isEditable = false
-        view.drawsBackground = false
-        view.textContainerInset = .zero
-        view.isVerticallyResizable = true
-        view.isHorizontallyResizable = false
-        view.textContainer?.widthTracksTextView = true
-        view.textStorage?.setAttributedString(text.length > 0 ? text : NSAttributedString(string: " "))
-        if let container = view.textContainer { view.layoutManager?.ensureLayout(for: container) }
-        view.sizeToFit()
-
-        let operation = NSPrintOperation.pdfOperation(with: view, inside: view.bounds, toPath: out.path, printInfo: info)
-        operation.showsPrintPanel = false
-        operation.showsProgressPanel = false
-        guard operation.run() else {
-            throw ToolFailure("Couldn't lay out the document for printing.", suggestion: "Save it as a PDF and print that instead.")
+        let writer = try PDFPageWriter(url: out)
+        for range in pages {
+            writer.addPage(width: paper.width, height: paper.height) { ctx in
+                ctx.saveGState()
+                ctx.translateBy(x: 0, y: paper.height)
+                ctx.scaleBy(x: 1, y: -1)
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+                let origin = CGPoint(x: margin, y: margin)
+                layout.drawBackground(forGlyphRange: range, at: origin)
+                layout.drawGlyphs(forGlyphRange: range, at: origin)
+                NSGraphicsContext.restoreGraphicsState()
+                ctx.restoreGState()
+            }
         }
+        try writer.finish()
         guard let made = PDFDocument(url: out), made.pageCount > 0 else {
             throw ToolFailure("Couldn't lay out the document for printing.", suggestion: "Save it as a PDF and print that instead.")
         }
