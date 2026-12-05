@@ -45,6 +45,9 @@ struct ToolScreen: View {
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
                 if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
                 if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
+                if workspace.id == "colour-picker" { ColourEntryField(workspace: workspace) }
+                if workspace.id == "placeholder-maker" { PlaceholderEntryField(workspace: workspace) }
+                if workspace.id == "timestamp-converter" { TimestampEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -141,6 +144,8 @@ struct ToolScreen: View {
         switch descriptor.id {
         case "qr-code-maker": return "a list of links or text"
         case "compress-gif": return "GIFs"
+        case "placeholder-maker": return "a list of image sizes"
+        case "timestamp-converter": return "a text list or a CSV"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -254,6 +259,9 @@ struct ToolScreen: View {
     private var runTitle: String {
         guard !workspace.files.isEmpty else {
             if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            if workspace.id == "colour-picker" { return "Add a picture or colour to start" }
+            if workspace.id == "placeholder-maker" { return "Add placeholders to start" }
+            if workspace.id == "timestamp-converter" { return "Add a timestamp to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -471,6 +479,16 @@ enum RunLabel {
             guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
             return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
         case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
+        case "edit-pdf": return "Edit \(n) PDF\(n == 1 ? "" : "s")"
+        case "vocal-remover": return "Remove Vocals from \(n) \(FileSummary.noun(files))"
+        case "bpm-key-finder": return "Find BPM and Key of \(n) \(FileSummary.noun(files))"
+        case "signature-maker": return "Make \(n) Signature\(n == 1 ? "" : "s")"
+        case "colour-picker":
+            let pictures = files.filter { FileKind.of($0) == .image }.count
+            if pictures == 0 { return n == 1 ? "Convert Colour" : "Convert \(n) Colours" }
+            return "Get Colours from \(pictures) Picture\(pictures == 1 ? "" : "s")"
+        case "placeholder-maker": return "Make Placeholders"
+        case "timestamp-converter": return "Convert Timestamps"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"

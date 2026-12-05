@@ -172,6 +172,9 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 2
+        "edit-pdf": "rename", "vocal-remover": "speak", "bpm-key-finder": "speed", "signature-maker": "sign", "colour-picker": "drop",
+        "placeholder-maker": "text", "timestamp-converter": "clock",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

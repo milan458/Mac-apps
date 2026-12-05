@@ -168,6 +168,14 @@ enum ToolIcon {
         case "zip-unzip": return "archivebox"
         case "find-duplicate-files": return "square.on.square"
         case "watched-folders": return "eye"
+        // Next 50: week 2
+        case "edit-pdf": return "square.and.pencil"
+        case "vocal-remover": return "music.mic"
+        case "bpm-key-finder": return "metronome"
+        case "signature-maker": return "scribble.variable"
+        case "colour-picker": return "eyedropper"
+        case "placeholder-maker": return "text.justify"
+        case "timestamp-converter": return "clock"
         default: return "wrench.and.screwdriver"
         }
     }
