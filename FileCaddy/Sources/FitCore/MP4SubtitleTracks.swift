@@ -331,6 +331,19 @@ extension MP4File {
         return MP4Box("trak", children: [MP4Box("tkhd", payload: tkhd), mdia])
     }
 
+    /// Removes the subtitle and text tracks (not chapters) and returns how many there were. Their
+    /// samples stay in the file's media data, unused.
+    @discardableResult
+    public mutating func removeSubtitleTracks() -> Int {
+        let chapters = Self.chapterTrackID(in: moov)
+        let before = moov.children.count
+        moov.children.removeAll { box in
+            guard box.type == "trak", let handler = Self.handler(box) else { return false }
+            return (handler == "sbtl" || handler == "subt" || handler == "text") && Self.trackID(box) != chapters
+        }
+        return before - moov.children.count
+    }
+
     /// The timed text subtitle tracks in the file, as written (not counting chapter tracks).
     public var subtitleTracks: [EmbeddedSubtitleTrack] {
         let chapters = Self.chapterTrackID(in: moov)

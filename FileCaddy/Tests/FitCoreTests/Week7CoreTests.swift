@@ -120,6 +120,18 @@ final class Week7CoreTests: XCTestCase {
         }
     }
 
+    func testExistingSubtitleTracksCanBeReplaced() throws {
+        var file = try MP4File(data: try MP4Fixtures.movie(moovFirst: true).0)
+        try file.addSubtitleTracks([SubtitleTrackSpec(cues: [SubtitleCue(start: 1, end: 2, text: "Old")], language: "en")])
+        var again = try MP4File(data: try file.encoded())
+        XCTAssertEqual(again.removeSubtitleTracks(), 1)
+        try again.addSubtitleTracks([SubtitleTrackSpec(cues: [SubtitleCue(start: 1, end: 2, text: "New")], language: "de")])
+        let out = try MP4File(data: try again.encoded())
+        XCTAssertEqual(out.subtitleTracks.map(\.languageCode), ["deu"])
+        XCTAssertEqual(out.subtitleTracks.first?.cues.map(\.text), ["New"])
+        XCTAssertEqual(out.traks.filter { MP4File.handler($0) == "vide" }.count, 1)
+    }
+
     func testSubtitlesOutsideTheVideoAreRefused() throws {
         var file = try MP4File(data: try MP4Fixtures.movie(moovFirst: true).0)
         XCTAssertThrowsError(try file.addSubtitleTracks([SubtitleTrackSpec(cues: [SubtitleCue(start: 30, end: 31, text: "x")], language: "")]))

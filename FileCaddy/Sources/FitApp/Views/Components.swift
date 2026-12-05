@@ -167,6 +167,15 @@ enum ToolIcon {
         // Batch: files
         case "zip-unzip": return "archivebox"
         case "find-duplicate-files": return "square.on.square"
+        // Next 50: week 7
+        case "remove-object": return "eraser"
+        case "convert-fonts": return "textformat"
+        case "add-subtitle-track": return "captions.bubble"
+        case "watermark-video": return "signature"
+        case "beautify-images": return "photo.artframe"
+        case "side-by-side-video": return "rectangle.split.2x1"
+        case "live-photo-to-video": return "livephoto"
+        case "find-large-files": return "externaldrive.badge.exclamationmark"
         case "watched-folders": return "eye"
         default: return "wrench.and.screwdriver"
         }
