@@ -526,6 +526,134 @@
     }
   },
   {
+    "slug": "make-clips-from-video-mac",
+    "toolId": "make-clips",
+    "name": "Make Clips",
+    "category": "video",
+    "status": "ready",
+    "h1": "Turn a long video into vertical clips on Mac",
+    "metaTitle": "Make TikTok, Reels and Shorts Clips from a Long Video on Mac · FileCaddy",
+    "metaDescription": "Mark the parts of a long video and get 9:16 clips for TikTok, Reels and Shorts, kept on the speaker's face, with captions made on your Mac.",
+    "searchTerms": [
+      "long video to shorts mac",
+      "make reels from video mac",
+      "video to tiktok clips",
+      "vertical video converter mac",
+      "auto captions video mac",
+      "9:16 video mac"
+    ],
+    "summary": "Cut a long video into vertical clips for TikTok, Reels and Shorts, with captions.",
+    "intro": "To turn a long video into short vertical clips on a Mac, drop it on Make Clips in FileCaddy, mark the parts you want (or cut the whole thing into one-minute clips) and pick TikTok, Reels or Shorts. Each part becomes its own 9:16 video, kept on the speaker's face, with big captions made by speech recognition on your Mac. It's for podcasters, streamers and anyone posting highlights. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "TikTok",
+        "detail": "9:16, 1080×1920, captions; up to 10 minutes"
+      },
+      {
+        "name": "Instagram Reels",
+        "detail": "9:16, 1080×1920, captions; up to 3 minutes"
+      },
+      {
+        "name": "YouTube Shorts",
+        "detail": "9:16, 1080×1920, captions; up to 3 minutes"
+      },
+      {
+        "name": "Square post",
+        "detail": "1:1, 1080×1080, for feeds"
+      },
+      {
+        "name": "Portrait post",
+        "detail": "4:5, 1080×1350, for Instagram and Facebook feeds"
+      },
+      {
+        "name": "Every minute",
+        "detail": "The whole video as 60-second clips"
+      }
+    ],
+    "steps": [
+      "Open Make Clips and drop a long video.",
+      "Type the parts you want, like 0:12–0:45, 1:30–2:10, or leave it empty for one-minute clips.",
+      "Pick TikTok, Reels or Shorts and run. The clips are saved next to the video."
+    ],
+    "features": [
+      {
+        "title": "Kept on the speaker",
+        "body": "Follow faces keeps the person talking in frame as the vertical crop moves, smoothly. Or keep the centre, or show the whole picture on a blurred copy of itself."
+      },
+      {
+        "title": "Captions made on your Mac",
+        "body": "Speech recognition writes big captions with the spoken word in yellow, or uses the .srt file next to the video. Nothing is uploaded."
+      },
+      {
+        "title": "Many clips at once",
+        "body": "Mark several parts and get one clip for each, with a note when a clip runs longer than the platform takes."
+      }
+    ],
+    "builtIn": {
+      "app": "iMovie",
+      "does": "Can export a vertical video, one project at a time, with captions you type yourself.",
+      "fileCaddyAdds": "Cuts many clips from one video in one go, reframes them on faces and writes the captions for you."
+    },
+    "limits": [
+      "Captions need the speech language installed on your Mac; the first run may download it.",
+      "Follow faces works best with one main speaker in the shot."
+    ],
+    "faq": [
+      {
+        "q": "How do I turn a YouTube video or podcast into Shorts on Mac?",
+        "a": "Drop the video file on Make Clips, type the times of the parts you want and pick YouTube Shorts. Each part becomes a 9:16 clip with captions."
+      },
+      {
+        "q": "Are the captions made online?",
+        "a": "No. FileCaddy uses the speech recognition built into macOS, on your Mac."
+      },
+      {
+        "q": "Can I use my own subtitles?",
+        "a": "Yes. Put the .srt or .vtt file next to the video with the same name and FileCaddy uses it for the captions."
+      }
+    ],
+    "related": [
+      "trim-video-mac",
+      "resize-crop-video-mac",
+      "transcribe-audio-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "podcast-ep12.mp4",
+          "before": "1:04:10",
+          "after": "4 clips"
+        },
+        {
+          "name": "stream-highlights.mov",
+          "before": "38:22",
+          "after": "6 clips"
+        }
+      ],
+      "preset": "YouTube Shorts"
+    },
+    "sources": [
+      {
+        "title": "YouTube Help: Upload YouTube Shorts",
+        "url": "https://support.google.com/youtube/answer/12779649"
+      },
+      {
+        "title": "Apple Support: Use dictation on your Mac",
+        "url": "https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac"
+      }
+    ],
+    "test": {
+      "plan": "Cut four 30-second parts from a 1-hour 1080p podcast with the YouTube Shorts preset; check 1080×1920 output, face tracking and caption timing.",
+      "result": null
+    },
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "review": {
+      "reviewed": false,
+      "tested": false
+    }
+  },
+  {
     "slug": "video-to-gif-mac",
     "toolId": "video-to-gif",
     "name": "Video to GIF",
@@ -1480,6 +1608,123 @@
     "review": {
       "reviewed": true,
       "tested": true
+    }
+  },
+  {
+    "slug": "download-video-mac",
+    "toolId": "download-video",
+    "name": "Download Video",
+    "category": "video",
+    "status": "ready",
+    "h1": "Download a video from a link on Mac",
+    "metaTitle": "Download Videos from a Link on Mac, as MP4 · FileCaddy",
+    "metaDescription": "Paste a link and save the video as an MP4 your Mac plays, in the quality you pick, or just the sound. Only the link goes online.",
+    "searchTerms": [
+      "download video from link mac",
+      "save video from x mac",
+      "tiktok video download mac",
+      "vimeo download mac",
+      "save instagram reel mac",
+      "video downloader mac"
+    ],
+    "summary": "Save a video from a link as an MP4, in the quality you pick, or just its sound.",
+    "intro": "To download a video from a link on a Mac, paste the link into Download Video in FileCaddy, pick a quality and run: the video is saved to Downloads as an MP4 that QuickTime and your iPhone play, named after the video. It works with X, TikTok, Instagram, Vimeo and many other sites, for videos you're allowed to keep. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Best quality",
+        "detail": "As sharp as the site has"
+      },
+      {
+        "name": "1080p",
+        "detail": "Full HD at most"
+      },
+      {
+        "name": "720p",
+        "detail": "Smaller files"
+      },
+      {
+        "name": "Audio only (M4A)",
+        "detail": "Just the sound"
+      }
+    ],
+    "steps": [
+      "Open Download Video and paste the link.",
+      "Pick a quality, or Audio only. Type a start and end time to keep only part of it.",
+      "Run. The video is saved to Downloads, named after the video."
+    ],
+    "features": [
+      {
+        "title": "MP4 that plays everywhere",
+        "body": "FileCaddy asks only for formats macOS opens, so the file plays in QuickTime, Photos and on your iPhone without converting."
+      },
+      {
+        "title": "Just the part you need",
+        "body": "Type a start and end time and only that part is kept."
+      },
+      {
+        "title": "Whole playlists",
+        "body": "Turn on playlist and every video behind the link is saved, up to 50."
+      }
+    ],
+    "builtIn": {
+      "app": "Safari",
+      "does": "Plays the video, but has no way to save it as a file.",
+      "fileCaddyAdds": "Saves the video as an MP4, picks the quality, cuts a part and keeps up with sites as they change."
+    },
+    "limits": [
+      "Download only videos you have the right to keep, such as your own uploads or ones the creator allows.",
+      "The first run fetches the downloader (yt-dlp); after that only the link goes online.",
+      "Private videos and ones behind a sign-in can't be saved."
+    ],
+    "faq": [
+      {
+        "q": "Which sites does it work with?",
+        "a": "X, TikTok, Instagram, Vimeo, Reddit and many more: the sites yt-dlp supports. Sites change often, and FileCaddy fetches a newer downloader when one stops working."
+      },
+      {
+        "q": "Is it legal to download videos?",
+        "a": "It depends on the video and the site's terms. Save your own videos and ones the creator lets you keep."
+      },
+      {
+        "q": "What does FileCaddy send online?",
+        "a": "Only the link you paste, to the site it points to, plus a one-time download of the downloader itself."
+      }
+    ],
+    "related": [
+      "make-clips-from-video-mac",
+      "compress-video-mac",
+      "extract-audio-from-video-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "launch-demo (vimeo)",
+          "before": "link",
+          "after": "48.2 MB MP4"
+        },
+        {
+          "name": "talk (x.com)",
+          "before": "link",
+          "after": "12.6 MB MP4"
+        }
+      ],
+      "preset": "1080p"
+    },
+    "sources": [
+      {
+        "title": "yt-dlp: supported sites",
+        "url": "https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md"
+      }
+    ],
+    "test": {
+      "plan": "Save five public videos from Vimeo, X and TikTok at 1080p and Audio only; check they play in QuickTime and the part trim is exact.",
+      "result": null
+    },
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -2807,6 +3052,118 @@
     "review": {
       "reviewed": true,
       "tested": true
+    }
+  },
+  {
+    "slug": "screenshot-tool-mac",
+    "toolId": "snip-screen",
+    "name": "Snip Screen",
+    "category": "images",
+    "status": "ready",
+    "h1": "Take, mark up and pin screenshots on Mac",
+    "metaTitle": "Snip Screen: Screenshot, Mark Up and Pin on Mac · FileCaddy",
+    "metaDescription": "Press a shortcut, drag over part of the screen, then draw arrows, boxes and text, blur what's private, and copy, save or pin it above your windows.",
+    "searchTerms": [
+      "screenshot tool mac",
+      "snipping tool mac",
+      "annotate screenshot mac",
+      "pin screenshot mac",
+      "screenshot markup mac",
+      "blur screenshot mac"
+    ],
+    "summary": "Capture part of the screen, mark it up, then copy, save or pin it.",
+    "intro": "To take and mark up a screenshot on a Mac, press Snip Screen's shortcut in FileCaddy (or pick it from the Tools menu or the Dock), drag over the part you want, and the snip opens in a small editor: add arrows, boxes, text and blur, then copy it, save it or pin it above your other windows. It's a snipping tool for the Mac, for anyone sharing bugs, steps or receipts. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Area",
+        "detail": "Drag over any part of the screen"
+      },
+      {
+        "name": "Window",
+        "detail": "Press Space and click a window"
+      },
+      {
+        "name": "With a delay",
+        "detail": "Time to open a menu or a tooltip first"
+      }
+    ],
+    "steps": [
+      "Press your Snip Screen shortcut, or pick Snip Screen from the Tools menu or the Dock.",
+      "Drag over the part you want, or press Space and click a window.",
+      "Mark it up, then copy, save or pin it."
+    ],
+    "features": [
+      {
+        "title": "Mark up in place",
+        "body": "Arrows, boxes, highlights, text and blur, in a small editor that opens straight after the snip."
+      },
+      {
+        "title": "Pin it",
+        "body": "Keep a snip floating above your windows while you type from it or compare."
+      },
+      {
+        "title": "Your own shortcut",
+        "body": "Set a system-wide shortcut in Settings, or snip from the Tools menu, the Dock icon or ⌃⌥Space search."
+      }
+    ],
+    "builtIn": {
+      "app": "Screenshot (⇧⌘5)",
+      "does": "Captures the screen and offers Markup after a click on the thumbnail.",
+      "fileCaddyAdds": "Opens every snip straight in an editor with blur, and pins snips above your windows."
+    },
+    "limits": [
+      "Capturing other apps' windows needs Screen Recording permission; macOS asks the first time.",
+      "Snip Screen captures still pictures, not video: use Screen Recording to MP4 for recordings."
+    ],
+    "faq": [
+      {
+        "q": "Is there a snipping tool for Mac?",
+        "a": "Yes. Snip Screen in FileCaddy works like one: a shortcut, a drag over the screen, then mark-up and copy."
+      },
+      {
+        "q": "Can I blur part of a screenshot?",
+        "a": "Yes. Use the blur tool in the snip editor before you copy or save it."
+      },
+      {
+        "q": "Where are snips saved?",
+        "a": "Copy puts the snip on the clipboard; Save asks where, as PNG. Nothing goes online."
+      }
+    ],
+    "related": [
+      "extract-text-from-image-mac",
+      "crop-images-mac",
+      "screen-recording-to-mp4-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "Snip 18.42.10.png",
+          "before": "1280×720",
+          "after": "copied"
+        },
+        {
+          "name": "Snip 18.44.02.png",
+          "before": "640×480",
+          "after": "pinned"
+        }
+      ],
+      "preset": "Area"
+    },
+    "sources": [
+      {
+        "title": "Apple Support: Take screenshots or screen recordings on Mac",
+        "url": "https://support.apple.com/en-us/102646"
+      }
+    ],
+    "test": {
+      "plan": "Snip an area, a window and a delayed menu on two displays; mark up, blur, copy, save and pin each.",
+      "result": null
+    },
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {
@@ -5235,6 +5592,126 @@
     "review": {
       "reviewed": true,
       "tested": true
+    }
+  },
+  {
+    "slug": "web-clipper-mac",
+    "toolId": "web-clipper",
+    "name": "Web Clipper",
+    "category": "pdf",
+    "status": "ready",
+    "h1": "Save a web article as a clean PDF or Markdown on Mac",
+    "metaTitle": "Web Clipper for Mac: Articles to Clean PDF or Markdown · FileCaddy",
+    "metaDescription": "Save the article on a web page without menus, ads and sidebars, as a clean PDF, a Markdown file for Obsidian or Notes, or an image.",
+    "searchTerms": [
+      "web clipper mac",
+      "save article as pdf without ads",
+      "web page to markdown mac",
+      "obsidian web clipper",
+      "reader view pdf mac",
+      "save article offline mac"
+    ],
+    "summary": "Save a web article as a clean PDF, Markdown or image, without ads and menus.",
+    "intro": "To save a web article on a Mac without its ads and menus, paste the address into Web Clipper in FileCaddy, or drop saved links and HTML files: it finds the article, drops everything around it and saves a clean PDF, a Markdown file for Obsidian, Notes or Bear, or a picture. It's for anyone keeping articles, recipes and documentation to read later. FileCaddy is the Mac app we make.",
+    "presets": [
+      {
+        "name": "Clean PDF",
+        "detail": "The article, nothing else"
+      },
+      {
+        "name": "Markdown",
+        "detail": "For Obsidian, Notes or Bear"
+      },
+      {
+        "name": "Article as image",
+        "detail": "One tall PNG"
+      },
+      {
+        "name": "Whole page as image",
+        "detail": "Everything, as it looks"
+      },
+      {
+        "name": "Text only PDF",
+        "detail": "No pictures"
+      }
+    ],
+    "steps": [
+      "Open Web Clipper and paste an address, or drop .webloc links and saved .html pages.",
+      "Pick Clean PDF, Markdown or an image.",
+      "Run. Clips of pasted addresses go to Downloads, named after the article."
+    ],
+    "features": [
+      {
+        "title": "Just the article",
+        "body": "Reader-style clean-up (Mozilla Readability, the engine behind Firefox Reader View) keeps the title, byline, text and pictures, and drops the rest."
+      },
+      {
+        "title": "Markdown for your notes",
+        "body": "Headings, links and lists come through as Markdown, ready for Obsidian, Bear or Notes."
+      },
+      {
+        "title": "Many at once",
+        "body": "Drop a folder of saved links and get a clip of each."
+      }
+    ],
+    "builtIn": {
+      "app": "Safari",
+      "does": "Reader shows a clean article, and you can print it to PDF one page at a time.",
+      "fileCaddyAdds": "Saves clean articles in batches, and as Markdown or an image too."
+    },
+    "limits": [
+      "Loading a page needs an internet connection: Web Clipper goes online only for the pages you give it.",
+      "Pages behind a sign-in, or that load their text as you scroll, may come out incomplete."
+    ],
+    "faq": [
+      {
+        "q": "How do I save an article without ads on Mac?",
+        "a": "Paste the address into Web Clipper and pick Clean PDF. The menus, ads and sidebars are left out."
+      },
+      {
+        "q": "How is it different from Web Page to PDF?",
+        "a": "Web Page to PDF keeps the page as it looks. Web Clipper keeps only the article, and can also save Markdown."
+      },
+      {
+        "q": "Do the pictures stay in Markdown?",
+        "a": "Markdown links to the pictures where they live online, so the file stays small."
+      }
+    ],
+    "related": [
+      "web-page-to-pdf-mac",
+      "compress-pdf-mac",
+      "extract-text-from-image-mac"
+    ],
+    "window": {
+      "rows": [
+        {
+          "name": "how-sourdough-works.webloc",
+          "before": "web page",
+          "after": "1.2 MB PDF"
+        },
+        {
+          "name": "swift-concurrency.html",
+          "before": "web page",
+          "after": "18 KB .md"
+        }
+      ],
+      "preset": "Clean PDF"
+    },
+    "sources": [
+      {
+        "title": "Mozilla Readability on GitHub",
+        "url": "https://github.com/mozilla/readability"
+      }
+    ],
+    "test": {
+      "plan": "Clip ten articles from news, blog and docs sites as Clean PDF and Markdown; check nothing but the article is kept and Markdown opens in Obsidian.",
+      "result": null
+    },
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "review": {
+      "reviewed": false,
+      "tested": false
     }
   },
   {

@@ -14,7 +14,7 @@
       "price": 19,
       "detail": "All tools on one Mac.",
       "id": "1-mac",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJW7hlqoQLnfBoGckU"
     },
     {
       "name": "3 Macs",
@@ -22,16 +22,22 @@
       "detail": "Your laptop, desktop and one more.",
       "featured": true,
       "id": "3-macs",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJW46s4JBb4J084Ys5"
     },
     {
       "name": "5 Macs",
       "price": 39,
       "detail": "The household or a small team.",
       "id": "5-macs",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJVzuEtMPOMMIZLNJf"
     }
   ],
+  "launchOffer": {
+    "code": "LAUNCH",
+    "percent": 20,
+    "ends": "2026-12-31"
+  },
+  "_launchOffer": "Shown on the pricing card until the end of `ends` (UTC); the Dodo discount must use the same code, percent and expiry. Set to null to remove.",
   "turnstileSiteKey": "",
   "downloadUrl": "https://github.com/milan458/filecaddy-releases/releases/latest/download/FileCaddy.dmg",
   "releasesRepo": "milan458/filecaddy-releases",
