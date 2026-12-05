@@ -14,6 +14,7 @@ public enum ToolRegistry {
         AnyTool(ConvertVideoTool()),
         AnyTool(TrimMediaTool()),
         AnyTool(ResizeCropVideoTool()),
+        AnyTool(MakeClipsTool()),
         AnyTool(VideoToGIFTool()),
         // Launch batch A
         AnyTool(ScreenRecordingToMP4Tool()),

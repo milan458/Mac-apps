@@ -68,65 +68,7 @@ public struct TranscribeTool: FileTool {
         }
         try source.requireDuration()
 
-        // Decode once, recognise piece by piece.
-        let reader: AVAssetReader
-        do { reader = try AVAssetReader(asset: source.asset) } catch { throw ToolFailure.unreadable(input) }
-        let output = AVAssetReaderAudioMixOutput(audioTracks: source.audioTracks, audioSettings: [
-            AVFormatIDKey: kAudioFormatLinearPCM,
-            AVSampleRateKey: Self.sampleRate,
-            AVNumberOfChannelsKey: 1,
-            AVLinearPCMBitDepthKey: 32,
-            AVLinearPCMIsFloatKey: true,
-            AVLinearPCMIsBigEndianKey: false,
-            AVLinearPCMIsNonInterleaved: false,
-        ])
-        output.alwaysCopiesSampleData = false
-        guard reader.canAdd(output) else { throw ToolFailure("Couldn't decode the sound of “\(input.lastPathComponent)”.") }
-        reader.add(output)
-        guard reader.startReading() else {
-            throw ToolFailure("Couldn't read “\(input.lastPathComponent)”: \(reader.error?.localizedDescription ?? "unknown error").")
-        }
-        defer { reader.cancelReading() }
-
-        let rate = Self.sampleRate
-        let maxSamples = Int(Self.maxPiece * rate)
-        var pending: [Float] = []
-        var pieceStart = 0.0
-        var words: [TranscriptWord] = []
-        let duration = source.duration
-
-        func recognisePending(upTo count: Int) async throws {
-            let piece = Array(pending[..<count])
-            pending.removeFirst(count)
-            let found = try await SpeechAccess.recognise(piece, sampleRate: rate, with: recognizer)
-            words += Transcript.offset(found, by: pieceStart)
-            pieceStart += Double(count) / rate
-            job.progress(min(0.98, pieceStart / max(duration, 0.1)))
-        }
-
-        while true {
-            try Task.checkCancellation()
-            guard let sample = output.copyNextSampleBuffer() else { break }
-            if let block = CMSampleBufferGetDataBuffer(sample), CMBlockBufferGetDataLength(block) >= MemoryLayout<Float>.size {
-                let length = CMBlockBufferGetDataLength(block)
-                var floats = [Float](repeating: 0, count: length / MemoryLayout<Float>.size)
-                floats.withUnsafeMutableBytes { raw in
-                    _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: raw.count, destination: raw.baseAddress!)
-                }
-                pending += floats
-            }
-            if pending.count >= maxSamples {
-                let cut = Transcript.quietestPoint(in: pending, lower: Int(Self.minPiece * rate), upper: maxSamples,
-                                                   window: Int(rate / 10))
-                try await recognisePending(upTo: max(1, cut))
-            }
-        }
-        if reader.status == .failed {
-            throw ToolFailure("Couldn't read “\(input.lastPathComponent)”: \(reader.error?.localizedDescription ?? "unknown error").",
-                              suggestion: "The file may be damaged or use a format macOS can't decode.")
-        }
-        if pending.count > Int(rate / 5) { try await recognisePending(upTo: pending.count) }
-
+        let words = try await Self.recognise(source, recognizer: recognizer, progress: job.progress)
         guard !words.isEmpty else {
             throw ToolSkip("No speech was found in “\(input.lastPathComponent)”.")
         }
@@ -152,6 +94,80 @@ public struct TranscribeTool: FileTool {
         let wordCount = words.count
         return ToolProduct(files: files, notes: ["\(wordCount) words, \(cues.count) subtitles."], text: transcript,
                            detail: "On-device · \(languageName)")
+    }
+
+    /// Decodes the sound of `source` once (only `timeRange`, when given) and recognises it piece by
+    /// piece, cut at quiet moments. Word times are from the start of the file. Make Clips uses this
+    /// for its captions.
+    static func recognise(_ source: MediaSource, timeRange: CMTimeRange? = nil, recognizer: SFSpeechRecognizer,
+                          progress: @escaping ProgressSink) async throws -> [TranscriptWord] {
+        let input = source.url
+        let reader: AVAssetReader
+        do { reader = try AVAssetReader(asset: source.asset) } catch { throw ToolFailure.unreadable(input) }
+        if let timeRange { reader.timeRange = timeRange }
+        let output = AVAssetReaderAudioMixOutput(audioTracks: source.audioTracks, audioSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM,
+            AVSampleRateKey: Self.sampleRate,
+            AVNumberOfChannelsKey: 1,
+            AVLinearPCMBitDepthKey: 32,
+            AVLinearPCMIsFloatKey: true,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsNonInterleaved: false,
+        ])
+        output.alwaysCopiesSampleData = false
+        guard reader.canAdd(output) else { throw ToolFailure("Couldn't decode the sound of “\(input.lastPathComponent)”.") }
+        reader.add(output)
+        guard reader.startReading() else {
+            throw ToolFailure("Couldn't read “\(input.lastPathComponent)”: \(reader.error?.localizedDescription ?? "unknown error").")
+        }
+        defer { reader.cancelReading() }
+
+        let rate = Self.sampleRate
+        let maxSamples = Int(Self.maxPiece * rate)
+        let rangeStart: Double = {
+            guard let s = timeRange?.start.seconds, s.isFinite else { return 0 }
+            return s
+        }()
+        let duration: Double = {
+            guard let d = timeRange?.duration.seconds, d.isFinite else { return source.duration }
+            return d
+        }()
+        var pending: [Float] = []
+        var pieceStart = rangeStart
+        var words: [TranscriptWord] = []
+
+        func recognisePending(upTo count: Int) async throws {
+            let piece = Array(pending[..<count])
+            pending.removeFirst(count)
+            let found = try await SpeechAccess.recognise(piece, sampleRate: rate, with: recognizer)
+            words += Transcript.offset(found, by: pieceStart)
+            pieceStart += Double(count) / rate
+            progress(min(0.98, (pieceStart - rangeStart) / max(duration, 0.1)))
+        }
+
+        while true {
+            try Task.checkCancellation()
+            guard let sample = output.copyNextSampleBuffer() else { break }
+            if let block = CMSampleBufferGetDataBuffer(sample), CMBlockBufferGetDataLength(block) >= MemoryLayout<Float>.size {
+                let length = CMBlockBufferGetDataLength(block)
+                var floats = [Float](repeating: 0, count: length / MemoryLayout<Float>.size)
+                floats.withUnsafeMutableBytes { raw in
+                    _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: raw.count, destination: raw.baseAddress!)
+                }
+                pending += floats
+            }
+            if pending.count >= maxSamples {
+                let cut = Transcript.quietestPoint(in: pending, lower: Int(Self.minPiece * rate), upper: maxSamples,
+                                                   window: Int(rate / 10))
+                try await recognisePending(upTo: max(1, cut))
+            }
+        }
+        if reader.status == .failed {
+            throw ToolFailure("Couldn't read “\(input.lastPathComponent)”: \(reader.error?.localizedDescription ?? "unknown error").",
+                              suggestion: "The file may be damaged or use a format macOS can't decode.")
+        }
+        if pending.count > Int(rate / 5) { try await recognisePending(upTo: pending.count) }
+        return words
     }
 }
 

@@ -862,7 +862,62 @@ def merge_csv():
     return s + badge(206, 116, "CSV", "files", green=True)
 
 
+def make_clips():
+    """A wide video with a 9:16 box on the speaker, turned into vertical clips with captions."""
+    c = CAT["video"]["c"]
+    pid = next_photo()
+    # The wide source video: the portrait photo set so the face sits in a landscape frame.
+    vid = uid("mv")
+    s = ('<rect x="12" y="34" width="120" height="74" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>'
+         f'<clipPath id="{vid}"><rect x="15" y="37" width="114" height="62" rx="4.5"></rect></clipPath><g clip-path="url(#{vid})">')
+    if pid:
+        s += ('<rect x="15" y="37" width="114" height="62" fill="#5A4A48"></rect>'
+              f'<image href="{photo_uri(pid)}" x="15" y="12" width="114" height="171" preserveAspectRatio="xMidYMid slice"></image>')
+    else:
+        s += scene(15, 37, 114, 62, dusk=True, person=(72, 1.3))
+    s += ('</g>'
+          '<rect x="15" y="37" width="43" height="62" fill="#000" fill-opacity=".45"></rect>'
+          '<rect x="93" y="37" width="36" height="62" fill="#000" fill-opacity=".45"></rect>'
+          f'<rect x="58" y="37" width="35" height="62" fill="none" stroke="{c}" stroke-width="2.2"></rect>'
+          '<line x1="19" y1="103" x2="125" y2="103" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line>'
+          f'<line x1="40" y1="103" x2="62" y2="103" stroke="{c}" stroke-width="2.6" stroke-linecap="round"></line>'
+          f'<line x1="84" y1="103" x2="104" y2="103" stroke="{c}" stroke-width="2.6" stroke-linecap="round"></line>')
+    s += chip(72, 114, "16:9 talk")
+    s += arrow(137, 70, 153, 70)
+
+    def phone(x, y, w, h, rot, words, hi, ring=False, label=None):
+        pc = uid("mp")
+        t = f' transform="rotate({rot} {x + w / 2} {y + h / 2})"' if rot else ""
+        ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+        out = (f'<g{t}>{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#1F2328" filter="url(#f_sh)"></rect>'
+               f'<clipPath id="{pc}"><rect x="{x + 2.5}" y="{y + 2.5}" width="{w - 5}" height="{h - 5}" rx="6"></rect></clipPath><g clip-path="url(#{pc})">')
+        if pid:
+            out += f'<image href="{photo_uri(pid)}" x="{x - 6}" y="{y - 4}" width="{w + 12}" height="{(w + 12) * 1.5:.1f}" preserveAspectRatio="xMidYMid slice"></image>'
+        else:
+            out += scene(x + 2.5, y + 2.5, w - 5, h - 5, dusk=True, person=(x + w / 2, 1.2))
+        out += '</g>'
+        # Caption: bold white words with a dark outline, the spoken one in yellow.
+        cy = y + h * .66
+        fs = 6.4
+        line = ""
+        for k, word in enumerate(words):
+            fill = "#FFD31A" if k == hi else "#fff"
+            line += f'<tspan fill="{fill}">{word}{" " if k < len(words) - 1 else ""}</tspan>'
+        out += (f'<text x="{x + w / 2}" y="{cy:.1f}" text-anchor="middle" font-size="{fs}" font-weight="900" '
+                f'stroke="#111" stroke-width="1.6" paint-order="stroke" letter-spacing=".2">{line}</text>')
+        out += (f'<rect x="{x + w / 2 - 7}" y="{y + 4.5}" width="14" height="3" rx="1.5" fill="#1F2328"></rect>')
+        if label:
+            out += badge(x + 5, y + h - 15, label, "video", small=True)
+        return out + "</g>"
+
+    s += phone(159, 24, 43, 80, -6, ["HEY", "THERE"], 0, label="0:32")
+    s += phone(205, 30, 43, 80, 5, ["THIS", "IS", "IT"], 1, ring=True, label="0:41")
+    s += chip(204, 120, "2 clips", "green")
+    return s + sparkle(246, 20, 4.5, c) + sparkle(152, 30, 3.2, c)
+
+
 LAUNCH = [
+    ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),

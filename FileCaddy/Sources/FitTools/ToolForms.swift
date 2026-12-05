@@ -67,6 +67,51 @@ public enum ToolForms {
                 OptionField("codec", "Format", .choice(videoCodecs), advanced: true),
                 OptionField("container", "File type", .choice(videoContainers), advanced: true),
             ]
+        case "make-clips":
+            return [
+                OptionField("clips", "Clips", .text(placeholder: "e.g. 0:12-0:45, 1:30-2:10", optional: false),
+                            help: "Mark them on the timeline, or type start-end times separated by commas. Each becomes its own video."),
+                OptionField("chunkSeconds", "With no clips marked, cut it all into clips of",
+                            .integer(range: 0...3600, unit: "seconds (0 = just the first minute)", optional: false)),
+                OptionField("aspect", "Shape", .choice([
+                    .init("9:16", "Vertical 9:16"),
+                    .init("1:1", "Square 1:1"),
+                    .init("4:5", "Portrait 4:5"),
+                    .init("original", "Original"),
+                ]), help: "9:16 is for TikTok, Reels and Shorts; 1:1 and 4:5 for feed posts."),
+                OptionField("fill", "Frame", .choice([
+                    .init("crop", "Fill (crop the sides)"),
+                    .init("blur", "Whole picture, blurred background"),
+                ]), visibleWhen: .init("aspect", in: ["9:16", "1:1", "4:5"])),
+                OptionField("reframe", "Keep in view", .choice([
+                    .init("faces", "Follow faces"),
+                    .init("center", "The middle"),
+                ]), help: "Follow faces pans smoothly to keep the speaker in the frame.",
+                            visibleWhen: .init("fill", in: ["crop"])),
+                OptionField("captions", "Captions", .choice([
+                    .init("burnedIn", "Burned in"),
+                    .init("off", "Off"),
+                ]), help: "Made on this Mac from the speech (nothing is uploaded), or from a .srt with the same name next to the video."),
+                OptionField("captionStyle", "Caption style", .choice([
+                    .init("highlight", "Highlight the spoken word"),
+                    .init("plain", "All white"),
+                ]), visibleWhen: .init("captions", in: ["burnedIn"])),
+                OptionField("platform", "Posting to", .choice([
+                    .init("any", "Anywhere"),
+                    .init("tiktok", "TikTok"),
+                    .init("reels", "Instagram Reels"),
+                    .init("shorts", "YouTube Shorts"),
+                ]), help: "Warns when a clip is longer than the platform allows."),
+                OptionField("language", "Speech language", .text(placeholder: "This Mac's language, or e.g. en-US, fr-FR", optional: false),
+                            help: "Add speech languages in System Settings › Keyboard › Dictation.", advanced: true,
+                            visibleWhen: .init("captions", in: ["burnedIn"])),
+                OptionField("useSubtitleFile", "Use a matching .srt or .vtt next to the video", .toggle, advanced: true,
+                            visibleWhen: .init("captions", in: ["burnedIn"])),
+                OptionField("size", "Size", .integer(range: 240...2160, unit: "px (shorter side)", optional: false),
+                            help: "1080 makes 1080×1920 clips, what TikTok, Reels and Shorts expect.", advanced: true),
+                OptionField("maxFrameRate", "Maximum frame rate", .integer(range: 1...120, unit: "fps", optional: false),
+                            help: "The video's own frame rate is kept up to this.", advanced: true),
+            ]
         case "video-to-gif":
             return [
                 OptionField("width", "Width", .integer(range: 120...1600, unit: "px", optional: false)),

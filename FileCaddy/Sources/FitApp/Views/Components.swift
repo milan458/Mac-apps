@@ -64,6 +64,7 @@ enum ToolIcon {
         case "convert-video": return "arrow.left.arrow.right"
         case "trim": return "scissors"
         case "resize-crop-video": return "crop"
+        case "make-clips": return "rectangle.portrait.on.rectangle.portrait"
         case "video-to-gif": return "photo.stack"
         // Launch batch A
         case "screen-recording-to-mp4": return "record.circle"
