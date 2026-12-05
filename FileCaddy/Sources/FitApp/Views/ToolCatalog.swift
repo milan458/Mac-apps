@@ -44,7 +44,8 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
+    static let newest = ["pdf-to-word", "barcode-maker", "word-counter", "powerpoint-to-pdf", "excel-to-pdf", "base64", "uuid-generator",
+                         "word-to-pdf", "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -109,6 +110,9 @@ enum ToolCatalog {
         "compress-gif": Entry(job: "Make a GIF small enough to post", formats: "Fits emoji and upload limits", badge: .new, jobs: [.smaller, .fit]),
         "qr-code-maker": Entry(job: "Make a code for a link or Wi-Fi", formats: "PNG or SVG, from a list too", badge: .new, jobs: [.convert]),
         "scan-codes": Entry(job: "Read the codes in photos and PDFs", formats: "QR codes and barcodes to CSV", badge: .new, jobs: [.convert]),
+        // Next 50: week 1
+        "barcode-maker": Entry(job: "Make a barcode for a product, label or ticket", formats: "EAN, UPC, Code 128 · PNG, SVG, PDF",
+                               badge: .new, jobs: [.convert]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
@@ -133,6 +137,12 @@ enum ToolCatalog {
         "change-page-size": Entry(job: "Make every page A4 or Letter", formats: "A4, Letter, A3, A5, custom", badge: .new, jobs: [.pages, .fit]),
         "pdf-booklet": Entry(job: "Print a PDF as a folded booklet", formats: "Booklet, 2, 4, 6 or 9 per sheet", badge: .new, jobs: [.pages]),
         "batch-print": Entry(job: "Print a pile of files in one go", formats: "PDFs, pictures, Word, RTF, text", badge: .new, jobs: []),
+        // Next 50: week 1
+        "pdf-to-word": Entry(job: "Turn a PDF into a Word file I can edit", formats: "PDF to DOCX, scans too", badge: .new, jobs: [.convert]),
+        "powerpoint-to-pdf": Entry(job: "Turn slides into a PDF to send or print", formats: "PPTX, PPT · uses Keynote", badge: .new,
+                                   jobs: [.convert]),
+        "excel-to-pdf": Entry(job: "Turn a spreadsheet into a PDF that fits the page", formats: "XLSX, XLS, CSV", badge: .new,
+                              jobs: [.convert, .fit]),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
@@ -163,5 +173,11 @@ enum ToolCatalog {
         "zip-unzip": Entry(job: "Zip files with a password, or open a RAR", formats: "ZIP, 7z, RAR, tar", badge: .new, jobs: [.smaller, .privacy, .fit]),
         "find-duplicate-files": Entry(job: "Free up space taken by copies", formats: "Extras go to the Trash", badge: .new, jobs: [.smaller]),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
+        // Next 50: week 1
+        "word-to-pdf": Entry(job: "Turn a Word file into a PDF", formats: "DOCX and DOC to PDF", badge: .new, jobs: [.convert]),
+        "word-counter": Entry(job: "Count the words in my essay or document", formats: "Word, PDF, text · reading time", badge: .new,
+                              jobs: []),
+        "base64": Entry(job: "Turn a file or text into Base64 and back", formats: "B64, data URI", badge: .new, jobs: [.convert]),
+        "uuid-generator": Entry(job: "Get UUIDs for code or a spreadsheet", formats: "v4 or v7 · text or CSV", badge: .new, jobs: []),
     ]
 }

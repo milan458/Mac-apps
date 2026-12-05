@@ -45,6 +45,7 @@ struct ToolScreen: View {
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
                 if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
                 if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
+                if let copy = TypedEntryField.copy(for: workspace.id) { TypedEntryField(workspace: workspace, copy: copy) }
                 lists
             }
         } side: {
@@ -141,6 +142,12 @@ struct ToolScreen: View {
         switch descriptor.id {
         case "qr-code-maker": return "a list of links or text"
         case "compress-gif": return "GIFs"
+        case "barcode-maker": return "a list of codes"
+        case "uuid-generator": return "a list to give UUIDs"
+        case "base64": return "any file, or Base64 text"
+        case "word-counter": return "documents or PDFs"
+        case "powerpoint-to-pdf": return "PowerPoint files"
+        case "excel-to-pdf": return "spreadsheets or CSVs"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -253,7 +260,8 @@ struct ToolScreen: View {
     /// With no files there's nothing to run, so the button says what's missing.
     private var runTitle: String {
         guard !workspace.files.isEmpty else {
-            if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            if workspace.id == "qr-code-maker" || workspace.id == "barcode-maker" { return "Add a code to start" }
+            if workspace.id == "uuid-generator" { return "Click Make UUIDs to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -471,6 +479,15 @@ enum RunLabel {
             guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
             return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
         case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
+        case "barcode-maker":
+            guard files.allSatisfy(WebLinks.isTyped) else { return "Make Barcodes" }
+            return n == 1 ? "Make Barcode" : "Make \(n) Barcodes"
+        case "uuid-generator": return "Make UUIDs"
+        case "word-counter": return "Count Words in \(n) \(FileSummary.noun(files))"
+        case "base64": return "Encode or Decode \(n) \(FileSummary.noun(files))"
+        case "pdf-to-word": return "Convert \(n) PDF\(n == 1 ? "" : "s") to Word"
+        case "powerpoint-to-pdf": return "Make PDF from \(n) Presentation\(n == 1 ? "" : "s")"
+        case "excel-to-pdf": return "Make PDF from \(n) Spreadsheet\(n == 1 ? "" : "s")"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"

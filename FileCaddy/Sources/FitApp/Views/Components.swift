@@ -118,6 +118,8 @@ enum ToolIcon {
         case "compress-gif": return "arrow.down.right.and.arrow.up.left"
         case "qr-code-maker": return "qrcode"
         case "scan-codes": return "qrcode.viewfinder"
+        // Next 50: week 1
+        case "barcode-maker": return "barcode"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
@@ -142,6 +144,11 @@ enum ToolIcon {
         case "change-page-size": return "arrow.up.left.and.arrow.down.right"
         case "pdf-booklet": return "book"
         case "batch-print": return "printer"
+        // Next 50: week 1
+        case "pdf-to-word": return "doc.richtext.fill"
+        case "word-to-pdf": return "doc.badge.arrow.up"
+        case "powerpoint-to-pdf": return "rectangle.on.rectangle.angled"
+        case "excel-to-pdf": return "tablecells.fill"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"
@@ -167,6 +174,10 @@ enum ToolIcon {
         // Batch: files
         case "zip-unzip": return "archivebox"
         case "find-duplicate-files": return "square.on.square"
+        // Next 50: week 1
+        case "word-counter": return "textformat.123"
+        case "base64": return "chevron.left.slash.chevron.right"
+        case "uuid-generator": return "number"
         case "watched-folders": return "eye"
         default: return "wrench.and.screwdriver"
         }

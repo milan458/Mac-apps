@@ -144,6 +144,12 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        // Next 50: week 1
+        "barcode": "M4 5v14M7 5v14M9.5 5v14M13 5v14M15 5v14M18 5v14M20 5v14",
+        "toword": "M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.5 6 2.5-4.5 2.5 4.5 1.5-6",
+        "count": "M4 7h4M6 5v14M4 19h4M11 9h3a2 2 0 0 1 0 4h-2a2 2 0 0 0 0 4h3M18 9h2v10M17 19h4",
+        "base64": "M7 8l-4 4 4 4M17 8l4 4-4 4M10 17h4M12 7v10",
+        "uuid": "M4 9h16M4 15h16M10 3L8 21M16 3l-2 18M2 3h3M19 21h3",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -172,6 +178,9 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 1
+        "pdf-to-word": "toword", "word-to-pdf": "convert", "barcode-maker": "barcode", "word-counter": "count",
+        "powerpoint-to-pdf": "slides", "excel-to-pdf": "table", "base64": "base64", "uuid-generator": "uuid",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
