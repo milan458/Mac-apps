@@ -1298,12 +1298,13 @@ write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_B
 // Tracked download links: /go/download?ct=<token> → the download page (pre-launch: the waitlist). Netlify keeps the query string.
 {
   const lines = [`/go/download  ${site.downloadUrl || "/download/"}  302`];
-  const featured = paidPlans().find((p) => p.featured) || paidPlans()[0];
+  // Plain /buy/ is what the app's "Buy for $19" buttons open, so it goes to the 1-Mac plan (the first).
+  const single = paidPlans()[0];
   for (const p of paidPlans()) {
     const to = p.checkout ? checkoutUrl(p) : "/pricing/";
     lines.push(`/buy/${p.id}/  ${to}  302`, `/buy/${p.id}  ${to}  302`);
   }
-  const buyAll = featured && featured.checkout ? checkoutUrl(featured) : "/pricing/";
+  const buyAll = single && single.checkout ? checkoutUrl(single) : "/pricing/";
   lines.push(`/buy/  ${buyAll}  302`, `/buy  ${buyAll}  302`);
   // Sparkle's update feed lives in the public releases repo, next to the DMGs.
   if (site.releasesRepo) lines.push(`/appcast.xml  https://github.com/${site.releasesRepo}/releases/latest/download/appcast.xml  302`);
