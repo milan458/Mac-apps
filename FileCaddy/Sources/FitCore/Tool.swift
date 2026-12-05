@@ -50,6 +50,12 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
     /// files. Such tools check every change before making any, never overwrite, offer a preview,
     /// and list each change in their result text. The app and AI apps say so before running.
     public let changesOriginals: Bool
+    /// Takes web addresses as well as files: the app shows an address field, and the CLI and AI
+    /// apps accept https:// addresses in place of paths (each becomes a link file, see `WebLinks`).
+    public let acceptsLinks: Bool
+    /// Results come from the internet rather than from the input file, so "next to the original"
+    /// means the Downloads folder (Download Video).
+    public let savesToDownloads: Bool
 
     public init(
         id: String,
@@ -62,7 +68,9 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         keywords: [String] = [],
         pickerRank: Int = 50,
         maxParallel: Int? = nil,
-        changesOriginals: Bool = false
+        changesOriginals: Bool = false,
+        acceptsLinks: Bool = false,
+        savesToDownloads: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -75,6 +83,8 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         self.pickerRank = pickerRank
         self.maxParallel = maxParallel
         self.changesOriginals = changesOriginals
+        self.acceptsLinks = acceptsLinks
+        self.savesToDownloads = savesToDownloads
     }
 
     public func accepts(_ url: URL) -> Bool { accepts.contains(FileKind.of(url)) }
@@ -109,6 +119,9 @@ public struct ToolPreset<Options: ToolOptions>: Sendable {
 // MARK: - Running a tool
 
 public typealias ProgressSink = @Sendable (Double) -> Void
+/// A short line about what a tool is doing right now ("Getting the downloader…"), shown under the
+/// progress bar. Most tools never need it.
+public typealias StatusSink = @Sendable (String) -> Void
 
 /// One unit of work handed to a tool: its inputs, its options, and a private scratch folder.
 /// Tools write results into `workDirectory`; the job runner then applies the output policy
@@ -118,12 +131,15 @@ public struct ToolJob<Options: Sendable>: Sendable {
     public let options: Options
     public let workDirectory: URL
     public let progress: ProgressSink
+    public let status: StatusSink
 
-    public init(inputs: [URL], options: Options, workDirectory: URL, progress: @escaping ProgressSink = { _ in }) {
+    public init(inputs: [URL], options: Options, workDirectory: URL, progress: @escaping ProgressSink = { _ in },
+                status: @escaping StatusSink = { _ in }) {
         self.inputs = inputs
         self.options = options
         self.workDirectory = workDirectory
         self.progress = progress
+        self.status = status
     }
 
     /// The single input of an `.eachFile` tool.
@@ -248,7 +264,7 @@ public struct AnyTool: Sendable, Identifiable {
     public var presetNames: [String] { presets.map(\.name) }
     private let _defaultOptions: @Sendable () throws -> Data
     private let _preset: @Sendable (String) throws -> Data?
-    private let _run: @Sendable ([URL], Data?, URL, @escaping ProgressSink) async throws -> ToolProduct
+    private let _run: @Sendable ([URL], Data?, URL, @escaping ProgressSink, @escaping StatusSink) async throws -> ToolProduct
     private let _validate: @Sendable (Data) throws -> Void
 
     public var id: String { descriptor.id }
@@ -269,7 +285,7 @@ public struct AnyTool: Sendable, Identifiable {
                 throw ToolFailure("These settings aren't valid for \(toolName).", suggestion: OptionsCoding.explain(error))
             }
         }
-        _run = { inputs, data, work, progress in
+        _run = { inputs, data, work, progress, status in
             let options: T.Options
             if let data {
                 do {
@@ -281,7 +297,7 @@ public struct AnyTool: Sendable, Identifiable {
             } else {
                 options = T.Options()
             }
-            return try await tool.run(ToolJob(inputs: inputs, options: options, workDirectory: work, progress: progress))
+            return try await tool.run(ToolJob(inputs: inputs, options: options, workDirectory: work, progress: progress, status: status))
         }
     }
 
@@ -290,7 +306,8 @@ public struct AnyTool: Sendable, Identifiable {
     public func validateOptions(_ data: Data) throws { try _validate(data) }
     public func presetJSON(named name: String) throws -> Data? { try _preset(name) }
 
-    public func run(inputs: [URL], options: Data?, workDirectory: URL, progress: @escaping ProgressSink = { _ in }) async throws -> ToolProduct {
-        try await _run(inputs, options, workDirectory, progress)
+    public func run(inputs: [URL], options: Data?, workDirectory: URL, progress: @escaping ProgressSink = { _ in },
+                    status: @escaping StatusSink = { _ in }) async throws -> ToolProduct {
+        try await _run(inputs, options, workDirectory, progress, status)
     }
 }

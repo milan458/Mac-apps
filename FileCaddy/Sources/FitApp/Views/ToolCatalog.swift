@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["download-video", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -62,6 +62,7 @@ enum ToolCatalog {
         "media-info": Entry(job: "See why a video is so big", formats: "Codec, bitrate, size", jobs: []),
         "convert-subtitles": Entry(job: "Change subtitles to SRT or VTT", formats: "SRT, VTT, TXT", jobs: [.convert, .subtitles]),
         "shift-subtitles": Entry(job: "Fix subtitles that are out of sync", formats: "SRT, VTT", jobs: [.subtitles]),
+        "download-video": Entry(job: "Save a video from a link", formats: "YouTube, X, TikTok and more", badge: .new, jobs: [.convert]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),

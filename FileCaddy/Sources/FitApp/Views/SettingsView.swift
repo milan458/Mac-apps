@@ -229,6 +229,10 @@ private struct PrivacySettings: View {
                            detail: "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Keeps working offline for 30 days.")
                 NetworkRow(symbol: "arrow.clockwise", title: "Update check",
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
+                NetworkRow(symbol: "link", title: "Links you paste",
+                           detail: "Only in Download Video and Web Page to PDF. FileCaddy opens the link you give it, and nothing else, from your Mac. No account is used.")
+                NetworkRow(symbol: "arrow.down.circle", title: "Video downloader",
+                           detail: "The first time you use Download Video, FileCaddy gets yt-dlp (about 35 MB) from its page on GitHub and checks it. After that it looks for a newer one about once a week while you use the tool.")
                 NetworkRow(symbol: "sparkles", title: "AI apps you connect",
                            detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
                 NetworkRow(symbol: "nosign", title: "Everything else",

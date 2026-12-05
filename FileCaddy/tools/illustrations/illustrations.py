@@ -798,6 +798,16 @@ def web_to_pdf():
     return s
 
 
+def download_video():
+    s = window(16, 22, 128, 96, url="youtube.com/watch?v=…")
+    s += video(25, 38, 110, 66, prog=.62)
+    s += f'<rect x="25" y="108" width="74" height="3" rx="1.5" fill="{LINE}"></rect>'
+    s += arrow(150, 70, 172, 70)
+    s += folder(180, 18, 62, 42, "video", "Downloads")
+    s += video(182, 70, 58, 38, ring=True, label="MP4") + chip(211, 116, "1080p", "green")
+    return s
+
+
 def extract_pdf_images():
     s = doc(22, 16, 86, 112, ext="PDF", lines=0, header=False) + photo(32, 28, 66, 44)
     s += ''.join(f'<rect x="32" y="{80 + i * 8}" width="{[64, 50, 58][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(3))
@@ -866,7 +876,7 @@ LAUNCH = [
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
-    ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles),
+    ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles), ("video", "download-video", download_video),
     ("images", "watermark", watermark), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
     ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "extract-pdf-images", extract_pdf_images),

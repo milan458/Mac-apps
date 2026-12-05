@@ -74,6 +74,8 @@ public struct JobSummary: Sendable {
 public enum JobEvent: Sendable {
     case started(item: Int)
     case progress(item: Int, fraction: Double)
+    /// What the item is doing right now, in a few words ("Getting the downloader…").
+    case status(item: Int, text: String)
     case finished(item: Int, outcome: ItemOutcome)
     case allFinished(JobSummary)
 }
@@ -164,13 +166,17 @@ public struct JobRunner: Sendable {
         }
         defer { try? fm.removeItem(at: work) }
 
-        let inputBytes = inputs.reduce(Int64(0)) { $0 + ByteSize.of($1) }
+        // A link file's few bytes say nothing about the result, so they don't count as the input's size.
+        let measured = tool.descriptor.acceptsLinks ? inputs.filter { !WebLinks.isLinkFile($0) } : inputs
+        let inputBytes = measured.reduce(Int64(0)) { $0 + ByteSize.of($1) }
         let throttle = ProgressThrottle()
         let product: ToolProduct
         do {
-            product = try await tool.run(inputs: inputs, options: options, workDirectory: work) { fraction in
+            product = try await tool.run(inputs: inputs, options: options, workDirectory: work, progress: { fraction in
                 if let f = throttle.accept(fraction) { events.yield(.progress(item: index, fraction: f)) }
-            }
+            }, status: { text in
+                events.yield(.status(item: index, text: text))
+            })
         } catch is CancellationError {
             return .cancelled
         } catch let skip as ToolSkip {

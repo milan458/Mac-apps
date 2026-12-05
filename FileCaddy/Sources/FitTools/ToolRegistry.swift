@@ -24,6 +24,7 @@ public enum ToolRegistry {
         // Launch batch B
         AnyTool(ConvertSubtitlesTool()),
         AnyTool(ShiftSubtitlesTool()),
+        AnyTool(DownloadVideoTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),

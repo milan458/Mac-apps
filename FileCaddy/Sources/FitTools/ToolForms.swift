@@ -44,6 +44,19 @@ public enum ToolForms {
                 OptionField("precise", "Frame-exact cut (re-encodes, slower)", .toggle,
                             help: "Off: lossless, cuts at the nearest keyframe.", advanced: true),
             ]
+        case "download-video":
+            return [
+                OptionField("quality", "Quality", .choice([
+                    .init("best", "Best"),
+                    .init("1080p", "1080p"),
+                    .init("720p", "720p"),
+                    .init("audio", "Audio only"),
+                ]), help: "Paste links from YouTube, X, TikTok, Instagram, Vimeo and many other sites. The original file lands in your Downloads folder. Only download videos you have the right to save."),
+                OptionField("start", "Only part of the video: from", .text(placeholder: "e.g. 1:05 (empty = beginning)", optional: false)),
+                OptionField("end", "To", .text(placeholder: "e.g. 2:30 (empty = end)", optional: false)),
+                OptionField("playlist", "Whole playlist", .toggle,
+                            help: "For a playlist link, saves its videos (up to 50) instead of just the first.", advanced: true),
+            ]
         case "resize-crop-video":
             return [
                 OptionField("aspect", "Shape", .choice([

@@ -9,7 +9,7 @@ import WebKit
 /// saved .html page with WebKit and saves it as a PDF, cut into A4 or Letter pages or kept as one
 /// long page. Loading the link is the only network use; nothing else leaves the Mac.
 /// The job runner needs files, so a typed or pasted address becomes a .webloc in a private
-/// temporary folder (`WebLinks`); results for those go to Downloads instead of next to it.
+/// temporary folder (`WebLinks`, in FitCore); results for those go to Downloads instead of next to it.
 public struct WebToPDFTool: FileTool {
     public struct Options: ToolOptions {
         /// "a4", "letter" or "single" (one long page, nothing cut).
@@ -44,12 +44,13 @@ public struct WebToPDFTool: FileTool {
         accepts: [.other],
         keywords: ["webpage", "website", "html to pdf", "url to pdf", "webloc", "save page", "print web page"],
         pickerRank: 30,
-        maxParallel: 2
+        maxParallel: 2,
+        acceptsLinks: true
     )
 
     public init() {}
 
-    static let linkExtensions: Set<String> = ["webloc", "url"]
+    static let linkExtensions = WebLinks.linkExtensions
     static let htmlExtensions: Set<String> = ["html", "htm", "xhtml"]
 
     public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
@@ -97,32 +98,8 @@ public struct WebToPDFTool: FileTool {
 
     /// The page to load: the address inside a .webloc or .url, or the .html file itself.
     static func source(for input: URL) throws -> URL {
-        let ext = input.pathExtension.lowercased()
-        if htmlExtensions.contains(ext) { return input }
-        guard let data = try? Data(contentsOf: input) else { throw ToolFailure.unreadable(input) }
-        var address: String?
-        if ext == "webloc" {
-            let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
-            address = (plist as? [String: Any])?["URL"] as? String
-        } else {
-            let text = String(decoding: data, as: UTF8.self)
-            for line in text.components(separatedBy: .newlines) {
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.lowercased().hasPrefix("url=") {
-                    address = String(trimmed.dropFirst(4))
-                    break
-                }
-            }
-        }
-        guard let address = address?.trimmingCharacters(in: .whitespacesAndNewlines), !address.isEmpty,
-              let url = URL(string: address), let scheme = url.scheme?.lowercased() else {
-            throw ToolFailure("“\(input.lastPathComponent)” doesn't contain a web address.",
-                              suggestion: "Drag the address from Safari's address bar to the desktop to make a working link file.")
-        }
-        guard ["http", "https", "file"].contains(scheme) else {
-            throw ToolFailure("“\(address)” isn't a web page address.", suggestion: "Use a link that starts with https://.")
-        }
-        return url
+        if htmlExtensions.contains(input.pathExtension.lowercased()) { return input }
+        return try WebLinks.address(inFile: input, schemes: ["http", "https", "file"])
     }
 
     /// Cuts one long page into pages of `pageSize`, scaled to fit the width, as vector content.
@@ -256,57 +233,5 @@ final class WebPageRenderer: NSObject, WKNavigationDelegate {
             return ToolFailure("Couldn't load the page: \(ns.localizedDescription)", suggestion: "Check the address and your internet connection.")
         }
         return ToolFailure("Couldn't load the page.", suggestion: ns.localizedDescription)
-    }
-}
-
-/// Typed or pasted web addresses, turned into .webloc files so they can go through the job
-/// runner like any other file.
-public enum WebLinks {
-    /// Where the link files live: a temporary folder macOS cleans up on its own.
-    public static var folder: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("FileCaddy Links", isDirectory: true)
-    }
-
-    /// True for link files made here, so the app can save their PDFs somewhere people will find them.
-    public static func isTyped(_ url: URL) -> Bool {
-        url.standardizedFileURL.path.hasPrefix(folder.standardizedFileURL.path + "/")
-    }
-
-    /// "example.com/page" → https://example.com/page. Only http and https; needs a real host.
-    public static func address(from text: String) throws -> URL {
-        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty else { throw ToolFailure("Type or paste a web address.") }
-        guard !t.contains(where: { $0.isWhitespace }) else {
-            throw ToolFailure("“\(t)” isn't a web address.", suggestion: "Paste one address, like https://example.com/page.")
-        }
-        if !t.contains("://") { t = "https://" + t }
-        guard let url = URL(string: t), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
-              let host = url.host, !host.isEmpty, host.contains(".") || host == "localhost" else {
-            throw ToolFailure("“\(text.trimmingCharacters(in: .whitespacesAndNewlines))” isn't a web address.",
-                              suggestion: "Use an address like https://example.com/page.")
-        }
-        return url
-    }
-
-    /// Writes a .webloc for the address and returns it. Named after the page, so the PDF is too.
-    public static func makeLinkFile(for text: String) throws -> URL {
-        let url = try address(from: text)
-        let dir = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let file = dir.appendingPathComponent(fileName(for: url)).appendingPathExtension("webloc")
-        let data = try PropertyListSerialization.data(fromPropertyList: ["URL": url.absoluteString], format: .xml, options: 0)
-        try data.write(to: file)
-        return file
-    }
-
-    /// "https://www.example.com/blog/post-1?x=1" → "example.com blog post-1".
-    static func fileName(for url: URL) -> String {
-        var host = url.host ?? "web page"
-        if host.hasPrefix("www.") { host = String(host.dropFirst(4)) }
-        let parts = url.path.split(separator: "/").map(String.init).filter { !$0.isEmpty }.suffix(2)
-        let raw = ([host] + parts).joined(separator: " ")
-        let cleaned = raw.map { "/:\\?%*|\"<>".contains($0) ? "-" : $0 }
-        let name = String(cleaned).trimmingCharacters(in: .whitespaces)
-        return String(name.prefix(80)).isEmpty ? "web page" : String(name.prefix(80))
     }
 }

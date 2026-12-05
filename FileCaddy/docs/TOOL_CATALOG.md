@@ -81,6 +81,7 @@ Effort: **S** is about a day with Apple frameworks and existing engines. **M** i
 | 6 | Rotate & Flip Video | Fixes sideways or mirrored videos in batch, without re-encoding when possible. | AVFoundation (track transform), VideoToolbox fallback | S | Toolbox has Crop & Rotate Video; QuickTime rotates one file at a time | Launch |
 | 7 | Extract Frames | Saves stills from a video or GIF every N seconds, at chosen times, or as a contact sheet. | AVAssetImageGenerator, ImageIO | S | Toolbox has it | Launch |
 | 8 | Media Info | Shows codec, resolution, frame rate, bitrate, HDR, audio and EXIF details for any media file. | AVFoundation, ImageIO | S | Toolbox has it | Launch |
+| 8a | Download Video | Saves the video behind a YouTube, X, TikTok, Instagram, Vimeo or similar link to Downloads, at Best, 1080p, 720p or audio only, optionally just a section. | yt-dlp, fetched and checksum-checked on first use (not bundled); AVFoundation joins picture and sound | M | Toolbox has it. Was left out (scrapers break, platform terms, network); added with a self-updating downloader, plain error messages and an "only download videos you have the right to save" note | Added after launch |
 | 9 | Replace Audio | Swaps or removes a video's soundtrack, or lays music under it. | AVMutableComposition, AVAudioMix | S | Toolbox has it | Later (wk 2) |
 | 10 | Fix Audio Sync | Shifts the audio earlier or later when it drifts from the picture. | AVMutableComposition (passthrough) | S | Guess: common with screen and game recordings | Later (wk 2) |
 | 11 | Loop Video | Repeats a clip a set number of times, with a back-and-forth option once Reverse Video ships. | AVMutableComposition | S | Guess: short social clips | Later (wk 2) |
@@ -319,7 +320,6 @@ Why this order: weeks 2 and 3 finish the research's v1.1 list. Week 6 follows Zi
 
 These came up in the research or on competitor lists and are not in the catalog.
 
-- **Download Video**: relies on scrapers that break often, raises platform terms issues, and needs the network.
 - **Clipboard History, Keep Awake**: Research cut them as Mac utilities "Raycast and Toolbox already own". Keeping the Mac awake is already part of the job pipeline.
 - **Uninstall App**: free AppCleaner exists, it needs Full Disk Access, and deleting the wrong support files invites one-star reviews.
 - **Fix "App Is Damaged"** (clearing quarantine): teaches people to bypass Gatekeeper. Check App Signature covers the safe half.
