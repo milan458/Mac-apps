@@ -5,6 +5,7 @@ import Foundation
 import FitCore
 @testable import FitTools
 import ImageIO
+import Speech
 import XCTest
 
 /// Next 50, week 5: Reverse Video & Audio, Bass Boost & EQ, URL Encode & Decode, Regex Tester,
@@ -525,7 +526,7 @@ final class Next50Week5Tests: XCTestCase {
         let t = tone(200, 0.7)
         // Loud for one second, then silent for one.
         let input = try wav("episode.wav", seconds: 2) { _, i in Double(i) < rate ? t(i) : 0 }
-        let report = try encoded(try await runTool("audiogram", [input], into: dir, preset: "1:1 Square"))
+        let report = try encoded(try await runTool("audiogram", [input], into: dir, set: [#"shape="square""#, "captions=false"]))
         XCTAssertEqual(report.saved.map(\.lastPathComponent), ["episode-audiogram.mp4"])
         let out = report.saved[0]
         let size = try await videoSize(out)
@@ -535,9 +536,6 @@ final class Next50Week5Tests: XCTestCase {
         XCTAssertTrue(hasSound)
         let seconds = try await AVFixtures.duration(out)
         XCTAssertEqual(seconds, 2, accuracy: 0.1)
-        // CLI and test runs can't use speech recognition, so it says why there are no captions.
-        XCTAssertTrue(report.notes.contains { $0.hasPrefix("No captions") }, "\(report.notes)")
-
         // The bars are tall while it's loud and short when it's quiet: the wave's band is brighter.
         func brightness(_ px: [UInt8]) -> Double { average(px, x: 0.1...0.9, y: 0.4...0.66).reduce(0, +) / 3 }
         let loud = brightness(try await frame(out, at: 0.5))
@@ -548,7 +546,7 @@ final class Next50Week5Tests: XCTestCase {
     func testAudiogramShapes() async throws {
         let t = tone(300, 0.5)
         let input = try wav("clip.wav", seconds: 1) { _, i in t(i) }
-        let story = try encoded(try await runTool("audiogram", [input], into: dir, set: [#"title="My Show, episode 12""#]))
+        let story = try encoded(try await runTool("audiogram", [input], into: dir, set: [#"title="My Show, episode 12""#, "captions=false"]))
         let size = try await videoSize(story.saved[0])
         XCTAssertEqual(size, CGSize(width: 1_080, height: 1_920))
         XCTAssertTrue(story.notes.first?.hasPrefix("9:16") == true, "\(story.notes)")
@@ -556,6 +554,21 @@ final class Next50Week5Tests: XCTestCase {
         let wideSize = try await videoSize(wide.saved[0])
         XCTAssertEqual(wideSize, CGSize(width: 1_920, height: 1_080))
         XCTAssertFalse(wide.notes.contains { $0.hasPrefix("No captions") }, "captions were off, so nothing to explain")
+    }
+
+    /// Without speech recognition (test runners, the CLI, a missing model) the video is still made, with a note.
+    func testAudiogramWithoutSpeechRecognitionStillMakesTheVideo() async throws {
+        // A runner that declares speech use but isn't authorised would show a permission prompt
+        // nobody can answer on CI; don't wait on it (as Transcribe's test does).
+        if Bundle.main.object(forInfoDictionaryKey: "NSSpeechRecognitionUsageDescription") != nil
+            && SFSpeechRecognizer.authorizationStatus() != .authorized {
+            throw XCTSkip("Speech recognition would ask for permission here (status \(SFSpeechRecognizer.authorizationStatus().rawValue)).")
+        }
+        let t = tone(300, 0.5)
+        let input = try wav("talk.wav", seconds: 1) { _, i in t(i) }
+        let report = try encoded(try await runTool("audiogram", [input], into: dir, preset: "1:1 Square"))
+        XCTAssertEqual(report.saved.count, 1)
+        XCTAssertTrue(report.notes.contains { $0.hasPrefix("No captions") }, "\(report.notes)")
     }
 
     // MARK: Photos to Video
