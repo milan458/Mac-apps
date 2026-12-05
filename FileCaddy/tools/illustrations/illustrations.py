@@ -1822,3 +1822,107 @@ LAUNCH += [
     ("files", "zip-unzip", zip_unzip), ("files", "find-duplicate-files", find_duplicates),
     ("files", "watched-folders", watched_folders), ("images", "optimise-copied-images", optimise_copied_images),
 ]
+
+
+# ---------- Next 50: week 2 ----------
+def edit_pdf():
+    """A page with a typo whited out and the right word typed on top, a logo added."""
+    c = CAT["pdf"]["c"]
+    s = doc(52, 12, 112, 120, lines=6, ext="PDF", ring=True)
+    s += '<rect x="68" y="74" width="62" height="11" rx="1.5" fill="#fff" stroke="#E2E5E8" stroke-dasharray="2 2"></rect>'
+    s += f'<text x="71" y="82.5" font-size="8" font-weight="700" fill="{INK}">Approved</text>'
+    s += f'<rect x="124" y="93" width="26" height="18" rx="4" fill="url(#g_pdf)"></rect><circle cx="137" cy="102" r="4.5" fill="#fff" fill-opacity=".9"></circle>'
+    s += (f'<g transform="rotate(38 196 60)"><rect x="190" y="26" width="13" height="56" rx="3" fill="url(#g_pdf)" filter="url(#f_sh)"></rect>'
+          f'<path d="M190 82 h13 l-6.5 14 z" fill="#F3E6C4"></path><path d="M194.5 91 h4 l-2 5 z" fill="{INK}"></path></g>')
+    return s + chip(208, 116, "Text added", "green") + sparkle(228, 26, 5, c)
+
+
+def vocal_remover():
+    """A song splits into a music track and a vocals track."""
+    c = CAT["audio"]["c"]
+    s = audio_card(14, 42, 92, 56, ext="MP3") + arrow(112, 60, 134, 40) + arrow(112, 80, 134, 100, lift=-14)
+    s += plain_card(142, 16, 100, 44, ring=True) + wave(150, 26, 84, 24, c, n=14, seed=2)
+    s += f'<text x="150" y="56" font-size="6.2" font-weight="800" fill="#9AA2AA" letter-spacing=".3">MUSIC</text>'
+    s += plain_card(142, 78, 100, 44) + wave(150, 88, 84, 24, "#C9CED3", n=14, seed=5)
+    s += f'<text x="150" y="118" font-size="6.2" font-weight="800" fill="#9AA2AA" letter-spacing=".3">VOCALS</text>'
+    s += f'<rect x="210" y="86" width="22" height="12" rx="6" fill="{c}" fill-opacity=".14"></rect><path d="M218 92 h6" stroke="{c}" stroke-width="1.6" stroke-linecap="round"></path>'
+    return s + sparkle(240, 12, 4, c)
+
+
+def bpm_key_finder():
+    """A song read for its tempo and key."""
+    c = CAT["audio"]["c"]
+    s = audio_card(16, 40, 96, 60, ext="MP3") + arrow(118, 70, 140, 70)
+    s += plain_card(148, 22, 94, 96, ring=True)
+    s += f'<text x="195" y="56" text-anchor="middle" font-size="24" font-weight="800" fill="{INK}">128</text>'
+    s += f'<text x="195" y="68" text-anchor="middle" font-size="6.5" font-weight="800" fill="#9AA2AA" letter-spacing=".5">BPM</text>'
+    s += f'<line x1="160" x2="230" y1="77" y2="77" stroke="#EEF0F2"></line>'
+    s += f'<text x="195" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="{c}">A minor</text>'
+    s += chip(195, 100, "8A")
+    return s + sparkle(240, 16, 4.5, c)
+
+
+def signature_maker():
+    """A photo of a signature on paper becomes clean ink on a see-through background."""
+    c = CAT["images"]["c"]
+    s = '<g transform="rotate(-4 64 70)"><rect x="18" y="32" width="92" height="70" rx="4" fill="#ECE6D8" filter="url(#f_sh)"></rect>'
+    s += '<rect x="18" y="32" width="46" height="70" fill="#000" fill-opacity=".06"></rect>'
+    s += f'<path d="M28 76 c6 -2 9 -18 15 -18 s1 18 7 18 s6 -11 10 -11 s2 8 7 8 s7 -5 12 -5 s6 3 12 3" fill="none" stroke="#2B3550" stroke-width="2.2" stroke-linecap="round"></path></g>'
+    s += arrow(118, 68, 140, 68)
+    s += '<rect x="148" y="34" width="94" height="62" rx="6" fill="url(#p_check)" filter="url(#f_sh)"></rect>'
+    s += '<rect x="145.5" y="31.5" width="99" height="67" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += f'<path d="M156 74 c6 -2 9 -18 15 -18 s1 18 7 18 s6 -11 10 -11 s2 8 7 8 s7 -5 12 -5 s6 3 12 3" fill="none" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"></path>'
+    return s + badge(150, 104, "PNG", "images", green=True, small=True) + chip(214, 110, "140×60") + sparkle(238, 22, 4.5, c)
+
+
+def colour_picker():
+    """A photo's main colours, picked out as swatches with their hex codes."""
+    c = CAT["images"]["c"]
+    s = photo(16, 30, 96, 76)
+    s += f'<circle cx="84" cy="52" r="10" fill="#fff" filter="url(#f_sh)"></circle><circle cx="84" cy="52" r="7" fill="#E8A13A"></circle>'
+    s += arrow(118, 68, 138, 68)
+    swatches = [("#E8A13A", "#E8A13A"), ("#3D6FA8", "#3D6FA8"), ("#4C9A6E", "#4C9A6E"), ("#F2EDE4", "#F2EDE4")]
+    for i, (fill, label) in enumerate(swatches):
+        y = 20 + i * 26
+        s += plain_card(146, y, 96, 20, ring=(i == 0))
+        s += f'<rect x="150" y="{y + 4}" width="12" height="12" rx="3" fill="{fill}" stroke="#E2E5E8"></rect>'
+        s += f'<text x="168" y="{y + 13}" font-size="7.4" font-weight="700" {MONO} fill="{INK}">{label}</text>'
+    return s + sparkle(240, 12, 4, c)
+
+
+def placeholder_maker():
+    """Lorem ipsum text and a grey image with its size on it."""
+    c = CAT["files"]["c"]
+    s = plain_card(16, 22, 104, 96)
+    s += f'<text x="24" y="38" font-size="7.6" font-weight="800" fill="{INK}">Lorem ipsum</text>'
+    for i, w in enumerate([84, 76, 88, 60, 80, 70, 86, 52]):
+        s += f'<rect x="24" y="{46 + i * 8.5}" width="{w}" height="2.6" rx="1.3" fill="{LINE if i % 4 else "#C9CED3"}"></rect>'
+    s += badge(24, 104, "DOCX", "files", small=True)
+    s += '<rect x="134" y="30" width="108" height="72" rx="6" fill="#D5D9DE" filter="url(#f_sh)"></rect>'
+    s += '<path d="M134 30 L242 102 M242 30 L134 102" stroke="#C3C8CE" stroke-width="1"></path>'
+    s += '<rect x="158" y="58" width="60" height="16" rx="4" fill="#D5D9DE"></rect>'
+    s += f'<text x="188" y="69.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6B7280">1200 × 630</text>'
+    return s + chip(188, 112, "Placeholders", "green") + sparkle(240, 20, 4, c)
+
+
+def timestamp_converter():
+    """A Unix timestamp turned into a date you can read."""
+    c = CAT["files"]["c"]
+    s = plain_card(14, 46, 98, 40)
+    s += f'<text x="63" y="70" text-anchor="middle" font-size="10" font-weight="700" {MONO} fill="{INK}">1767225600</text>'
+    s += chip(63, 94, "Unix time")
+    s += arrow(118, 66, 138, 66)
+    s += plain_card(146, 26, 96, 82, ring=True)
+    s += f'<circle cx="164" cy="44" r="8" fill="{c}" fill-opacity=".14"></circle><path d="M164 39.5 V44 l3 2" fill="none" stroke="{c}" stroke-width="1.5" stroke-linecap="round"></path>'
+    s += f'<text x="178" y="47" font-size="7.6" font-weight="800" fill="{INK}">1 Jan 2026</text>'
+    s += f'<text x="154" y="68" font-size="6.2" {MONO} fill="#5B6167">2026-01-01</text>'
+    s += f'<text x="154" y="78" font-size="6.2" {MONO} fill="#5B6167">T00:00:00Z</text>'
+    s += f'<rect x="154" y="88" width="62" height="2.6" rx="1.3" fill="{LINE}"></rect><rect x="154" y="96" width="46" height="2.6" rx="1.3" fill="{LINE}"></rect>'
+    return s + sparkle(240, 18, 4, c)
+
+
+LAUNCH += [
+    ("pdf", "edit-pdf", edit_pdf), ("audio", "vocal-remover", vocal_remover), ("audio", "bpm-key-finder", bpm_key_finder),
+    ("images", "signature-maker", signature_maker), ("images", "colour-picker", colour_picker),
+    ("files", "placeholder-maker", placeholder_maker), ("files", "timestamp-converter", timestamp_converter),
+]
