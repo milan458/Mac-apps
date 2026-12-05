@@ -1,3 +1,4 @@
+import AppKit
 import FitCore
 import FitTools
 import Foundation
@@ -120,6 +121,8 @@ final class AutomaticTests: XCTestCase {
     }
 
     func testFilesDroppedInAWatchedFolderAreRun() async throws {
+        // Jobs update the Dock tile, which needs the shared application (a test process has none yet).
+        _ = NSApplication.shared
         let m = model()
         let inbox = try folder("Drop")
         try Data("already here".utf8).write(to: inbox.appendingPathComponent("old.txt"))
