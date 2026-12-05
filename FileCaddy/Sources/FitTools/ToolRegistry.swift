@@ -47,6 +47,13 @@ public enum ToolRegistry {
         AnyTool(CropImagesTool()),
         AnyTool(RotateFlipImagesTool()),
         AnyTool(CombineImagesTool()),
+        // Images batch
+        AnyTool(BlurFacesTool()),
+        AnyTool(RedactImageTool()),
+        AnyTool(UpscaleImageTool()),
+        AnyTool(CompressGIFTool()),
+        AnyTool(QRCodeMakerTool()),
+        AnyTool(ScanCodesTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),

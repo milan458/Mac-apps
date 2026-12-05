@@ -971,6 +971,157 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+# ---------- images batch ----------
+def portrait(x, y, w, h, pid, face, blur=0):
+    """A portrait photo, drawn at its own aspect and centred in the box, whose face (cx, cy, rx, ry
+    as fractions of the photo) can be blurred."""
+    import os
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    iw, ih = Image.open(os.path.join(here, "photos", pid + ".jpg")).size
+    dw, dh = w, w * ih / iw
+    dx, dy = x, y + (h - dh) / 2
+    cid, fid, eid = uid("pt"), uid("pf"), uid("pe")
+    img = f'<image href="{photo_uri(pid)}" x="{dx:.1f}" y="{dy:.1f}" width="{dw:.1f}" height="{dh:.1f}"></image>'
+    s = (f'<rect x="{x - 3}" y="{y - 3}" width="{w + 6}" height="{h + 6}" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+         f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4"></rect></clipPath>'
+         f'<g clip-path="url(#{cid})">{img}')
+    if blur:
+        fx, fy, rx, ry = dx + face[0] * dw, dy + face[1] * dh, face[2] * dw, face[3] * dh
+        s += (f'<clipPath id="{eid}"><ellipse cx="{fx:.1f}" cy="{fy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}"></ellipse></clipPath>'
+              f'<filter id="{fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{blur}"></feGaussianBlur></filter>'
+              f'<g clip-path="url(#{eid})"><g filter="url(#{fid})">{img}</g></g>')
+    return s + '</g>'
+
+
+def blur_faces():
+    pid, face = "1507003211169-0a1dd7228f2d", (.455, .33, .27, .2)
+    s = portrait(24, 24, 72, 92, pid, face)
+    s += arrow(104, 66, 128, 68)
+    s += portrait(140, 18, 82, 104, pid, face, blur=4.5)
+    s += '<rect x="134.5" y="12.5" width="94" height="116" rx="9" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(208, 118, "Faces blurred", "green")
+
+
+def redact_image():
+    # A chat screenshot: the email and phone number are blacked out.
+    s = window(28, 14, 126, 112)
+    bubbles = [(36, 30, 92, "Sure, here are my details", False), (62, 50, 84, "Email", True),
+               (62, 70, 84, "Phone", True), (36, 92, 46, "Thanks!", False)]
+    for bx, by, bw, text, mine in bubbles:
+        if mine:
+            s += (f'<rect x="{bx}" y="{by}" width="{bw}" height="15" rx="7.5" fill="url(#g_images)"></rect>'
+                  f'<text x="{bx + 7}" y="{by + 10}" font-size="6.2" font-weight="600" fill="#fff">{text}</text>'
+                  f'<rect x="{bx + 28}" y="{by + 4}" width="{bw - 35}" height="7" rx="1" fill="#15181B"></rect>')
+        else:
+            s += (f'<rect x="{bx}" y="{by}" width="{bw}" height="15" rx="7.5" fill="#EEF0F2"></rect>'
+                  f'<text x="{bx + 7}" y="{by + 10}" font-size="6.2" fill="{INK}">{text}</text>')
+    s += (f'<circle cx="198" cy="52" r="20" fill="#fff" fill-opacity=".85" stroke="url(#g_images)" stroke-width="5" filter="url(#f_sh)"></circle>'
+          f'<line x1="212" y1="66" x2="226" y2="80" stroke="url(#g_images)" stroke-width="7" stroke-linecap="round"></line>'
+          f'<text x="198" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="{CAT["images"]["c"]}">@</text>')
+    return s + chip(204, 106, "2 hidden", "green")
+
+
+def upscale_image():
+    pid = next_photo()
+    small = pic(24.5, 54.5, 41, 31, pid, rx=2) if pid else scene(24.5, 54.5, 41, 31)
+    big = pic(113, 19, 122, 88, pid, rx=4) if pid else scene(113, 19, 122, 88)
+    s = '<rect x="22" y="52" width="46" height="36" rx="4" fill="#fff" filter="url(#f_sh)"></rect>' + small
+    s += chip(45, 96, "320 px")
+    s += arrow(76, 68, 102, 66)
+    s += '<rect x="110" y="16" width="128" height="94" rx="6" fill="#fff" filter="url(#f_sh)"></rect>' + big
+    s += '<rect x="107.5" y="13.5" width="133" height="99" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(174, 120, "4× larger", "green")
+
+
+def compress_gif():
+    s = ""
+    for x, y, r in [(22, 34, -8), (30, 28, -2), (38, 22, 5)]:
+        s += photo(x, y, 72, 54, rot=r)
+    s += badge(46, 28, "GIF", "images")
+    s += chip(72, 104, "8.4 MB")
+    s += arrow(122, 62, 148, 64)
+    s += photo(160, 32, 64, 48, ring=True) + badge(165, 37, "GIF", "images", small=True)
+    return s + chip(192, 92, "240 KB", "green") + chip(192, 114, "Emoji size")
+
+
+def qr_modules(n=25, seed=7):
+    """A believable QR pattern: finder squares, timing lines and pseudo-random data."""
+    import random
+    rnd = random.Random(seed)
+    m = [[rnd.random() < .5 for _ in range(n)] for _ in range(n)]
+
+    def finder(ox, oy):
+        for j in range(-1, 8):
+            for i in range(-1, 8):
+                x, y = ox + i, oy + j
+                if 0 <= x < n and 0 <= y < n:
+                    ring = max(abs(i - 3), abs(j - 3))
+                    m[y][x] = ring in (0, 1, 3)
+    finder(0, 0)
+    finder(n - 7, 0)
+    finder(0, n - 7)
+    for k in range(8, n - 8):
+        m[6][k] = m[k][6] = k % 2 == 0
+    for j in range(-2, 3):
+        for i in range(-2, 3):
+            m[n - 7 + j][n - 7 + i] = max(abs(i), abs(j)) != 1
+    return m
+
+
+def qr(x, y, size, color=INK, seed=7):
+    m = qr_modules(seed=seed)
+    n = len(m)
+    q = size / n
+    d = "".join(f"M{x + i * q:.2f} {y + j * q:.2f}h{q:.2f}v{q:.2f}h-{q:.2f}z" for j in range(n) for i in range(n) if m[j][i])
+    return f'<path d="{d}" fill="{color}" shape-rendering="crispEdges"></path>'
+
+
+def qr_code_maker():
+    c = CAT["images"]["c"]
+    s = ""
+    rows = [("link", "example.com/menu"), ("wifi", "Café guest Wi-Fi"), ("card", "Ada Park")]
+    for i, (kind, text) in enumerate(rows):
+        y = 26 + i * 32
+        s += f'<rect x="16" y="{y}" width="100" height="22" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+        s += f'<circle cx="28" cy="{y + 11}" r="6.5" fill="{c}" fill-opacity=".14"></circle>'
+        if kind == "link":
+            s += f'<path d="M25.5 {y + 13.5} l5 -5 M24.6 {y + 11.4} l-1 1 a2.2 2.2 0 0 0 3 3 l1 -1 M31.4 {y + 10.6} l1 -1 a2.2 2.2 0 0 0 -3 -3 l-1 1" fill="none" stroke="{c}" stroke-width="1.2" stroke-linecap="round"></path>'
+        elif kind == "wifi":
+            s += f'<path d="M24.5 {y + 10} a5 5 0 0 1 7 0 M26 {y + 11.8} a2.6 2.6 0 0 1 4 0" fill="none" stroke="{c}" stroke-width="1.2" stroke-linecap="round"></path><circle cx="28" cy="{y + 14}" r=".9" fill="{c}"></circle>'
+        else:
+            s += f'<circle cx="28" cy="{y + 9.3}" r="1.8" fill="{c}"></circle><path d="M24.6 {y + 15} a3.4 3 0 0 1 6.8 0z" fill="{c}"></path>'
+        s += f'<text x="39" y="{y + 14}" font-size="7" font-weight="600" fill="{INK}">{text}</text>'
+    s += arrow(122, 70, 144, 70)
+    s += '<rect x="152" y="18" width="88" height="88" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += qr(162, 28, 68)
+    s += '<rect x="149.5" y="15.5" width="93" height="93" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(170, 116, "PNG", "images", small=True) + badge(200, 116, "SVG", "images", green=True, small=True)
+
+
+def scan_codes():
+    c = CAT["images"]["c"]
+    # A label with a QR code and a barcode, each found, then listed.
+    s = '<rect x="18" y="18" width="104" height="104" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    pid = next_photo()
+    s += pic(22, 22, 96, 44, pid, rx=4) if pid else scene(22, 22, 96, 44)
+    s += qr(29, 77, 32, seed=3)
+    bars = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 2]
+    bx = 74
+    for k, w in enumerate(bars):
+        if k % 2 == 0:
+            s += f'<rect x="{bx:.1f}" y="79" width="{w * .8:.1f}" height="22" fill="{INK}"></rect>'
+        bx += w * .8 + .3
+    s += '<text x="93" y="108.5" text-anchor="middle" font-size="4.4" fill="#5B6167">5012345678900</text>'
+    for (x, y, w, h) in [(25, 73, 40, 40), (70, 75, 46, 38)]:
+        for (px, py, dx, dy) in [(x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)]:
+            s += f'<path d="M{px} {py + dy * 6} V{py} H{px + dx * 6}" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round"></path>'
+    s += arrow(128, 70, 150, 70)
+    s += table(158, 30, 82, 72, 4, 2, c)
+    s += '<rect x="155.5" y="27.5" width="87" height="77" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(166, 110, "CSV", "images", green=True)
+
+
 LAUNCH = [
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
@@ -982,4 +1133,6 @@ LAUNCH = [
     ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "web-clipper", web_clipper), ("pdf", "extract-pdf-images", extract_pdf_images),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
+    ("images", "blur-faces", blur_faces), ("images", "redact-image", redact_image), ("images", "upscale-image", upscale_image),
+    ("images", "compress-gif", compress_gif), ("images", "qr-code-maker", qr_code_maker), ("images", "scan-codes", scan_codes),
 ]

@@ -35,15 +35,19 @@ public enum SizeTargets {
     public static let mb2 = SizeTarget(id: "2mb", name: "2 MB", bytes: 2 * ByteSize.mb)
     public static let mb1 = SizeTarget(id: "1mb", name: "1 MB", bytes: 1 * ByteSize.mb)
     public static let kb500 = SizeTarget(id: "500kb", name: "500 KB", bytes: 500 * ByteSize.kb)
+    public static let discordEmoji = SizeTarget(id: "discord-emoji", name: "Discord emoji", bytes: 256 * ByteSize.kb)
+    public static let slackEmoji = SizeTarget(id: "slack-emoji", name: "Slack emoji", bytes: 128 * ByteSize.kb)
 
     public static let video: [SizeTarget] = [discord, mb25, discordNitroBasic, email, whatsapp, imessage]
     public static let pdf: [SizeTarget] = [mb25, mb10, mb5, mb2, claude, email]
     public static let image: [SizeTarget] = [mb5, mb2, mb1, kb500]
     public static let gif: [SizeTarget] = [discord, mb5, mb2]
+    /// Compress GIF: chat apps' emoji limits as well as upload limits.
+    public static let gifCompress: [SizeTarget] = [mb5, mb2, discordEmoji, slackEmoji]
 
     public static var all: [SizeTarget] {
         var seen = Set<String>()
-        return (video + pdf + image + gif).filter { seen.insert($0.id).inserted }
+        return (video + pdf + image + gif + gifCompress).filter { seen.insert($0.id).inserted }
     }
 
     public static func named(_ id: String) -> SizeTarget? {
