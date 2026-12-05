@@ -587,7 +587,7 @@ public enum ToolForms {
                 OptionField("colours", "Colours", .integer(range: 2...256, unit: nil, optional: true),
                             help: "Empty lets the strength decide.", advanced: true),
                 OptionField("dither", "Smooth colour bands (dither)", .toggle,
-                            help: "Looks better on photos; off makes cartoons and screen recordings smaller.", advanced: true),
+                            help: "Smoother gradients on photos, but a bigger file.", advanced: true),
             ]
         case "qr-code-maker":
             return [

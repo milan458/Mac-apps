@@ -21,8 +21,9 @@ public struct CompressGIFTool: FileTool {
         public var maxWidth: Int = 0
         /// Optional size target ("discord-emoji", "2MB").
         public var fitUnder: String?
-        /// Ordered dithering: smoother gradients with few colours.
-        public var dither: Bool = true
+        /// Ordered dithering: smoother gradients with few colours, but a bigger file (off by
+        /// default, as in gifsicle). Never used when every colour fits in the palette.
+        public var dither: Bool = false
 
         public init() {}
 
@@ -198,7 +199,7 @@ public struct CompressGIFTool: FileTool {
             progress(Double(i + 1) / Double(kept.count) * 0.3)
         }
         var settings = GIFEncoder.Settings()
-        settings.dither = plan.dither
+        settings.dither = plan.dither && histogram.colourCount > plan.colours
         settings.tolerance = plan.tolerance
         settings.loopCount = source.loopCount
         settings.transparency = histogram.sawTransparency

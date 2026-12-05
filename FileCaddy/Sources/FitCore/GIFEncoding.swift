@@ -24,6 +24,8 @@ public struct GIFPalette: Sendable, Equatable {
         var sums = [UInt64](repeating: 0, count: 32_768 * 3)
         /// Pixels less than half opaque were seen.
         public private(set) var sawTransparency = false
+        /// Different colours seen (to 5 bits a channel).
+        public var colourCount: Int { counts.reduce(0) { $0 + ($1 > 0 ? 1 : 0) } }
 
         public init() {}
 

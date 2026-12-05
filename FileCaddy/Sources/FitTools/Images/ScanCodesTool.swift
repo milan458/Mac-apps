@@ -97,8 +97,8 @@ public struct ScanCodesTool: FileTool {
                            : "No QR codes or barcodes were found in these files.")
         }
 
-        let typed = OutputNaming.sanitize(o.outputName.trimmingCharacters(in: .whitespaces))
-        var name = typed.isEmpty ? "Scanned Codes" : typed
+        let typed = o.outputName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var name = typed.isEmpty ? "Scanned Codes" : OutputNaming.sanitize(typed)
         if name.lowercased().hasSuffix(".\(saveAs)") { name = String(name.dropLast(saveAs.count + 1)) }
         let out = job.output(named: "\(name).\(saveAs)")
         let text: String
