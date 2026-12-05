@@ -70,11 +70,16 @@ public struct FindLargeFilesTool: FileTool {
         var tally = SpaceTally(roots: roots, keep: top)
         for (i, folder) in folders.enumerated() {
             job.status("Looking in \(folder.lastPathComponent)…")
-            let base = Double(i) / Double(folders.count)
-            try SpaceScanner.scan(folder, into: &tally, insidePackages: o.insidePackages, isCancelled: { Task.isCancelled }) { count in
+            let base: Double = Double(i) / Double(folders.count)
+            let share: Double = 0.9 / Double(folders.count)
+            let report: (Int) -> Void = { count in
                 job.status("Looked at \(count.formatted()) files…")
-                job.progress(min(0.9, base + 0.9 / Double(folders.count) * (1 - 1 / (1 + Double(count) / 20_000))))
+                // Grows towards the folder's share without knowing how many files there are.
+                let seen: Double = Double(count) / 20_000
+                let fraction: Double = 1 - 1 / (1 + seen)
+                job.progress(min(0.9, base + share * fraction))
             }
+            try SpaceScanner.scan(folder, into: &tally, insidePackages: o.insidePackages, isCancelled: { Task.isCancelled }, progress: report)
         }
         for file in files {
             let size = ByteSize.ofItem(file)

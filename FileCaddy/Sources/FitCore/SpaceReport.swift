@@ -33,7 +33,7 @@ public struct SpaceTally: Sendable {
         self.keep = max(1, keep)
     }
 
-    static func normalised(_ path: String) -> String {
+    public static func normalised(_ path: String) -> String {
         var p = path
         while p.count > 1 && p.hasSuffix("/") { p.removeLast() }
         return p
