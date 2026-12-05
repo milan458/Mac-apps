@@ -222,6 +222,36 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
   });
 });
 
+// Tool pictures. Safari's native lazy loading can leave images unloaded or blank, above all in the
+// side-scrolling rails (home collections and slideshow), so this loads them itself: once a rail or picture
+// comes near the screen (or its tab is shown), its pictures for the current theme load. The other theme's
+// copies stay lazy until the theme changes.
+(function () {
+  var rails = [].slice.call(document.querySelectorAll(".jRail, .scRail")).concat(
+    [].slice.call(document.querySelectorAll(".ill")).filter(function (el) { return !el.closest(".jRail, .scRail"); }));
+  if (!rails.length) return;
+  var wake = function (r) {
+    r.setAttribute("data-awake", "");
+    r.querySelectorAll("img[loading=lazy]").forEach(function (img) {
+      if (getComputedStyle(img).display === "none") return;
+      var src = img.getAttribute("src");
+      img.removeAttribute("loading");
+      img.setAttribute("src", src);
+    });
+  };
+  var rewake = function () { document.querySelectorAll("[data-awake]").forEach(wake); };
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); wake(e.target); } });
+    }, { rootMargin: "800px 0px" });
+    rails.forEach(function (r) { io.observe(r); });
+  } else rails.forEach(wake);
+  // A theme change shows the other set of pictures.
+  new MutationObserver(rewake).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq) { if (mq.addEventListener) mq.addEventListener("change", rewake); else if (mq.addListener) mq.addListener(rewake); }
+})();
+
 // Home collections: tab chips switch the shelf; arrows page the rail. Without JS every shelf shows.
 (function () {
   var tabs = document.querySelectorAll(".hTabs [role=tab]"), shelves = document.querySelectorAll("[data-shelf]");

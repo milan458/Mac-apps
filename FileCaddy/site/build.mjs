@@ -2,6 +2,7 @@
 //   node build.mjs                      uses ./content
 //   CONTENT_DIR=/path node build.mjs    uses another content folder (testing)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { lightDarkFallback } from "./css-fallback.mjs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ const webtools = readJson("webtools.json", []);
 const aiPage = readJson("ai.json", null);
 const home = readJson("home.json", {});
 // Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
-const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
+const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) { h.update(readFileSync(join(here, "src", "assets", f))); if (f.endsWith(".css")) h.update(readFileSync(join(here, "css-fallback.mjs"))); } return h.digest("hex").slice(0, 10); };
 // A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
 const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"],
   ...Object.fromEntries(Object.values(ENGINES).map((e) => [e.js, [e.js, "devtool.js"]])) };
@@ -1272,6 +1273,11 @@ write("404.html", layout({ path: "404.html", noindex: true, title: `Page not fou
 
 // ---------- static assets, SEO files ----------
 cpSync(join(here, "src"), out, { recursive: true });
+// Older Safari (iOS/iPadOS before 17.5) drops every light-dark() colour: add plain fallbacks it can read.
+for (const f of ["site.css", "tool.css"]) {
+  const p = join(out, "assets", f);
+  if (existsSync(p)) writeFileSync(p, lightDarkFallback(readFileSync(p, "utf8")));
+}
 // Stamp each module's imports (fit-video.js, devtool.js) so a changed helper is never served from a year-long cache.
 for (const [file, deps] of Object.entries(ASSET_DEPS)) {
   const f = join(out, "assets", file);
