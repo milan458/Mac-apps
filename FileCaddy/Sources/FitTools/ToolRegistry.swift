@@ -62,6 +62,7 @@ public enum ToolRegistry {
         AnyTool(CropPDFTool()),
         AnyTool(GrayscalePDFTool()),
         AnyTool(WebToPDFTool()),
+        AnyTool(WebClipperTool()),
         AnyTool(ExtractPDFImagesTool()),
         // Files
         // Launch batch E

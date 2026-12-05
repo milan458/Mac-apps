@@ -87,6 +87,9 @@
     "web-to-pdf": [
       "1509042239860-f550ce710b93"
     ],
+    "web-clipper": [
+      "1509042239860-f550ce710b93"
+    ],
     "extract-pdf-images": [
       "1540189549336-e6e99c3679fe",
       "1546069901-ba9599a7e63c",
@@ -201,6 +204,7 @@
     "pdf-password",
     "make-searchable",
     "add-page-numbers",
-    "crop-pdf"
+    "crop-pdf",
+    "web-clipper"
   ]
 }

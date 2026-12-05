@@ -50,6 +50,9 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
     /// files. Such tools check every change before making any, never overwrite, offer a preview,
     /// and list each change in their result text. The app and AI apps say so before running.
     public let changesOriginals: Bool
+    /// Takes web pages: the app shows a box to type or paste an address, which becomes a link
+    /// file in a temporary folder (results for those go to Downloads).
+    public let takesWebAddresses: Bool
 
     public init(
         id: String,
@@ -62,7 +65,8 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         keywords: [String] = [],
         pickerRank: Int = 50,
         maxParallel: Int? = nil,
-        changesOriginals: Bool = false
+        changesOriginals: Bool = false,
+        takesWebAddresses: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -75,6 +79,7 @@ public struct ToolDescriptor: Sendable, Identifiable, Hashable {
         self.pickerRank = pickerRank
         self.maxParallel = maxParallel
         self.changesOriginals = changesOriginals
+        self.takesWebAddresses = takesWebAddresses
     }
 
     public func accepts(_ url: URL) -> Bool { accepts.contains(FileKind.of(url)) }

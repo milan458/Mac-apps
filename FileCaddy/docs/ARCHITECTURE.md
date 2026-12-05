@@ -56,6 +56,7 @@ lives in `FitTools`, which `Package.swift` only defines on macOS.
 
 ## Licences
 
-Apple frameworks only, for now. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
+Apple frameworks, plus Mozilla Readability (Apache-2.0) for Web Clipper, embedded unmodified with
+its licence header in `Sources/FitTools/Support/ReadabilityScript.swift`. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
 dynamically linked build without x264/x265 (VideoToolbox does H.264/HEVC). No Ghostscript (AGPL):
 Compress PDF uses PDFKit's image re-encoding plus our own rasterising of scanned pages.

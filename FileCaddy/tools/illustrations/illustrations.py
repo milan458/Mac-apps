@@ -798,6 +798,23 @@ def web_to_pdf():
     return s
 
 
+def web_clipper():
+    # A busy news page (menu, ad column, banner) becomes a clean article saved as PDF or Markdown.
+    ad, adline = "#FFE2B8", "#F3C27E"
+    s = window(14, 20, 122, 100, url="example.com/story")
+    s += '<rect x="20" y="38" width="110" height="7" rx="2" fill="#EEF0F2"></rect>'
+    s += ''.join(f'<rect x="{24 + i * 17}" y="40.5" width="11" height="2" rx="1" fill="#B9C0C6"></rect>' for i in range(6))
+    s += f'<rect x="20" y="50" width="25" height="64" rx="3" fill="{ad}"></rect>' + badge(23, 53, "AD", "audio", small=True)
+    s += ''.join(f'<rect x="23" y="{68 + i * 7}" width="{[18, 14, 17, 12, 15, 10][i]}" height="2.4" rx="1.2" fill="{adline}"></rect>' for i in range(6))
+    s += f'<rect x="50" y="50" width="62" height="5" rx="2" fill="{INK}"></rect>' + photo(50, 59, 44, 28)
+    s += ''.join(f'<rect x="98" y="{61 + i * 7}" width="{[30, 26, 28, 22][i]}" height="2.4" rx="1.2" fill="{LINE}"></rect>' for i in range(4))
+    s += ''.join(f'<rect x="50" y="{92 + i * 6}" width="{[78, 70][i]}" height="2.4" rx="1.2" fill="{LINE}"></rect>' for i in range(2))
+    s += f'<rect x="50" y="105" width="80" height="9" rx="2" fill="{ad}"></rect><rect x="54" y="108.3" width="40" height="2.4" rx="1.2" fill="{adline}"></rect>'
+    s += arrow(142, 68, 164, 68)
+    s += doc(172, 16, 70, 100, ring=True, lines=7)
+    return s + badge(177, 101, "PDF", "pdf", small=True) + badge(201, 101, "MD", "files", small=True)
+
+
 def extract_pdf_images():
     s = doc(22, 16, 86, 112, ext="PDF", lines=0, header=False) + photo(32, 28, 66, 44)
     s += ''.join(f'<rect x="32" y="{80 + i * 8}" width="{[64, 50, 58][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(3))
@@ -869,7 +886,7 @@ LAUNCH = [
     ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles),
     ("images", "watermark", watermark), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
-    ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "extract-pdf-images", extract_pdf_images),
+    ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "web-clipper", web_clipper), ("pdf", "extract-pdf-images", extract_pdf_images),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
 ]
