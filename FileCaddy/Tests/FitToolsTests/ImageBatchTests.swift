@@ -316,7 +316,7 @@ final class ImageBatchTests: XCTestCase {
             let image = try ImageIOSupport.load(url).image
             XCTAssertEqual(image.width, 1024)
             XCTAssertEqual(image.height, 1024)
-            read += try ScanCodesTool.codes(in: image).map(\.content)
+            read += try ScanCodesTool.codes(in: image).map { $0.content }
         }
         XCTAssertEqual(Set(read), ["https://example.com/menu", "WIFI:T:WPA;S:Home;P:secret;;"])
     }

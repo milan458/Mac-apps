@@ -67,9 +67,12 @@ public struct ScanCodesTool: FileTool {
                 if FileKind.of(url) == .pdf {
                     let doc = try PDFSupport.open(url)
                     let all = o.pages.trimmingCharacters(in: .whitespaces).lowercased()
-                    let pages = all.isEmpty || all == "all"
-                        ? Array(1...max(doc.pageCount, 1))
-                        : try PageSelection.pages(o.pages, pageCount: doc.pageCount)
+                    let pages: [Int]
+                    if all.isEmpty || all == "all" {
+                        pages = Array(1...max(doc.pageCount, 1))
+                    } else {
+                        pages = try PageSelection.pages(o.pages, pageCount: doc.pageCount)
+                    }
                     for (n, number) in pages.enumerated() {
                         try Task.checkCancellation()
                         guard let page = doc.page(at: number - 1) else { continue }

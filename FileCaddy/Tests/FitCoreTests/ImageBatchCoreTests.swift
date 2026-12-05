@@ -201,9 +201,9 @@ final class GIFEncodingTests: XCTestCase {
 
     func testTiming() {
         let kept = GIFTiming.keepEvery(2, delays: [0.1, 0.1, 0.1, 0.1, 0.1])
-        XCTAssertEqual(kept.map(\.index), [0, 2, 4])
-        XCTAssertEqual(kept.map(\.delay), [0.2, 0.2, 0.1])
-        XCTAssertEqual(GIFTiming.keepEvery(1, delays: [0.5]).map(\.delay), [0.5])
+        XCTAssertEqual(kept.map { $0.index }, [0, 2, 4])
+        XCTAssertEqual(kept.map { $0.delay }, [0.2, 0.2, 0.1])
+        XCTAssertEqual(GIFTiming.keepEvery(1, delays: [0.5]).map { $0.delay }, [0.5])
         XCTAssertEqual(GIFTiming.centiseconds(start: 0, end: 0.005), 2)
         // Rounding is done on the running clock, so thirds add up to the right total.
         var total = 0

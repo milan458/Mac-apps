@@ -272,7 +272,7 @@ public struct QRMatrix: Sendable, Equatable {
         self.modules = modules
     }
 
-    public subscript(x: Int, y: Int) -> Bool { modules[y * size + x] }
+    public subscript(x x: Int, y y: Int) -> Bool { modules[y * size + x] }
 
     /// The symbol inside a rendered bitmap with one pixel per module (Core Image's QR generator
     /// output, which has a margin of its own): the box around the dark pixels, which the three
