@@ -43,6 +43,7 @@ struct ToolScreen: View {
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
+                if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -134,6 +135,11 @@ struct ToolScreen: View {
 
     private var acceptedText: String {
         if descriptor.acceptsLinks { return descriptor.categories.contains(.video) ? "video links" : "links or web pages" }
+        switch descriptor.id {
+        case "qr-code-maker": return "a list of links or text"
+        case "compress-gif": return "GIFs"
+        default: break
+        }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -239,7 +245,10 @@ struct ToolScreen: View {
 
     /// With no files there's nothing to run, so the button says what's missing.
     private var runTitle: String {
-        guard !workspace.files.isEmpty else { return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start" }
+        guard !workspace.files.isEmpty else {
+            if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
+        }
         return RunLabel.text(for: descriptor, files: workspace.files)
     }
 }
@@ -427,6 +436,15 @@ enum RunLabel {
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "blur-faces": return "Blur Faces in \(n) \(FileSummary.noun(files))"
+        case "redact-image": return "Redact \(n) Image\(n == 1 ? "" : "s")"
+        case "upscale-image": return "Upscale \(n) Image\(n == 1 ? "" : "s")"
+        case "compress-gif": return "Compress \(n) GIF\(n == 1 ? "" : "s")"
+        case "qr-code-maker":
+            // A dropped list can hold many codes; typed ones are one each.
+            guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
+            return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
+        case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

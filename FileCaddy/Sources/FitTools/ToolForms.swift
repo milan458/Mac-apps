@@ -507,6 +507,121 @@ public enum ToolForms {
                             advanced: true),
             ]
 
+        // Images batch
+        case "blur-faces":
+            return [
+                OptionField("style", "Hide with", .choice(obscureStyles)),
+                OptionField("cover", "Cover", .choice([
+                    .init("head", "Whole head"),
+                    .init("face", "Face only"),
+                ]), help: "Whole head also hides hair and ears, which can give someone away."),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies),
+                            help: "For photos. Location can say where someone lives."),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC photos.", advanced: true),
+            ]
+        case "redact-image":
+            return [
+                OptionField("mode", "Redact", .choice([
+                    .init("text", "Words and details"),
+                    .init("area", "An area"),
+                ])),
+                OptionField("emails", "Email addresses", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("phoneNumbers", "Phone numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("cardNumbers", "Card numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("terms", "Words to hide", .text(placeholder: "e.g. Jane Smith, 4521 (commas between)", optional: false),
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("style", "Hide with", .choice(obscureStyles),
+                            help: "Black boxes are safest: pixelated or blurred text can sometimes be guessed back."),
+                OptionField("areaX", "From the left", .slider(range: 0...1, step: 0.01, lowLabel: "Left", highLabel: "Right"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaY", "From the top", .slider(range: 0...1, step: 0.01, lowLabel: "Top", highLabel: "Bottom"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaWidth", "Width", .slider(range: 0.01...1, step: 0.01, lowLabel: "Narrow", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaHeight", "Height", .slider(range: 0.01...1, step: 0.01, lowLabel: "Short", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("matchCase", "Match upper and lower case", .toggle, advanced: true,
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("wholeWords", "Whole words only", .toggle, help: "So “Ann” doesn't also hide part of “Annual”.",
+                            advanced: true, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "upscale-image":
+            return [
+                OptionField("scale", "Make it", .choice([
+                    .init("2", "2× larger"),
+                    .init("3", "3× larger"),
+                    .init("4", "4× larger"),
+                ])),
+                OptionField("sharpen", "Sharpen", .choice([
+                    .init("off", "Off"),
+                    .init("gentle", "Gentle"),
+                    .init("normal", "Normal"),
+                    .init("strong", "Strong"),
+                ]), help: "Strong suits screenshots, text and drawings; gentle suits faces."),
+                OptionField("reduceNoise", "Smooth out JPG noise first", .toggle,
+                            help: "For old or heavily compressed photos, so the blocks aren't enlarged too."),
+                OptionField("format", "Save as", .choice([
+                    .init("keep", "Same as original"),
+                    .init("png", "PNG"),
+                    .init("jpeg", "JPG"),
+                    .init("heic", "HEIC"),
+                ]), advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "compress-gif":
+            return [
+                OptionField("level", "Strength", .choice(qualityLevels),
+                            help: "Stronger uses fewer colours and leaves out tiny changes between frames."),
+                OptionField("fitUnder", "Fit under", .sizeTarget(SizeTargets.gifCompress),
+                            help: "Makes it smaller, then drops frames and colours, until it fits."),
+                OptionField("frames", "Frames", .choice([
+                    .init("all", "Keep all"),
+                    .init("half", "Every second"),
+                    .init("third", "Every third"),
+                ]), help: "Dropped frames' time goes to the ones kept, so the GIF plays at the same speed."),
+                OptionField("maxWidth", "Width at most", .integer(range: 0...4000, unit: "px (0 = keep)", optional: false)),
+                OptionField("colours", "Colours", .integer(range: 2...256, unit: nil, optional: true),
+                            help: "Empty lets the strength decide.", advanced: true),
+                OptionField("dither", "Smooth colour bands (dither)", .toggle,
+                            help: "Looks better on photos; off makes cartoons and screen recordings smaller.", advanced: true),
+            ]
+        case "qr-code-maker":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG"),
+                    .init("svg", "SVG"),
+                    .init("both", "PNG and SVG"),
+                ]), help: "SVG stays sharp at any size, for print."),
+                OptionField("size", "Size", .integer(range: 64...4096, unit: "px", optional: false),
+                            visibleWhen: .init("format", in: ["png", "both"])),
+                OptionField("errorCorrection", "Error correction", .choice([
+                    .init("L", "Low"),
+                    .init("M", "Medium"),
+                    .init("Q", "High"),
+                    .init("H", "Highest"),
+                ]), help: "Higher still scans when part of the code is dirty or covered by a logo, but makes it denser."),
+                OptionField("foreground", "Code colour", .color),
+                OptionField("transparentBackground", "Transparent background", .toggle),
+                OptionField("background", "Background", .color, visibleWhen: .init("transparentBackground", in: ["false"])),
+                OptionField("margin", "Border", .integer(range: 0...16, unit: "squares", optional: false),
+                            help: "Most scanners need 4.", advanced: true),
+                OptionField("onePerLine", "One code per line of a text file", .toggle,
+                            help: "Off makes a single code of the whole file.", advanced: true),
+            ]
+        case "scan-codes":
+            return [
+                OptionField("saveAs", "Save as", .choice([
+                    .init("csv", "Spreadsheet (CSV)"),
+                    .init("txt", "Plain text"),
+                ])),
+                OptionField("pages", "PDF pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
+                OptionField("outputName", "File name", .text(placeholder: "Scanned Codes", optional: false), advanced: true),
+            ]
+
         // Launch batch A
         case "images-to-gif":
             return [
@@ -873,6 +988,12 @@ public enum ToolForms {
         .init("light", "Light"),
         .init("balanced", "Balanced"),
         .init("strong", "Strong"),
+    ]
+
+    static let obscureStyles: [OptionField.Choice] = [
+        .init("blur", "Blur"),
+        .init("pixelate", "Pixelate"),
+        .init("black", "Black out"),
     ]
 
     static let videoCodecs: [OptionField.Choice] = [

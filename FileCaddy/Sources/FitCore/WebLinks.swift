@@ -54,6 +54,17 @@ public enum WebLinks {
         return file
     }
 
+    /// Typed text that isn't a link (a QR code's contents) as a file in the same private folder,
+    /// so, like a typed address, its results go to Downloads.
+    public static func makeTypedFile(named name: String, ext: String, contents: String) throws -> URL {
+        let dir = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let base = OutputNaming.sanitize(String(name.prefix(80)))
+        let file = dir.appendingPathComponent(base).appendingPathExtension(ext)
+        try Data(contents.utf8).write(to: file)
+        return file
+    }
+
     /// The address inside a .webloc or .url file. `schemes` are the ones the caller can use.
     public static func address(inFile file: URL, schemes: Set<String> = ["http", "https"]) throws -> URL {
         guard let data = try? Data(contentsOf: file) else { throw ToolFailure.unreadable(file) }
