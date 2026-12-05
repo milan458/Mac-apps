@@ -158,8 +158,10 @@ public enum SplitPlan {
     public static func equal(duration: Double, parts: Int) -> [AudioSpan] {
         guard parts > 0, duration > 0 else { return [] }
         let n = Double(parts)
-        return (0..<parts).map { i in
-            AudioSpan(start: duration * Double(i) / n, end: i == parts - 1 ? duration : duration * Double(i + 1) / n)
+        return (0..<parts).map { i -> AudioSpan in
+            let start: Double = duration * Double(i) / n
+            let end: Double = i == parts - 1 ? duration : duration * Double(i + 1) / n
+            return AudioSpan(start: start, end: end)
         }
     }
 

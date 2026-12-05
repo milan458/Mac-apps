@@ -41,8 +41,9 @@ public enum TruePeak {
         return [1.0, 2.0, 3.0].map { p -> [Float] in
             let row = (-before...after).map { k -> Double in
                 let d = p / 4 - Double(k)
-                let sinc = d == 0 ? 1 : sin(Double.pi * d) / (Double.pi * d)
-                let w = bessel0(beta * sqrt(max(0, 1 - (d / half) * (d / half)))) / bessel0(beta)
+                let sinc: Double = d == 0 ? 1 : sin(Double.pi * d) / (Double.pi * d)
+                let r: Double = d / half
+                let w: Double = bessel0(beta * sqrt(max(0, 1 - r * r))) / bessel0(beta)
                 return sinc * w
             }
             let sum = row.reduce(0, +)
