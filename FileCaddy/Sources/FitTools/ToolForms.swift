@@ -177,6 +177,52 @@ public enum ToolForms {
                 ]), visibleWhen: .init("mode", in: ["frameRate"])),
             ]
 
+        // Video editing (week 2)
+        case "burn-subtitles":
+            return [
+                OptionField("subtitleFile", "Subtitles", .file(allowedExtensions: ["srt", "vtt"]),
+                            help: "Or add the .srt or .vtt with the video. Empty uses the one added, or the one with the video's name in its folder."),
+                OptionField("textSize", "Text size", .choice([
+                    .init("small", "Small"),
+                    .init("medium", "Medium"),
+                    .init("large", "Large"),
+                ])),
+                OptionField("position", "Position", .choice([
+                    .init("bottom", "Bottom"),
+                    .init("top", "Top"),
+                ]), help: "Top keeps clear of text already along the bottom of the picture."),
+            ]
+        case "merge-videos":
+            return [
+                OptionField("fit", "Different sizes", .choice([
+                    .init("fit", "Show the whole picture"),
+                    .init("fill", "Fill the frame"),
+                ]), help: "Videos join in the order you add them, in the first video's size. Matching videos are joined without re-encoding."),
+                OptionField("outputName", "File name", .text(placeholder: "Merged", optional: false)),
+            ]
+        case "change-speed":
+            return [
+                OptionField("speed", "Speed", .slider(range: 0.25...4, step: 0.25, lowLabel: "Slower", highLabel: "Faster"),
+                            help: "2 is twice as fast, 0.5 is half speed."),
+                OptionField("keepPitch", "Keep voices natural", .toggle,
+                            help: "Off: faster sounds higher and slower sounds lower, like a tape."),
+                OptionField("removeAudio", "Remove the sound (videos)", .toggle, advanced: true),
+            ]
+        case "replace-audio":
+            return [
+                OptionField("mode", "Sound", .choice([
+                    .init("replace", "Replace it"),
+                    .init("mix", "Add under it"),
+                    .init("remove", "Remove it"),
+                ]), help: "Add the video and the audio file together. The picture is copied as it is."),
+                OptionField("audioFile", "Audio file", .file(allowedExtensions: ["m4a", "mp3", "wav", "aif", "aiff", "aac", "caf", "flac", "mp4", "mov"]),
+                            help: "Or add it with the video.", visibleWhen: .init("mode", in: ["replace", "mix"])),
+                OptionField("musicVolume", "Added audio volume", .slider(range: 0.05...1, step: 0.05, lowLabel: "Quiet", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["mix"])),
+                OptionField("loop", "Repeat it if it's shorter than the video", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
+                OptionField("fadeOut", "Fade it out at the end", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
+            ]
+
         // Launch batch A
         case "screen-recording-to-mp4":
             return [

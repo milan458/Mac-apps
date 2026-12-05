@@ -134,6 +134,7 @@ enum ToolArtData {
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
+        "burn-subtitles": "cc", "merge-videos": "merge", "change-speed": "speed", "replace-audio": "sound",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
