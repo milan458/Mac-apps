@@ -1,8 +1,10 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import FitCore
-import FitTools
+@testable import FitTools
 import ImageIO
+import Vision
 import XCTest
 
 /// Batch "files": Zip & Unzip (system libarchive), Find Duplicate Files and the engine behind
@@ -298,10 +300,32 @@ final class BatchFilesToolsTests: XCTestCase {
         // The same picture saved twice in different formats: not identical bytes, but alike.
         let jpg = try Fixtures.image(in: inDir, name: "beach.jpg", width: 800, height: 600)
         let png = try Fixtures.image(in: inDir, name: "beach.png", width: 800, height: 600)
-        let out = try await runTool("find-duplicate-files", [jpg, png], into: outDir, preset: "Similar photos too")
+        let other = try writeData("other.png", try XCTUnwrap(NSBitmapImageRep(cgImage: Self.stripes()).representation(using: .png, properties: [:])))
+
+        // Vision's feature prints need hardware some virtual Macs don't have.
+        let prints: [VNFeaturePrintObservation]
+        do {
+            prints = try [jpg, png, other].map { url in
+                guard let fp = try FindDuplicateFilesTool.featurePrint(url) else { throw CocoaError(.featureUnsupported) }
+                return fp
+            }
+        } catch {
+            let out = try await runTool("find-duplicate-files", [jpg, png], into: outDir, preset: "Similar photos too")
+            XCTAssertTrue(out[0].report?.text?.contains("Couldn't compare the photos") ?? false, "\(out[0])")
+            throw XCTSkip("Vision can't make feature prints on this Mac: \(error)")
+        }
+        var same: Float = 0
+        var different: Float = 0
+        try prints[0].computeDistance(&same, to: prints[1])
+        try prints[0].computeDistance(&different, to: prints[2])
+        XCTAssertLessThan(same, FindDuplicateFilesTool.similarThreshold, "same picture, JPG and PNG: \(same)")
+        XCTAssertGreaterThan(different, FindDuplicateFilesTool.similarThreshold, "different picture: \(different)")
+
+        let out = try await runTool("find-duplicate-files", [jpg, png, other], into: outDir, preset: "Similar photos too")
         let r = try XCTUnwrap(out[0].report, "\(out[0])")
         let text = try XCTUnwrap(r.text)
-        XCTAssertTrue(text.contains("look alike") && text.contains("beach.jpg") && text.contains("beach.png"), text)
+        XCTAssertTrue(text.contains("look alike") && text.contains("beach.jpg, beach.png"), text)
+        XCTAssertFalse(text.contains("other.png"), text)
         XCTAssertTrue(fm.fileExists(atPath: jpg.path) && fm.fileExists(atPath: png.path), "look-alikes are never moved")
     }
 
@@ -335,6 +359,17 @@ final class BatchFilesToolsTests: XCTestCase {
     }
 
     // MARK: Samples
+
+    /// Bold black and white stripes: nothing like the fixture photo.
+    static func stripes() -> CGImage {
+        let ctx = CGContext(data: nil, width: 800, height: 600, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+        ctx.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        for i in stride(from: 0, to: 800, by: 80) { ctx.fill(CGRect(x: i, y: 0, width: 40, height: 600)) }
+        return ctx.makeImage()!
+    }
 
     /// libarchive test suite: test_read_format_rar5_stored.rar (helloworld.txt).
     static let rar5 = "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAA4MAZjLAIDC50ABJ0ApIMCtEOglYAAAQ5oZWxsb3dvcmxkLnR4dAoDE34Oq1tW6Q4aaGVsbG8gbGliYXJjaGl2ZSB0ZXN0IHN1aXRlIQodd1ZRAwUEAA=="

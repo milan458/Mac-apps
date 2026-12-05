@@ -79,6 +79,7 @@ public struct FindDuplicateFilesTool: FileTool {
         }
 
         var similar: [[URL]] = []
+        var comparedNone = false
         var notes: [String] = []
         if o.similarPhotos {
             job.status("Comparing photos…")
@@ -88,7 +89,12 @@ public struct FindDuplicateFilesTool: FileTool {
                 notes.append("Compared the first \(Self.maxPhotos) of \(photos.count) photos for look-alikes.")
                 photos = Array(photos.prefix(Self.maxPhotos))
             }
-            similar = try Self.similarPhotos(photos) { job.progress(0.5 + $0 * 0.45) }
+            let compared = try Self.similarPhotos(photos) { job.progress(0.5 + $0 * 0.45) }
+            similar = compared.groups
+            if compared.unreadable > 0 {
+                notes.append("Couldn't compare \(compared.unreadable) of \(photos.count) photos for look-alikes (macOS couldn't analyse them).")
+            }
+            if compared.unreadable == photos.count && photos.count > 1 { comparedNone = true }
         }
 
         var lines: [String] = []
@@ -109,7 +115,9 @@ public struct FindDuplicateFilesTool: FileTool {
         }
         if o.similarPhotos {
             lines.append("")
-            if similar.isEmpty {
+            if comparedNone {
+                lines.append("Couldn't compare the photos for look-alikes on this Mac.")
+            } else if similar.isEmpty {
                 lines.append("No look-alike photos.")
             } else {
                 lines.append("Photos that look alike (not identical, so nothing was moved; check them yourself):")
@@ -167,12 +175,13 @@ public struct FindDuplicateFilesTool: FileTool {
 
     // MARK: Similar photos
 
-    static func similarPhotos(_ urls: [URL], progress: (Double) -> Void) throws -> [[URL]] {
-        guard urls.count > 1 else { return [] }
+    /// Groups of look-alike photos, and how many photos Vision couldn't analyse.
+    static func similarPhotos(_ urls: [URL], progress: (Double) -> Void) throws -> (groups: [[URL]], unreadable: Int) {
+        guard urls.count > 1 else { return ([], 0) }
         var prints: [VNFeaturePrintObservation?] = []
         for (i, url) in urls.enumerated() {
             try Task.checkCancellation()
-            prints.append(featurePrint(url))
+            prints.append(try? featurePrint(url))
             progress(Double(i + 1) / Double(urls.count) * 0.8)
         }
         let groups = DuplicateFinder.similarGroups(count: urls.count, threshold: similarThreshold) { i, j -> Float? in
@@ -182,16 +191,16 @@ public struct FindDuplicateFilesTool: FileTool {
             return d
         }
         progress(1)
-        return groups.map { $0.map { urls[$0] } }
+        return (groups.map { $0.map { urls[$0] } }, prints.filter { $0 == nil }.count)
     }
 
     /// Vision's feature print of a photo, from a small copy (fast, and size doesn't matter to it).
-    static func featurePrint(_ url: URL) -> VNFeaturePrintObservation? {
-        guard let loaded = try? ImageIOSupport.load(url, maxPixelSize: 512) else { return nil }
+    static func featurePrint(_ url: URL) throws -> VNFeaturePrintObservation? {
+        let loaded = try ImageIOSupport.load(url, maxPixelSize: 512)
         let request = VNGenerateImageFeaturePrintRequest()
         request.revision = VNGenerateImageFeaturePrintRequestRevision2
         let handler = VNImageRequestHandler(cgImage: loaded.image, options: [:])
-        do { try handler.perform([request]) } catch { return nil }
+        try handler.perform([request])
         return request.results?.first
     }
 }
