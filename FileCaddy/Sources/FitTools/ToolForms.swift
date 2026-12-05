@@ -263,6 +263,58 @@ public enum ToolForms {
                             help: "Apple's translation runs on this Mac. Each language is a one-time download."),
                 OptionField("source", "From", .choice([.init("auto", "Work it out")] + translationLanguages), advanced: true),
             ]
+        // Next 50: week 5
+        case "reverse-media":
+            return [
+                OptionField("mode", "Play", .choice([
+                    .init("reverse", "Backwards"),
+                    .init("boomerang", "Forwards, then backwards"),
+                ]), help: "Videos and sound files alike. Long videos need some free disk space for a moment while they're reversed."),
+                OptionField("keepSound", "Keep the sound (backwards too)", .toggle),
+                OptionField("codec", "Format", .choice(videoCodecs), advanced: true),
+            ]
+        case "audiogram":
+            return [
+                OptionField("shape", "Shape", .choice([
+                    .init("story", "9:16 Story"),
+                    .init("square", "1:1 Square"),
+                    .init("wide", "16:9 Wide"),
+                ])),
+                OptionField("style", "Waveform", .choice([
+                    .init("bars", "Bars"),
+                    .init("wave", "Wave"),
+                ])),
+                OptionField("showTitle", "Show a title", .toggle),
+                OptionField("title", "Title", .text(placeholder: "The file's name", optional: false),
+                            visibleWhen: .init("showTitle", in: ["true"])),
+                OptionField("captions", "Captions of the speech", .toggle,
+                            help: "Made on this Mac with the speech model in System Settings › Keyboard › Dictation. Without it, the video is made without captions."),
+                OptionField("background", "Background", .color),
+                OptionField("waveColor", "Waveform and progress", .color),
+                OptionField("backgroundImage", "Background picture", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "webp", "tiff"]),
+                            help: "Darkened so the words stay readable. Leave empty for the colour.", advanced: true),
+                OptionField("language", "Speech language", .text(placeholder: "This Mac's language, or e.g. en-US", optional: false),
+                            advanced: true, visibleWhen: .init("captions", in: ["true"])),
+            ]
+        case "photos-to-video":
+            return [
+                OptionField("shape", "Shape", .choice([
+                    .init("wide", "16:9"),
+                    .init("story", "9:16"),
+                    .init("square", "1:1"),
+                ]), help: "Photos play in the order you add them. Add a song with them for music."),
+                OptionField("secondsPerPhoto", "Each photo shows for", .slider(range: 0.5...10, step: 0.5, lowLabel: "0.5 s", highLabel: "10 s")),
+                OptionField("crossfade", "Fade between photos", .toggle),
+                OptionField("zoom", "Slow zoom (Ken Burns)", .toggle),
+                OptionField("framing", "Photos", .choice([
+                    .init("fill", "Fill the frame"),
+                    .init("fit", "Show the whole photo"),
+                ])),
+                OptionField("musicFile", "Music", .file(allowedExtensions: ["m4a", "mp3", "wav", "aif", "aiff", "aac", "caf", "flac"]),
+                            help: "Or add it with the photos. It repeats to fill the slideshow."),
+                OptionField("fadeOutMusic", "Fade the music out at the end", .toggle),
+                OptionField("outputName", "File name", .text(placeholder: "Named after the first photo", optional: false), advanced: true),
+            ]
 
         // Launch batch A
         case "screen-recording-to-mp4":
@@ -506,6 +558,33 @@ public enum ToolForms {
                 OptionField("threshold", "Quieter than", .integer(range: -80 ... -10, unit: "dB", optional: false),
                             help: "Raise it (e.g. −35 dB) if the background is noisy. Videos are re-encoded so every cut is exact.",
                             advanced: true),
+            ]
+        // Next 50: week 5
+        case "audio-eq":
+            let custom = OptionField.Condition("curve", in: ["custom"])
+            return [
+                OptionField("curve", "Sound", .choice([
+                    .init("bassBoost", "Bass boost"),
+                    .init("trebleBoost", "Treble boost"),
+                    .init("voiceClarity", "Voice clarity"),
+                    .init("smallSpeakers", "Phone or laptop speaker"),
+                    .init("reduceHarshness", "Reduce harshness"),
+                    .init("custom", "Custom"),
+                ]), help: "Works on songs, recordings and videos (the picture is copied as it is)."),
+                OptionField("strength", "Strength", .slider(range: 0.25...2, step: 0.05, lowLabel: "Subtle", highLabel: "Strong"),
+                            visibleWhen: .init("curve", in: ["bassBoost", "trebleBoost", "voiceClarity", "smallSpeakers", "reduceHarshness"])),
+                OptionField("bass", "Bass", .slider(range: -12...12, step: 0.5, lowLabel: "−12 dB", highLabel: "+12 dB"), visibleWhen: custom),
+                OptionField("mid", "Middle", .slider(range: -12...12, step: 0.5, lowLabel: "−12 dB", highLabel: "+12 dB"), visibleWhen: custom),
+                OptionField("treble", "Treble", .slider(range: -12...12, step: 0.5, lowLabel: "−12 dB", highLabel: "+12 dB"), visibleWhen: custom),
+                OptionField("preventClipping", "Prevent clipping", .toggle,
+                            help: "Turns the level down where a boost would distort, and holds the loudest peaks under −1 dB.", advanced: true),
+            ]
+        case "change-pitch":
+            return [
+                OptionField("semitones", "Move by", .integer(range: -12...12, unit: "semitones", optional: false),
+                            help: "Higher or lower without changing the speed or length. 12 semitones is an octave."),
+                OptionField("cents", "Fine tune", .integer(range: -100...100, unit: "cents", optional: false),
+                            help: "100 cents is one semitone.", advanced: true),
             ]
 
         // MARK: Images
@@ -2184,6 +2263,37 @@ public enum ToolForms {
                 OptionField("includeViews", "Include views", .toggle, help: "Saved queries, exported like tables."),
                 OptionField("schemaReport", "Save the list of tables and columns", .toggle,
                             visibleWhen: .init("format", in: ["xlsx", "csv", "json"])),
+            ]
+
+        // Next 50: week 5
+        case "url-encode":
+            return [
+                OptionField("action", "Do", .choice([
+                    .init("decode", "Decode %20 codes"),
+                    .init("encodeComponent", "Encode a value"),
+                    .init("encodeURL", "Encode a whole link"),
+                    .init("queryList", "List the parameters"),
+                    .init("decodeHTML", "HTML entities to text"),
+                    .init("encodeHTML", "Text to HTML entities"),
+                ]), help: "Type or paste text below, or drop text files. The result is ready to copy."),
+                OptionField("eachLine", "Each line on its own", .toggle,
+                            help: "For a list of links or values. Off treats the whole text as one."),
+                OptionField("spaceAsPlus", "Spaces as + (forms and query strings)", .toggle,
+                            visibleWhen: .init("action", in: ["decode", "encodeComponent"])),
+                OptionField("encodeNonASCII", "Also encode accents and symbols as &#…;", .toggle,
+                            visibleWhen: .init("action", in: ["encodeHTML"])),
+            ]
+        case "regex-tester":
+            return [
+                OptionField("pattern", "Pattern", .text(placeholder: #"e.g. (\w+)@(\w+)\.com"#, optional: false),
+                            help: "The same regular expressions as Batch Rename (ICU). Type the sample text below, or drop text files."),
+                OptionField("ignoreCase", "Ignore upper and lower case", .toggle),
+                OptionField("anchorsMatchLines", "^ and $ match each line", .toggle),
+                OptionField("replace", "Replace the matches", .toggle),
+                OptionField("replacement", "Replace with", .text(placeholder: "$1 for group 1; empty deletes the matches", optional: false),
+                            visibleWhen: .init("replace", in: ["true"])),
+                OptionField("dotMatchesLineBreaks", ". matches line breaks too", .toggle, advanced: true),
+                OptionField("allowComments", "Ignore spaces and # comments in the pattern", .toggle, advanced: true),
             ]
         default:
             return []

@@ -50,6 +50,7 @@ struct ToolScreen: View {
                 if workspace.id == "timestamp-converter" { TimestampEntryField(workspace: workspace) }
                 if workspace.id == "find-large-files" { LargeFilesFolderField(workspace: workspace) }
                 if workspace.id == "jwt-decoder" { JWTEntryField(workspace: workspace) }
+                if workspace.id == "url-encode" || workspace.id == "regex-tester" { TypedTextEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -163,6 +164,9 @@ struct ToolScreen: View {
         case "merge-word-documents": return "Word documents"
         case "open-winmail-dat": return "winmail.dat files"
         case "open-sqlite": return "SQLite databases"
+        case "url-encode": return "text files or links"
+        case "regex-tester": return "text files"
+        case "photos-to-video": return "photos and a song"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -280,6 +284,7 @@ struct ToolScreen: View {
             if workspace.id == "placeholder-maker" { return "Add placeholders to start" }
             if workspace.id == "timestamp-converter" { return "Add a timestamp to start" }
             if workspace.id == "jwt-decoder" { return "Paste a token to start" }
+            if workspace.id == "url-encode" || workspace.id == "regex-tester" { return "Add text to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -545,6 +550,16 @@ enum RunLabel {
         case "merge-word-documents": return "Merge \(n) Document\(n == 1 ? "" : "s")"
         case "open-winmail-dat": return "Open \(n) Winmail File\(n == 1 ? "" : "s")"
         case "open-sqlite": return "Export \(n) Database\(n == 1 ? "" : "s")"
+        // Next 50: week 5
+        case "reverse-media": return "Reverse \(n) \(FileSummary.noun(files))"
+        case "audiogram": return "Make \(n == 1 ? "Audiogram" : "\(n) Audiograms")"
+        case "photos-to-video":
+            let photos = files.filter { FileKind.of($0) == .image }.count
+            return photos == 0 ? "Add Photos" : "Make Video from \(photos) Photo\(photos == 1 ? "" : "s")"
+        case "audio-eq": return "Apply EQ to \(n) \(FileSummary.noun(files))"
+        case "change-pitch": return "Change Pitch of \(n) \(FileSummary.noun(files))"
+        case "url-encode": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Convert Text" : "Convert \(n) \(FileSummary.noun(files))"
+        case "regex-tester": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Test Pattern" : "Test Pattern on \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

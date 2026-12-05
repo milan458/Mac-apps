@@ -155,6 +155,12 @@ enum ToolArtData {
         "mail": "M3 6h18v12H3zM3 6l9 7 9-7",
         "database": "M4 6C4 4.3 7.6 3 12 3C16.4 3 20 4.3 20 6C20 7.7 16.4 9 12 9C7.6 9 4 7.7 4 6zM4 6v12C4 19.7 7.6 21 12 21C16.4 21 20 19.7 20 18V6M4 12C4 13.7 7.6 15 12 15C16.4 15 20 13.7 20 12",
         "blurbg": "M12 13a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 21a6 6 0 0 1 12 0M3 4h.01M3 9h.01M3 14h.01M21 4h.01M21 9h.01M21 14h.01",
+        // Next 50: week 5
+        "rewind": "M11 6L4 12l7 6zM20 6l-7 6 7 6z", "eq": "M6 4v16M12 4v16M18 4v16M3.5 8h5M9.5 15h5M15.5 10h5",
+        "note": "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+        "percent": "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+        "regex": "M5 18h.01M15 4v9M11 6l8 5M19 6l-8 5", "audiogram": "M3 4h18v16H3zM7 10v4M10 8v8M13 9v6M16 11v2",
+        "slideshow": "M3 7h14v12H3zM7 4h14v12M6 16l3.5-4 2.5 3 1.5-2 2.5 3",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -197,6 +203,9 @@ enum ToolArtData {
         // Next 50: week 6
         "blur-background": "blurbg", "make-pdf-fillable": "fillable", "email-to-pdf": "mail", "translate-documents": "translate",
         "merge-word-documents": "merge", "open-winmail-dat": "mail", "open-sqlite": "database",
+        // Next 50: week 5
+        "reverse-media": "rewind", "audiogram": "audiogram", "photos-to-video": "slideshow", "audio-eq": "eq", "change-pitch": "note",
+        "url-encode": "percent", "regex-tester": "regex",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

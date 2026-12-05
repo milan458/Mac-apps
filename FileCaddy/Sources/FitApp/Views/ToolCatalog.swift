@@ -52,6 +52,8 @@ enum ToolCatalog {
                          "blur-background", "make-pdf-fillable", "email-to-pdf", "translate-documents", "merge-word-documents",
                          "open-winmail-dat", "open-sqlite",
                          "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
+                         "reverse-media", "audiogram", "photos-to-video", "audio-eq", "change-pitch", "url-encode", "regex-tester",
+                          "burn-subtitles","merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -85,6 +87,12 @@ enum ToolCatalog {
         "remove-video-background": Entry(job: "Cut a person out of a video, or put them on a new background", formats: "Transparent, green screen, blur",
                                          badge: .new, jobs: [.ai]),
         "record-screen": Entry(job: "Record my screen or a window to a small MP4", formats: "With sound · fits email or Discord", badge: .new, jobs: [.fit]),
+        // Next 50: week 5
+        "reverse-media": Entry(job: "Play a clip or sound backwards", formats: "Reverse or boomerang · video and audio", badge: .new, jobs: [.cut]),
+        "audiogram": Entry(job: "Turn a podcast clip into a video for social posts", formats: "9:16, 1:1, 16:9 · waveform and captions",
+                           badge: .new, jobs: [.convert, .subtitles]),
+        "photos-to-video": Entry(job: "Make a slideshow video from my photos, with music", formats: "MP4 · fades, slow zoom, music",
+                                 badge: .new, jobs: [.convert]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
@@ -102,6 +110,9 @@ enum ToolCatalog {
         // Next 50: week 2
         "vocal-remover": Entry(job: "Get the music without the singing, or the vocals alone", formats: "Karaoke, vocals only or both", badge: .new, jobs: [.ai]),
         "bpm-key-finder": Entry(job: "Find a song's tempo and key", formats: "BPM, key and Camelot, to CSV", badge: .new, jobs: []),
+        // Next 50: week 5
+        "audio-eq": Entry(job: "Make music punchier, or speech clearer", formats: "Bass, treble, voice, small speakers", badge: .new, jobs: []),
+        "change-pitch": Entry(job: "Change a song's key without changing its speed", formats: "±12 semitones · audio and video", badge: .new, jobs: []),
         // Images
         "compress-images": Entry(job: "Make photos smaller to send", formats: "JPG, PNG, HEIC", jobs: [.smaller, .fit]),
         "convert-images": Entry(job: "Change images to another format", formats: "JPG, PNG, HEIC, WebP, TIFF", jobs: [.convert]),
@@ -215,6 +226,11 @@ enum ToolCatalog {
         "find-large-files": Entry(job: "See what's filling my Mac", formats: "A report; nothing is deleted", badge: .new, jobs: [.smaller]),
         // Next 50: week 4
         "jwt-decoder": Entry(job: "See what's inside a login token", formats: "Claims, dates, expiry, HS256 check", badge: .new, jobs: [.privacy]),
+        // Next 50: week 5
+        "url-encode": Entry(job: "Read or make a link with %20s in it", formats: "Percent codes, HTML entities, query lists", badge: .new,
+                            jobs: [.convert]),
+        "regex-tester": Entry(job: "Check a regular expression against sample text", formats: "Matches, groups, positions, replace",
+                              badge: .new, jobs: []),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
         // Next 50: week 6
         "translate-documents": Entry(job: "Read a Word file or PDF in my language", formats: "DOCX, PDF, RTF, TXT, MD · on this Mac", badge: .new, jobs: [.convert, .ai]),
