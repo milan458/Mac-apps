@@ -168,8 +168,8 @@ public struct BarcodeMakerTool: FileTool {
         if let background, QRCodeMakerTool.luminance(foreground) > QRCodeMakerTool.luminance(background) {
             notes.append("Light bars on a dark background don't scan with most scanners. Dark on light is safest.")
         }
-        let text = entries.count == 1 ? entries[0].payload : nil
-        return ToolProduct(files: files, notes: notes, text: text,
+        let copied = entries.count == 1 ? entries[0].payload : nil
+        return ToolProduct(files: files, notes: notes, text: copied,
                            detail: "\(symbology.name) · \(format.uppercased())" + (symbology.isTwoDimensional ? " · Core Image" : ""))
     }
 
