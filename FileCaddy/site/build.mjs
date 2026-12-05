@@ -1046,7 +1046,7 @@ const pricingFaq = [
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
   layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
-    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
+    body: (root) => `<section class="band pricingPage" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
 <section class="band tight"><div class="wrap split"><div><h2>Questions</h2>${askAi(`What is ${site.name} for Mac, what does it cost, and how is it different from the apps built into macOS?`, "pricing/")}</div>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 

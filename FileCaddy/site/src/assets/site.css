@@ -477,6 +477,8 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 /* Pricing: one card with a plan switch (mactoolbox.app pattern) */
 .pCard{max-width:520px;margin:28px 0 0;overflow:hidden;text-align:left;border-radius:26px;box-shadow:var(--shadow)}
 .pHome .wrap{display:grid;justify-items:center;text-align:center}.pHome .lead{margin-inline:auto}.pHome .pCard{width:100%}
+/* /pricing/: one centred column (title, line, card) */
+.pricingPage .wrap{text-align:center}.pricingPage .crumbs,.pricingPage .titled{justify-content:center}.pricingPage .lead{margin-inline:auto}.pricingPage+#pricing .pCard{margin-inline:auto}
 .pTop{padding:24px 24px 20px}
 .pHead{display:flex;align-items:center;gap:14px}.pHead .appIcon{width:52px}
 .pHead div{display:flex;flex-direction:column;line-height:1.35}.pHead b{font-size:18px}.pHead span{font-size:14.5px;color:var(--soft)}
