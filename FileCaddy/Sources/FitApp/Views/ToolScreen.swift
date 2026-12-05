@@ -43,6 +43,7 @@ struct ToolScreen: View {
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
+                if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -227,7 +228,11 @@ struct ToolScreen: View {
                 } else if session?.isRunning == true {
                     Text("Changes apply to the next batch.").foregroundStyle(.quiet)
                 }
-                Button(runTitle) { model.run(workspace) }
+                Button(runTitle) {
+                    // Batch Print asks for the printer and its settings once, before the run.
+                    if descriptor.id == "batch-print", model.canRun(workspace), !PrintSetup.ask(workspace) { return }
+                    model.run(workspace)
+                }
                     .buttonStyle(PrimaryButtonStyle(large: true))
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(workspace.files.isEmpty)
@@ -427,6 +432,12 @@ enum RunLabel {
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "scan-document": return "Scan \(n) \(FileSummary.noun(files))"
+        case "clean-up-scans": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "combine-odd-even": return "Combine Fronts and Backs"
+        case "change-page-size": return "Resize \(n) \(FileSummary.noun(files))"
+        case "pdf-booklet": return "Lay Out \(n) \(FileSummary.noun(files))"
+        case "batch-print": return "Print \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

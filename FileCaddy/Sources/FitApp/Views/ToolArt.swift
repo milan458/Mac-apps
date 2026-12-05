@@ -119,6 +119,10 @@ enum ToolArtData {
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
         "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+        "scan": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18", "sparkle": "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4",
+        "interleave": "M4 3h7v8H4zM13 13h7v8h-7zM15 4h3a2 2 0 0 1 2 2v3l-2-2M9 20H6a2 2 0 0 1-2-2v-3l2 2",
+        "resize": "M3 9h12v12H3zM14 3h7v7M21 3l-8 8", "book": "M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15",
+        "print": "M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -134,6 +138,8 @@ enum ToolArtData {
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
+        "scan-document": "scan", "clean-up-scans": "sparkle", "combine-odd-even": "interleave", "change-page-size": "resize",
+        "pdf-booklet": "book", "batch-print": "print",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

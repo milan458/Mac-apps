@@ -44,7 +44,8 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print",
+                         "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -102,6 +103,12 @@ enum ToolCatalog {
         "web-to-pdf": Entry(job: "Save a web page as a PDF", formats: "Address, link or HTML", jobs: [.convert]),
         "extract-pdf-images": Entry(job: "Get the photos out of a PDF", formats: "Full resolution", jobs: [.convert]),
         "web-clipper": Entry(job: "Save an article without the ads", formats: "PDF, Markdown or image", badge: .new, jobs: [.convert]),
+        "scan-document": Entry(job: "Turn photos of paper into a clean PDF", formats: "Photos or iPhone camera to PDF", badge: .new, jobs: [.convert, .pages]),
+        "clean-up-scans": Entry(job: "Straighten and whiten scanned pages", formats: "PDF, JPG, PNG, TIFF", badge: .new, jobs: [.pages, .smaller]),
+        "combine-odd-even": Entry(job: "Merge scanned fronts and backs in order", formats: "Two PDFs or one", badge: .new, jobs: [.pages]),
+        "change-page-size": Entry(job: "Make every page A4 or Letter", formats: "A4, Letter, A3, A5, custom", badge: .new, jobs: [.pages, .fit]),
+        "pdf-booklet": Entry(job: "Print a PDF as a folded booklet", formats: "Booklet, 2, 4, 6 or 9 per sheet", badge: .new, jobs: [.pages]),
+        "batch-print": Entry(job: "Print a pile of files in one go", formats: "PDFs, pictures, Word, RTF, text", badge: .new, jobs: []),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
