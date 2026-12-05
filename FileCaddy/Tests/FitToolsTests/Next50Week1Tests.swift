@@ -71,15 +71,7 @@ final class Next50Week1Tests: XCTestCase {
 
     func testPDFToWordRebuildsHeadingsParagraphsTablesAndPictures() async throws {
         let pdf = try reportPDF()
-        let page = try XCTUnwrap(PDFDocument(url: pdf)?.page(at: 0))
-        let lines = PDFToWordTool.lines(on: page, index: 0)
-        let read = lines.map { line in
-            "\(line.top)-\(line.bottom) size \(line.fontSize) w \(line.pageWidth) " + line.cells.map { "\($0.x)-\($0.right):\($0.text)" }.joined(separator: " | ")
-        }
-        XCTAssertTrue(read.contains { $0.contains("300") && $0.contains(":Units") && $0.contains(":Revenue") }, "\(read)")
-        let direct = PDFWordLayout.layout(lines, pictures: [], textWidth: 468)
-        XCTAssertEqual(direct.tables, 1, "\(read)\n\(direct.blocks)")
-        // The same, the way the tool reads it: the document kept open, pictures found too.
+        // How the tool reads the page: lines with table cells, and where the photo is.
         let doc = try PDFSupport.open(pdf)
         try withExtendedLifetime(doc) {
             let page = try XCTUnwrap(doc.page(at: 0))

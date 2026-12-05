@@ -7,7 +7,7 @@ import PDFKit
 
 /// PDF to Word: an editable .docx rebuilt from a PDF. PDFKit gives each line's text, size and
 /// style; `PDFWordLayout` (FitCore) turns lines into headings, paragraphs, lists and tables (cells
-/// found from the gaps between characters); pictures are the PDF's own images (the Extract PDF
+/// found from the gaps between words); pictures are the PDF's own images (the Extract PDF
 /// Images engine), placed where the page drew them; scanned pages are read with Vision. The
 /// .docx is written by `DOCXWriter` in FitCore, because AppKit's Word writer drops pictures.
 /// The layout is rebuilt, not copied, and the result says so.
@@ -174,7 +174,6 @@ public struct PDFToWordTool: FileTool {
         let bounds = page.bounds(for: .mediaBox)
         guard let all = page.selection(for: bounds) else { return [] }
         let pageText = (page.string ?? "") as NSString
-        var charBoxes: [CGRect]?
         var lines: [PDFWordLine] = []
         for selection in all.selectionsByLine() {
             guard let string = selection.string, !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
@@ -208,63 +207,9 @@ public struct PDFToWordTool: FileTool {
             let fontSize = size > 0 ? Double(size) : Double(box.height) * 0.8
             let bold = total > 0 && boldChars * 10 >= total * 9
 
-            // Characters and their edges, to find wide gaps (table cells): the page's characters
-            // whose middle falls inside this line's box, in reading order.
-            if charBoxes == nil {
-                charBoxes = (0..<pageText.length).map { page.characterBounds(at: $0) }
-            }
-            var found: [(index: Int, rect: CGRect)] = []
-            for (i, b) in (charBoxes ?? []).enumerated() where b.width > 0 && b.height > 0 {
-                guard b.midY >= box.minY, b.midY <= box.maxY, b.midX >= box.minX - 1, b.midX <= box.maxX + 1 else { continue }
-                found.append((i, b))
-            }
-            if found.isEmpty {
-                // No character boxes: feel along the line for which character is where.
-                var spans: [Int: (minX: CGFloat, maxX: CGFloat)] = [:]
-                var x = box.minX
-                while x <= box.maxX {
-                    let i = page.characterIndex(at: CGPoint(x: x, y: box.midY))
-                    if i >= 0, i < pageText.length {
-                        let old = spans[i] ?? (x, x)
-                        spans[i] = (min(old.minX, x), max(old.maxX, x + 1))
-                    }
-                    x += 1
-                }
-                found = spans.map { (index: $0.key, rect: CGRect(x: $0.value.minX, y: box.minY, width: $0.value.maxX - $0.value.minX, height: box.height)) }
-            }
-            // PDFKit can hand back several rows of a table as one "line": split it by height.
-            var rows: [[(index: Int, rect: CGRect)]] = []
-            for c in found.sorted(by: { $0.rect.midY > $1.rect.midY }) {
-                if let last = rows.last?.last, abs(last.rect.midY - c.rect.midY) < CGFloat(max(fontSize * 0.5, 2)) {
-                    rows[rows.count - 1].append(c)
-                } else {
-                    rows.append([c])
-                }
-            }
-            func characters(_ row: [(index: Int, rect: CGRect)]) -> [(text: String, left: Double, right: Double)] {
-                var out: [(text: String, left: Double, right: Double)] = []
-                var lastIndex: Int?
-                for c in row.sorted(by: { $0.index < $1.index }) {
-                    let left = Double(c.rect.minX - bounds.minX), right = Double(c.rect.maxX - bounds.minX)
-                    if let last = lastIndex, c.index > last + 1 { out.append((" ", left, left)) }
-                    out.append((pageText.substring(with: NSRange(location: c.index, length: 1)), left, right))
-                    lastIndex = c.index
-                }
-                return out
-            }
+            // The words along the line and their edges, to find wide gaps (table cells).
             let mono = total > 0 && monoChars == total
-            if rows.count > 1 {
-                for row in rows {
-                    let cells = PDFWordLayout.cells(characters(row), gap: max(fontSize * 1.6, 8))
-                    guard !cells.isEmpty else { continue }
-                    let top = row.map { $0.rect.maxY }.max() ?? box.maxY, bottom = row.map { $0.rect.minY }.min() ?? box.minY
-                    lines.append(PDFWordLine(cells: cells, page: index, top: Double(bounds.maxY - top), bottom: Double(bounds.maxY - bottom),
-                                             pageWidth: Double(bounds.width), pageHeight: Double(bounds.height), fontSize: fontSize,
-                                             bold: bold, monospace: mono))
-                }
-                continue
-            }
-            var cells = PDFWordLayout.cells(characters(rows.first ?? []), gap: max(fontSize * 1.6, 8))
+            var cells = PDFWordLayout.cells(words(along: box, on: page, origin: bounds.minX), gap: max(fontSize * 1.6, 8))
             if cells.count <= 1 {
                 cells = [PDFTextCell(x: Double(box.minX - bounds.minX), right: Double(box.maxX - bounds.minX), runs: runs)]
             } else if bold {
@@ -279,6 +224,32 @@ public struct PDFToWordTool: FileTool {
                                      bold: bold, monospace: mono))
         }
         return PDFWordLayout.joinSameRow(lines)
+    }
+
+    /// The words on a line, left to right, with their left and right edges (from `origin`), found by
+    /// asking PDFKit for the word at each point along the middle of the line. Blank entries stand
+    /// for the spaces between words.
+    static func words(along box: CGRect, on page: PDFPage, origin: CGFloat) -> [(text: String, left: Double, right: Double)] {
+        var out: [(text: String, left: Double, right: Double)] = []
+        var x = box.minX + 0.5
+        var asked = 0
+        while x < box.maxX, asked < 3_000 {
+            asked += 1
+            guard let word = page.selectionForWord(at: CGPoint(x: x, y: box.midY)),
+                  let text = word.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+                x += 2
+                continue
+            }
+            let b = word.bounds(for: page)
+            guard b.maxX > x, b.midY >= box.minY, b.midY <= box.maxY else {
+                x += 2
+                continue
+            }
+            if !out.isEmpty { out.append((" ", Double(b.minX - origin), Double(b.minX - origin))) }
+            out.append((text, Double(b.minX - origin), Double(b.maxX - origin)))
+            x = b.maxX + 0.5
+        }
+        return out
     }
 
     /// A scanned page read with Vision, as lines (pieces at the same height become one row).
