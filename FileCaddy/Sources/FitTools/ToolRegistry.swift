@@ -26,6 +26,11 @@ public enum ToolRegistry {
         AnyTool(ConvertSubtitlesTool()),
         AnyTool(ShiftSubtitlesTool()),
         AnyTool(DownloadVideoTool()),
+        // Video editing (week 2)
+        AnyTool(BurnSubtitlesTool()),
+        AnyTool(MergeVideosTool()),
+        AnyTool(ChangeSpeedTool()),
+        AnyTool(ReplaceAudioTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),

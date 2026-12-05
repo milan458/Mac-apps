@@ -427,6 +427,11 @@ enum RunLabel {
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "burn-subtitles", "replace-audio":
+            let videos = files.filter { FileKind.of($0) == .video }.count
+            let action = tool.id == "burn-subtitles" ? "Add Subtitles to" : "Change the Sound of"
+            return videos == 0 ? "Add a Video" : "\(action) \(videos) Video\(videos == 1 ? "" : "s")"
+        case "change-speed": return "Change Speed of \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

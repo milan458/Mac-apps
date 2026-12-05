@@ -971,7 +971,89 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+
+def caption_text(cx, y, text, fs=6.4):
+    """Burned-in subtitle: white letters with a dark outline."""
+    return (f'<text x="{cx}" y="{y}" text-anchor="middle" font-size="{fs}" font-weight="800" fill="#fff" '
+            f'stroke="#111" stroke-width="1.5" paint-order="stroke">{text}</text>')
+
+
+def burn_subtitles():
+    """An SRT file going into a video, coming out with the words drawn on the picture."""
+    s = sub_card(16, 24, 70, 92, "SRT")
+    s += arrow(94, 70, 118, 70)
+    s += video(126, 26, 118, 76, ring=True, label="MP4", prog=.55)
+    s += caption_text(185, 84, "See you all there!")
+    return s + chip(185, 112, "Burned in", "green") + sparkle(246, 18, 4.2, CAT["video"]["c"])
+
+
+def merge_videos():
+    """Three clips of different shapes joined into one video, the tall one with bars."""
+    c = CAT["video"]["c"]
+    a, b, d = next_photo(), next_photo(), next_photo()
+    if a:
+        PHOTO["i"] -= 3
+    s = video(14, 18, 64, 40, prog=1)
+    s += f'<text x="88" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#9AA2AA">+</text>'
+    s += video(98, 10, 32, 54, prog=1)
+    s += f'<text x="140" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#9AA2AA">+</text>'
+    s += video(150, 18, 64, 40, prog=1)
+    s += arrow(222, 40, 226, 76, lift=-10)
+    # The merged video: three parts in one frame, the tall clip with black bars.
+    x, y, w, h = 18, 78, 186, 46
+    seg = (w - 6) / 3
+    s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>'
+    for k, pid in enumerate((a, b, d)):
+        sx = x + 3 + k * seg
+        if k == 1:
+            inner = 18
+            if pid:
+                s += pic(sx + (seg - inner) / 2, y + 3, inner, h - 15, pid, rx=1)
+            else:
+                s += f'<rect x="{sx + (seg - inner) / 2:.1f}" y="{y + 3}" width="{inner}" height="{h - 15}" fill="url(#g_dusk)"></rect>'
+        elif pid:
+            s += pic(sx + .5, y + 3, seg - 1, h - 15, pid, rx=2)
+        else:
+            s += f'<rect x="{sx + .5:.1f}" y="{y + 3}" width="{seg - 1:.1f}" height="{h - 15}" rx="2" fill="url(#g_dusk)"></rect>'
+    for k in (1, 2):
+        lx = x + 3 + k * seg
+        s += f'<line x1="{lx:.1f}" y1="{y + 1}" x2="{lx:.1f}" y2="{y + h - 11}" stroke="{c}" stroke-width="1.6"></line>'
+    s += (f'<line x1="{x + 7}" y1="{y + h - 5.5}" x2="{x + w - 7}" y2="{y + h - 5.5}" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line>'
+          f'<line x1="{x + 7}" y1="{y + h - 5.5}" x2="{x + 7 + (w - 14) * .4:.1f}" y2="{y + h - 5.5}" stroke="{c}" stroke-width="2" stroke-linecap="round"></line>')
+    return s + chip(232, 112, "1 video", "green")
+
+
+def change_speed():
+    """The same ride, played twice as fast: shorter, with motion lines and a 2x badge."""
+    c = CAT["video"]["c"]
+    s = video(14, 32, 100, 64, prog=.3) + chip(64, 104, "1:00")
+    s += arrow(120, 64, 140, 64)
+    s += ''.join(f'<line x1="{150 + k * 3}" y1="{48 + k * 12}" x2="{160 + k * 3}" y2="{48 + k * 12}" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-opacity="{.9 - k * .25:.2f}"></line>' for k in range(3))
+    s += video(168, 36, 76, 52, ring=True, prog=.6)
+    s += ('<rect x="214" y="22" width="34" height="20" rx="10" fill="url(#g_video)" filter="url(#f_sh)"></rect>'
+          '<text x="231" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2×</text>')
+    return s + chip(206, 98, "0:30", "green") + sparkle(20, 24, 3.6, c)
+
+
+def replace_audio():
+    """A video and a song going in; the video comes out with the new sound under it."""
+    a = CAT["audio"]["c"]
+    s = video(14, 16, 92, 56, prog=.4)
+    s += ('<circle cx="98" cy="22" r="8" fill="#fff" filter="url(#f_sh)"></circle>'
+          f'<path d="M93 20 v4 h2.5 l3 2.5 v-9 l-3 2.5 z M100.5 19.5 l4 5 M104.5 19.5 l-4 5" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path>')
+    s += audio_card(14, 82, 92, 42)
+    s += arrow(112, 70, 136, 66)
+    s += video(144, 28, 98, 60, ring=True, label="MP4", prog=.55)
+    s += wave(150, 94, 86, 16, a, n=18, seed=3)
+    s += ('<circle cx="236" cy="30" r="9" fill="url(#g_audio)" filter="url(#f_sh)"></circle>'
+          '<path d="M233.5 34 v-7.5 l6 -1.5 v7.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>'
+          '<circle cx="232" cy="34" r="1.8" fill="#fff"></circle><circle cx="238" cy="32.5" r="1.8" fill="#fff"></circle>')
+    return s + chip(193, 118, "New sound", "green")
+
 LAUNCH = [
+    ("video", "burn-subtitles", burn_subtitles), ("video", "merge-videos", merge_videos), ("video", "change-speed", change_speed),
+    ("video", "replace-audio", replace_audio),
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),

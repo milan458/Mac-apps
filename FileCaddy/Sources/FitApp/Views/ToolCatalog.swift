@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -64,6 +64,10 @@ enum ToolCatalog {
         "convert-subtitles": Entry(job: "Change subtitles to SRT or VTT", formats: "SRT, VTT, TXT", jobs: [.convert, .subtitles]),
         "shift-subtitles": Entry(job: "Fix subtitles that are out of sync", formats: "SRT, VTT", jobs: [.subtitles]),
         "download-video": Entry(job: "Save a video from a link", formats: "YouTube, X, TikTok and more", badge: .new, jobs: [.convert]),
+        "burn-subtitles": Entry(job: "Put subtitles into the picture for good", formats: "SRT, VTT to MP4", badge: .new, jobs: [.subtitles]),
+        "merge-videos": Entry(job: "Join clips into one video", formats: "Any mix of sizes", badge: .new, jobs: []),
+        "change-speed": Entry(job: "Speed up or slow down a video", formats: "0.25× to 4×, voices kept natural", badge: .new, jobs: []),
+        "replace-audio": Entry(job: "Put music or new sound on a video", formats: "Replace, mix or remove", badge: .new, jobs: []),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
