@@ -427,6 +427,8 @@ enum RunLabel {
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
+        case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

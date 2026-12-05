@@ -74,6 +74,13 @@ public enum ToolRegistry {
         AnyTool(FixFileDatesTool()),
         AnyTool(OrganizeFilesTool()),
         AnyTool(MergeCSVTool()),
+        // Documents (week 6)
+        AnyTool(ConvertDocumentsTool()),
+        AnyTool(MarkdownToPDFTool()),
+        AnyTool(ConvertToMarkdownTool()),
+        AnyTool(CompressOfficeTool()),
+        AnyTool(ConvertIWorkTool()),
+        AnyTool(EPUBToPDFTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

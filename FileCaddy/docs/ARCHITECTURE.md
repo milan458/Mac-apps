@@ -72,3 +72,10 @@ in the bundled `filecaddy` helper (`filecaddy _pdf-engine`, see `PDFEngineProces
 freeing a document written with PDFKit's "optimise images for screen" option can crash in
 CoreGraphics on some image-heavy PDFs, so the helper verifies the file and exits without freeing it.
 A crash in Apple's code then ends one job with a message instead of quitting the app.
+
+The document tools use no outside code. Markdown is read by our own parser (`MarkdownHTML` in
+FitCore) rather than swift-markdown, so FitCore stays dependency-free and builds on Linux; Word,
+PowerPoint, Excel, OpenDocument and EPUB packages are read and written by `PackageZip` in FitCore
+(DEFLATE through Apple's Compression framework, so on Linux only stored entries unpack). Zip &
+Unzip has its own archive engine; the two can be merged later. Convert Pages, Numbers & Keynote
+drives Apple's own apps through Apple Events (`osascript`), which needs the Automation permission.

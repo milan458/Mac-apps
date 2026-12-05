@@ -339,10 +339,10 @@ public enum FileIntake {
         for url in urls {
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
-            if isDir.boolValue && url.pathExtension.lowercased() != "app" {
+            if isDir.boolValue && url.pathExtension.lowercased() != "app" && !IWorkExport.isDocumentPackage(url) {
                 let items = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles, .skipsPackageDescendants])?
                     .compactMap { $0 as? URL }
-                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true || IWorkExport.isDocumentPackage($0) }
                     .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending } ?? []
                 items.forEach(add)
             } else {

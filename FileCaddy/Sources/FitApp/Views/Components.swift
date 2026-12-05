@@ -119,6 +119,13 @@ enum ToolIcon {
         case "fix-file-dates": return "calendar.badge.clock"
         case "organize-files": return "folder.badge.gearshape"
         case "merge-csv": return "tablecells"
+        // Documents
+        case "convert-documents": return "doc.text"
+        case "markdown-to-pdf": return "doc.plaintext"
+        case "convert-to-markdown": return "text.alignleft"
+        case "compress-office": return "arrow.down.right.and.arrow.up.left"
+        case "convert-iwork": return "rectangle.on.rectangle"
+        case "epub-to-pdf": return "book"
         default: return "wrench.and.screwdriver"
         }
     }

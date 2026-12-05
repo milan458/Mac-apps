@@ -170,9 +170,9 @@ Folded in: Split PDF by Size (an option in Split / Extract Pages, and worth addi
 | # | Tool | What it does | Built with | Effort | Demand signal | Status |
 |---|---|---|---|---|---|---|
 | 70 | Convert Documents | Converts between Word, RTF, OpenDocument, HTML and plain text. | AppKit (NSAttributedString document types) | S | Research: general converters draw 23 to 32M visits a month | Later (wk 6) |
-| 71 | Markdown to PDF | Turns Markdown files into clean PDFs or Word files. | swift-markdown (Apache 2.0, bundled), WebKit | M | Toolbox has it | Later (wk 6) |
+| 71 | Markdown to PDF | Turns Markdown files into clean PDFs or Word files. | Our own Markdown reader in FitCore (built instead of bundling swift-markdown), WebKit | M | Toolbox has it | Later (wk 6) |
 | 72 | Convert to Markdown | Turns Word files, PDFs and web pages into Markdown for notes or AI chats. | PDFKit, NSAttributedString, our own Markdown writer | M | Research: people shrink PDFs to fit AI uploads; Markdown is a smaller route | Later (wk 6) |
-| 73 | Compress PowerPoint & Word | Shrinks big PPTX, DOCX and XLSX files by recompressing the images inside. | ZIP code shared with Zip & Unzip, ImageIO | M | Fits "fit under any limit": decks too big to email | Later (wk 6) |
+| 73 | Compress PowerPoint & Word | Shrinks big PPTX, DOCX and XLSX files by recompressing the images inside. | Own ZIP code in FitCore (`PackageZip`, separate from Zip & Unzip for now), ImageIO | M | Fits "fit under any limit": decks too big to email | Later (wk 6) |
 | 74 | Convert Pages, Numbers & Keynote | Exports iWork files in batch to Word, Excel, PowerPoint or PDF. | Apple Events to Pages, Numbers and Keynote (must be installed; asks for Automation permission) | M | Guess: iWork files sent to Windows users | Later (wk 6) |
 | 75 | EPUB to PDF | Turns an EPUB ebook into a PDF for printing or annotating. | ZIP reader, WebKit paged PDF | M | Guess | Later (wk 6) |
 | 76 | Email to PDF | Saves .eml email files as PDFs, with attachments listed. | Our own MIME parser, WebKit; Outlook .msg would need more work | M | Guess: records and legal | Later (wk 9) |
