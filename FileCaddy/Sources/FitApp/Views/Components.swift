@@ -176,6 +176,14 @@ enum ToolIcon {
         case "colour-picker": return "eyedropper"
         case "placeholder-maker": return "text.justify"
         case "timestamp-converter": return "clock"
+        // Next 50: week 3
+        case "remove-video-background": return "person.and.background.dotted"
+        case "record-screen": return "rectangle.dashed.badge.record"
+        case "image-to-svg": return "scribble.variable"
+        case "edit-gif": return "play.square.stack"
+        case "icon-maker": return "app.dashed"
+        case "compare-documents": return "plus.forwardslash.minus"
+        case "clean-up-text": return "textformat.abc"
         default: return "wrench.and.screwdriver"
         }
     }

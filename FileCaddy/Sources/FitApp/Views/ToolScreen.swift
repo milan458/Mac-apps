@@ -146,6 +146,10 @@ struct ToolScreen: View {
         case "compress-gif": return "GIFs"
         case "placeholder-maker": return "a list of image sizes"
         case "timestamp-converter": return "a text list or a CSV"
+        case "edit-gif": return "GIFs or animated WebPs"
+        case "compare-documents": return "two versions of a document"
+        case "clean-up-text": return "text files"
+        case "icon-maker": return "an image or an .ico"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -494,6 +498,13 @@ enum RunLabel {
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"
         case "normalise-loudness": return "Normalise \(n) \(FileSummary.noun(files))"
         case "remove-silences": return "Remove Pauses from \(n) \(FileSummary.noun(files))"
+        // Next 50: week 3
+        case "remove-video-background": return "Remove Background from \(n) Video\(n == 1 ? "" : "s")"
+        case "image-to-svg": return "Make \(n == 1 ? "an SVG" : "\(n) SVGs")"
+        case "edit-gif": return "Edit \(n) GIF\(n == 1 ? "" : "s")"
+        case "icon-maker": return "Make Icons from \(n) \(FileSummary.noun(files))"
+        case "compare-documents": return n == 2 ? "Compare the 2 Versions" : "Add 2 Files to Compare"
+        case "clean-up-text": return "Clean Up \(n) Text File\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

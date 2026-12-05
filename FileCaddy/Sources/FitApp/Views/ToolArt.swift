@@ -144,6 +144,10 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        "vector": "M4 18c4-10 12-2 16-12M4 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M20 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+        "compare": "M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M5 12h3M16 8h3M16 12h3",
+        "appicon": "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM12 8l4 8H8z",
+        "textcase": "M3 17L7 7l4 10M4.5 13.5h5M17 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 11v6",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -175,6 +179,9 @@ enum ToolArtData {
         // Next 50: week 2
         "edit-pdf": "rename", "vocal-remover": "speak", "bpm-key-finder": "speed", "signature-maker": "sign", "colour-picker": "drop",
         "placeholder-maker": "text", "timestamp-converter": "clock",
+        // Next 50: week 3
+        "remove-video-background": "person", "record-screen": "record", "image-to-svg": "vector", "edit-gif": "loop",
+        "icon-maker": "appicon", "compare-documents": "compare", "clean-up-text": "textcase",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

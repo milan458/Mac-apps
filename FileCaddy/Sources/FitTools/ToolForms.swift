@@ -1708,6 +1708,143 @@ public enum ToolForms {
                 OptionField("column", "CSV column", .text(placeholder: "Found automatically, or a name or number", optional: false),
                             advanced: true),
             ]
+
+        // MARK: Next 50: week 3
+        case "remove-video-background":
+            return [
+                OptionField("background", "Background", .choice([
+                    .init("transparent", "See-through (HEVC with alpha)"),
+                    .init("green", "Green screen"),
+                    .init("blur", "Blurred"),
+                    .init("white", "White"),
+                    .init("picture", "A picture"),
+                ]), help: "Finds people in every frame on this Mac. See-through videos are .mov files that Final Cut Pro, iMovie, Keynote and Safari show see-through."),
+                OptionField("picture", "Background picture", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "tiff", "webp"]),
+                            visibleWhen: .init("background", in: ["picture"])),
+                OptionField("quality", "Quality", .choice([
+                    .init("fast", "Fast"),
+                    .init("balanced", "Balanced"),
+                    .init("accurate", "Finest edges"),
+                ]), help: "Finest edges is slowest, and best for hair.", advanced: true),
+                OptionField("steadiness", "Steady edges", .slider(range: 0...1, step: 0.05, lowLabel: "Off", highLabel: "Steadiest"),
+                            help: "Smooths the cut-out edge from frame to frame so it doesn't flicker.", advanced: true),
+            ]
+        case "image-to-svg":
+            return [
+                OptionField("style", "Style", .choice([
+                    .init("colour", "Colours"),
+                    .init("lineart", "Black and white line art"),
+                ])),
+                OptionField("colours", "Colours", .integer(range: 2...32, unit: nil, optional: false),
+                            help: "Flat colours in the SVG, background included. Logos need 2 to 6.",
+                            visibleWhen: .init("style", in: ["colour"])),
+                OptionField("detail", "Detail", .choice([
+                    .init("low", "Smooth"),
+                    .init("medium", "Balanced"),
+                    .init("high", "Fine"),
+                ]), help: "Fine follows every bump; Smooth gives simpler shapes and a smaller file."),
+                OptionField("background", "Background", .choice([
+                    .init("remove", "See-through"),
+                    .init("keep", "Keep it"),
+                ])),
+                OptionField("smooth", "Smooth curves", .toggle, help: "Off draws straight lines only.", advanced: true),
+            ]
+        case "edit-gif":
+            return [
+                OptionField("crop", "Crop", .choice([
+                    .init("none", "Don't crop"),
+                    .init("trim", "Trim plain borders"),
+                    .init("1:1", "Square 1:1"),
+                    .init("16:9", "Widescreen 16:9"),
+                    .init("9:16", "Vertical 9:16"),
+                    .init("4:5", "Portrait 4:5"),
+                    .init("4:3", "Classic 4:3"),
+                ]), help: "Shapes are cut from the middle."),
+                OptionField("maxWidth", "Width at most", .integer(range: 0...4_000, unit: "px", optional: false),
+                            help: "0 keeps the size. Never made bigger."),
+                OptionField("speed", "Speed", .slider(range: 0.25...4, step: 0.25, lowLabel: "Slower", highLabel: "Faster"),
+                            help: "1 keeps the speed; 2 plays twice as fast."),
+                OptionField("direction", "Play", .choice([
+                    .init("forward", "Forward"),
+                    .init("reverse", "Backwards"),
+                    .init("boomerang", "Boomerang"),
+                ])),
+                OptionField("output", "Save as", .choice([
+                    .init("gif", "GIF"),
+                    .init("frames", "Every frame as PNG"),
+                ]), help: "Animated WebP and PNG files are saved as GIFs."),
+            ]
+        case "icon-maker":
+            return [
+                OptionField("make", "Make", .choice([
+                    .init("favicon", "Favicon set for a website"),
+                    .init("windows", "Windows .ico"),
+                    .init("mac", "Mac .icns"),
+                    .init("ios", "iOS app icon"),
+                    .init("all", "All of them"),
+                    .init("png", "PNG from an .ico or .icns"),
+                ]), help: "Start from a square picture of 512 px or more for the sharpest icons."),
+                OptionField("shape", "Shape", .choice([
+                    .init("fit", "Fit the whole picture"),
+                    .init("crop", "Fill the square"),
+                ]), help: "Fill crops a wide picture to its middle square.",
+                            visibleWhen: .init("make", in: ["favicon", "windows", "mac", "ios", "all"])),
+                OptionField("padding", "Space around", .integer(range: 0...30, unit: "%", optional: false),
+                            visibleWhen: .init("make", in: ["favicon", "windows", "mac", "ios", "all"])),
+                OptionField("background", "Background colour", .text(placeholder: "See-through (e.g. #FFFFFF)", optional: false),
+                            help: "iOS icons can't be see-through, so they get white if this is empty.", advanced: true,
+                            visibleWhen: .init("make", in: ["favicon", "windows", "mac", "ios", "all"])),
+                OptionField("zip", "Zip the set", .toggle, help: "Sets come as a folder; this saves a .zip instead.",
+                            visibleWhen: .init("make", in: ["favicon", "ios", "all"])),
+            ]
+        case "compare-documents":
+            return [
+                OptionField("compare", "Compare", .choice([
+                    .init("words", "Word by word"),
+                    .init("lines", "Line by line"),
+                    .init("visual", "PDF pages as pictures"),
+                ]), help: "Add the old version first, then the new one. Works on text, Markdown, Word, RTF and PDF files."),
+                OptionField("output", "Report", .choice([
+                    .init("html", "Web page"),
+                    .init("pdf", "PDF"),
+                ]), visibleWhen: .init("compare", in: ["words", "lines"])),
+                OptionField("ignoreWhitespace", "Ignore spacing and line breaks", .toggle,
+                            visibleWhen: .init("compare", in: ["words", "lines"])),
+                OptionField("ignoreCase", "Ignore capitals", .toggle, advanced: true,
+                            visibleWhen: .init("compare", in: ["words", "lines"])),
+            ]
+        case "clean-up-text":
+            return [
+                OptionField("textCase", "Capitals", .choice([
+                    .init("keep", "Leave as they are"),
+                    .init("upper", "UPPERCASE"),
+                    .init("lower", "lowercase"),
+                    .init("title", "Title Case"),
+                    .init("sentence", "Sentence case"),
+                    .init("camel", "camelCase"),
+                    .init("snake", "snake_case"),
+                    .init("kebab", "kebab-case"),
+                ]), help: "camelCase, snake_case and kebab-case turn each line into one name."),
+                OptionField("joinLines", "Join lines broken mid-sentence", .toggle,
+                            help: "For text copied out of a PDF or an email. Paragraphs and lists stay apart."),
+                OptionField("spaces", "Remove extra spaces", .toggle),
+                OptionField("blankLines", "Blank lines", .choice([
+                    .init("keep", "Keep"),
+                    .init("collapse", "At most one"),
+                    .init("remove", "Remove all"),
+                ])),
+                OptionField("sort", "Sort lines", .choice([
+                    .init("none", "Don't sort"),
+                    .init("az", "A to Z"),
+                    .init("za", "Z to A"),
+                ])),
+                OptionField("removeDuplicates", "Remove repeated lines", .toggle),
+                OptionField("quotes", "Quotes", .choice([
+                    .init("keep", "Leave as they are"),
+                    .init("straight", "Straight \" '"),
+                    .init("smart", "Curly “ ’"),
+                ]), advanced: true),
+            ]
         default:
             return []
         }

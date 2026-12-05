@@ -45,6 +45,7 @@ enum ToolCatalog {
 
     /// The newest tools first. Tools that shipped together keep their registry order.
     static let newest = ["edit-pdf", "vocal-remover", "bpm-key-finder", "signature-maker", "colour-picker", "placeholder-maker", "timestamp-converter",
+                         "remove-video-background", "record-screen", "image-to-svg", "edit-gif", "icon-maker", "compare-documents", "clean-up-text",
                          "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
@@ -75,6 +76,10 @@ enum ToolCatalog {
         "loop-video": Entry(job: "Repeat a clip to make it longer", formats: "Times or length · no re-encode", badge: .new, jobs: [.cut]),
         "extract-subtitles": Entry(job: "Save the subtitles inside a video", formats: "MP4, MOV to SRT or VTT", badge: .new, jobs: [.subtitles, .convert]),
         "translate-subtitles": Entry(job: "Put subtitles into another language", formats: "SRT, VTT · on this Mac", badge: .new, jobs: [.subtitles, .ai]),
+        // Next 50: week 3
+        "remove-video-background": Entry(job: "Cut a person out of a video, or put them on a new background", formats: "Transparent, green screen, blur",
+                                         badge: .new, jobs: [.ai]),
+        "record-screen": Entry(job: "Record my screen or a window to a small MP4", formats: "With sound · fits email or Discord", badge: .new, jobs: [.fit]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
@@ -116,6 +121,10 @@ enum ToolCatalog {
         // Next 50: week 2
         "signature-maker": Entry(job: "Turn a photo of my signature into a clean transparent PNG", formats: "Form sizes like 140×60, under 20 KB", badge: .new, jobs: [.convert, .fit]),
         "colour-picker": Entry(job: "Get the exact colour from my screen or an image", formats: "Hex, RGB, HSL, CSS and palettes", badge: .new, jobs: [.convert]),
+        // Next 50: week 3
+        "image-to-svg": Entry(job: "Turn a logo or drawing into a scalable SVG", formats: "PNG, JPG to SVG", badge: .new, jobs: [.convert]),
+        "edit-gif": Entry(job: "Crop, resize, speed up, reverse or split a GIF", formats: "GIF, animated WebP to GIF or PNGs", badge: .new, jobs: [.cut, .convert]),
+        "icon-maker": Entry(job: "Make a favicon, .ico or Mac app icon from one image", formats: "ICO, ICNS, favicon set, iOS", badge: .new, jobs: [.convert]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
@@ -174,6 +183,9 @@ enum ToolCatalog {
         // Next 50: week 2
         "placeholder-maker": Entry(job: "Get dummy text or placeholder images for a mock-up", formats: "Lorem ipsum as text, Word or HTML", badge: .new, jobs: []),
         "timestamp-converter": Entry(job: "Turn a Unix timestamp into a date and back", formats: "Seconds, ms, ISO 8601, CSV columns", badge: .new, jobs: [.convert]),
+        // Next 50: week 3
+        "compare-documents": Entry(job: "See what changed between two versions", formats: "TXT, Word, PDF · HTML or PDF report", badge: .new, jobs: [.pages]),
+        "clean-up-text": Entry(job: "Fix capitals, extra spaces and line breaks in text", formats: "TXT, MD, CSV · case converter", badge: .new, jobs: []),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
     ]
 }
