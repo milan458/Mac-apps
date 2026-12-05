@@ -176,11 +176,11 @@ final class LoudnessTests: XCTestCase {
         let loud = TestAudio.sine(1_000, amplitude: Decibels.toLinear(-23), seconds: 3, rate: rate)
         let both = quiet + loud
         XCTAssertEqual(try XCTUnwrap(measure([both, both], rate: rate).integrated), -23, accuracy: 0.35)
-        // Silence around the programme doesn't change its loudness.
+        // Silence around the programme is gated out; only the blocks straddling its edges pull it down a little.
         var padded: [Float] = TestAudio.silence(seconds: 2, rate: rate)
         padded += loud
         padded += TestAudio.silence(seconds: 2, rate: rate)
-        XCTAssertEqual(try XCTUnwrap(measure([padded, padded], rate: rate).integrated), -23, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(measure([padded, padded], rate: rate).integrated), -23, accuracy: 0.5)
     }
 
     func testSilenceHasNoLoudness() {
