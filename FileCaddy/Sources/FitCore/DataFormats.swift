@@ -101,16 +101,21 @@ public final class XMLTree {
     public static func parse(_ data: Data) throws -> XMLTree {
         var stack: [XMLTree] = []
         var root: XMLTree?
+        // Some XMLParser builds (Linux) recover from a wrong closing tag instead of failing, so
+        // check the nesting here too.
+        var mismatched = false
         let reader = XMLEventReader(start: { name, attrs in
             let node = XMLTree(name: name, attributes: attrs.sorted { $0.key < $1.key }.map { ($0.key, $0.value) })
             if let parent = stack.last { parent.children.append(node) } else if root == nil { root = node }
             stack.append(node)
-        }, end: { _ in
+        }, end: { name in
+            if stack.last?.name != name { mismatched = true }
             _ = stack.popLast()
         }, text: { s in
             stack.last?.text += s
         })
-        guard reader.parse(data), let root else {
+        let ok = reader.parse(data)
+        guard ok, !mismatched, stack.isEmpty, let root else {
             let detail = reader.error?.localizedDescription ?? ""
             let message = detail.isEmpty || detail.contains("error") ? "This XML isn't well formed (a tag may be missing or mistyped)." : "This XML isn't well formed: \(detail)."
             throw DataFormatError(message, line: reader.errorLine, column: reader.errorColumn)
