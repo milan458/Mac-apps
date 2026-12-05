@@ -119,6 +119,10 @@ enum ToolArtData {
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
         "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+        "sparkle": "M10 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1z",
+        "code": "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+        "braces": "M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1",
+        "person": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -134,6 +138,8 @@ enum ToolArtData {
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
+        "convert-spreadsheets": "convert", "split-csv": "split", "clean-up-csv": "sparkle", "convert-data-formats": "code",
+        "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

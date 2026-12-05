@@ -44,6 +44,8 @@ public struct AppCommands: Commands {
                 }
             }
             Divider()
+            Button("Open Large CSV…") { model.largeCSV.open() }
+            Divider()
             ForEach(ToolCategory.allCases, id: \.self) { category in
                 let tools = ToolRegistry.tools(in: category)
                 if !tools.isEmpty {

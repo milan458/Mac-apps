@@ -167,6 +167,8 @@ public final class AppModel {
     public let history: FileHistory
     /// Snip Screen: an action with no input files, so it lives here rather than in ToolRegistry.
     public let snips: SnipCenter
+    /// Open Large CSV: a viewer window, not a file tool, so it lives here too.
+    public let largeCSV: LargeCSVCenter
     public let system: SystemIntegration
     /// The entry selected on the Files screen.
     public var selectedEntry: HistoryEntry.ID?
@@ -183,6 +185,7 @@ public final class AppModel {
         self.history = history
         self.jobs = JobCenter(system: system, preferences: prefs, history: history)
         self.snips = SnipCenter(preferences: prefs)
+        self.largeCSV = LargeCSVCenter(preferences: prefs)
         #if DEBUG
         // Debug builds only: `-startScreen tools` opens on a screen, for screenshots.
         switch UserDefaults.standard.string(forKey: "startScreen") {
@@ -221,7 +224,9 @@ public final class AppModel {
         }
         let snip = ToolHit(id: SnipCenter.id, name: SnipCenter.descriptor.name, toolID: SnipCenter.id, presetName: nil,
                            descriptor: SnipCenter.descriptor)
-        return tools + shortcuts + [snip]
+        let largeCSV = ToolHit(id: LargeCSVCenter.id, name: LargeCSVCenter.descriptor.name, toolID: LargeCSVCenter.id,
+                               presetName: nil, descriptor: LargeCSVCenter.descriptor)
+        return tools + shortcuts + [snip, largeCSV]
     }
 
     public func search(_ query: String) -> [ToolHit] {
@@ -242,6 +247,11 @@ public final class AppModel {
         // Snip Screen has no screen of its own: opening it starts a snip.
         if id == SnipCenter.id {
             snips.capture(.region)
+            return
+        }
+        // Open Large CSV opens its own window for each file (asking for one when none is given).
+        if id == LargeCSVCenter.id {
+            largeCSV.open(files)
             return
         }
         var toolID = id

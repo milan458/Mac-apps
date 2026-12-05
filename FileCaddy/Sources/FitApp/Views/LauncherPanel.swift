@@ -57,8 +57,9 @@ public final class LauncherController: NSObject, NSWindowDelegate {
     private func open(_ hit: ToolHit) {
         close()
         model.open(hit)
-        // Snip Screen captures the app you're in; the main window would only get in the way.
-        if hit.toolID != SnipCenter.id { showMainWindow() }
+        // Snip Screen captures the app you're in, and Open Large CSV has its own window: the main
+        // window would only get in the way.
+        if hit.toolID != SnipCenter.id && hit.toolID != LargeCSVCenter.id { showMainWindow() }
     }
 
     private func makePanel() -> LauncherPanel {
