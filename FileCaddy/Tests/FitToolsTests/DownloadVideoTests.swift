@@ -31,11 +31,13 @@ final class DownloadVideoTests: XCTestCase {
             _sums = sums
         }
 
-        func publish(_ program: URL) throws {
+        /// Serves `program` with its checksum: a yt-dlp-style SHA2-256SUMS, or Deno's one-line
+        /// `<zip>.sha256sum` when `asset` is a Deno zip.
+        func publish(_ program: URL, asset: String = "yt-dlp_macos") throws {
             let hash = try FileHasher.hash(program, algorithms: [.sha256])[.sha256]!
             lock.lock(); defer { lock.unlock() }
             _program = program
-            _sums = "\(String(repeating: "0", count: 64))  yt-dlp\n\(hash)  yt-dlp_macos\n"
+            _sums = asset == "yt-dlp_macos" ? "\(String(repeating: "0", count: 64))  yt-dlp\n\(hash)  yt-dlp_macos\n" : "\(hash)  \(asset)\n"
         }
 
         func setSums(_ text: String) { lock.lock(); _sums = text; lock.unlock() }
@@ -49,7 +51,7 @@ final class DownloadVideoTests: XCTestCase {
             lock.unlock()
             if offline { throw URLError(.notConnectedToInternet) }
             try? FileManager.default.removeItem(at: file)
-            if url.lastPathComponent == "SHA2-256SUMS" {
+            if url.lastPathComponent == "SHA2-256SUMS" || url.lastPathComponent.hasSuffix(".sha256sum") {
                 try sums.write(to: file, atomically: true, encoding: .utf8)
             } else {
                 try FileManager.default.copyItem(at: program, to: file)
@@ -71,12 +73,51 @@ final class DownloadVideoTests: XCTestCase {
         var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
     }
 
-    func component(_ server: Server, clock: Clock = Clock()) -> YTDLPComponent {
-        YTDLPComponent(.init(directory: dir.appendingPathComponent("Components/yt-dlp", isDirectory: true),
-                             programURL: URL(string: "https://downloads.example.invalid/yt-dlp_macos")!,
-                             sumsURL: URL(string: "https://downloads.example.invalid/SHA2-256SUMS")!,
-                             fetch: { url, file, progress in try server.fetch(url, to: file); progress(1) },
-                             now: { clock.now }))
+    func component(_ server: Server, clock: Clock = Clock()) -> ManagedComponent {
+        ManagedComponent(.init(kind: .ytdlp, directory: dir.appendingPathComponent("Components/yt-dlp", isDirectory: true),
+                               programURL: URL(string: "https://downloads.example.invalid/yt-dlp_macos")!,
+                               sumsURL: URL(string: "https://downloads.example.invalid/SHA2-256SUMS")!,
+                               fetch: { url, file, progress in try server.fetch(url, to: file); progress(1) },
+                               now: { clock.now }))
+    }
+
+    /// FileCaddy's Deno, served by `server` as Deno's GitHub release would.
+    func denoComponent(_ server: Server, clock: Clock = Clock()) -> ManagedComponent {
+        let kind = ManagedComponent.Kind.deno
+        return ManagedComponent(.init(kind: kind, directory: dir.appendingPathComponent("Components/deno", isDirectory: true),
+                                      programURL: URL(string: "https://downloads.example.invalid/\(kind.assetName)")!,
+                                      sumsURL: URL(string: "https://downloads.example.invalid/\(kind.assetName).sha256sum")!,
+                                      fetch: { url, file, progress in try server.fetch(url, to: file); progress(1) },
+                                      now: { clock.now }))
+    }
+
+    /// A zip like Deno's release: one program called `deno` that prints its version.
+    func fakeDenoZip(version: String = "9.9.9") throws -> URL {
+        let folder = dir.appendingPathComponent("deno-src-\(version)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let program = folder.appendingPathComponent("deno")
+        try """
+        #!/bin/sh
+        if [ "$1" = "--version" ]; then echo "deno \(version) (stable, release, test)"; echo "v8 13.0"; echo "typescript 5.9"; fi
+        """.write(to: program, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
+        let zip = dir.appendingPathComponent("deno-\(version).zip")
+        try? FileManager.default.removeItem(at: zip)
+        let ditto = Process()
+        ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        ditto.arguments = ["-c", "-k", program.path, zip.path]
+        try ditto.run()
+        ditto.waitUntilExit()
+        XCTAssertEqual(ditto.terminationStatus, 0)
+        return zip
+    }
+
+    /// A Deno server already publishing a working zip.
+    func denoServer() throws -> Server {
+        let zip = try fakeDenoZip()
+        let server = Server(program: zip, sums: "")
+        try server.publish(zip, asset: ManagedComponent.Kind.deno.assetName)
+        return server
     }
 
     // MARK: Fake yt-dlp
@@ -84,22 +125,30 @@ final class DownloadVideoTests: XCTestCase {
     /// A shell script standing in for yt-dlp. `--version` prints `version`; `--dump-single-json`
     /// prints `info` (or fails with `infoError`); `--format v1` / `a1` copy the sample files to the
     /// output name and print progress. Every call's arguments are logged.
+    /// With `needsRuntime`, the lookup fails as yt-dlp does without a JavaScript runtime unless
+    /// `--js-runtimes` is given.
     func fakeYTDLP(name: String, version: String, info: URL?, infoError: String? = nil,
-                   video: URL? = nil, audio: URL? = nil) throws -> URL {
+                   video: URL? = nil, audio: URL? = nil, needsRuntime: Bool = false) throws -> URL {
         let log = dir.appendingPathComponent("calls.log").path
         let script = """
         #!/bin/sh
         echo "$*" >> '\(log)'
-        fmt=""; out=""; prev=""
+        fmt=""; out=""; prev=""; rt=""
         for a in "$@"; do
           case "$prev" in
             --format) fmt="$a" ;;
             --output) out="$a" ;;
+            --js-runtimes) rt="$a" ;;
           esac
           prev="$a"
         done
         for a in "$@"; do
           if [ "$a" = "--version" ]; then echo '\(version)'; exit 0; fi
+          if [ "$a" = "--dump-single-json" ] && [ -z "$rt" ] && [ "\(needsRuntime ? "yes" : "no")" = "yes" ]; then
+            echo 'WARNING: [test] No supported JavaScript runtime could be found. See https://github.com/yt-dlp/yt-dlp/wiki/EJS' >&2
+            echo 'ERROR: [test] abc123: Requested format is not available' >&2
+            exit 1
+          fi
           if [ "$a" = "--dump-single-json" ]; then
             \(infoError.map { "echo '\($0)' >&2; exit 1" } ?? "cat '\(info?.path ?? "/dev/null")'; exit 0")
           fi
@@ -175,16 +224,22 @@ final class DownloadVideoTests: XCTestCase {
     }
 
     /// Installs `program` through the component (checksum and all) and returns a tool that uses it.
-    func makeTool(with program: URL, server: Server? = nil) async throws -> (DownloadVideoTool, Server) {
+    /// `deno` serves FileCaddy's Deno (a working one by default); `runtimeDirs` are searched for a
+    /// Deno or Node.js already on the Mac (none by default, unlike the CI machine).
+    func makeTool(with program: URL, server: Server? = nil, deno: Server? = nil,
+                  runtimeDirs: [String] = []) async throws -> (DownloadVideoTool, Server) {
         let server = server ?? Server(program: program, sums: "")
         try server.publish(program)
         let downloader = component(server)
         _ = try await downloader.ready(progress: { _ in }, status: { _ in })
-        return (DownloadVideoTool(downloader: downloader, decoders: .init(hevc: false, av1: false)), server)
+        let denoSource = try deno ?? denoServer()
+        let runtime = denoComponent(denoSource)
+        return (DownloadVideoTool(downloader: downloader, runtime: runtime, runtimeDirs: runtimeDirs,
+                                  decoders: .init(hevc: false, av1: false)), server)
     }
 
     func run(_ tool: DownloadVideoTool, link: String = "https://www.youtube.com/watch?v=abc123",
-             set assignments: [String] = []) async throws -> (ItemOutcome, URL) {
+             set assignments: [String] = [], statuses: Lines? = nil) async throws -> (ItemOutcome, URL) {
         let input = try WebLinks.makeLinkFile(for: link)
         addTeardownBlock { try? FileManager.default.removeItem(at: input.deletingLastPathComponent()) }
         let any = AnyTool(tool)
@@ -192,7 +247,9 @@ final class DownloadVideoTests: XCTestCase {
         if !assignments.isEmpty { options = try OptionsCoding.overlay(options, assignments: assignments) }
         let out = dir.appendingPathComponent("Downloads", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        let outcomes = await JobRunner().runToCompletion(tool: any, inputs: [input], options: options, location: .folder(out))
+        let outcomes = await JobRunner().runToCompletion(tool: any, inputs: [input], options: options, location: .folder(out)) { event in
+            if case .status(_, let text) = event { statuses?.add(text) }
+        }
         return (try XCTUnwrap(outcomes.first), out)
     }
 
@@ -208,7 +265,7 @@ final class DownloadVideoTests: XCTestCase {
         XCTAssertNil(nothing)
 
         let installed = try await downloader.ready(progress: { _ in }, status: { statuses.add($0) })
-        XCTAssertEqual(statuses.all, [YTDLPComponent.firstUseStatus])
+        XCTAssertEqual(statuses.all, [ManagedComponent.Kind.ytdlp.firstUseStatus])
         XCTAssertEqual(installed.state.version, "2099.01.01", "ran --version to prove it works")
         XCTAssertTrue(FileManager.default.isExecutableFile(atPath: installed.executable.path))
         XCTAssertEqual(installed.executable.deletingLastPathComponent().lastPathComponent, "yt-dlp")
@@ -412,6 +469,107 @@ final class DownloadVideoTests: XCTestCase {
         let outcomes = await JobRunner().runToCompletion(tool: AnyTool(tool), inputs: [movie], options: try AnyTool(tool).defaultOptionsJSON(),
                                                          location: .folder(dir))
         XCTAssertTrue(outcomes.first?.isSkipped == true, "\(outcomes)")
+    }
+
+    // MARK: YouTube's JavaScript runtime
+
+    func testDenoIsUnpackedCheckedAndKept() async throws {
+        let server = try denoServer()
+        let deno = denoComponent(server)
+        let statuses = Lines()
+        let installed = try await deno.ready(progress: { _ in }, status: { statuses.add($0) })
+        XCTAssertEqual(statuses.all, ["Getting YouTube support (one-time, about 40 MB)…"])
+        XCTAssertEqual(installed.state.version, "9.9.9", "from “deno 9.9.9 (stable, …)”")
+        XCTAssertTrue(installed.executable.lastPathComponent.hasPrefix("deno-"))
+        XCTAssertEqual(installed.executable.deletingLastPathComponent().lastPathComponent, "deno")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: installed.executable.path))
+        let kind = ManagedComponent.Kind.deno
+        XCTAssertEqual(server.fetches, [kind.assetName + ".sha256sum", kind.assetName])
+        XCTAssertTrue(kind.assetName == "deno-aarch64-apple-darwin.zip" || kind.assetName == "deno-x86_64-apple-darwin.zip", kind.assetName)
+        let left = try FileManager.default.contentsOfDirectory(atPath: installed.executable.deletingLastPathComponent().path)
+        XCTAssertFalse(left.contains { $0.hasPrefix(".") }, "no partial downloads or unpack folders left: \(left)")
+
+        // The zip is what's checked: a wrong checksum means it's never unpacked or run.
+        let other = try denoServer()
+        other.setSums("\(String(repeating: "cd", count: 32))  \(kind.assetName)\n")
+        try FileManager.default.removeItem(at: dir.appendingPathComponent("Components/deno"))
+        do {
+            _ = try await denoComponent(other).ready(progress: { _ in }, status: { _ in })
+            XCTFail("a zip that doesn't match its checksum must not be used")
+        } catch let failure as ToolFailure {
+            XCTAssertTrue(failure.message.contains("YouTube support"), failure.message)
+        }
+    }
+
+    func testYouTubeGetsFileCaddysDenoWhenTheMacHasNoRuntime() async throws {
+        let sound = try soundOnlyM4A()
+        let program = try fakeYTDLP(name: "fake", version: "2099.01.01", info: try infoJSON(title: "Song"), audio: sound)
+        let deno = try denoServer()
+        let (tool, _) = try await makeTool(with: program, deno: deno)
+        let statuses = Lines()
+        let (outcome, _) = try await run(tool, set: ["quality=audio"], statuses: statuses)
+        XCTAssertNotNil(outcome.report, "\(String(describing: outcome.failure))")
+        XCTAssertTrue(statuses.all.contains("Getting YouTube support (one-time, about 40 MB)…"), "\(statuses.all)")
+        let lookup = try XCTUnwrap(calls.first { $0.contains("--dump-single-json") })
+        let denoFolder = dir.appendingPathComponent("Components/deno").path
+        XCTAssertTrue(lookup.contains("--js-runtimes deno:\(denoFolder)/deno-"), lookup)
+
+        // Second time: Deno is already there.
+        _ = try await run(tool, set: ["quality=audio"])
+        XCTAssertEqual(deno.fetches.filter { $0.hasSuffix(".zip") }.count, 1)
+    }
+
+    func testOtherSitesDoNotFetchDeno() async throws {
+        let sound = try soundOnlyM4A()
+        let program = try fakeYTDLP(name: "fake", version: "2099.01.01", info: try infoJSON(title: "Song"), audio: sound)
+        let deno = try denoServer()
+        let (tool, _) = try await makeTool(with: program, deno: deno)
+        let (outcome, _) = try await run(tool, link: "https://vimeo.com/123", set: ["quality=audio"])
+        XCTAssertNotNil(outcome.report, "\(String(describing: outcome.failure))")
+        XCTAssertTrue(deno.fetches.isEmpty, "\(deno.fetches)")
+        XCTAssertFalse(calls.contains { $0.contains("--js-runtimes") })
+    }
+
+    func testASiteThatAsksForARuntimeGetsDenoAndATryAgain() async throws {
+        let sound = try soundOnlyM4A()
+        let program = try fakeYTDLP(name: "fake", version: "2099.01.01", info: try infoJSON(title: "Song"), audio: sound, needsRuntime: true)
+        let deno = try denoServer()
+        let (tool, _) = try await makeTool(with: program, deno: deno)
+        let (outcome, _) = try await run(tool, link: "https://vimeo.com/123", set: ["quality=audio"])
+        XCTAssertNotNil(outcome.report, "\(String(describing: outcome.failure))")
+        let lookups = calls.filter { $0.contains("--dump-single-json") }
+        XCTAssertEqual(lookups.count, 2)
+        XCTAssertFalse(lookups[0].contains("--js-runtimes"))
+        XCTAssertTrue(lookups[1].contains("--js-runtimes deno:"), lookups[1])
+        XCTAssertEqual(deno.fetches.filter { $0.hasSuffix(".zip") }.count, 1)
+    }
+
+    func testARuntimeAlreadyOnTheMacIsUsedFirst() async throws {
+        let sound = try soundOnlyM4A()
+        let program = try fakeYTDLP(name: "fake", version: "2099.01.01", info: try infoJSON(title: "Song"), audio: sound)
+        let bin = dir.appendingPathComponent("bin", isDirectory: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let node = bin.appendingPathComponent("node")
+        try "#!/bin/sh\n".write(to: node, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: node.path)
+        let deno = try denoServer()
+        let (tool, _) = try await makeTool(with: program, deno: deno, runtimeDirs: [bin.path])
+        let (outcome, _) = try await run(tool, set: ["quality=audio"])
+        XCTAssertNotNil(outcome.report, "\(String(describing: outcome.failure))")
+        XCTAssertTrue(deno.fetches.isEmpty, "\(deno.fetches)")
+        XCTAssertTrue(calls.contains { $0.contains("--js-runtimes node:\(node.path)") }, "\(calls)")
+    }
+
+    func testYouTubeStillDownloadsWhenDenoCantBeHad() async throws {
+        let sound = try soundOnlyM4A()
+        let program = try fakeYTDLP(name: "fake", version: "2099.01.01", info: try infoJSON(title: "Song"), audio: sound)
+        let deno = try denoServer()
+        deno.setOffline(true)
+        let (tool, _) = try await makeTool(with: program, deno: deno)
+        let (outcome, _) = try await run(tool, set: ["quality=audio"])
+        let report = try XCTUnwrap(outcome.report, "\(String(describing: outcome.failure))")
+        XCTAssertTrue(report.notes.contains { $0.hasPrefix("Some qualities may be missing") }, "\(report.notes)")
+        XCTAssertFalse(calls.contains { $0.contains("--js-runtimes") })
     }
 
     func testRegisteredWithItsForm() throws {

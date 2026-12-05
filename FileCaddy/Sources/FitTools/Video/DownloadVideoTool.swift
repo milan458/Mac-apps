@@ -4,8 +4,9 @@ import FitCore
 import VideoToolbox
 
 /// Download Video: saves the video behind a link from YouTube, X, TikTok, Instagram, Vimeo and
-/// many other sites, using yt-dlp (fetched on first use, see `YTDLPComponent`). The link is the
-/// only thing that goes online. FileCaddy has no ffmpeg, so it asks only for streams macOS opens
+/// many other sites, using yt-dlp (fetched on first use, see `ManagedComponent`; YouTube also gets
+/// FileCaddy's own Deno when the Mac has no JavaScript runtime). The link is the only thing that
+/// goes online, apart from those one-time downloads. FileCaddy has no ffmpeg, so it asks only for streams macOS opens
 /// (MP4 picture, M4A sound) and joins them itself without re-encoding; a section of the video is
 /// cut on the Mac afterwards, like Trim does. Results go to Downloads, named after the video.
 public struct DownloadVideoTool: FileTool {
@@ -48,16 +49,22 @@ public struct DownloadVideoTool: FileTool {
         savesToDownloads: true
     )
 
-    let downloader: YTDLPComponent
+    let downloader: ManagedComponent
+    /// Deno, fetched for YouTube when the Mac has no Deno or Node.js of its own.
+    let runtime: ManagedComponent
+    /// Folders searched for a Deno or Node.js already installed; nil = PATH and the usual places.
+    let runtimeDirs: [String]?
     /// Nil asks VideoToolbox what this Mac decodes in hardware.
     let decoders: VideoDownload.Decoders?
 
     public init() {
-        self.init(downloader: .shared, decoders: nil)
+        self.init(downloader: .ytdlp, runtime: .deno, runtimeDirs: nil, decoders: nil)
     }
 
-    init(downloader: YTDLPComponent, decoders: VideoDownload.Decoders?) {
+    init(downloader: ManagedComponent, runtime: ManagedComponent, runtimeDirs: [String]?, decoders: VideoDownload.Decoders?) {
         self.downloader = downloader
+        self.runtime = runtime
+        self.runtimeDirs = runtimeDirs
         self.decoders = decoders
     }
 
@@ -80,24 +87,70 @@ public struct DownloadVideoTool: FileTool {
 
         // The first time, getting the downloader takes the first tenth of the bar.
         let firstUse = await downloader.current() == nil
-        let installed = try await downloader.ready(progress: { job.progress(0.1 * $0) }, status: job.status)
-        let download = Run(job: job, quality: quality, section: section, address: address, base: firstUse ? 0.1 : 0,
-                           decoders: decoders ?? Self.macDecoders, cache: downloader.cacheDirectory)
+        var current = try await downloader.ready(progress: { job.progress(0.1 * $0) }, status: job.status)
+        var base = firstUse ? 0.1 : 0
 
-        do {
-            return try await download.attempt(installed)
-        } catch let failure as DownloaderFailure {
-            // Sites change and yt-dlp follows within days: try once more with a newer copy.
-            if VideoDownload.newerDownloaderMayHelp(failure.output),
-               let newer = try? await downloader.newer(than: installed) {
-                job.status("Trying again with a newer downloader…")
-                do {
-                    return try await download.attempt(newer)
-                } catch let again as DownloaderFailure {
-                    throw VideoDownload.failure(fromOutput: again.output)
+        // YouTube needs a JavaScript runtime: one already on this Mac, else FileCaddy's own Deno.
+        var notes: [String] = []
+        var js = VideoDownload.findJSRuntime(in: runtimeDirs ?? Self.defaultRuntimeDirs,
+                                             isExecutable: { FileManager.default.isExecutableFile(atPath: $0) })
+        var triedOwnRuntime = js != nil
+        if js == nil && VideoDownload.isYouTube(address) {
+            triedOwnRuntime = true
+            (js, base) = try await ownRuntime(job, base: base, notes: &notes)
+        }
+
+        var download = Run(job: job, quality: quality, section: section, address: address, base: base,
+                           decoders: decoders ?? Self.macDecoders, cache: downloader.cacheDirectory,
+                           jsRuntime: js?.argument, notes: notes)
+        var triedNewer = false
+        while true {
+            do {
+                return try await download.attempt(current)
+            } catch let failure as DownloaderFailure {
+                // yt-dlp asked for a JavaScript runtime (a site other than YouTube may, too).
+                if !triedOwnRuntime && VideoDownload.needsJSRuntime(failure.output) {
+                    triedOwnRuntime = true
+                    var ignored: [String] = []
+                    let (found, _) = try await ownRuntime(job, base: download.base, notes: &ignored)
+                    if let found {
+                        download.jsRuntime = found.argument
+                        job.status("Trying again with YouTube support…")
+                        continue
+                    }
                 }
+                // Sites change and yt-dlp follows within days: try once more with a newer copy.
+                if !triedNewer && VideoDownload.newerDownloaderMayHelp(failure.output),
+                   let newer = try? await downloader.newer(than: current) {
+                    triedNewer = true
+                    current = newer
+                    job.status("Trying again with a newer downloader…")
+                    continue
+                }
+                throw VideoDownload.failure(fromOutput: failure.output)
             }
-            throw VideoDownload.failure(fromOutput: failure.output)
+        }
+    }
+
+    static var defaultRuntimeDirs: [String] {
+        VideoDownload.runtimeSearchPaths(path: ProcessInfo.processInfo.environment["PATH"],
+                                         home: FileManager.default.homeDirectoryForCurrentUser.path)
+    }
+
+    /// FileCaddy's own Deno (fetched the first time, in the next tenth of the bar). If it can't be
+    /// had, the download goes ahead without it and says some qualities may be missing.
+    private func ownRuntime(_ job: ToolJob<Options>, base: Double, notes: inout [String]) async throws
+        -> (VideoDownload.JSRuntime?, Double) {
+        let first = await runtime.current() == nil
+        do {
+            let deno = try await runtime.ready(progress: { job.progress(base + 0.1 * $0) }, status: job.status)
+            return (VideoDownload.JSRuntime(name: "deno", path: deno.executable.path), first ? base + 0.1 : base)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            let reason = (error as? ToolFailure)?.message ?? error.localizedDescription
+            notes.append("Some qualities may be missing: \(reason)")
+            return (nil, base)
         }
     }
 
@@ -138,8 +191,12 @@ private struct Run {
     let base: Double
     let decoders: VideoDownload.Decoders
     let cache: URL
+    /// `--js-runtimes` for yt-dlp ("deno:/path"), when there is one.
+    var jsRuntime: String?
+    /// Said before anything else on the result.
+    let notes: [String]
 
-    func attempt(_ installed: YTDLPComponent.Installed) async throws -> ToolProduct {
+    func attempt(_ installed: ManagedComponent.Installed) async throws -> ToolProduct {
         let fm = FileManager.default
         let folder = job.workDirectory.appendingPathComponent("download-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -148,13 +205,14 @@ private struct Run {
         job.status("Looking up the video…")
         let lookup = try await ExternalProcess.run(
             installed.executable,
-            VideoDownload.infoArguments(url: address.absoluteString, playlist: job.options.playlist, cacheDirectory: cache.path),
+            VideoDownload.infoArguments(url: address.absoluteString, playlist: job.options.playlist, cacheDirectory: cache.path,
+                                        jsRuntime: jsRuntime),
             environment: DownloadVideoTool.environment(), directory: folder, collectOutput: true, timeout: 300)
         guard lookup.succeeded, !lookup.stdout.isEmpty else { throw DownloaderFailure(output: lookup.messages) }
         let info = try VideoDownload.Info(data: lookup.stdout)
         job.progress(base + 0.03)
 
-        var notes: [String] = []
+        var notes = self.notes
         var videos = info.videos
         if info.isPlaylist && !job.options.playlist && videos.count == 1 {
             notes.append("This link is a playlist; saved its first video. Turn on Whole playlist to save more.")
@@ -210,7 +268,7 @@ private struct Run {
     }
 
     /// Downloads, joins and (when asked) cuts one video.
-    private func save(_ video: VideoDownload.Info, index: Int, in folder: URL, with installed: YTDLPComponent.Installed,
+    private func save(_ video: VideoDownload.Info, index: Int, in folder: URL, with installed: ManagedComponent.Installed,
                       progress: @escaping ProgressSink) async throws -> Saved {
         do {
             return try await save(video, index: index, in: folder, with: installed, decoders: decoders, progress: progress)
@@ -225,7 +283,7 @@ private struct Run {
         }
     }
 
-    private func save(_ video: VideoDownload.Info, index: Int, in folder: URL, with installed: YTDLPComponent.Installed,
+    private func save(_ video: VideoDownload.Info, index: Int, in folder: URL, with installed: ManagedComponent.Installed,
                       decoders: VideoDownload.Decoders, progress: @escaping ProgressSink) async throws -> Saved {
         let fm = FileManager.default
         let choice = try VideoDownload.choose(video.formats, quality: quality, decoders: decoders)

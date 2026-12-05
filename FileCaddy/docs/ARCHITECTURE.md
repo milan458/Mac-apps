@@ -59,8 +59,11 @@ lives in `FitTools`, which `Package.swift` only defines on macOS.
 Apple frameworks only in the app bundle, for now. Download Video uses **yt-dlp** (public domain,
 The Unlicense), which is **not bundled**: on first use FileCaddy downloads the official `yt-dlp_macos`
 build from yt-dlp's GitHub releases, checks it against the release's `SHA2-256SUMS`, and keeps it
-in `~/Library/Application Support/FileCaddy/Components/yt-dlp/` (`YTDLPComponent` in FitTools).
+in `~/Library/Application Support/FileCaddy/Components/yt-dlp/` (`ManagedComponent` in FitTools).
 That build carries its own Python and libraries under their licences; FileCaddy runs it as a
-separate program and doesn't link it. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
+separate program and doesn't link it. YouTube also needs a JavaScript runtime: FileCaddy uses a
+Deno or Node.js already on the Mac, else fetches **Deno** (MIT) the same way, only for a YouTube
+link or when yt-dlp asks for one: the official `deno-<arch>-apple-darwin.zip`, checked against the
+release's `<zip>.sha256sum`, unpacked with `ditto` into `Components/deno/`. When ffmpeg is bundled for MKV/WebM/AVI it must be an LGPL,
 dynamically linked build without x264/x265 (VideoToolbox does H.264/HEVC). No Ghostscript (AGPL):
 Compress PDF uses PDFKit's image re-encoding plus our own rasterising of scanned pages.

@@ -4,47 +4,107 @@ import FitCore
 import Darwin
 #endif
 
-/// Download Video's engine, yt-dlp (public domain, Unlicense). It isn't bundled: sites change
-/// weekly and so does yt-dlp, and its standalone build is awkward to notarise. On first use
-/// FileCaddy fetches the official macOS build from yt-dlp's GitHub releases, checks its SHA-256
-/// against the release's SHA2-256SUMS, and keeps it in
-/// ~/Library/Application Support/FileCaddy/Components/yt-dlp/. A week later it checks for a newer
-/// one in the background (keeping the old copy if that fails), and right away when a download
-/// fails in a way a newer yt-dlp may fix.
-public actor YTDLPComponent {
+/// A helper program Download Video fetches on first use instead of bundling it, because sites
+/// change weekly and so do these programs:
+/// - **yt-dlp** (public domain, Unlicense): the official macOS build from yt-dlp's GitHub releases,
+///   checked against the release's SHA2-256SUMS.
+/// - **Deno** (MIT): the JavaScript runtime yt-dlp needs for YouTube, fetched only when the Mac has
+///   neither Deno nor Node.js and a YouTube link is used (or yt-dlp asks for a runtime). The
+///   official zip for this Mac's architecture, checked against the release's `<zip>.sha256sum`.
+///
+/// Each is kept in ~/Library/Application Support/FileCaddy/Components/<name>/. A week after the
+/// last check it looks for a newer one in the background (keeping the old copy if that fails), and
+/// right away when a download fails in a way a newer copy may fix.
+public actor ManagedComponent {
+    /// What is fetched and how it's described to people.
+    public struct Kind: Sendable {
+        /// The folder and file prefix: "yt-dlp", "deno".
+        public let name: String
+        /// The download's name in the checksum file.
+        public let assetName: String
+        /// For a zip: the program inside it. Nil when the download is the program.
+        public let programInArchive: String?
+        /// Shown while the first copy downloads.
+        public let firstUseStatus: String
+        /// "video downloader", "YouTube support": used in error messages.
+        public let role: String
+        /// "about 35 MB from yt-dlp's page on GitHub".
+        public let source: String
+
+        public init(name: String, assetName: String, programInArchive: String? = nil, firstUseStatus: String, role: String, source: String) {
+            self.name = name
+            self.assetName = assetName
+            self.programInArchive = programInArchive
+            self.firstUseStatus = firstUseStatus
+            self.role = role
+            self.source = source
+        }
+
+        public static let ytdlp = Kind(name: "yt-dlp", assetName: "yt-dlp_macos",
+                                       firstUseStatus: "Getting the downloader (one-time, about 35 MB)…",
+                                       role: "video downloader", source: "about 35 MB from yt-dlp's page on GitHub")
+
+        /// Deno's zip for this Mac's processor.
+        public static var deno: Kind {
+            Kind(name: "deno", assetName: "deno-\(denoArchitecture)-apple-darwin.zip", programInArchive: "deno",
+                 firstUseStatus: "Getting YouTube support (one-time, about 40 MB)…",
+                 role: "YouTube support", source: "about 40 MB from Deno's page on GitHub")
+        }
+
+        static var denoArchitecture: String {
+            #if arch(arm64)
+            return "aarch64"
+            #else
+            return "x86_64"
+            #endif
+        }
+    }
+
     public struct Configuration: Sendable {
+        public var kind: Kind
         /// Where the program and its state live.
         public var directory: URL
         public var programURL: URL
         public var sumsURL: URL
-        /// The program's name in the sums file.
-        public var assetName: String
         /// Check for a newer copy once the last check is this old.
         public var maxAge: TimeInterval
         /// Downloads `url` to the file `to`, reporting progress. Tests replace this.
         public var fetch: @Sendable (_ url: URL, _ to: URL, _ progress: @escaping ProgressSink) async throws -> Void
         public var now: @Sendable () -> Date
 
-        public init(directory: URL, programURL: URL, sumsURL: URL, assetName: String = "yt-dlp_macos",
-                    maxAge: TimeInterval = 7 * 86_400,
-                    fetch: @escaping @Sendable (URL, URL, @escaping ProgressSink) async throws -> Void = YTDLPComponent.download,
+        public init(kind: Kind = .ytdlp, directory: URL, programURL: URL, sumsURL: URL, maxAge: TimeInterval = 7 * 86_400,
+                    fetch: @escaping @Sendable (URL, URL, @escaping ProgressSink) async throws -> Void = ManagedComponent.download,
                     now: @escaping @Sendable () -> Date = { Date() }) {
+            self.kind = kind
             self.directory = directory
             self.programURL = programURL
             self.sumsURL = sumsURL
-            self.assetName = assetName
             self.maxAge = maxAge
             self.fetch = fetch
             self.now = now
         }
 
-        public static var standard: Configuration {
+        static var components: URL {
             let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support", isDirectory: true)
+            return support.appendingPathComponent("FileCaddy/Components", isDirectory: true)
+        }
+
+        /// yt-dlp's latest release.
+        public static var ytdlp: Configuration {
             let release = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/"
-            return Configuration(directory: support.appendingPathComponent("FileCaddy/Components/yt-dlp", isDirectory: true),
+            return Configuration(kind: .ytdlp, directory: components.appendingPathComponent("yt-dlp", isDirectory: true),
                                  programURL: URL(string: release + "yt-dlp_macos")!,
                                  sumsURL: URL(string: release + "SHA2-256SUMS")!)
+        }
+
+        /// Deno's latest release; each zip has its own `.sha256sum` next to it.
+        public static var deno: Configuration {
+            let kind = Kind.deno
+            let release = "https://github.com/denoland/deno/releases/latest/download/"
+            return Configuration(kind: kind, directory: components.appendingPathComponent("deno", isDirectory: true),
+                                 programURL: URL(string: release + kind.assetName)!,
+                                 sumsURL: URL(string: release + kind.assetName + ".sha256sum")!)
         }
     }
 
@@ -54,10 +114,8 @@ public actor YTDLPComponent {
         public let state: VideoDownload.ComponentState
     }
 
-    /// Shown while the first copy downloads.
-    public static let firstUseStatus = "Getting the downloader (one-time, about 35 MB)…"
-
-    public static let shared = YTDLPComponent(.standard)
+    public static let ytdlp = ManagedComponent(.ytdlp)
+    public static let deno = ManagedComponent(.deno)
 
     public let configuration: Configuration
     private var running: Task<Installed, Error>?
@@ -66,7 +124,8 @@ public actor YTDLPComponent {
         self.configuration = configuration
     }
 
-    /// yt-dlp's own cache (YouTube player code and the like), kept with the program.
+    public nonisolated var kind: Kind { configuration.kind }
+    /// The program's own cache (yt-dlp keeps YouTube player code there), kept with the program.
     public nonisolated var cacheDirectory: URL { configuration.directory.appendingPathComponent("cache", isDirectory: true) }
     private var stateURL: URL { configuration.directory.appendingPathComponent("state.json") }
 
@@ -88,11 +147,11 @@ public actor YTDLPComponent {
             }
             return installed
         }
-        status(Self.firstUseStatus)
+        status(kind.firstUseStatus)
         return try await update(progress: progress).value
     }
 
-    /// After a failure a newer yt-dlp may fix: waits for any check already running, else checks
+    /// After a failure a newer copy may fix: waits for any check already running, else checks
     /// now. Returns the newer copy, or nil when `used` is still the latest.
     public func newer(than used: Installed) async throws -> Installed? {
         if let running { _ = try? await running.value }
@@ -116,11 +175,12 @@ public actor YTDLPComponent {
     private func install(progress: @escaping ProgressSink) async throws -> Installed {
         let fm = FileManager.default
         let dir = configuration.directory
+        let kind = configuration.kind
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         let previous = current()
         // Leftovers of a check that was cut short (the `filecaddy` command can exit mid-way).
         for item in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
-        where item.lastPathComponent.hasPrefix(".download-") || item.lastPathComponent.hasPrefix(".sums-") {
+        where [".download-", ".sums-", ".unpack-"].contains(where: { item.lastPathComponent.hasPrefix($0) }) {
             try? fm.removeItem(at: item)
         }
 
@@ -128,17 +188,16 @@ public actor YTDLPComponent {
         defer { try? fm.removeItem(at: sumsFile) }
         try await fetch(configuration.sumsURL, to: sumsFile, progress: { _ in })
         let sums = String(decoding: (try? Data(contentsOf: sumsFile)) ?? Data(), as: UTF8.self)
-        guard let expected = VideoDownload.expectedSHA256(in: sums, for: configuration.assetName) else {
-            throw ToolFailure("Couldn't check FileCaddy's video downloader: its published checksum is missing.",
+        guard let expected = VideoDownload.expectedSHA256(in: sums, for: kind.assetName) else {
+            throw ToolFailure("Couldn't check FileCaddy's \(kind.role): its published checksum is missing.",
                               suggestion: "Try again later.")
         }
         let now = configuration.now()
-        if var previous, previous.state.sha256 == expected {
+        if let previous, previous.state.sha256 == expected {
             var state = previous.state
             state.checkedAt = now
             try write(state)
-            previous = Installed(executable: previous.executable, state: state)
-            return previous
+            return Installed(executable: previous.executable, state: state)
         }
 
         let partial = dir.appendingPathComponent(".download-\(UUID().uuidString)")
@@ -146,14 +205,18 @@ public actor YTDLPComponent {
         try await fetch(configuration.programURL, to: partial, progress: progress)
         let actual = try FileHasher.hash(partial, algorithms: [.sha256])[.sha256]
         guard actual == expected else {
-            throw ToolFailure("The video downloader FileCaddy fetched didn't match its published checksum, so it wasn't used.",
+            throw ToolFailure("The \(kind.role) FileCaddy fetched didn't match its published checksum, so it wasn't used.",
                               suggestion: "Try again later. If it keeps happening, your network may be changing downloads.")
         }
 
-        let name = "yt-dlp-\(expected.prefix(12))"
+        let name = "\(kind.name)-\(expected.prefix(12))"
         let program = dir.appendingPathComponent(name)
         try? fm.removeItem(at: program)
-        try fm.moveItem(at: partial, to: program)
+        if let inside = kind.programInArchive {
+            try await Self.unpack(partial, program: inside, to: program, in: dir)
+        } else {
+            try fm.moveItem(at: partial, to: program)
+        }
         try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: program.path)
         #if canImport(Darwin)
         // Downloads FileCaddy makes itself aren't quarantined, but make sure Gatekeeper won't stop it.
@@ -162,7 +225,7 @@ public actor YTDLPComponent {
 
         let version: String
         do {
-            version = try await Self.version(of: program)
+            version = try await Self.version(of: program, kind: kind)
         } catch {
             try? fm.removeItem(at: program)
             throw error
@@ -171,7 +234,7 @@ public actor YTDLPComponent {
         try write(state)
         // Older copies are no longer needed.
         for item in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
-        where item.lastPathComponent.hasPrefix("yt-dlp-") && item.lastPathComponent != name {
+        where item.lastPathComponent.hasPrefix(kind.name + "-") && item.lastPathComponent != name {
             try? fm.removeItem(at: item)
         }
         return Installed(executable: program, state: state)
@@ -190,20 +253,35 @@ public actor YTDLPComponent {
             throw failure
         } catch {
             if Task.isCancelled { throw CancellationError() }
-            throw ToolFailure("Couldn't get FileCaddy's video downloader.",
-                              suggestion: "Check your internet connection and try again. It's a one-time download of about 35 MB from yt-dlp's page on GitHub.")
+            throw ToolFailure("Couldn't get FileCaddy's \(configuration.kind.role).",
+                              suggestion: "Check your internet connection and try again. It's a one-time download of \(configuration.kind.source).")
         }
     }
 
-    /// "2026.11.30": also proves the program runs on this Mac.
-    static func version(of program: URL) async throws -> String {
+    /// Takes `program` out of a zip (with macOS's own `ditto`) and moves it to `destination`.
+    static func unpack(_ zip: URL, program: String, to destination: URL, in dir: URL) async throws {
+        let fm = FileManager.default
+        let folder = dir.appendingPathComponent(".unpack-\(UUID().uuidString)", isDirectory: true)
+        defer { try? fm.removeItem(at: folder) }
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let result = try await ExternalProcess.run(URL(fileURLWithPath: "/usr/bin/ditto"), ["-x", "-k", zip.path, folder.path], timeout: 300)
+        let found = (fm.enumerator(at: folder, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? [])
+            .first { $0.lastPathComponent == program }
+        guard result.succeeded, let found else {
+            throw ToolFailure("Couldn't unpack FileCaddy's \(program) download.", suggestion: "Try again. \(result.messages.prefix(200))")
+        }
+        try fm.moveItem(at: found, to: destination)
+    }
+
+    /// "2026.11.30" (yt-dlp) or "2.9.8" (from "deno 2.9.8 (stable, …)"): also proves it runs on this Mac.
+    static func version(of program: URL, kind: Kind) async throws -> String {
         let result = try await ExternalProcess.run(program, ["--version"], collectOutput: true, timeout: 120)
-        let text = String(decoding: result.stdout, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard result.succeeded, let line = text.components(separatedBy: .newlines).last, !line.isEmpty else {
-            throw ToolFailure("FileCaddy's video downloader didn't start on this Mac.",
+        let text = String(decoding: result.stdout, as: UTF8.self)
+        guard result.succeeded, let version = VideoDownload.versionNumber(fromOutput: text, program: kind.name) else {
+            throw ToolFailure("FileCaddy's \(kind.role) didn't start on this Mac.",
                               suggestion: "Try again. If it keeps happening, please tell us: \(result.messages.prefix(200))")
         }
-        return line
+        return version
     }
 
     // MARK: Downloading
@@ -242,7 +320,7 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unc
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         if let http = downloadTask.response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            problem = ToolFailure("GitHub answered with HTTP \(http.statusCode) when FileCaddy asked for its video downloader.",
+            problem = ToolFailure("GitHub answered with HTTP \(http.statusCode) when FileCaddy asked for \(destination.lastPathComponent).",
                                   suggestion: "Try again later.")
             return
         }

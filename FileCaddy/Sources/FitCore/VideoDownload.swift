@@ -337,12 +337,70 @@ public enum VideoDownload {
         return args
     }
 
-    /// Asks for the video's details as JSON, without downloading. `--js-runtimes node` lets yt-dlp
-    /// use Node.js for YouTube when Deno (its default) isn't installed.
-    public static func infoArguments(url: String, playlist: Bool, cacheDirectory: String? = nil) -> [String] {
-        common(cacheDirectory: cacheDirectory) + ["--dump-single-json", "--js-runtimes", "node"]
+    /// Asks for the video's details as JSON, without downloading. `jsRuntime` ("deno:/path" or
+    /// "node:/path", see `JSRuntime`) is the JavaScript runtime yt-dlp uses for YouTube.
+    public static func infoArguments(url: String, playlist: Bool, cacheDirectory: String? = nil, jsRuntime: String? = nil) -> [String] {
+        common(cacheDirectory: cacheDirectory) + ["--dump-single-json"]
+            + (jsRuntime.map { ["--js-runtimes", $0] } ?? [])
             + (playlist ? ["--yes-playlist", "--playlist-items", "1:\(playlistLimit)"] : ["--no-playlist", "--playlist-items", "1"])
             + ["--", url]
+    }
+
+    // MARK: JavaScript runtime
+
+    /// A JavaScript runtime for yt-dlp: YouTube needs one (Deno or Node.js) for most formats.
+    public struct JSRuntime: Equatable, Sendable {
+        /// "deno" or "node".
+        public let name: String
+        public let path: String
+        public init(name: String, path: String) {
+            self.name = name
+            self.path = path
+        }
+        /// The `--js-runtimes` value.
+        public var argument: String { "\(name):\(path)" }
+    }
+
+    /// Where Deno and Node.js are usually installed, after the folders in PATH.
+    public static func runtimeSearchPaths(path: String?, home: String) -> [String] {
+        var dirs = (path ?? "").split(separator: ":").map(String.init).filter { !$0.isEmpty }
+        for extra in ["/opt/homebrew/bin", "/usr/local/bin", home + "/.deno/bin", home + "/.volta/bin", "/opt/local/bin"]
+        where !dirs.contains(extra) {
+            dirs.append(extra)
+        }
+        return dirs
+    }
+
+    /// A Deno or Node.js already on this Mac (Deno first, as yt-dlp recommends), else nil.
+    public static func findJSRuntime(in dirs: [String], isExecutable: (String) -> Bool) -> JSRuntime? {
+        for name in ["deno", "node"] {
+            for dir in dirs {
+                let path = (dir as NSString).appendingPathComponent(name)
+                if isExecutable(path) { return JSRuntime(name: name, path: path) }
+            }
+        }
+        return nil
+    }
+
+    /// YouTube links, where yt-dlp needs a JavaScript runtime.
+    public static func isYouTube(_ url: URL) -> Bool {
+        guard var host = url.host?.lowercased() else { return false }
+        if host.hasSuffix(".") { host.removeLast() }
+        return ["youtube.com", "youtu.be", "youtube-nocookie.com"].contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// yt-dlp said it has no JavaScript runtime (or needs one) to get this video.
+    public static func needsJSRuntime(_ output: String) -> Bool {
+        let text = output.lowercased()
+        return ["javascript runtime", "js runtime", "--js-runtimes", "wiki/ejs"].contains { text.contains($0) }
+    }
+
+    /// "2026.11.30" from yt-dlp, "2.9.8" from "deno 2.9.8 (stable, release, aarch64-apple-darwin)".
+    public static func versionNumber(fromOutput output: String, program: String) -> String? {
+        guard var line = output.components(separatedBy: .newlines)
+            .map({ $0.trimmingCharacters(in: .whitespaces) }).first(where: { !$0.isEmpty }) else { return nil }
+        if line.lowercased().hasPrefix(program.lowercased() + " ") { line = String(line.dropFirst(program.count + 1)) }
+        return line.split(separator: " ").first.map(String.init)
     }
 
     /// Downloads one format, exactly as the site sends it: no merging or conversion (no ffmpeg).

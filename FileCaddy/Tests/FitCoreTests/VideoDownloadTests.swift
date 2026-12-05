@@ -211,6 +211,53 @@ final class VideoDownloadTextTests: XCTestCase {
         XCTAssertFalse(get.contains { $0.contains("ffmpeg") || $0 == "--merge-output-format" })
     }
 
+    func testJavaScriptRuntime() {
+        // Deno first, then Node.js, in folder order; nothing when neither is there.
+        let have: Set<String> = ["/usr/local/bin/node", "/Users/me/.deno/bin/deno"]
+        let dirs = VideoDownload.runtimeSearchPaths(path: "/usr/bin:/bin:/usr/local/bin", home: "/Users/me")
+        XCTAssertEqual(dirs.prefix(3), ["/usr/bin", "/bin", "/usr/local/bin"], "PATH comes first")
+        XCTAssertEqual(dirs.filter { $0 == "/usr/local/bin" }.count, 1)
+        XCTAssertTrue(dirs.contains("/opt/homebrew/bin"), "the app's own PATH is bare when opened from Finder")
+        XCTAssertEqual(VideoDownload.findJSRuntime(in: dirs, isExecutable: have.contains),
+                       VideoDownload.JSRuntime(name: "deno", path: "/Users/me/.deno/bin/deno"))
+        XCTAssertEqual(VideoDownload.findJSRuntime(in: dirs, isExecutable: { $0 == "/usr/local/bin/node" })?.argument,
+                       "node:/usr/local/bin/node")
+        XCTAssertNil(VideoDownload.findJSRuntime(in: dirs, isExecutable: { _ in false }))
+
+        let args = VideoDownload.infoArguments(url: "https://youtu.be/x", playlist: false,
+                                               jsRuntime: "deno:/Users/me/Library/Application Support/FileCaddy/Components/deno/deno-ab")
+        XCTAssertEqual(args[args.firstIndex(of: "--js-runtimes")! + 1],
+                       "deno:/Users/me/Library/Application Support/FileCaddy/Components/deno/deno-ab", "one argument, spaces and all")
+        XCTAssertFalse(VideoDownload.infoArguments(url: "https://vimeo.com/1", playlist: false).contains("--js-runtimes"))
+
+        for link in ["https://www.youtube.com/watch?v=x", "https://youtu.be/x", "https://m.youtube.com/shorts/x",
+                     "https://music.youtube.com/watch?v=x", "https://www.youtube-nocookie.com/embed/x"] {
+            XCTAssertTrue(VideoDownload.isYouTube(URL(string: link)!), link)
+        }
+        for link in ["https://vimeo.com/1", "https://notyoutube.com/x", "https://youtube.com.evil.example/x", "https://x.com/a/status/1"] {
+            XCTAssertFalse(VideoDownload.isYouTube(URL(string: link)!), link)
+        }
+
+        XCTAssertTrue(VideoDownload.needsJSRuntime(
+            "WARNING: [youtube] No supported JavaScript runtime could be found. See https://github.com/yt-dlp/yt-dlp/wiki/EJS"))
+        XCTAssertFalse(VideoDownload.needsJSRuntime("ERROR: [youtube] abc: Private video"))
+    }
+
+    func testVersionNumbers() {
+        XCTAssertEqual(VideoDownload.versionNumber(fromOutput: "2026.11.30\n", program: "yt-dlp"), "2026.11.30")
+        XCTAssertEqual(VideoDownload.versionNumber(fromOutput: "deno 2.9.8 (stable, release, aarch64-apple-darwin)\nv8 14.0\ntypescript 5.9\n",
+                                                   program: "deno"), "2.9.8")
+        XCTAssertNil(VideoDownload.versionNumber(fromOutput: "\n  \n", program: "deno"))
+    }
+
+    func testDenosChecksumFile() {
+        // Deno publishes one `<zip>.sha256sum` per download, in the same "hash  name" form.
+        let line = "9f0bf660393da2eaff044cdc7444cb08c73f235849b61d224d825a194ce7c98e  deno-aarch64-apple-darwin.zip\n"
+        XCTAssertEqual(VideoDownload.expectedSHA256(in: line, for: "deno-aarch64-apple-darwin.zip"),
+                       "9f0bf660393da2eaff044cdc7444cb08c73f235849b61d224d825a194ce7c98e")
+        XCTAssertNil(VideoDownload.expectedSHA256(in: line, for: "deno-x86_64-apple-darwin.zip"), "the other Mac's zip doesn't count")
+    }
+
     func testProgressLines() {
         XCTAssertEqual(VideoDownload.progress(fromLine: "FCPROGRESS 500 1000 NA NA NA"), 0.5)
         XCTAssertEqual(VideoDownload.progress(fromLine: "FCPROGRESS 250 NA 1000 NA NA"), 0.25)

@@ -73,7 +73,8 @@ process. No network port. Protocol versions 2025-11-25, 2025-06-18, 2025-03-26 a
   tool) also take `https://…` addresses in `files`, and so does `filecaddy run download-video
   https://…`. Their results go to Downloads, and their MCP tools are marked `openWorldHint`. These
   two tools are the only ones that go online, and only to the address given (Download Video also
-  fetches its downloader, yt-dlp, from GitHub the first time). Progress messages carry what the tool
+  fetches its downloader, yt-dlp, from GitHub the first time, and Deno for YouTube on a Mac without
+  Deno or Node.js). Progress messages carry what the tool
   is doing ("Getting the downloader (one-time, about 35 MB)…"); the CLI prints them to stderr.
 - **Output:** the `run --json` shape as `structuredContent` (with `outputSchema`) and as text.
   `isError` when nothing succeeded. Progress notifications when the client sends a `progressToken`;
