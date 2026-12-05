@@ -108,6 +108,7 @@ enum ToolIcon {
         case "crop-pdf": return "crop"
         case "grayscale-pdf": return "circle.lefthalf.filled"
         case "web-to-pdf": return "globe"
+        case "web-clipper": return "newspaper"
         case "extract-pdf-images": return "photo.artframe"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"

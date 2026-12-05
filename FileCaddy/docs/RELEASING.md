@@ -117,7 +117,7 @@ run is about 10–15 macOS minutes and a release 15–45, mostly waiting for not
 |---|---|---|
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
 | Update check (daily, can be turned off) | filecaddy.app → github.com | app and macOS version (Sparkle) |
-| Web Page to PDF | the page you give it | a normal page load, only when you run it |
+| Web Page to PDF, Web Clipper | the page you give it (and its pictures) | a normal page load, only when you run it |
 
 ## Apple secrets
 

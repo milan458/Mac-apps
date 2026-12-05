@@ -231,6 +231,8 @@ private struct PrivacySettings: View {
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
                 NetworkRow(symbol: "sparkles", title: "AI apps you connect",
                            detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
+                NetworkRow(symbol: "globe", title: "Web pages you save",
+                           detail: "Only when you run Web Page to PDF or Web Clipper on a link: loads that page and its pictures, like a private browser window.")
                 NetworkRow(symbol: "nosign", title: "Everything else",
                            detail: "Nothing. No file names, sizes, tool usage or crash logs ever leave your Mac.")
             }

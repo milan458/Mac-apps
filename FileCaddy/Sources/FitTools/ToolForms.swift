@@ -710,6 +710,24 @@ public enum ToolForms {
                             help: "Narrow widths give the phone layout.", advanced: true),
                 OptionField("timeout", "Give up after", .integer(range: 5...300, unit: "seconds", optional: false), advanced: true),
             ]
+        case "web-clipper":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("pdf", "PDF"),
+                    .init("markdown", "Markdown"),
+                    .init("image", "Image"),
+                    .init("fullPage", "Whole page image"),
+                ]), help: "PDF, Markdown and Image keep just the article, without menus, ads and sidebars. Whole page image is a picture of the page as it looks."),
+                OptionField("keepImages", "Keep pictures", .toggle,
+                            help: "Markdown links to pictures where they are online.",
+                            visibleWhen: .init("format", in: ["pdf", "markdown", "image"])),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("single", "One long page"),
+                ]), visibleWhen: .init("format", in: ["pdf"])),
+                OptionField("timeout", "Give up after", .integer(range: 5...300, unit: "seconds", optional: false), advanced: true),
+            ]
         case "extract-pdf-images":
             return [
                 OptionField("minSize", "Skip images smaller than", .integer(range: 1...4000, unit: "px", optional: false),

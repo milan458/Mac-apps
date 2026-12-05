@@ -42,7 +42,7 @@ struct ToolScreen: View {
                 stage
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
-                if descriptor.id == "web-to-pdf" { WebAddressField(workspace: workspace) }
+                if descriptor.takesWebAddresses { WebAddressField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -130,7 +130,7 @@ struct ToolScreen: View {
     }
 
     private var acceptedText: String {
-        if descriptor.id == "web-to-pdf" { return "links or web pages" }
+        if descriptor.takesWebAddresses { return "links or web pages" }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -296,8 +296,8 @@ private struct AddMoreStrip: View {
     }
 }
 
-/// Web Page to PDF: type or paste an address. It becomes a link file in a temporary folder and
-/// joins the list like a dropped .webloc; its PDF is saved to Downloads.
+/// Web Page to PDF and other tools that take web pages: type or paste an address. It becomes a link file in a temporary folder and
+/// joins the list like a dropped .webloc; its result is saved to Downloads.
 private struct WebAddressField: View {
     let workspace: ToolWorkspace
     @State private var text = ""
@@ -319,7 +319,7 @@ private struct WebAddressField: View {
             if let error {
                 Text(error).font(.caption).foregroundStyle(.red)
             } else {
-                Text("Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads.")
+                Text("Or drop links dragged from Safari's address bar, or saved .html pages. Results for typed addresses are saved to Downloads.")
                     .font(.caption).foregroundStyle(.quiet)
             }
         }
@@ -401,6 +401,7 @@ enum RunLabel {
         case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
         case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
+        case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

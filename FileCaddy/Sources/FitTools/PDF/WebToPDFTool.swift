@@ -44,7 +44,8 @@ public struct WebToPDFTool: FileTool {
         accepts: [.other],
         keywords: ["webpage", "website", "html to pdf", "url to pdf", "webloc", "save page", "print web page"],
         pickerRank: 30,
-        maxParallel: 2
+        maxParallel: 2,
+        takesWebAddresses: true
     )
 
     public init() {}
@@ -163,41 +164,85 @@ public struct WebToPDFTool: FileTool {
     }
 }
 
-/// Loads one page in an off-screen WKWebView and returns it as a single-page PDF.
+/// Loads a page in an off-screen WKWebView, then makes a PDF of it or runs a script in it.
+/// Shared by Web Page to PDF and Web Clipper.
 @MainActor
 final class WebPageRenderer: NSObject, WKNavigationDelegate {
-    private let webView: WKWebView
+    let webView: WKWebView
     private var continuation: CheckedContinuation<Void, Error>?
+    /// Counts loads, so a timer left over from an earlier load can't end a later one.
+    private var loadNumber = 0
 
-    private init(width: CGFloat) {
+    /// `javaScript: false` for pages we write ourselves (Web Clipper's clean article): nothing in
+    /// them runs. Scripts the app evaluates still work.
+    init(width: CGFloat, javaScript: Bool = true) {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
+        config.defaultWebpagePreferences.allowsContentJavaScript = javaScript
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: width, height: 1000), configuration: config)
+        webView.appearance = NSAppearance(named: .aqua)
         super.init()
         webView.navigationDelegate = self
     }
 
+    /// The loaded page's title, or "" if it has none.
+    var title: String { webView.title ?? "" }
+
     static func renderPDF(_ url: URL, width: CGFloat, timeout: TimeInterval) async throws -> Data {
         let renderer = WebPageRenderer(width: width)
-        return try await renderer.render(url, timeout: timeout)
+        try await renderer.load(url, timeout: timeout)
+        return try await renderer.pdf()
     }
 
-    private func render(_ url: URL, timeout: TimeInterval) async throws -> Data {
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-            continuation = cont
+    /// Loads a web address or a local .html file and waits until it has finished loading.
+    func load(_ url: URL, timeout: TimeInterval) async throws {
+        try await navigate(timeout: timeout) { webView in
             if url.isFileURL {
                 webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
             } else {
                 webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout))
             }
+        }
+    }
+
+    /// Shows HTML written by the app; relative addresses in it resolve against `baseURL`.
+    func load(html: String, baseURL: URL?, timeout: TimeInterval) async throws {
+        try await navigate(timeout: timeout) { webView in
+            webView.loadHTMLString(html, baseURL: baseURL)
+        }
+    }
+
+    private func navigate(timeout: TimeInterval, start: (WKWebView) -> Void) async throws {
+        loadNumber += 1
+        let number = loadNumber
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            continuation = cont
+            start(webView)
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-                guard let self, self.continuation != nil else { return }
+                guard let self, self.loadNumber == number, self.continuation != nil else { return }
                 self.webView.stopLoading()
                 self.finish(ToolFailure("The page didn't finish loading within \(Int(timeout)) seconds.",
                                         suggestion: "Check your internet connection, or try again later."))
             }
         }
+    }
+
+    /// Runs a script in its own world (the page's scripts can't see or change it) and returns its result.
+    func evaluate(_ script: String) async throws -> Any? {
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Any?, Error>) in
+            webView.evaluateJavaScript(script, in: nil, in: .defaultClient) { result in
+                switch result {
+                case .success(let value): cont.resume(returning: value)
+                case .failure(let error):
+                    cont.resume(throwing: ToolFailure("Couldn't read this page.", suggestion: error.localizedDescription))
+                }
+            }
+        }
+    }
+
+    /// The loaded page as one long PDF page, the full height of its content.
+    func pdf() async throws -> Data {
         // Give late layout (web fonts, lazy images) a moment, then size the view to the whole page.
         try await Task.sleep(nanoseconds: 400_000_000)
         let height = await contentHeight()
