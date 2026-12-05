@@ -70,7 +70,13 @@ final class Next50Week1Tests: XCTestCase {
     }
 
     func testPDFToWordRebuildsHeadingsParagraphsTablesAndPictures() async throws {
-        let r = try report(try await runTool("pdf-to-word", [try reportPDF()], into: outDir))
+        let pdf = try reportPDF()
+        let page = try XCTUnwrap(PDFDocument(url: pdf)?.page(at: 0))
+        let read = PDFToWordTool.lines(on: page, index: 0).map { line in
+            "\(Int(line.top))-\(Int(line.bottom)) " + line.cells.map { "\(Int($0.x)):\($0.text)" }.joined(separator: " | ")
+        }
+        XCTAssertTrue(read.contains { $0.contains("300:Units") && $0.contains("450:Revenue") }, "\(read)")
+        let r = try report(try await runTool("pdf-to-word", [pdf], into: outDir))
         let out = try XCTUnwrap(r.saved.first)
         XCTAssertEqual(out.lastPathComponent, "report.docx")
         let word = try docx(out)

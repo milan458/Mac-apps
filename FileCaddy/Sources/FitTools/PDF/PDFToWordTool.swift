@@ -213,16 +213,58 @@ public struct PDFToWordTool: FileTool {
             if charBoxes == nil {
                 charBoxes = (0..<pageText.length).map { page.characterBounds(at: $0) }
             }
-            var characters: [(text: String, left: Double, right: Double)] = []
-            var lastIndex: Int?
+            var found: [(index: Int, rect: CGRect)] = []
             for (i, b) in (charBoxes ?? []).enumerated() where b.width > 0 && b.height > 0 {
                 guard b.midY >= box.minY, b.midY <= box.maxY, b.midX >= box.minX - 1, b.midX <= box.maxX + 1 else { continue }
-                let text = pageText.substring(with: NSRange(location: i, length: 1))
-                if let last = lastIndex, i > last + 1 { characters.append((" ", Double(b.minX - bounds.minX), Double(b.minX - bounds.minX))) }
-                characters.append((text, Double(b.minX - bounds.minX), Double(b.maxX - bounds.minX)))
-                lastIndex = i
+                found.append((i, b))
             }
-            var cells = PDFWordLayout.cells(characters, gap: max(fontSize * 1.6, 8))
+            if found.isEmpty {
+                // No character boxes: feel along the line for which character is where.
+                var spans: [Int: (minX: CGFloat, maxX: CGFloat)] = [:]
+                var x = box.minX
+                while x <= box.maxX {
+                    let i = page.characterIndex(at: CGPoint(x: x, y: box.midY))
+                    if i >= 0, i < pageText.length {
+                        let old = spans[i] ?? (x, x)
+                        spans[i] = (min(old.minX, x), max(old.maxX, x + 1))
+                    }
+                    x += 1
+                }
+                found = spans.map { (index: $0.key, rect: CGRect(x: $0.value.minX, y: box.minY, width: $0.value.maxX - $0.value.minX, height: box.height)) }
+            }
+            // PDFKit can hand back several rows of a table as one "line": split it by height.
+            var rows: [[(index: Int, rect: CGRect)]] = []
+            for c in found.sorted(by: { $0.rect.midY > $1.rect.midY }) {
+                if let last = rows.last?.last, abs(last.rect.midY - c.rect.midY) < CGFloat(max(fontSize * 0.5, 2)) {
+                    rows[rows.count - 1].append(c)
+                } else {
+                    rows.append([c])
+                }
+            }
+            func characters(_ row: [(index: Int, rect: CGRect)]) -> [(text: String, left: Double, right: Double)] {
+                var out: [(text: String, left: Double, right: Double)] = []
+                var lastIndex: Int?
+                for c in row.sorted(by: { $0.index < $1.index }) {
+                    let left = Double(c.rect.minX - bounds.minX), right = Double(c.rect.maxX - bounds.minX)
+                    if let last = lastIndex, c.index > last + 1 { out.append((" ", left, left)) }
+                    out.append((pageText.substring(with: NSRange(location: c.index, length: 1)), left, right))
+                    lastIndex = c.index
+                }
+                return out
+            }
+            let mono = total > 0 && monoChars == total
+            if rows.count > 1 {
+                for row in rows {
+                    let cells = PDFWordLayout.cells(characters(row), gap: max(fontSize * 1.6, 8))
+                    guard !cells.isEmpty else { continue }
+                    let top = row.map { $0.rect.maxY }.max() ?? box.maxY, bottom = row.map { $0.rect.minY }.min() ?? box.minY
+                    lines.append(PDFWordLine(cells: cells, page: index, top: Double(bounds.maxY - top), bottom: Double(bounds.maxY - bottom),
+                                             pageWidth: Double(bounds.width), pageHeight: Double(bounds.height), fontSize: fontSize,
+                                             bold: bold, monospace: mono))
+                }
+                continue
+            }
+            var cells = PDFWordLayout.cells(characters(rows.first ?? []), gap: max(fontSize * 1.6, 8))
             if cells.count <= 1 {
                 cells = [PDFTextCell(x: Double(box.minX - bounds.minX), right: Double(box.maxX - bounds.minX), runs: runs)]
             } else if bold {
@@ -234,7 +276,7 @@ public struct PDFToWordTool: FileTool {
             }
             lines.append(PDFWordLine(cells: cells, page: index, top: Double(bounds.maxY - box.maxY), bottom: Double(bounds.maxY - box.minY),
                                      pageWidth: Double(bounds.width), pageHeight: Double(bounds.height), fontSize: fontSize,
-                                     bold: bold, monospace: total > 0 && monoChars == total))
+                                     bold: bold, monospace: mono))
         }
         return PDFWordLayout.joinSameRow(lines)
     }
