@@ -119,6 +119,14 @@ enum ToolIcon {
         case "fix-file-dates": return "calendar.badge.clock"
         case "organize-files": return "folder.badge.gearshape"
         case "merge-csv": return "tablecells"
+        // Batch: data
+        case "convert-spreadsheets": return "tablecells.badge.ellipsis"
+        case "split-csv": return "square.split.1x2"
+        case "clean-up-csv": return "sparkles"
+        case "convert-data-formats": return "chevron.left.forwardslash.chevron.right"
+        case "open-large-csv": return "text.magnifyingglass"
+        case "convert-contacts": return "person.crop.rectangle.stack"
+        case "json-formatter": return "curlybraces"
         default: return "wrench.and.screwdriver"
         }
     }
