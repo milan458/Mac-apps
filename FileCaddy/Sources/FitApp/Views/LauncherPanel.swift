@@ -58,6 +58,7 @@ public final class LauncherController: NSObject, NSWindowDelegate {
         close()
         model.open(hit)
         // Snip Screen captures the app you're in; the main window would only get in the way.
+        // Watched Folders and Optimise Copied Images open Settings, which the window shows.
         if hit.toolID != SnipCenter.id { showMainWindow() }
     }
 

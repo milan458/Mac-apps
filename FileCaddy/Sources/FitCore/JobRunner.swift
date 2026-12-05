@@ -194,7 +194,7 @@ public struct JobRunner: Sendable {
         }
         var outputBytes: Int64 = 0
         for file in product.files {
-            let size = ByteSize.of(file.url)
+            let size = ByteSize.ofItem(file.url)
             if size == 0 {
                 return .failed(ToolFailure("The result for “\(inputs[0].lastPathComponent)” came out empty, so it wasn't saved.",
                                            suggestion: "Try a different preset; if it keeps happening the file may be damaged."))

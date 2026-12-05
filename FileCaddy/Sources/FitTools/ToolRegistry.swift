@@ -74,6 +74,9 @@ public enum ToolRegistry {
         AnyTool(FixFileDatesTool()),
         AnyTool(OrganizeFilesTool()),
         AnyTool(MergeCSVTool()),
+        // Batch: files
+        AnyTool(ZipUnzipTool()),
+        AnyTool(FindDuplicateFilesTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.
