@@ -116,6 +116,8 @@ enum ToolArtData {
         "cal": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", "tree": "M4 4h6v5H4zM14 15h6v5h-6zM14 4h6v5h-6zM7 9v8.5h7M10 6.5h4",
         "table": "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16", "pages": "M8 3h12v14H8zM4 7v14h12", "plus": "M12 5v14M5 12h14",
         "speed": "M12 13l4-4M4 17a9 9 0 1 1 16 0", "sound": "M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6",
+        "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
+        "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -130,7 +132,7 @@ enum ToolArtData {
         "sign-pdf": "sign", "pdf-password": "lock", "make-searchable": "search", "redact-pdf": "redact", "fill-flatten-forms": "check",
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
-        "organize-files": "tree", "merge-csv": "table",
+        "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
