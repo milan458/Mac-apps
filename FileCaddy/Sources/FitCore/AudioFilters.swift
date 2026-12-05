@@ -133,8 +133,12 @@ public struct HumDetector: Sendable {
 
     public init(sampleRate: Double) {
         self.sampleRate = sampleRate
-        blockLength = max(64, Int(sampleRate.rounded()))
-        window = (0..<blockLength).map { Float(0.5 - 0.5 * cos(2 * Double.pi * Double($0) / Double(blockLength))) }
+        let length = max(64, Int(sampleRate.rounded()))
+        blockLength = length
+        window = (0..<length).map { i -> Float in
+            let phase: Double = 2 * Double.pi * Double(i) / Double(length)
+            return Float(0.5 - 0.5 * cos(phase))
+        }
         block.reserveCapacity(blockLength)
     }
 
