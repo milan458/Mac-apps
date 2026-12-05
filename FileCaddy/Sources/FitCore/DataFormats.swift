@@ -210,7 +210,7 @@ public final class XMLTree {
     public static func elementName(_ key: String) -> String {
         var out = ""
         for ch in key {
-            if ch.isLetter || ch.isNumber || ch == "_" || ch == "-" || ch == "." || ch == ":" { out.append(ch) } else { out.append("_") }
+            if ch.isLetter || ch.isNumber || "_-.:".contains(ch) { out.append(ch) } else { out.append("_") }
         }
         if out.isEmpty { return "item" }
         if let first = out.first, !(first.isLetter || first == "_") { out = "_" + out }

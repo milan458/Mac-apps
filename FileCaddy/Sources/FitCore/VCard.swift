@@ -670,9 +670,7 @@ public enum ContactsCSV {
                     }
                     // Outlook-style phones and emails.
                     if key.hasSuffix("phone") || key.hasSuffix("phone 2") || key.hasSuffix("fax") || key == "pager" || key == "mobile" {
-                        let label = key.contains("mobile") ? "mobile" : key.contains("fax") ? (key.contains("home") ? "home fax" : "work fax")
-                            : key.contains("pager") ? "pager" : key.contains("home") ? "home" : key.contains("business") ? "work"
-                            : key.contains("primary") ? "main" : "other"
+                        let label = outlookPhoneLabel(key)
                         if !key.contains(" - ") { c.phones.append(VCard.Labeled(label, value)) }
                     } else if (key == "e-mail address" || key == "email" || key == "e-mail" || key == "email address"
                                || (key.hasPrefix("e-mail ") && key.hasSuffix(" address"))) {
@@ -685,6 +683,17 @@ public enum ContactsCSV {
             if !c.isEmpty { out.append(c) }
         }
         return out
+    }
+
+    /// "Business Phone 2" → "work", "Mobile Phone" → "mobile".
+    static func outlookPhoneLabel(_ key: String) -> String {
+        if key.contains("mobile") { return "mobile" }
+        if key.contains("fax") { return key.contains("home") ? "home fax" : "work fax" }
+        if key.contains("pager") { return "pager" }
+        if key.contains("home") { return "home" }
+        if key.contains("business") { return "work" }
+        if key.contains("primary") { return "main" }
+        return "other"
     }
 
     /// Google's numbered columns: "E-mail 1 - Label/Type" then "E-mail 1 - Value", and the same
