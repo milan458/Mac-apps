@@ -971,7 +971,74 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+def gif_to_video():
+    s = ('<rect x="22" y="32" width="80" height="62" rx="12" fill="url(#g_video)" filter="url(#f_sh)"></rect>'
+         '<text x="62" y="68" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="1">GIF</text>'
+         '<path d="M42 80 A16 6 0 1 0 82 80" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"></path>'
+         '<path d="M79 77 L82 80 L78 82" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"></path>')
+    s += chip(62, 104, "8.4 MB") + arrow(110, 62, 136, 64)
+    s += video(146, 34, 92, 60, prog=.55, ring=True, label="MP4") + chip(192, 104, "640 KB", "green")
+    return s + sparkle(242, 26, 4.5, CAT["video"]["c"])
+
+
+def fix_audio_sync():
+    a = CAT["audio"]["c"]
+    s = video(12, 38, 86, 58, prog=.45)
+    cid = uid("fa")
+    s += ('<rect x="108" y="20" width="134" height="26" rx="5" fill="#1F2328" filter="url(#f_sh)"></rect>'
+          f'<clipPath id="{cid}"><rect x="111" y="23" width="128" height="20" rx="3"></rect></clipPath><g clip-path="url(#{cid})">')
+    for i in range(4):
+        s += f'<g>{scene(111 + i * 32, 23, 31, 20, dusk=i % 2 == 0)}</g>'
+    s += '</g>'
+    s += '<rect x="108" y="56" width="134" height="22" rx="5" fill="#fff" filter="url(#f_sh)"></rect>' + wave(134, 60, 104, 14, "#C9CED3", n=13)
+    s += ('<rect x="108" y="88" width="134" height="22" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+          '<rect x="105.5" y="85.5" width="139" height="27" rx="7.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' + wave(116, 92, 104, 14, a, n=13))
+    s += '<line x1="116" y1="16" x2="116" y2="114" stroke="#15803D" stroke-width="1.3" stroke-dasharray="3 3"></line>'
+    s += '<path d="M134 81 L120 85 M124 81.5 L120 85 L124 88" fill="none" stroke="#9AA2AA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>'
+    return s + chip(175, 120, "Sound 0.2 s earlier", "green")
+
+
+def loop_video():
+    s = video(14, 42, 72, 46, prog=1) + chip(50, 98, "0:10") + arrow(92, 64, 110, 64)
+    for i in range(3):
+        s += video(118 + i * 42, 46, 38, 36, prog=1)
+    s += '<rect x="114.5" y="42.5" width="129" height="43" rx="9" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += ('<path d="M138 38 C150 18 210 18 222 38" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"></path>'
+          '<path d="M216 35 L222 38 L224 31.5" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>')
+    return s + chip(179, 98, "0:30 · 3 times", "green") + sparkle(28, 28, 3.5, CAT["video"]["c"])
+
+
+def extract_subtitles():
+    s = video(14, 32, 106, 70, prog=.4, label="CC")
+    s += ('<rect x="32" y="78" width="70" height="10" rx="2.5" fill="#000" fill-opacity=".62"></rect>'
+          '<text x="67" y="85.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">Where are we?</text>')
+    s += arrow(126, 66, 148, 66)
+    s += sub_card(156, 20, 76, 96, "SRT", ring=True)
+    return s + chip(194, 122, "English", "green")
+
+
+def translate_subtitles():
+    c = CAT["video"]["c"]
+
+    def card(x, y, lang, cues, ring=False):
+        out = doc(x, y, 86, 100, "video", lines=0, header=False, ring=ring)
+        for i, (t, words) in enumerate(cues):
+            yy = y + 20 + i * 36
+            out += (f'<text x="{x + 8}" y="{yy}" font-size="5.6" font-family="ui-monospace, Menlo, monospace" fill="{c}">{t} →</text>'
+                    f'<text x="{x + 8}" y="{yy + 13}" font-size="8.4" font-weight="700" fill="{INK}">{words}</text>')
+        return out + badge(x + 86 - len(lang) * 6.2 - 14, y + 100 - 17, lang, "video", green=ring)
+
+    s = card(16, 18, "EN", [("00:01:12,400", "Good morning!"), ("00:01:15,050", "Coffee?")])
+    s += card(158, 18, "FR", [("00:01:12,400", "Bonjour !"), ("00:01:15,050", "Un café ?")], ring=True)
+    s += ('<path d="M114 44 h32 a8 8 0 0 1 8 8 v12 a8 8 0 0 1 -8 8 h-20 l-8 7 v-7 h-4 a8 8 0 0 1 -8 -8 v-12 a8 8 0 0 1 8 -8 z" fill="url(#g_video)" filter="url(#f_sh)"></path>'
+          '<text x="130" y="61.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">A→Á</text>')
+    s += arrow(108, 94, 152, 94, lift=8)
+    return s + chip(130, 122, "On this Mac", "green")
+
+
 LAUNCH = [
+    ("video", "gif-to-video", gif_to_video), ("video", "fix-audio-sync", fix_audio_sync), ("video", "loop-video", loop_video),
+    ("video", "extract-subtitles", extract_subtitles), ("video", "translate-subtitles", translate_subtitles),
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),

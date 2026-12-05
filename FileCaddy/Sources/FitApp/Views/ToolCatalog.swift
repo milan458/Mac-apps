@@ -44,7 +44,8 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles",
+                         "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -64,6 +65,11 @@ enum ToolCatalog {
         "convert-subtitles": Entry(job: "Change subtitles to SRT or VTT", formats: "SRT, VTT, TXT", jobs: [.convert, .subtitles]),
         "shift-subtitles": Entry(job: "Fix subtitles that are out of sync", formats: "SRT, VTT", jobs: [.subtitles]),
         "download-video": Entry(job: "Save a video from a link", formats: "YouTube, X, TikTok and more", badge: .new, jobs: [.convert]),
+        "gif-to-video": Entry(job: "Turn a GIF into a small MP4", formats: "GIF, animated WebP and PNG", badge: .new, jobs: [.convert, .smaller]),
+        "fix-audio-sync": Entry(job: "Line up sound that's out of step", formats: "MP4, MOV · no re-encode", badge: .new, jobs: [.cut]),
+        "loop-video": Entry(job: "Repeat a clip to make it longer", formats: "Times or length · no re-encode", badge: .new, jobs: [.cut]),
+        "extract-subtitles": Entry(job: "Save the subtitles inside a video", formats: "MP4, MOV to SRT or VTT", badge: .new, jobs: [.subtitles, .convert]),
+        "translate-subtitles": Entry(job: "Put subtitles into another language", formats: "SRT, VTT · on this Mac", badge: .new, jobs: [.subtitles, .ai]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
