@@ -384,7 +384,8 @@ final class Week3ToolsTests: XCTestCase {
     /// The first decoded frame: BGRA bytes, row 0 at the top.
     private func firstFrame(_ url: URL) async throws -> (width: Int, height: Int, bytes: [UInt8], rowBytes: Int) {
         let asset = AVURLAsset(url: url)
-        let track = try XCTUnwrap(try await asset.loadTracks(withMediaType: .video).first)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
         reader.add(output)
@@ -445,7 +446,8 @@ final class Week3ToolsTests: XCTestCase {
     func testTransparentIsHEVCWithAlpha() async throws {
         let url = try await renderWithLeftHalf(.transparent, ext: "mov")
         let asset = AVURLAsset(url: url)
-        let track = try XCTUnwrap(try await asset.loadTracks(withMediaType: .video).first)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
         let formats = try await track.load(.formatDescriptions)
         XCTAssertEqual(formats.first.map { CMFormatDescriptionGetMediaSubType($0) }, kCMVideoCodecType_HEVC)
         let frame = try await firstFrame(url)
