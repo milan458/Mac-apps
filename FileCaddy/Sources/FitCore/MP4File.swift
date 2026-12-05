@@ -216,6 +216,11 @@ public struct MP4File {
             t.track = track > 0 ? track : nil
             t.trackTotal = total > 0 ? total : nil
         }
+        if let v = Self.dataValue(ilst.child("tmpo"))?.value, v.count >= 2 {
+            let b = [UInt8](v)
+            let bpm = Int(b[0]) << 8 | Int(b[1])
+            t.bpm = bpm > 0 ? bpm : nil
+        }
         if let covr = ilst.child("covr") {
             for d in covr.children where d.type == "data" && d.payload.count > 8 {
                 if let art = AudioTags.Artwork.sniff(d.payload.dropFirst(8)) { t.artwork = AudioTags.Artwork(data: Data(art.data), mimeType: art.mimeType); break }
@@ -255,6 +260,10 @@ public struct MP4File {
             let total = changes.trackTotal ?? current.trackTotal ?? 0
             let value = Data([0, 0, UInt8(track >> 8 & 0xFF), UInt8(track & 0xFF), UInt8(total >> 8 & 0xFF), UInt8(total & 0xFF), 0, 0])
             items.append(("trkn", track > 0 ? Self.item("trkn", type: 0, value: value) : nil))
+        }
+        if let bpm = changes.bpm {
+            let value = Data([UInt8(min(bpm, 65_535) >> 8 & 0xFF), UInt8(min(bpm, 65_535) & 0xFF)])
+            items.append(("tmpo", bpm > 0 ? Self.item("tmpo", type: 21, value: value) : nil))
         }
         if let art = changes.artwork {
             items.append(("covr", Self.item("covr", type: art.mimeType == "image/png" ? 14 : 13, value: art.data)))
