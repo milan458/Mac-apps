@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -53,6 +53,7 @@ enum ToolCatalog {
         "compress-video": Entry(job: "Make a video smaller to send", formats: "MP4, MOV, M4V", badge: .mostUsed, jobs: [.smaller, .fit]),
         "convert-video": Entry(job: "Change a MOV into an MP4 that plays anywhere", formats: "MP4, MOV", jobs: [.convert]),
         "trim": Entry(job: "Cut a clip out of a long video", formats: "No re-encode", jobs: [.cut]),
+        "make-clips": Entry(job: "Turn a long video into Shorts and Reels", formats: "9:16 with captions", badge: .new, jobs: [.cut, .subtitles]),
         "resize-crop-video": Entry(job: "Make it vertical for Reels", formats: "9:16, 1:1, 16:9, 4:5", jobs: [.cut, .smaller]),
         "video-to-gif": Entry(job: "Turn a clip into a GIF", formats: "Loops, sensible sizes", jobs: [.convert]),
         "screen-recording-to-mp4": Entry(job: "Fix a screen recording to share", formats: "MOV to MP4", jobs: [.smaller, .convert]),
@@ -62,6 +63,7 @@ enum ToolCatalog {
         "media-info": Entry(job: "See why a video is so big", formats: "Codec, bitrate, size", jobs: []),
         "convert-subtitles": Entry(job: "Change subtitles to SRT or VTT", formats: "SRT, VTT, TXT", jobs: [.convert, .subtitles]),
         "shift-subtitles": Entry(job: "Fix subtitles that are out of sync", formats: "SRT, VTT", jobs: [.subtitles]),
+        "download-video": Entry(job: "Save a video from a link", formats: "YouTube, X, TikTok and more", badge: .new, jobs: [.convert]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
@@ -75,6 +77,7 @@ enum ToolCatalog {
         "resize-images": Entry(job: "Make images a set size", formats: "Width, height or %", jobs: [.smaller]),
         "remove-background": Entry(job: "Cut out the background", formats: "Saved as PNG", badge: .ai, jobs: [.ai]),
         "extract-text": Entry(job: "Copy text out of a screenshot", formats: "Images and scans", badge: .ai, jobs: [.ai]),
+        "snip-screen": Entry(job: "Grab part of the screen and mark it up", formats: "Copy, save or pin", badge: .new, jobs: [.privacy]),
         "remove-metadata": Entry(job: "Strip location from photos", formats: "EXIF, GPS, camera", badge: .privacy, jobs: [.privacy]),
         "images-to-gif": Entry(job: "Turn photos into an animated GIF", formats: "Any image", jobs: [.convert]),
         "watermark": Entry(job: "Put your name on many photos", formats: "Text or logo", jobs: []),
@@ -98,6 +101,7 @@ enum ToolCatalog {
         "grayscale-pdf": Entry(job: "Turn a colour PDF grey", formats: "Grey or black and white", jobs: [.smaller]),
         "web-to-pdf": Entry(job: "Save a web page as a PDF", formats: "Address, link or HTML", jobs: [.convert]),
         "extract-pdf-images": Entry(job: "Get the photos out of a PDF", formats: "Full resolution", jobs: [.convert]),
+        "web-clipper": Entry(job: "Save an article without the ads", formats: "PDF, Markdown or image", badge: .new, jobs: [.convert]),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),

@@ -20,11 +20,13 @@ USAGE
   filecaddy targets                      Size targets usable with --fit-under
   filecaddy suggest <files…>             Tools that fit these files
   filecaddy run <tool> [options] <files or folders…>
+                                         (download-video and web-to-pdf take web addresses too)
       --preset <name>                   Start from a named preset
       --fit-under <target>              discord, email, whatsapp, 25mb, 8MB …
       --set <key=value>                 Override one option (repeatable; dotted keys reach nested options)
       --options <json | @file.json>     Override several options at once
-      --out <folder>                    Save results there (default: next to each original)
+      --out <folder>                    Save results there (default: next to each original;
+                                        Downloads for web addresses and downloaded videos)
       --jobs <n>                        Files processed in parallel
       --print                           Also print text results (OCR) to stdout
   filecaddy rename [options] <files or folders…>
@@ -72,9 +74,9 @@ func fail(_ message: String, suggestion: String? = nil, code: Int32 = Exit.usage
     exit(code)
 }
 
-func expand(_ paths: [String], accepting accepts: ((URL) -> Bool)? = nil) -> [URL] {
+func expand(_ paths: [String], accepting accepts: ((URL) -> Bool)? = nil, links: Bool = false) -> [URL] {
     do {
-        return try AgentBridge.expand(paths, accepting: accepts)
+        return try AgentBridge.expand(paths, accepting: accepts, links: links)
     } catch {
         let f = ToolFailure.from(error)
         fail(f.message, suggestion: f.suggestion)
@@ -220,14 +222,21 @@ func run(_ args: [String]) async throws -> Int32 {
     if !sets.isEmpty { options = try OptionsCoding.overlay(options, assignments: sets) }
     try tool.validateOptions(options)
 
-    let inputs = expand(paths, accepting: tool.descriptor.accepts)
-    guard !inputs.isEmpty else { fail("no \(tool.descriptor.accepts.map(\.title).sorted().joined(separator: "/")) files given.") }
+    let links = tool.descriptor.acceptsLinks
+    let inputs = expand(paths, accepting: tool.descriptor.accepts, links: links)
+    guard !inputs.isEmpty else {
+        if links { fail("no web address given.", suggestion: "e.g. filecaddy run \(agentTool.name) https://example.com/page") }
+        fail("no \(tool.descriptor.accepts.map(\.title).sorted().joined(separator: "/")) files given.")
+    }
     if let out { try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true) }
 
-    let location: OutputLocation = out.map { .folder($0) } ?? .nextToOriginal
+    let location: OutputLocation = out.map { .folder($0) } ?? WebLinks.location(for: inputs, tool: tool.descriptor, preferred: .nextToOriginal)
     let start = Date()
     let (result, summary) = await AgentBridge.execute(tool, name: agentTool.name, inputs: inputs, options: options,
-                                                       location: location, maxParallel: jobs) { _, items, outcome in
+                                                       location: location, maxParallel: jobs, onStatus: { _, text in
+        // Stderr, so --json output stays one JSON value.
+        FileHandle.standardError.write(Data("\(text)\n".utf8))
+    }) { _, items, outcome in
         guard !json else { return }
         let name = items.count == 1 ? items[0].lastPathComponent : "\(items.count) files"
         switch outcome {
@@ -454,6 +463,12 @@ do {
         exit(connect(arguments, remove: false))
     case "disconnect":
         exit(connect(arguments, remove: true))
+    case PDFEngineProcess.command:
+        // Internal: the app and this command run Compress PDF's PDFKit work in a separate process.
+        guard LicenseRules.canUse(CompressPDFTool().descriptor, in: AgentCatalog.licenseState()) else { exit(Exit.locked) }
+        PDFEngineProcess.childMain(arguments) { line in
+            FileHandle.standardOutput.write(Data((line + "\n").utf8))
+        }
     case "version", "--version":
         if json { emit(["version": .string(AgentCatalog.version()), "command": .string(AgentCatalog.commandPath())]) } else { print(AgentCatalog.version()) }
     case "--help", "-h", "help":

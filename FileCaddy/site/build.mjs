@@ -56,6 +56,9 @@ const toolsIn = (id) => tools.filter((t) => t.category === id);
 const readyTools = tools.filter((t) => t.status !== "coming");
 const TOOL_COUNT = readyTools.length;
 const planned = arr(roadmap.planned);
+// The latest release's new tools (roadmap.latest): the home banner and the top of What's new show them.
+const latest = roadmap.latest && arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean).length
+  ? { ...roadmap.latest, list: arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean) } : null;
 const PLANNED_COUNT = planned.reduce((n, w) => n + arr(w.tools).length, 0);
 const CADENCE = roadmap.cadence || "new tools every week";
 
@@ -114,6 +117,8 @@ const ACT_PATH = {
   cal: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", tree: "M4 4h6v5H4zM14 15h6v5h-6zM14 4h6v5h-6zM7 9v8.5h7M10 6.5h4",
   table: "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16", pages: "M8 3h12v14H8zM4 7v14h12", plus: "M12 5v14M5 12h14",
   speed: "M12 13l4-4M4 17a9 9 0 1 1 16 0", sound: "M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6",
+  download: "M12 3v12M7 10l5 5 5-5M5 21h14", phone: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  clip: "M6 3h12v18l-6-4-6 4z", snip: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
 };
 // What each tool does, by tool name (planned tools too). Anything unlisted gets "plus".
 const ACTION = {
@@ -128,6 +133,7 @@ const ACTION = {
   "Add Page Numbers": "hash", "Crop PDF": "crop", "Grayscale PDF": "half", "Web Page to PDF": "globe", "Extract Images from PDF": "extract",
   "Batch Rename": "rename", "File Checksums": "shield", "Split & Join Files": "split", "Fix File & Photo Dates": "cal",
   "Organize Files into Folders": "tree", "Merge CSV Files": "table",
+  "Make Clips": "phone", "Download Video": "download", "Web Clipper": "clip", "Snip Screen": "snip",
   "Burn in Subtitles": "cc", "Merge Videos": "merge", "Change Speed": "speed", "Replace Audio": "sound", "Fix Audio Sync": "clock",
   "Loop Video": "loop", "GIF to Video": "convert",
 };
@@ -707,7 +713,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
 <section class="hSky" aria-labelledby="hero-h">
  <svg class="hClouds" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><ellipse cx="220" cy="120" rx="170" ry="34"/><ellipse cx="330" cy="150" rx="110" ry="24"/><ellipse cx="1180" cy="90" rx="200" ry="40"/><ellipse cx="1060" cy="140" rx="120" ry="26"/></svg>
  <div class="wrap center">
-  ${next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(planned[0].label || "Next")}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
+  ${latest ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(latest.label)}: ${esc(latest.list.slice(0, 2).map((t) => t.name).join(", "))}${latest.list.length > 2 ? ` and ${latest.list.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(planned[0].label || "Next")}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
   <h1 id="hero-h">Every file tool<br>your Mac needs</h1>
   <p class="lead">${TOOL_COUNT} tools for video, audio, images and PDFs in one app. Drop a file, say where it's going, done. Runs on your Mac. Pay once.</p>
   <div class="ctas">${buyButton(root, "btn main", `Get it for $${esc(PRICE())}`)}<a class="btn ghost" href="#shelves">Explore the tools</a></div>
@@ -833,7 +839,12 @@ addPage({ path: "new/", title: "What's new", summary: `${TOOL_COUNT} tools at la
   <p class="lead">${esc(site.name)} has ${TOOL_COUNT} tools today and adds new ones every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
  </div></section>
-<section class="band tight" aria-labelledby="launch-h"><div class="wrap">
+${latest ? `<section class="band tight" aria-labelledby="latest-h"><div class="wrap">
+  <h2 id="latest-h">${esc(latest.label)}</h2>
+  <p class="lead" style="font-size:17px">${esc(latest.note || "")}</p>
+  <ul class="packGrid">${latest.list.map((t) => packTile(root, t)).join("")}</ul>
+</div></section>
+` : ""}<section class="band tight" aria-labelledby="launch-h"><div class="wrap">
   <h2 id="launch-h">In the app now</h2>
   <p class="lead" style="font-size:17px">${TOOL_COUNT} tools across video, audio, images, PDF and files.</p>
   <ul class="packGrid">${readyTools.map((t) => packTile(root, t)).join("")}${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}</ul>
@@ -1058,7 +1069,7 @@ const pricingFaq = [
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
   layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
-    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
+    body: (root) => `<section class="band pricingPage" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
 <section class="band tight"><div class="wrap split"><div><h2>Questions</h2>${askAi(`What is ${site.name} for Mac, what does it cost, and how is it different from the apps built into macOS?`, "pricing/")}</div>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
@@ -1310,12 +1321,13 @@ write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_B
 // Tracked download links: /go/download?ct=<token> → the download page (pre-launch: the waitlist). Netlify keeps the query string.
 {
   const lines = [`/go/download  ${site.downloadUrl || "/download/"}  302`];
-  const featured = paidPlans().find((p) => p.featured) || paidPlans()[0];
+  // Plain /buy/ is what the app's "Buy for $19" buttons open, so it goes to the 1-Mac plan (the first).
+  const single = paidPlans()[0];
   for (const p of paidPlans()) {
     const to = p.checkout ? checkoutUrl(p) : "/pricing/";
     lines.push(`/buy/${p.id}/  ${to}  302`, `/buy/${p.id}  ${to}  302`);
   }
-  const buyAll = featured && featured.checkout ? checkoutUrl(featured) : "/pricing/";
+  const buyAll = single && single.checkout ? checkoutUrl(single) : "/pricing/";
   lines.push(`/buy/  ${buyAll}  302`, `/buy  ${buyAll}  302`);
   // Sparkle's update feed lives in the public releases repo, next to the DMGs.
   if (site.releasesRepo) lines.push(`/appcast.xml  https://github.com/${site.releasesRepo}/releases/latest/download/appcast.xml  302`);

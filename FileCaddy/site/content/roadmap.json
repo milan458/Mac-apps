@@ -1,6 +1,12 @@
 {
   "cadence": "new tools every week",
   "note": "Planned, not promised: the order changes with what people ask for. Every tool added in 1.x is included in the one-time price.",
+  "latest": {
+    "label": "New in 1.1",
+    "date": "5 December 2026",
+    "note": "Out now in FileCaddy 1.1, free for everyone who has the app.",
+    "tools": ["make-clips-from-video-mac", "download-video-mac", "web-clipper-mac", "screenshot-tool-mac"]
+  },
   "launch": { "label": "Launch", "date": "15 December 2026" },
   "planned": [
     {

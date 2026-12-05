@@ -14,6 +14,7 @@ public enum ToolRegistry {
         AnyTool(ConvertVideoTool()),
         AnyTool(TrimMediaTool()),
         AnyTool(ResizeCropVideoTool()),
+        AnyTool(MakeClipsTool()),
         AnyTool(VideoToGIFTool()),
         // Launch batch A
         AnyTool(ScreenRecordingToMP4Tool()),
@@ -24,6 +25,7 @@ public enum ToolRegistry {
         // Launch batch B
         AnyTool(ConvertSubtitlesTool()),
         AnyTool(ShiftSubtitlesTool()),
+        AnyTool(DownloadVideoTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
@@ -62,6 +64,7 @@ public enum ToolRegistry {
         AnyTool(CropPDFTool()),
         AnyTool(GrayscalePDFTool()),
         AnyTool(WebToPDFTool()),
+        AnyTool(WebClipperTool()),
         AnyTool(ExtractPDFImagesTool()),
         // Files
         // Launch batch E

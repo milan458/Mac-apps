@@ -52,7 +52,7 @@ public struct CompressPDFTool: FileTool {
 
         let goal = opts.fitUnder.trimmingCharacters(in: .whitespaces)
         guard !goal.isEmpty else {
-            try PDFCompressionEngine.compress(input, level: opts.level, password: password, to: final, progress: job.progress)
+            try await PDFCompressionEngine.compress(input, level: opts.level, password: password, to: final, progress: job.progress)
             return ToolProduct(file: final, detail: "\(opts.level.title) compression")
         }
 
@@ -71,7 +71,7 @@ public struct CompressPDFTool: FileTool {
         for (i, level) in levels.enumerated() {
             try Task.checkCancellation()
             let attempt = job.scratchFile(ext: "pdf")
-            try PDFCompressionEngine.compress(input, level: level, password: password, to: attempt) { f in
+            try await PDFCompressionEngine.compress(input, level: level, password: password, to: attempt) { f in
                 job.progress((Double(i) + f) / Double(levels.count) * 0.5)
             }
             let bytes = ByteSize.of(attempt)
@@ -95,7 +95,7 @@ public struct CompressPDFTool: FileTool {
             let attempt = job.scratchFile(ext: "pdf")
             let dpi = CGFloat(40 + p * 110)
             let quality = 0.25 + p * 0.5
-            try PDFCompressionEngine.rasterizeAll(input, password: password, dpi: dpi, quality: quality, to: attempt)
+            try await PDFCompressionEngine.rasterizeAll(input, password: password, dpi: dpi, quality: quality, to: attempt)
             attemptsMade += 1
             job.progress(0.5 + min(attemptsMade / 6, 1) * 0.5)
             return FitCandidate(url: attempt, parameter: p)
@@ -134,7 +134,7 @@ public struct CompressPDFTool: FileTool {
         for level in PDFCompressionLevel.allCases {
             try Task.checkCancellation()
             let out = dir.appendingPathComponent("\(level.rawValue).pdf")
-            try PDFCompressionEngine.compress(url, level: level, password: password, to: out)
+            try await PDFCompressionEngine.compress(url, level: level, password: password, to: out)
             results.append((level: level, bytes: ByteSize.of(out)))
         }
         return results

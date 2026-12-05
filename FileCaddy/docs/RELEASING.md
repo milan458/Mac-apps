@@ -125,7 +125,10 @@ run is about 10–15 macOS minutes and a release 15–45, mostly waiting for not
 |---|---|---|
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
 | Update check (daily, can be turned off) | filecaddy.app → github.com | app and macOS version (Sparkle) |
-| Web Page to PDF | the page you give it | a normal page load, only when you run it |
+| Web Page to PDF, Web Clipper | the page you give it (and its pictures) | a normal page load, only when you run it |
+| Download Video | the link you give it (via yt-dlp) | what the site needs to play that video; no accounts or cookies |
+| Download Video, first use, then weekly while used | github.com (yt-dlp releases) | a plain download of `yt-dlp_macos` and `SHA2-256SUMS` |
+| Download Video, first YouTube link on a Mac without Deno or Node.js, then weekly while used | github.com (Deno releases) | a plain download of `deno-<arch>-apple-darwin.zip` and its `.sha256sum` |
 
 ## Apple secrets
 

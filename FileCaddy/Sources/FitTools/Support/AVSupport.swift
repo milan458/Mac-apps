@@ -301,7 +301,7 @@ enum VideoTranscoder {
                                 sourceName: source.url.lastPathComponent, progress: progress)
     }
 
-    private static func compressionProperties(_ settings: VideoEncodeSettings, fps: Double) -> [String: Any] {
+    static func compressionProperties(_ settings: VideoEncodeSettings, fps: Double) -> [String: Any] {
         var compression: [String: Any] = [
             AVVideoAverageBitRateKey: max(50_000, Int(settings.videoBitrate)),
             AVVideoExpectedSourceFrameRateKey: Int(fps.rounded()),
@@ -315,7 +315,7 @@ enum VideoTranscoder {
         return compression
     }
 
-    private static func addAudio(_ source: MediaSource, settings: VideoEncodeSettings, reader: AVAssetReader, writer: AVAssetWriter,
+    static func addAudio(_ source: MediaSource, settings: VideoEncodeSettings, reader: AVAssetReader, writer: AVAssetWriter,
                                  pairs: inout [(AVAssetReaderOutput, AVAssetWriterInput)]) {
         guard let audioBitrate = settings.audioBitrate, !source.audioTracks.isEmpty else { return }
         let audioOut = AVAssetReaderAudioMixOutput(audioTracks: source.audioTracks, audioSettings: AudioSettings.readerPCM(sampleRate: 44_100, channels: 2))
@@ -426,8 +426,12 @@ enum MediaPump {
         return "\(text) (\(codes.joined(separator: ", ")))"
     }
 
+    /// `transform`, when given, replaces each sample of the first pair (the video) before it's
+    /// written, e.g. a re-framed frame with captions drawn on it. Returning nil stops the whole run
+    /// as if cancelled; the caller then reports why.
     static func run(reader: AVAssetReader, writer: AVAssetWriter, pairs: [(AVAssetReaderOutput, AVAssetWriterInput)],
-                    start: CMTime, duration: Double, sourceName: String, progress: @escaping ProgressSink) async throws {
+                    start: CMTime, duration: Double, sourceName: String, progress: @escaping ProgressSink,
+                    transform: (@Sendable (CMSampleBuffer) -> CMSampleBuffer?)? = nil) async throws {
         try Task.checkCancellation()
         guard reader.startReading() else {
             throw ToolFailure("Couldn't read “\(sourceName)”: \(describe(reader.error)).")
@@ -445,7 +449,8 @@ enum MediaPump {
                 for (index, pair) in pairs.enumerated() {
                     let (output, input) = pair
                     group.addTask {
-                        await pump(output: output, input: input, label: "\(index)", cancelled: cancelled) { sample in
+                        await pump(output: output, input: input, label: "\(index)", cancelled: cancelled,
+                                   transform: index == 0 ? transform : nil) { sample in
                             guard index == 0, duration > 0 else { return }
                             let t = CMSampleBufferGetPresentationTimeStamp(sample).seconds - startSeconds
                             if t.isFinite { progress(min(0.99, max(0, t / duration))) }
@@ -478,6 +483,7 @@ enum MediaPump {
     }
 
     private static func pump(output: AVAssetReaderOutput, input: AVAssetWriterInput, label: String, cancelled: Flag,
+                             transform: (@Sendable (CMSampleBuffer) -> CMSampleBuffer?)? = nil,
                              onSample: @escaping (CMSampleBuffer) -> Void) async {
         let queue = DispatchQueue(label: "app.filecaddy.pump.\(label)")
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
@@ -498,7 +504,18 @@ enum MediaPump {
                         return
                     }
                     onSample(sample)
-                    if !input.append(sample) {
+                    var written = sample
+                    if let transform {
+                        guard let replaced = transform(sample) else {
+                            cancelled.set()
+                            finished.set()
+                            input.markAsFinished()
+                            continuation.resume()
+                            return
+                        }
+                        written = replaced
+                    }
+                    if !input.append(written) {
                         finished.set()
                         continuation.resume()
                         return

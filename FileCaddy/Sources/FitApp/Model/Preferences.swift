@@ -24,6 +24,24 @@ public final class Preferences {
     public var launcherShortcutTaken = false
     public var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: Keys.welcome) } }
 
+    // MARK: Snip Screen
+
+    /// The system-wide Snip Screen shortcut. Off (nil) until the person sets one in Settings.
+    public var snipShortcut: SnipShortcut? {
+        didSet {
+            if let snipShortcut, let data = try? JSONEncoder().encode(snipShortcut) {
+                defaults.set(data, forKey: Keys.snipShortcut)
+            } else {
+                defaults.removeObject(forKey: Keys.snipShortcut)
+            }
+        }
+    }
+    /// Set when another app already owns the chosen Snip Screen shortcut.
+    public var snipShortcutTaken = false
+    /// Where Save puts snips; nil means the Desktop, as macOS does with screenshots.
+    public var snipFolder: URL? { didSet { defaults.set(snipFolder?.path, forKey: Keys.snipFolder) } }
+    public var snipFormat: SnipFormat { didSet { defaults.set(snipFormat.rawValue, forKey: Keys.snipFormat) } }
+
     /// Option keys never written to disk.
     static let secretKeys: Set<String> = ["password"]
 
@@ -40,6 +58,15 @@ public final class Preferences {
         revealWhenDone = defaults.object(forKey: Keys.reveal) as? Bool ?? false
         launcherEnabled = defaults.object(forKey: Keys.launcher) as? Bool ?? true
         hasSeenWelcome = defaults.bool(forKey: Keys.welcome)
+        snipShortcut = defaults.data(forKey: Keys.snipShortcut).flatMap { try? JSONDecoder().decode(SnipShortcut.self, from: $0) }
+        snipFolder = defaults.string(forKey: Keys.snipFolder).map { URL(fileURLWithPath: $0, isDirectory: true) }
+        snipFormat = defaults.string(forKey: Keys.snipFormat).flatMap(SnipFormat.init(rawValue:)) ?? .png
+    }
+
+    /// The folder Save uses for snips.
+    public var snipSaveFolder: URL {
+        snipFolder ?? FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop", isDirectory: true)
     }
 
     public func isFavourite(_ id: String) -> Bool { favourites.contains(id) }
@@ -82,6 +109,9 @@ public final class Preferences {
         static let reveal = "revealWhenDone"
         static let launcher = "launcherEnabled"
         static let welcome = "hasSeenWelcome"
+        static let snipShortcut = "snipShortcut"
+        static let snipFolder = "snipFolder"
+        static let snipFormat = "snipFormat"
         static func options(_ id: String) -> String { "options.\(id)" }
     }
 }

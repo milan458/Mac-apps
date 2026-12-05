@@ -165,6 +165,8 @@ public final class AppModel {
     public let license: LicenseManager
     public let jobs: JobCenter
     public let history: FileHistory
+    /// Snip Screen: an action with no input files, so it lives here rather than in ToolRegistry.
+    public let snips: SnipCenter
     public let system: SystemIntegration
     /// The entry selected on the Files screen.
     public var selectedEntry: HistoryEntry.ID?
@@ -180,6 +182,7 @@ public final class AppModel {
         let history = history ?? FileHistory()
         self.history = history
         self.jobs = JobCenter(system: system, preferences: prefs, history: history)
+        self.snips = SnipCenter(preferences: prefs)
         #if DEBUG
         // Debug builds only: `-startScreen tools` opens on a screen, for screenshots.
         switch UserDefaults.standard.string(forKey: "startScreen") {
@@ -216,7 +219,9 @@ public final class AppModel {
             guard let t = ToolRegistry.all.first(where: { $0.id == s.toolID }) else { return nil }
             return ToolHit(id: s.id, name: s.name, toolID: s.toolID, presetName: s.presetName, descriptor: t.descriptor)
         }
-        return tools + shortcuts
+        let snip = ToolHit(id: SnipCenter.id, name: SnipCenter.descriptor.name, toolID: SnipCenter.id, presetName: nil,
+                           descriptor: SnipCenter.descriptor)
+        return tools + shortcuts + [snip]
     }
 
     public func search(_ query: String) -> [ToolHit] {
@@ -234,6 +239,11 @@ public final class AppModel {
 
     /// Opens a tool (or a shortcut id like "heic-to-jpg"), optionally adding files and a preset.
     public func open(_ id: String, files: [URL] = [], preset: String? = nil) {
+        // Snip Screen has no screen of its own: opening it starts a snip.
+        if id == SnipCenter.id {
+            snips.capture(.region)
+            return
+        }
         var toolID = id
         var presetName = preset
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) {
