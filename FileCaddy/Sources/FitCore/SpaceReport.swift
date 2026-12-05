@@ -1,4 +1,9 @@
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// What's using the space in a folder (Find Large Files): the biggest files, the biggest folders
 /// and the usual space hogs, from one walk of the disk. Read-only: nothing is moved or deleted.
@@ -211,6 +216,18 @@ public enum SpaceScanner {
             tally.add(SpaceTally.Item(path: SpaceTally.normalised(root.path), size: size(values)))
             return
         }
+        // The walker may report real paths ("/private/var/…" for "/var/…"): give them back under the
+        // root as it was named, so folder totals line up with the roots.
+        let rootPath = SpaceTally.normalised(root.path)
+        let realRoot = realPath(root.path).map(SpaceTally.normalised)
+        func rebase(_ path: String) -> String {
+            let p = SpaceTally.normalised(path)
+            if p == rootPath || p.hasPrefix(rootPath + "/") { return p }
+            if let realRoot, realRoot != rootPath, p == realRoot || p.hasPrefix(realRoot + "/") {
+                return rootPath + p.dropFirst(realRoot.count)
+            }
+            return p
+        }
         final class Errors: @unchecked Sendable { var paths: [String] = [] }
         let errors = Errors()
         guard let walker = fm.enumerator(at: root, includingPropertiesForKeys: keys, options: [], errorHandler: { url, _ in
@@ -233,16 +250,23 @@ public enum SpaceScanner {
                 if values?.isPackage == true && !insidePackages {
                     walker.skipDescendants()
                     let (bytes, files) = packageSize(item)
-                    tally.add(SpaceTally.Item(path: SpaceTally.normalised(item.path), size: bytes, files: files, isPackage: true))
+                    tally.add(SpaceTally.Item(path: rebase(item.path), size: bytes, files: files, isPackage: true))
                 }
                 continue
             }
-            tally.add(SpaceTally.Item(path: SpaceTally.normalised(item.path), size: size(values)))
+            tally.add(SpaceTally.Item(path: rebase(item.path), size: size(values)))
         }
         // An unreadable folder shows up as an error for that folder; the walk carries on.
         for path in Set(errors.paths).sorted() {
-            tally.addSkipped(SpaceTally.normalised(path))
+            tally.addSkipped(rebase(path))
         }
+    }
+
+    /// The path with every symbolic link resolved, nil if it can't be.
+    static func realPath(_ path: String) -> String? {
+        guard let resolved = realpath(path, nil) else { return nil }
+        defer { free(resolved) }
+        return String(cString: resolved)
     }
 
     static func packageSize(_ url: URL) -> (Int64, Int) {
