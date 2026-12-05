@@ -862,12 +862,41 @@ def merge_csv():
     return s + badge(206, 116, "CSV", "files", green=True)
 
 
+def snip_screen():
+    c = CAT["images"]["c"]
+    red = "#FF3B30"
+    pid = next_photo()
+    # The screen: a window with a region being dragged out, the rest dimmed.
+    s = window(16, 18, 130, 98)
+    s += pic(19, 33, 124, 80, pid, rx=4) if pid else scene(19, 33, 124, 80)
+    sx, sy, sw, sh = 54, 48, 66, 44
+    s += (f'<path d="M19 33 h124 v80 h-124 z M{sx} {sy} v{sh} h{sw} v-{sh} z" fill="#000" fill-opacity=".38" fill-rule="evenodd"></path>'
+          f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3"></rect>')
+    for (x, y, dx, dy) in [(sx, sy, 1, 1), (sx + sw, sy, -1, 1), (sx, sy + sh, 1, -1), (sx + sw, sy + sh, -1, -1)]:
+        s += f'<path d="M{x} {y + dy * 8} V{y} H{x + dx * 8}" fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round"></path>'
+    cx, cy = sx + sw + 6, sy + sh + 6
+    s += (f'<path d="M{cx - 6} {cy} h12 M{cx} {cy - 6} v12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"></path>'
+          f'<path d="M{cx - 6} {cy} h12 M{cx} {cy - 6} v12" stroke="{INK}" stroke-width="1.4" stroke-linecap="round"></path>')
+    s += chip(81, 121, "Region")
+    s += arrow(150, 64, 166, 66)
+    # The snip, marked up: a box, an arrow, and pinned on top.
+    s += '<rect x="172" y="34" width="72" height="54" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(175, 37, 66, 48, pid, rx=4) if pid else scene(175, 37, 66, 48)
+    s += f'<rect x="204" y="44" width="30" height="20" rx="2" fill="none" stroke="{red}" stroke-width="2"></rect>'
+    s += (f'<path d="M184 78 L199 63" stroke="{red}" stroke-width="2.2" stroke-linecap="round"></path>'
+          f'<path d="M202 60 L193.5 62.5 L199.5 68.5 Z" fill="{red}"></path>')
+    s += '<rect x="169.5" y="31.5" width="77" height="59" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += (f'<circle cx="244" cy="32" r="8" fill="url(#g_images)" filter="url(#f_sh)"></circle>'
+          f'<path d="M241 29 l6 0 l-1 3 l2 2 l-8 0 l2 -2 z M244 34 v4" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"></path>')
+    return s + chip(208, 100, "Copied", "green")
+
+
 LAUNCH = [
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
     ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles),
-    ("images", "watermark", watermark), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
+    ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
     ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "extract-pdf-images", extract_pdf_images),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
