@@ -129,6 +129,9 @@ enum ToolArtData {
         "interleave": "M4 3h7v8H4zM13 13h7v8h-7zM15 4h3a2 2 0 0 1 2 2v3l-2-2M9 20H6a2 2 0 0 1-2-2v-3l2 2",
         "resize": "M3 9h12v12H3zM14 3h7v7M21 3l-8 8", "booklet": "M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15",
         "print": "M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z",
+        "face": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 15a4 4 0 0 0 7 0",
+        "upscale": "M14 10l6-6M15 4h5v5M10 14l-6 6M4 15v5h5", "qr": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z",
+        "codescan": "M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -149,6 +152,8 @@ enum ToolArtData {
         "edit-audio-tags": "tag", "ringtone-maker": "bell", "text-to-speech": "speak", "make-audiobook": "book",
         "scan-document": "scan", "clean-up-scans": "sparkle", "combine-odd-even": "interleave", "change-page-size": "resize",
         "pdf-booklet": "booklet", "batch-print": "print",
+        "blur-faces": "face", "redact-image": "redact", "upscale-image": "upscale", "compress-gif": "compress", "qr-code-maker": "qr",
+        "scan-codes": "codescan",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

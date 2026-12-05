@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print",
+    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -98,6 +98,12 @@ enum ToolCatalog {
         "crop-images": Entry(job: "Crop many images to one shape", formats: "Ratios, borders", jobs: [.cut]),
         "rotate-flip-images": Entry(job: "Fix photos that show sideways", formats: "Any image", jobs: []),
         "combine-images": Entry(job: "Put photos side by side", formats: "Row, stack or grid", jobs: []),
+        "blur-faces": Entry(job: "Hide faces in photos before you share", formats: "Blur, pixelate or black out", badge: .new, jobs: [.privacy, .ai]),
+        "redact-image": Entry(job: "Hide emails and numbers in a screenshot", formats: "Black boxes or pixelated", badge: .new, jobs: [.privacy]),
+        "upscale-image": Entry(job: "Make a small picture bigger and sharper", formats: "2×, 3× or 4×", badge: .new, jobs: []),
+        "compress-gif": Entry(job: "Make a GIF small enough to post", formats: "Fits emoji and upload limits", badge: .new, jobs: [.smaller, .fit]),
+        "qr-code-maker": Entry(job: "Make a code for a link or Wi-Fi", formats: "PNG or SVG, from a list too", badge: .new, jobs: [.convert]),
+        "scan-codes": Entry(job: "Read the codes in photos and PDFs", formats: "QR codes and barcodes to CSV", badge: .new, jobs: [.convert]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
