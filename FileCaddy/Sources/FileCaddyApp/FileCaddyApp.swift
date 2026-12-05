@@ -101,6 +101,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         followLauncherSetting()
         // Snip Screen's own shortcut, off until it's set in Settings › Snip.
         followSnipShortcut()
+        // Watched Folders and Optimise Copied Images, following Settings › Automatic.
+        followAutomatic()
+    }
+
+    private func followAutomatic() {
+        withObservationTracking {
+            model.watches.sync()
+            model.clipboard.sync()
+            _ = model.preferences.watchedFolders
+            _ = model.preferences.optimiseCopiedImages
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followAutomatic() }
+        }
     }
 
     private func followSnipShortcut() {

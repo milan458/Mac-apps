@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images", "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -78,6 +78,7 @@ enum ToolCatalog {
         "remove-background": Entry(job: "Cut out the background", formats: "Saved as PNG", badge: .ai, jobs: [.ai]),
         "extract-text": Entry(job: "Copy text out of a screenshot", formats: "Images and scans", badge: .ai, jobs: [.ai]),
         "snip-screen": Entry(job: "Grab part of the screen and mark it up", formats: "Copy, save or pin", badge: .new, jobs: [.privacy]),
+        "optimise-copied-images": Entry(job: "Shrink pictures as you copy them", formats: "PNG, JPG, HEIC, TIFF", badge: .new, jobs: [.smaller]),
         "remove-metadata": Entry(job: "Strip location from photos", formats: "EXIF, GPS, camera", badge: .privacy, jobs: [.privacy]),
         "images-to-gif": Entry(job: "Turn photos into an animated GIF", formats: "Any image", jobs: [.convert]),
         "watermark": Entry(job: "Put your name on many photos", formats: "Text or logo", jobs: []),
@@ -109,5 +110,8 @@ enum ToolCatalog {
         "fix-file-dates": Entry(job: "Put photos back in the right order", formats: "Uses each photo's date", badge: .new, jobs: []),
         "organize-files": Entry(job: "Sort a messy folder", formats: "By kind, date or extension", jobs: []),
         "merge-csv": Entry(job: "Combine spreadsheets into one", formats: "CSV, matched by header", jobs: []),
+        "zip-unzip": Entry(job: "Zip files with a password, or open a RAR", formats: "ZIP, 7z, RAR, tar", badge: .new, jobs: [.smaller, .privacy, .fit]),
+        "find-duplicate-files": Entry(job: "Free up space taken by copies", formats: "Extras go to the Trash", badge: .new, jobs: [.smaller]),
+        "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
     ]
 }
