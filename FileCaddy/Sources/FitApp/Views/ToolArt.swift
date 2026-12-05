@@ -119,6 +119,9 @@ enum ToolArtData {
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
         "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+        "tag": "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01", "bell": "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+        "speak": "M3 9v6h4l5 4V5L7 9zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+        "book": "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -134,6 +137,7 @@ enum ToolArtData {
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
+        "edit-audio-tags": "tag", "ringtone-maker": "bell", "text-to-speech": "speak", "make-audiobook": "book",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

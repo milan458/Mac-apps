@@ -134,6 +134,8 @@ struct ToolScreen: View {
 
     private var acceptedText: String {
         if descriptor.acceptsLinks { return descriptor.categories.contains(.video) ? "video links" : "links or web pages" }
+        if descriptor.id == "text-to-speech" { return "documents" }
+        if descriptor.id == "make-audiobook" { return "audio or documents" }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -427,6 +429,10 @@ enum RunLabel {
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "edit-audio-tags": return "Tag \(n) \(FileSummary.noun(files))"
+        case "ringtone-maker": return "Make \(n == 1 ? "Ringtone" : "\(n) Ringtones")"
+        case "text-to-speech": return "Read \(n) Document\(n == 1 ? "" : "s") Aloud"
+        case "make-audiobook": return "Make Audiobook from \(n) File\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

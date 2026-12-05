@@ -308,6 +308,49 @@ public enum ToolForms {
                 OptionField("language", "Language", .text(placeholder: "This Mac's language, or e.g. en-US, fr-FR", optional: false),
                             help: "Add speech languages in System Settings › Keyboard › Dictation.", advanced: true),
             ]
+        case "edit-audio-tags":
+            return [
+                OptionField("title", "Title", .text(placeholder: "Keep", optional: false),
+                            help: "Leave a field empty to keep what each file has. Run with all fields empty to see the tags."),
+                OptionField("artist", "Artist", .text(placeholder: "Keep", optional: false)),
+                OptionField("album", "Album", .text(placeholder: "Keep", optional: false)),
+                OptionField("albumArtist", "Album artist", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("year", "Year", .text(placeholder: "Keep", optional: false)),
+                OptionField("track", "Track", .text(placeholder: "Keep, or e.g. 3 or 3/12", optional: false), advanced: true),
+                OptionField("genre", "Genre", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("comment", "Comment", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("artwork", "Cover art", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "tiff", "webp"])),
+                OptionField("removeArtwork", "Remove cover art", .toggle),
+                OptionField("coverFromFolder", "Use cover.jpg from each file's folder", .toggle, advanced: true),
+                OptionField("titleFromFileName", "Title from the file name", .toggle, help: "“03 - Song.mp3” becomes “Song”."),
+                OptionField("trackFromFileName", "Track number from the file name", .toggle),
+            ]
+        case "ringtone-maker":
+            return [
+                OptionField("seconds", "Length", .slider(range: 5...40, step: 1, lowLabel: "5 s", highLabel: "40 s"),
+                            help: "iPhone plays ringtones up to 40 seconds, text tones up to 30."),
+                OptionField("start", "Start at", .text(placeholder: "The liveliest part, or e.g. 1:05", optional: false)),
+                OptionField("fadeIn", "Fade in", .slider(range: 0...5, step: 0.5, lowLabel: "None", highLabel: "5 s")),
+                OptionField("fadeOut", "Fade out", .slider(range: 0...5, step: 0.5, lowLabel: "None", highLabel: "5 s")),
+            ]
+        case "text-to-speech":
+            return [
+                OptionField("voice", "Voice", .text(placeholder: "Best for the language, or e.g. Daniel", optional: false),
+                            help: "Add voices in System Settings › Accessibility › Spoken Content."),
+                OptionField("speed", "Speed", .slider(range: 0.5...2, step: 0.1, lowLabel: "Slower", highLabel: "Faster")),
+                OptionField("readHeadings", "Read the headings", .toggle),
+            ]
+        case "make-audiobook":
+            return [
+                OptionField("title", "Title", .text(placeholder: "From the files", optional: false)),
+                OptionField("author", "Author", .text(placeholder: "From the files", optional: false)),
+                OptionField("artwork", "Cover art", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "tiff", "webp"])),
+                OptionField("voice", "Voice for documents", .text(placeholder: "Best for the language, or e.g. Daniel", optional: false),
+                            help: "Audio files are used as they are; documents are read aloud."),
+                OptionField("speed", "Reading speed", .slider(range: 0.5...2, step: 0.1, lowLabel: "Slower", highLabel: "Faster")),
+                OptionField("readHeadings", "Read chapter headings", .toggle, advanced: true),
+                OptionField("outputName", "File name", .text(placeholder: "The title", optional: false), advanced: true),
+            ]
 
         // MARK: Images
         case "compress-images":

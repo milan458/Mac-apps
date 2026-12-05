@@ -942,6 +942,76 @@ def make_clips():
     s += chip(204, 120, "2 clips", "green")
     return s + sparkle(246, 20, 4.5, c) + sparkle(152, 30, 3.2, c)
 
+def edit_audio_tags():
+    """A song with messy tags becomes one with title, artist, album and cover art filled in."""
+    c = CAT["audio"]["c"]
+    s = audio_card(16, 44, 86, 52, ext="MP3") + arrow(108, 70, 128, 70)
+    s += '<rect x="136" y="18" width="108" height="104" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="133.5" y="15.5" width="113" height="109" rx="11" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    s += pic(145, 27, 34, 34, pid, rx=4) if pid else f'<rect x="145" y="27" width="34" height="34" rx="4" fill="url(#g_audio)"></rect>'
+    s += f'<rect x="186" y="31" width="48" height="5" rx="2" fill="{INK}"></rect><rect x="186" y="42" width="36" height="3.5" rx="1.7" fill="{c}"></rect>'
+    s += f'<rect x="186" y="51" width="42" height="3" rx="1.5" fill="{LINE}"></rect>'
+    for i, (label, w) in enumerate([("TITLE", 52), ("ARTIST", 40), ("ALBUM", 46), ("TRACK", 14)]):
+        y = 72 + i * 11
+        s += f'<text x="145" y="{y + 3.5}" font-size="5.4" font-weight="800" fill="#9AA2AA" letter-spacing=".3">{label}</text>'
+        s += f'<rect x="176" y="{y - 1}" width="60" height="7" rx="2" fill="#F3F4F6"></rect><rect x="179" y="{y + 1.4}" width="{w}" height="2.4" rx="1.2" fill="#8B9096"></rect>'
+    return s + sparkle(240, 12, 4, c)
+
+
+def ringtone_maker():
+    """The liveliest 30 seconds of a song, faded in and out, become an iPhone ringtone."""
+    c = CAT["audio"]["c"]
+    s = '<rect x="14" y="40" width="130" height="60" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += wave(22, 52, 114, 36, "#D5D9DD", n=22, seed=3)
+    s += f'<rect x="62" y="46" width="44" height="48" rx="4" fill="{c}" fill-opacity=".14" stroke="{c}" stroke-width="1.6"></rect>'
+    s += wave(64, 52, 40, 36, c, n=8, seed=5)
+    s += chip(84, 106, "0:30") + arrow(150, 70, 170, 70)
+    s += ('<rect x="176" y="14" width="58" height="112" rx="11" fill="#1F2328" filter="url(#f_sh)"></rect>'
+          '<rect x="173.5" y="11.5" width="63" height="117" rx="13" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+          '<rect x="180" y="18" width="50" height="104" rx="8" fill="#FFF6E5"></rect>'
+          '<rect x="198" y="21" width="14" height="3" rx="1.5" fill="#1F2328"></rect>')
+    s += (f'<circle cx="205" cy="58" r="17" fill="url(#g_audio)"></circle>'
+          '<path d="M198 64 v-8 a7 7 0 0 1 14 0 v8 l2 2 h-18 z M203 69 h4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path>')
+    s += f'<rect x="188" y="84" width="34" height="4" rx="2" fill="{INK}"></rect><rect x="192" y="93" width="26" height="3" rx="1.5" fill="{LINE}"></rect>'
+    return s + badge(190, 104, "M4R", "audio", small=True) + sparkle(244, 24, 4, c)
+
+
+def text_to_speech():
+    """A document read aloud by the Mac's voice into an M4A."""
+    c = CAT["audio"]["c"]
+    s = doc(18, 20, 74, 100, "audio", lines=7, ext="DOCX")
+    s += arrow(98, 70, 118, 70)
+    s += (f'<circle cx="142" cy="70" r="20" fill="url(#g_audio)" filter="url(#f_sh)"></circle>'
+          '<path d="M131 66 v8 h5 l6 5 v-18 l-6 5 z" fill="#fff"></path>'
+          '<path d="M146 65 a6 6 0 0 1 0 10 M149.5 61.5 a11 11 0 0 1 0 17" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></path>')
+    s += arrow(166, 70, 180, 70, lift=8)
+    s += audio_card(186, 44, 58, 52, ext="M4A", ring=True)
+    return s + sparkle(160, 38, 4, c) + sparkle(122, 104, 3, c)
+
+
+def make_audiobook():
+    """Chapters from a document and recordings, joined into one M4B audiobook."""
+    c = CAT["audio"]["c"]
+    s = doc(14, 14, 50, 66, "audio", lines=4, ext="EPUB", rot=-4)
+    s += audio_card(16, 86, 62, 36, ext="MP3")
+    s += ('<path d="M70 48 C96 48 100 68 122 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M84 104 C104 104 104 72 122 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M118 66 L123 70 L118 74" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>')
+    s += '<rect x="130" y="16" width="112" height="108" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="127.5" y="13.5" width="117" height="113" rx="11" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    s += pic(138, 24, 40, 40, pid, rx=4) if pid else '<rect x="138" y="24" width="40" height="40" rx="4" fill="url(#g_audio)"></rect>'
+    s += f'<rect x="185" y="30" width="48" height="5" rx="2" fill="{INK}"></rect><rect x="185" y="41" width="32" height="3.5" rx="1.7" fill="{c}"></rect>'
+    s += badge(185, 50, "M4B", "audio", small=True)
+    for i, w in enumerate([58, 46, 52, 40]):
+        y = 74 + i * 11
+        s += f'<circle cx="142" cy="{y + 1.5}" r="2.4" fill="{c if i == 1 else "#C9CED3"}"></circle>'
+        s += f'<rect x="149" y="{y}" width="{w}" height="3" rx="1.5" fill="{INK if i == 1 else "#C9CED3"}"></rect>'
+        s += f'<rect x="216" y="{y}" width="16" height="3" rx="1.5" fill="{LINE}"></rect>'
+    return s + sparkle(248, 12, 4, c)
+
+
 def snip_screen():
     c = CAT["images"]["c"]
     red = "#FF3B30"
@@ -976,6 +1046,8 @@ LAUNCH = [
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
+    ("audio", "edit-audio-tags", edit_audio_tags), ("audio", "ringtone-maker", ringtone_maker),
+    ("audio", "text-to-speech", text_to_speech), ("audio", "make-audiobook", make_audiobook),
     ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles), ("video", "download-video", download_video),
     ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
