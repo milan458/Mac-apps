@@ -4,6 +4,7 @@ import './brand';
 import {LaunchSample, LAUNCH_SAMPLE_FRAMES} from './LaunchSample';
 import {Post, PostProps} from './Post';
 import {LaunchFilm, FILM_FRAMES} from './film/LaunchFilm';
+import {ToolClip, CLIP_FRAMES, clips} from './clips/ToolClip';
 
 const post: Omit<PostProps, 'layout'> = {
   kicker: 'New in 1.0.4',
@@ -16,6 +17,11 @@ export const Root: React.FC = () => (
     <Folder name="Videos">
       <Composition id="LaunchFilm" component={LaunchFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
       <Composition id="LaunchSample" component={LaunchSample} durationInFrames={LAUNCH_SAMPLE_FRAMES} fps={30} width={1920} height={1080} />
+    </Folder>
+    <Folder name="Clips">
+      {clips.map((c) => (
+        <Composition key={c.id} id={c.id} component={ToolClip} durationInFrames={CLIP_FRAMES} fps={30} width={1080} height={1080} defaultProps={c.props} />
+      ))}
     </Folder>
     <Folder name="Posts">
       <Still id="PostSquare" component={Post} width={1080} height={1080} defaultProps={{...post, layout: 'square' as const}} />
