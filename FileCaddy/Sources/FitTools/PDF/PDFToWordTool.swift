@@ -174,6 +174,7 @@ public struct PDFToWordTool: FileTool {
         let bounds = page.bounds(for: .mediaBox)
         guard let all = page.selection(for: bounds) else { return [] }
         let pageText = (page.string ?? "") as NSString
+        var charBoxes: [CGRect]?
         var lines: [PDFWordLine] = []
         for selection in all.selectionsByLine() {
             guard let string = selection.string, !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
@@ -207,19 +208,19 @@ public struct PDFToWordTool: FileTool {
             let fontSize = size > 0 ? Double(size) : Double(box.height) * 0.8
             let bold = total > 0 && boldChars * 10 >= total * 9
 
-            // Characters and their edges, to find wide gaps (table cells).
+            // Characters and their edges, to find wide gaps (table cells): the page's characters
+            // whose middle falls inside this line's box, in reading order.
+            if charBoxes == nil {
+                charBoxes = (0..<pageText.length).map { page.characterBounds(at: $0) }
+            }
             var characters: [(text: String, left: Double, right: Double)] = []
-            for r in 0..<selection.numberOfTextRanges(on: page) {
-                let range = selection.range(at: r, on: page)
-                guard range.location != NSNotFound, range.length > 0 else { continue }
-                var i = range.location
-                let end = min(range.location + range.length, pageText.length)
-                while i < end {
-                    let composed = pageText.rangeOfComposedCharacterSequence(at: i)
-                    let b = page.characterBounds(at: i)
-                    characters.append((pageText.substring(with: composed), Double(b.minX - bounds.minX), Double(b.maxX - bounds.minX)))
-                    i = max(i + 1, composed.location + composed.length)
-                }
+            var lastIndex: Int?
+            for (i, b) in (charBoxes ?? []).enumerated() where b.width > 0 && b.height > 0 {
+                guard b.midY >= box.minY, b.midY <= box.maxY, b.midX >= box.minX - 1, b.midX <= box.maxX + 1 else { continue }
+                let text = pageText.substring(with: NSRange(location: i, length: 1))
+                if let last = lastIndex, i > last + 1 { characters.append((" ", Double(b.minX - bounds.minX), Double(b.minX - bounds.minX))) }
+                characters.append((text, Double(b.minX - bounds.minX), Double(b.maxX - bounds.minX)))
+                lastIndex = i
             }
             var cells = PDFWordLayout.cells(characters, gap: max(fontSize * 1.6, 8))
             if cells.count <= 1 {

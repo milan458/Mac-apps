@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import FitCore
 @testable import FitTools
+import ImageIO
 import PDFKit
 import XCTest
 
@@ -134,7 +135,8 @@ final class Next50Week1Tests: XCTestCase {
         let r = try report(try await runTool("barcode-maker", [label], into: outDir))
         let png = try XCTUnwrap(r.saved.first)
         XCTAssertEqual(png.lastPathComponent, "SHIP-0042 Code 128.png")
-        let image = try XCTUnwrap(NSImage(contentsOf: png)?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        let source = try XCTUnwrap(CGImageSourceCreateWithURL(png as CFURL, nil))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
         let modules = try Barcode.code128("SHIP-0042").modules.count
         XCTAssertEqual(image.width, (modules + 20) * 4)
         let read = try await scanned(png)
