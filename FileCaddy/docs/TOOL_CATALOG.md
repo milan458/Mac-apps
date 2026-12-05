@@ -28,6 +28,29 @@ Notes on the counts:
 - Some planned tools sit in a different category here than in `roadmap.json`: Translate Subtitles moves from Video to Subtitles, QR Code Maker from Files to Text & Clipboard, and JSON Formatter, Base64 Encode & Decode and UUID Generator from Files to Developer. File Checksums, Zip & Unzip and Watched Folders stay in Files.
 - Twelve categories is a lot for a sidebar. If it feels crowded, show Subtitles inside Video and Screenshots inside Images. The catalog keeps them apart so the counts are clear.
 
+## The 101-tool plan (decided 5 December 2026)
+
+FileCaddy goes from 51 to 101 tools in seven weekly batches, finishing the week of 2 February 2027; that release is the "101 tools" relaunch. Toolbox for Mac lists 102. The 50 new tools are weeks 2 to 8 below, with four additions: **Make Clips** (the priority), **Download Video**, **Snip Screen** and **Web Clipper**. To keep the count at 101, UUID Generator, Base64 Encode & Decode and Convert Calendar move after 101, and Optimise Copied Images, Upscale Image, Compress GIF and Find Duplicate Files fill the freed slots.
+
+| Week | Starts | Tools | Running total |
+|---|---|---|---|
+| 2 | 22 Dec 2026 | Make Clips, Download Video, Burn in Subtitles, Merge Videos, Change Speed, Replace Audio, GIF to Video | 58 |
+| 3 | 29 Dec 2026 | Snip Screen, Web Clipper, Zip & Unzip, Watched Folders, Blur Faces, Fix Audio Sync, Loop Video | 65 |
+| 4 | 5 Jan 2027 | Translate Subtitles, Extract Subtitles, QR Code Maker, Scan QR & Barcodes, JSON Formatter, Clean Up Audio, Redact Image | 72 |
+| 5 | 12 Jan 2027 | Scan Document, Clean Up Scans, Combine Odd & Even Pages, Change PDF Page Size, PDF Booklet & N-up, Batch Print, Optimise Copied Images | 79 |
+| 6 | 19 Jan 2027 | Convert Documents, Markdown to PDF, Convert to Markdown, Compress PowerPoint & Word, Convert Pages, Numbers & Keynote, EPUB to PDF, Upscale Image | 86 |
+| 7 | 26 Jan 2027 | Convert Spreadsheets, Split CSV, Clean Up CSV, Convert Data Formats, Open Large CSV, Convert Contacts, Compress GIF | 93 |
+| 8 | 2 Feb 2027 | Normalise Loudness, Split Audio, Remove Silences, Edit Audio Tags, Ringtone Maker, Text to Speech, Make Audiobook, Find Duplicate Files | 101 |
+
+The new tools:
+
+- **Make Clips**: cut a long video (or a downloaded one) into clips for TikTok, Reels and Shorts: several ranges per video, 9:16, 1:1 or 4:5 with the frame following faces, and captions burned in from on-device transcription.
+- **Download Video**: works like Toolbox's. Paste links from YouTube, X, TikTok, Instagram, Vimeo and many other sites, choose Best Quality, 1080p, 720p or audio only, optionally only part of the video; the file lands in Downloads. Uses yt-dlp (public domain), fetched on first use and kept up to date outside the app bundle, because sites change often. With Web Page to PDF and Web Clipper, it is one of the only tools that go online.
+- **Snip Screen**: drag to capture part of the screen (or a window), then annotate, blur, copy its text, save or pin it; optional global shortcut.
+- **Web Clipper**: a link becomes a clean article (Readability) saved as PDF, Markdown or an image.
+
+Every batch passes the Mac test run (`run_tests.py` on the owner's Mac, one case per tool) before it is released.
+
 ## Launch: 51 tools
 
 The launch is the 25 existing tools plus the 26 picks below. Six of the picks are planned tools pulled forward from weeks 2 to 4.
@@ -319,7 +342,6 @@ Why this order: weeks 2 and 3 finish the research's v1.1 list. Week 6 follows Zi
 
 These came up in the research or on competitor lists and are not in the catalog.
 
-- **Download Video**: relies on scrapers that break often, raises platform terms issues, and needs the network.
 - **Clipboard History, Keep Awake**: Research cut them as Mac utilities "Raycast and Toolbox already own". Keeping the Mac awake is already part of the job pipeline.
 - **Uninstall App**: free AppCleaner exists, it needs Full Disk Access, and deleting the wrong support files invites one-star reviews.
 - **Fix "App Is Damaged"** (clearing quarantine): teaches people to bypass Gatekeeper. Check App Signature covers the safe half.

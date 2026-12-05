@@ -7,12 +7,12 @@
       "label": "Week 2",
       "date": "Week of 22 December 2026",
       "tools": [
+        { "name": "Make Clips", "category": "video", "summary": "Cut a long video into vertical clips for TikTok, Reels and Shorts, with captions." },
+        { "name": "Download Video", "category": "video", "summary": "Save videos from YouTube, X, TikTok, Instagram and more, or just the part you need." },
         { "name": "Burn in Subtitles", "category": "video", "summary": "Bake an SRT or VTT file into the picture so captions show in every player." },
         { "name": "Merge Videos", "category": "video", "summary": "Join clips into one video, even when their sizes and frame rates differ." },
         { "name": "Change Speed", "category": "video", "summary": "Speed up or slow down a video or audio file, keeping voices natural." },
         { "name": "Replace Audio", "category": "video", "summary": "Swap or remove a video's soundtrack, or lay music under it." },
-        { "name": "Fix Audio Sync", "category": "video", "summary": "Shift the audio earlier or later when it drifts from the picture." },
-        { "name": "Loop Video", "category": "video", "summary": "Repeat a clip a set number of times." },
         { "name": "GIF to Video", "category": "video", "summary": "Turn GIFs into MP4s that are a fraction of the size." }
       ]
     },
@@ -20,13 +20,13 @@
       "label": "Week 3",
       "date": "Week of 29 December 2026",
       "tools": [
+        { "name": "Snip Screen", "category": "images", "summary": "Drag to capture part of the screen, then mark it up, copy its text or pin it." },
+        { "name": "Web Clipper", "category": "pdf", "summary": "Save a web article as a clean PDF, Markdown or image, without ads and menus." },
         { "name": "Zip & Unzip", "category": "files", "summary": "Zip with a password, split archives into parts, and open 7z and RAR files." },
         { "name": "Watched Folders", "category": "files", "summary": "Drop files in a folder and a chosen tool runs on them automatically." },
-        { "name": "Optimise Copied Images", "category": "images", "summary": "Images you copy get smaller on the clipboard, if you turn it on." },
         { "name": "Blur Faces", "category": "images", "summary": "Find and blur faces in photos before you share them." },
-        { "name": "Clean Up Audio", "category": "audio", "summary": "Reduce background noise and hum in voice recordings and videos." },
-        { "name": "Upscale Image", "category": "images", "summary": "Enlarge small images on-device with less blur." },
-        { "name": "Redact Image", "category": "images", "summary": "Black out or pixelate areas, or every email and phone number it can read." }
+        { "name": "Fix Audio Sync", "category": "video", "summary": "Shift the audio earlier or later when it drifts from the picture." },
+        { "name": "Loop Video", "category": "video", "summary": "Repeat a clip a set number of times." }
       ]
     },
     {
@@ -38,8 +38,8 @@
         { "name": "QR Code Maker", "category": "files", "summary": "Make QR codes for links, Wi-Fi and contacts." },
         { "name": "Scan QR & Barcodes", "category": "files", "summary": "Read QR codes and barcodes from images and PDFs." },
         { "name": "JSON Formatter", "category": "files", "summary": "Format, minify and check JSON files." },
-        { "name": "Base64 Encode & Decode", "category": "files", "summary": "Encode and decode files and text." },
-        { "name": "UUID Generator", "category": "files", "summary": "Generate UUIDs in bulk." }
+        { "name": "Clean Up Audio", "category": "audio", "summary": "Reduce background noise and hum in voice recordings and videos." },
+        { "name": "Redact Image", "category": "images", "summary": "Black out or pixelate areas, or every email and phone number it can read." }
       ]
     }
   ]
