@@ -31,6 +31,7 @@ enum PDFTextReader {
             text = ""
             box = .null
         }
+        var lastChar: (text: String, box: CGRect)?
         for i in 0..<count {
             // The character and its box both come from the same selection, so they always match.
             guard let selection = page.selection(for: NSRange(location: i, length: 1)),
@@ -44,6 +45,13 @@ enum PDFTextReader {
             }
             let b = selection.bounds(for: page)
             guard b.width > 0 || b.height > 0 else { continue }
+            // At a line's end PDFKit can hand back the last character again for the line break
+            // it adds: same text, same box. Skip the repeat.
+            if let last = lastChar, last.text == piece, abs(last.box.minX - b.minX) < 0.01, abs(last.box.minY - b.minY) < 0.01,
+               abs(last.box.width - b.width) < 0.01 {
+                continue
+            }
+            lastChar = (piece, b)
             if !box.isNull {
                 let h = max(box.height, b.height, 1)
                 let sideways = b.minX - box.maxX > h * 0.3 || b.maxX < box.minX - 1
