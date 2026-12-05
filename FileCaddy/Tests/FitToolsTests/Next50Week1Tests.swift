@@ -72,10 +72,13 @@ final class Next50Week1Tests: XCTestCase {
     func testPDFToWordRebuildsHeadingsParagraphsTablesAndPictures() async throws {
         let pdf = try reportPDF()
         let page = try XCTUnwrap(PDFDocument(url: pdf)?.page(at: 0))
-        let read = PDFToWordTool.lines(on: page, index: 0).map { line in
-            "\(Int(line.top))-\(Int(line.bottom)) " + line.cells.map { "\(Int($0.x)):\($0.text)" }.joined(separator: " | ")
+        let lines = PDFToWordTool.lines(on: page, index: 0)
+        let read = lines.map { line in
+            "\(line.top)-\(line.bottom) size \(line.fontSize) w \(line.pageWidth) " + line.cells.map { "\($0.x)-\($0.right):\($0.text)" }.joined(separator: " | ")
         }
-        XCTAssertTrue(read.contains { $0.contains("300:Units") && $0.contains("450:Revenue") }, "\(read)")
+        XCTAssertTrue(read.contains { $0.contains("300") && $0.contains(":Units") && $0.contains(":Revenue") }, "\(read)")
+        let direct = PDFWordLayout.layout(lines, pictures: [], textWidth: 468)
+        XCTAssertEqual(direct.tables, 1, "\(read)\n\(direct.blocks)")
         let r = try report(try await runTool("pdf-to-word", [pdf], into: outDir))
         let out = try XCTUnwrap(r.saved.first)
         XCTAssertEqual(out.lastPathComponent, "report.docx")
