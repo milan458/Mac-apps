@@ -82,6 +82,12 @@ public enum ToolRegistry {
         AnyTool(WebToPDFTool()),
         AnyTool(WebClipperTool()),
         AnyTool(ExtractPDFImagesTool()),
+        AnyTool(ScanDocumentTool()),
+        AnyTool(CleanUpScansTool()),
+        AnyTool(CombineOddEvenTool()),
+        AnyTool(ChangePageSizeTool()),
+        AnyTool(BookletNUpTool()),
+        AnyTool(BatchPrintTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),

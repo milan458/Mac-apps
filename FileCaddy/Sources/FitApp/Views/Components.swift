@@ -125,6 +125,12 @@ enum ToolIcon {
         case "web-to-pdf": return "globe"
         case "web-clipper": return "newspaper"
         case "extract-pdf-images": return "photo.artframe"
+        case "scan-document": return "doc.viewfinder"
+        case "clean-up-scans": return "wand.and.stars"
+        case "combine-odd-even": return "arrow.triangle.merge"
+        case "change-page-size": return "arrow.up.left.and.arrow.down.right"
+        case "pdf-booklet": return "book"
+        case "batch-print": return "printer"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"

@@ -882,6 +882,127 @@ public enum ToolForms {
                 OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
                 OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
             ]
+        // MARK: PDF, scanning and printing
+        case "scan-document":
+            return [
+                OptionField("look", "Look", .choice([
+                    .init("colour", "Colour, white paper"),
+                    .init("grey", "Grey"),
+                    .init("bw", "Black and white"),
+                    .init("original", "As photographed"),
+                ]), help: "Add photos of paper, or use Import from iPhone to take them with your iPhone's camera."),
+                OptionField("squareUp", "Find the paper and square it up", .toggle,
+                            help: "A darker background behind the paper helps."),
+                OptionField("searchable", "Make the text searchable", .toggle, help: "Text is recognised on this Mac."),
+                OptionField("pageSize", "Page size", .choice([
+                    .init("auto", "Automatic"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("fit", "Shape of the paper"),
+                ])),
+                OptionField("separate", "A PDF for each photo", .toggle, advanced: true),
+                OptionField("quality", "Image quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true),
+                OptionField("languages", "Languages", .text(placeholder: "Automatic, or e.g. en-US, de-DE", optional: false),
+                            advanced: true, visibleWhen: .init("searchable", in: ["true"])),
+                OptionField("outputName", "File name", .text(placeholder: "Scan", optional: false), advanced: true),
+            ]
+        case "clean-up-scans":
+            return [
+                OptionField("look", "Look", .choice([
+                    .init("colour", "Colour"),
+                    .init("grey", "Grey"),
+                    .init("bw", "Black and white"),
+                ]), help: "Pages without colour are stored grey either way, which keeps them small."),
+                OptionField("straighten", "Straighten tilted pages", .toggle),
+                OptionField("whiten", "White background, no shadows", .toggle),
+                OptionField("removeSpecks", "Remove specks", .toggle),
+                OptionField("removeBlankPages", "Remove blank pages", .toggle),
+                OptionField("searchable", "Make the text searchable", .toggle,
+                            help: "Pages that already had text keep it either way.", advanced: true),
+                OptionField("quality", "Image quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "combine-odd-even":
+            return [
+                OptionField("reverseBacks", "Backs are last page first", .toggle,
+                            help: "Add the fronts PDF first, then the backs. Or one PDF with the fronts followed by the backs."),
+                OptionField("removeBlankBacks", "Leave out blank backs", .toggle),
+                OptionField("outputName", "File name", .text(placeholder: "Combined", optional: false), advanced: true),
+            ]
+        case "change-page-size":
+            return [
+                OptionField("size", "New size", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("a3", "A3"),
+                    .init("a5", "A5"),
+                    .init("legal", "Legal"),
+                    .init("tabloid", "Tabloid"),
+                    .init("custom", "Custom"),
+                ])),
+                OptionField("customSize", "Custom size", .text(placeholder: "e.g. 210 x 297 mm or 8.5 x 11 in", optional: false),
+                            visibleWhen: .init("size", in: ["custom"])),
+                OptionField("scaling", "Content", .choice([
+                    .init("fit", "Scale to fit"),
+                    .init("fill", "Scale to fill (cuts edges)"),
+                    .init("actual", "Keep its size"),
+                ])),
+                OptionField("orientation", "Orientation", .choice([
+                    .init("auto", "Same as each page"),
+                    .init("portrait", "Portrait"),
+                    .init("landscape", "Landscape"),
+                ]), advanced: true),
+                OptionField("margin", "Margin", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false), advanced: true),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "pdf-booklet":
+            return [
+                OptionField("layout", "Layout", .choice([
+                    .init("booklet", "Booklet"),
+                    .init("2", "2 per sheet"),
+                    .init("4", "4 per sheet"),
+                    .init("6", "6 per sheet"),
+                    .init("9", "9 per sheet"),
+                ]), help: "Print a booklet double-sided, flipping on the short edge, then fold the stack in half."),
+                OptionField("sheet", "Sheet", .choice([
+                    .init("same", "Same as the pages"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("a3", "A3"),
+                    .init("tabloid", "Tabloid"),
+                ])),
+                OptionField("order", "Order", .choice([
+                    .init("across", "Across, then down"),
+                    .init("down", "Down, then across"),
+                ]), visibleWhen: .init("layout", in: ["2", "4", "6", "9"])),
+                OptionField("binding", "Binding", .choice([
+                    .init("left", "On the left"),
+                    .init("right", "On the right (right-to-left languages)"),
+                ]), advanced: true, visibleWhen: .init("layout", in: ["booklet"])),
+                OptionField("borders", "Line round each page", .toggle),
+                OptionField("margin", "Sheet margin", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "batch-print":
+            return [
+                OptionField("copies", "Copies", .integer(range: 1...99, unit: nil, optional: false),
+                            help: "The print dialog opens once when you press Print; its choices apply to every file."),
+                OptionField("twoSided", "Two-sided", .choice([
+                    .init("off", "Off"),
+                    .init("long", "Long edge (like a book)"),
+                    .init("short", "Short edge (like a notepad)"),
+                ])),
+                OptionField("fitToPaper", "Fit to the paper", .toggle),
+                OptionField("paper", "Paper", .choice([
+                    .init("auto", "The printer's paper"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), advanced: true),
+                OptionField("printer", "Printer", .text(placeholder: "Default printer", optional: false), advanced: true),
+            ]
         // MARK: Files (launch batch E)
         case "batch-rename":
             return [

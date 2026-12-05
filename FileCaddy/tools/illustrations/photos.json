@@ -237,6 +237,19 @@
     ],
     "extract-subtitles": [
       "1529156069898-49953e39b3ac"
+    ],
+    "batch-print": [
+      "1476514525535-07fb3b4ae5f1",
+      "1565299624946-b28f40a0ae38"
+    ],
+    "pdf-booklet": [
+      "1490750967868-88aa4486c946",
+      "1512621776951-a57141f2eefd",
+      "1495474472287-4d71bcdd2085"
+    ],
+    "change-page-size": [
+      "1502602898657-3e91760cbb34",
+      "1502602898657-3e91760cbb34"
     ]
   },
   "cutouts": {
@@ -252,6 +265,8 @@
     "make-searchable",
     "add-page-numbers",
     "crop-pdf",
-    "web-clipper"
+    "web-clipper",
+    "pdf-booklet",
+    "change-page-size"
   ]
 }

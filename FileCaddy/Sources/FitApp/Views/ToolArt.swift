@@ -125,6 +125,10 @@ enum ToolArtData {
         "tag": "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01", "bell": "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
         "speak": "M3 9v6h4l5 4V5L7 9zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
         "book": "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
+        "scan": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18", "sparkle": "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4",
+        "interleave": "M4 3h7v8H4zM13 13h7v8h-7zM15 4h3a2 2 0 0 1 2 2v3l-2-2M9 20H6a2 2 0 0 1-2-2v-3l2 2",
+        "resize": "M3 9h12v12H3zM14 3h7v7M21 3l-8 8", "booklet": "M12 6c-2-2-5-2-9-2v15c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v15",
+        "print": "M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6z",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -143,6 +147,8 @@ enum ToolArtData {
         "burn-subtitles": "cc", "merge-videos": "merge", "change-speed": "speed", "replace-audio": "sound",
         "gif-to-video": "play", "fix-audio-sync": "audiosync", "loop-video": "loop", "extract-subtitles": "ccout", "translate-subtitles": "translate",
         "edit-audio-tags": "tag", "ringtone-maker": "bell", "text-to-speech": "speak", "make-audiobook": "book",
+        "scan-document": "scan", "clean-up-scans": "sparkle", "combine-odd-even": "interleave", "change-page-size": "resize",
+        "pdf-booklet": "booklet", "batch-print": "print",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
