@@ -177,7 +177,7 @@ enum TablePDF {
         switch orientation {
         case "landscape": landscape = true
         case "portrait": landscape = false
-        default: landscape = naturals.contains { TablePages.prefersLandscape(natural: $0.map(Double.init), portraitWidth: Double(portrait.width - 2 * margin)) }
+        default: landscape = naturals.contains { TablePages.prefersLandscape(natural: $0.map { Double($0) }, portraitWidth: Double(portrait.width - 2 * margin)) }
         }
         let page = landscape ? CGSize(width: portrait.height, height: portrait.width) : portrait
         let available = page.width - 2 * margin
@@ -186,7 +186,7 @@ enum TablePDF {
 
         var laid: [Laid] = []
         for (sheet, natural) in zip(trimmed, naturals) {
-            let widths = TablePages.columnWidths(natural: natural.map(Double.init), available: Double(available), minimum: Double(fontSize * 3))
+            let widths = TablePages.columnWidths(natural: natural.map { Double($0) }, available: Double(available), minimum: Double(fontSize * 3))
                 .map { CGFloat($0) }
             let columns = widths.count
             func padded(_ row: [String]) -> [String] { row + Array(repeating: "", count: max(0, columns - row.count)) }
@@ -194,7 +194,7 @@ enum TablePDF {
             let body = sheet.rows.dropFirst().map(padded)
             let headerHeight = rowHeight(header, widths: widths, font: bold)
             let heights = body.map { rowHeight($0, widths: widths, font: font) }
-            let pages = TablePages.pages(rowHeights: heights.map(Double.init), headerHeight: Double(headerHeight),
+            let pages = TablePages.pages(rowHeights: heights.map { Double($0) }, headerHeight: Double(headerHeight),
                                          available: Double(page.height - 2 * margin - footer - titleHeight))
             laid.append(Laid(name: sheet.name, header: header, rows: Array(body), widths: widths, headerHeight: headerHeight,
                              heights: heights, pages: pages))
