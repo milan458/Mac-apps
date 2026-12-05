@@ -166,17 +166,28 @@ public struct MakePDFFillableTool: FileTool {
     /// The page's own text as words with their places.
     static func words(on page: PDFPage) -> [FormFieldDetection.Word] {
         guard let string = page.string, !string.isEmpty else { return [] }
+        // Whitespace-separated runs, split where a run of underscores starts or ends ("Name:____"),
+        // each placed with PDFKit's own selection box (single characters' boxes can be empty).
         let ns = string as NSString
-        var glyphs: [(character: Character, box: FormFieldDetection.Box)] = []
-        glyphs.reserveCapacity(ns.length)
-        for i in 0..<min(ns.length, 60_000) {
-            let unit = ns.character(at: i)
-            guard let scalar = Unicode.Scalar(unit) else { continue }
-            let r = page.characterBounds(at: i)
-            let box = FormFieldDetection.Box(x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height))
-            glyphs.append((character: Character(scalar), box: box))
+        let spaces = CharacterSet.whitespacesAndNewlines
+        func isSpace(_ unit: unichar) -> Bool { Unicode.Scalar(unit).map { spaces.contains($0) } ?? false }
+        var out: [FormFieldDetection.Word] = []
+        let n = min(ns.length, 60_000)
+        var i = 0
+        while i < n {
+            let first = ns.character(at: i)
+            if isSpace(first) { i += 1; continue }
+            let start = i
+            let underscore = first == 95
+            while i < n, !isSpace(ns.character(at: i)), (ns.character(at: i) == 95) == underscore { i += 1 }
+            let range = NSRange(location: start, length: i - start)
+            guard let selection = page.selection(for: range) else { continue }
+            let r = selection.bounds(for: page)
+            guard r.width > 0, r.height > 0, r.height < 200 else { continue }
+            out.append(FormFieldDetection.Word(ns.substring(with: range),
+                                               FormFieldDetection.Box(x: Double(r.minX), y: Double(r.minY), width: Double(r.width), height: Double(r.height))))
         }
-        return FormFieldDetection.words(from: glyphs)
+        return out
     }
 
     /// Words read with Live Text (Vision) from a page that has no text of its own, placed by
