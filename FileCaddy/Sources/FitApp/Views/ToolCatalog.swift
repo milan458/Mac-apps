@@ -49,6 +49,8 @@ enum ToolCatalog {
                          "remove-object", "convert-fonts", "add-subtitle-track", "watermark-video", "beautify-images",
                          "side-by-side-video", "live-photo-to-video", "find-large-files",
                          "pdf-to-excel", "passport-photo", "enhance-photos", "pdf-to-powerpoint", "pdf-to-epub", "split-image", "jwt-decoder",
+                         "blur-background", "make-pdf-fillable", "email-to-pdf", "translate-documents", "merge-word-documents",
+                         "open-winmail-dat", "open-sqlite",
                          "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
@@ -132,6 +134,8 @@ enum ToolCatalog {
         "passport-photo": Entry(job: "Make a passport or visa photo at the right size", formats: "US, UK, EU, India, Canada · print sheet", badge: .new, jobs: [.fit, .ai]),
         "enhance-photos": Entry(job: "Fix dull photos, or make them black and white", formats: "Auto, B&W, sepia, invert", badge: .new, jobs: []),
         "split-image": Entry(job: "Cut an image into tiles for an Instagram grid or a big print", formats: "3×3, 3×1, any grid · A4 poster", badge: .new, jobs: [.cut]),
+        // Next 50: week 6
+        "blur-background": Entry(job: "Blur the background of a photo like Portrait mode", formats: "Soft, strong or portrait", badge: .new, jobs: [.ai]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
@@ -162,6 +166,9 @@ enum ToolCatalog {
         "pdf-to-excel": Entry(job: "Get the tables out of a PDF into a spreadsheet", formats: "XLSX or CSV, scans too", badge: .new, jobs: [.convert]),
         "pdf-to-powerpoint": Entry(job: "Turn a PDF into slides I can present and edit", formats: "PPTX, one slide per page", badge: .new, jobs: [.convert]),
         "pdf-to-epub": Entry(job: "Read a PDF on an e-reader with text that reflows", formats: "EPUB with chapters and pictures", badge: .new, jobs: [.convert]),
+        // Next 50: week 6
+        "make-pdf-fillable": Entry(job: "Turn a flat form into one people can type into", formats: "Lines, boxes and tick boxes become fields", badge: .new, jobs: [.pages]),
+        "email-to-pdf": Entry(job: "Save emails as PDFs for records or a case file", formats: "EML and Outlook MSG to PDF", badge: .new, jobs: [.convert]),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
@@ -209,5 +216,10 @@ enum ToolCatalog {
         // Next 50: week 4
         "jwt-decoder": Entry(job: "See what's inside a login token", formats: "Claims, dates, expiry, HS256 check", badge: .new, jobs: [.privacy]),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
+        // Next 50: week 6
+        "translate-documents": Entry(job: "Read a Word file or PDF in my language", formats: "DOCX, PDF, RTF, TXT, MD · on this Mac", badge: .new, jobs: [.convert, .ai]),
+        "merge-word-documents": Entry(job: "Combine several Word files into one", formats: "DOCX, pictures and styles kept", badge: .new, jobs: []),
+        "open-winmail-dat": Entry(job: "Get the attachments out of a winmail.dat from Outlook", formats: "winmail.dat, ATT00001.dat", badge: .new, jobs: [.convert]),
+        "open-sqlite": Entry(job: "Look inside a .db file and export its tables", formats: "SQLite to Excel, CSV or JSON", badge: .new, jobs: [.convert]),
     ]
 }

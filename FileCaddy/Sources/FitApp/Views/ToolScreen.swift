@@ -158,6 +158,11 @@ struct ToolScreen: View {
         case "compare-documents": return "two versions of a document"
         case "clean-up-text": return "text files"
         case "icon-maker": return "an image or an .ico"
+        case "email-to-pdf": return "emails (.eml or .msg)"
+        case "translate-documents": return "Word files, PDFs or text"
+        case "merge-word-documents": return "Word documents"
+        case "open-winmail-dat": return "winmail.dat files"
+        case "open-sqlite": return "SQLite databases"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -533,6 +538,13 @@ enum RunLabel {
         case "icon-maker": return "Make Icons from \(n) \(FileSummary.noun(files))"
         case "compare-documents": return n == 2 ? "Compare the 2 Versions" : "Add 2 Files to Compare"
         case "clean-up-text": return "Clean Up \(n) Text File\(n == 1 ? "" : "s")"
+        case "blur-background": return "Blur \(n) Background\(n == 1 ? "" : "s")"
+        case "make-pdf-fillable": return "Make \(n) \(FileSummary.noun(files)) Fillable"
+        case "email-to-pdf": return "Save \(n) Email\(n == 1 ? "" : "s") as PDF"
+        case "translate-documents": return "Translate \(n) Document\(n == 1 ? "" : "s")"
+        case "merge-word-documents": return "Merge \(n) Document\(n == 1 ? "" : "s")"
+        case "open-winmail-dat": return "Open \(n) Winmail File\(n == 1 ? "" : "s")"
+        case "open-sqlite": return "Export \(n) Database\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

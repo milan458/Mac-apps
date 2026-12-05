@@ -151,6 +151,10 @@ enum ToolArtData {
         // Next 50: week 4
         "passport": "M5 3h14v18H5zM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 18a4 4 0 0 1 8 0",
         "key": "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
+        "fillable": "M5 3h14v18H5zM8 8h8M8 12h8M8 16h3M14 16l1.5 1.5L18 15",
+        "mail": "M3 6h18v12H3zM3 6l9 7 9-7",
+        "database": "M4 6C4 4.3 7.6 3 12 3C16.4 3 20 4.3 20 6C20 7.7 16.4 9 12 9C7.6 9 4 7.7 4 6zM4 6v12C4 19.7 7.6 21 12 21C16.4 21 20 19.7 20 18V6M4 12C4 13.7 7.6 15 12 15C16.4 15 20 13.7 20 12",
+        "blurbg": "M12 13a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 21a6 6 0 0 1 12 0M3 4h.01M3 9h.01M3 14h.01M21 4h.01M21 9h.01M21 14h.01",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -190,6 +194,9 @@ enum ToolArtData {
         // Next 50: week 4
         "passport-photo": "passport", "enhance-photos": "sparkle", "split-image": "grid", "pdf-to-excel": "table",
         "pdf-to-powerpoint": "slides", "pdf-to-epub": "book", "jwt-decoder": "key",
+        // Next 50: week 6
+        "blur-background": "blurbg", "make-pdf-fillable": "fillable", "email-to-pdf": "mail", "translate-documents": "translate",
+        "merge-word-documents": "merge", "open-winmail-dat": "mail", "open-sqlite": "database",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

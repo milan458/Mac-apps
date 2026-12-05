@@ -122,6 +122,8 @@ enum ToolIcon {
         case "passport-photo": return "person.crop.square"
         case "enhance-photos": return "wand.and.stars"
         case "split-image": return "square.grid.3x3"
+        // Next 50: week 6
+        case "blur-background": return "camera.aperture"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
@@ -150,6 +152,9 @@ enum ToolIcon {
         case "pdf-to-excel": return "tablecells"
         case "pdf-to-powerpoint": return "rectangle.stack"
         case "pdf-to-epub": return "book"
+        // Next 50: week 6
+        case "make-pdf-fillable": return "rectangle.and.pencil.and.ellipsis"
+        case "email-to-pdf": return "envelope"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"
@@ -203,6 +208,11 @@ enum ToolIcon {
         case "icon-maker": return "app.dashed"
         case "compare-documents": return "plus.forwardslash.minus"
         case "clean-up-text": return "textformat.abc"
+        // Next 50: week 6
+        case "translate-documents": return "character.book.closed"
+        case "merge-word-documents": return "text.append"
+        case "open-winmail-dat": return "paperclip"
+        case "open-sqlite": return "cylinder.split.1x2"
         default: return "wrench.and.screwdriver"
         }
     }
