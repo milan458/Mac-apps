@@ -33,6 +33,7 @@ public struct RootView: View {
             .onGlass()
             .background(GlassBackdrop(clear: true))
             .background(WindowButtons())
+            .background(TranslationHostView())
             .ignoresSafeArea(edges: .top)
             .font(.system(size: 13))
             .tint(Theme.accent)

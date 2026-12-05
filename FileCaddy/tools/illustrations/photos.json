@@ -199,6 +199,18 @@
     ],
     "make-clips": [
       "1494790108377-be9c29b29330"
+    ],
+    "gif-to-video": [
+      "1543466835-00a7907e9de1"
+    ],
+    "fix-audio-sync": [
+      "1501386761578-eac5c94b800a"
+    ],
+    "loop-video": [
+      "1507525428034-b723cf961d3e"
+    ],
+    "extract-subtitles": [
+      "1529156069898-49953e39b3ac"
     ]
   },
   "cutouts": {
