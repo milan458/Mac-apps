@@ -31,7 +31,9 @@ public struct FindDuplicateFilesTool: FileTool {
     }
 
     /// Feature-print distance under which two photos count as similar (revision 2 prints).
-    static let similarThreshold: Float = 0.35
+    /// Measured on macOS 15: a photo re-saved in another format is about 0.1 from the original,
+    /// a smaller, rougher JPG of it about 0.5, and unrelated pictures 0.85 or more.
+    static let similarThreshold: Float = 0.6
     /// Comparing photos is pairwise, so very large sets are cut down.
     static let maxPhotos = 2_000
 
