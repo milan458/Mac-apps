@@ -115,14 +115,16 @@ private struct RunningBadge: View {
 }
 
 /// The logo and the app's name, level with the window's own buttons, on every screen.
-struct TitleRow: View {
+struct TitleRow<Accessory: View>: View {
+    @ViewBuilder var accessory: Accessory
     @State private var fullScreen = false
 
     var body: some View {
         HStack(spacing: 9) {
             Image("app-logo", bundle: .module).resizable().interpolation(.high).frame(width: 32, height: 32).accessibilityHidden(true)
-            Text("FileCaddy").font(.system(size: 17, weight: .semibold))
+            Text("FileCaddy").font(.system(size: 17, weight: .semibold)).lineLimit(1).fixedSize()
             Spacer(minLength: 0)
+            accessory
         }
         // Room for close, minimise and zoom, which are gone in full screen.
         .padding(.leading, fullScreen ? 0 : 68)
@@ -152,6 +154,8 @@ struct ScreenHeading: View {
 /// One field shared by Home and Tools, so typing on Home carries on over in Tools.
 struct SearchField: View {
     static let width: CGFloat = 260
+    /// Home puts the field in the logo row.
+    static let homeTop = Theme.gap + (WindowButtons.rowHeight - 40) / 2
     @Environment(AppModel.self) private var model
     @FocusState private var searching: Bool
 
@@ -226,7 +230,7 @@ private struct FavouriteRow: View {
         HStack(spacing: 4) {
             Button { model.open(item.id) } label: {
                 HStack(spacing: 10) {
-                    KindIcon(symbol: ToolIcon.symbol(for: item.id), category: item.category, size: 30)
+                    ToolArt(toolID: item.id, size: 32)
                     Text(item.name).fontWeight(.medium).lineLimit(1)
                     Spacer(minLength: 0)
                 }

@@ -180,6 +180,14 @@ public final class AppModel {
         let history = history ?? FileHistory()
         self.history = history
         self.jobs = JobCenter(system: system, preferences: prefs, history: history)
+        #if DEBUG
+        // Debug builds only: `-startScreen tools` opens on a screen, for screenshots.
+        switch UserDefaults.standard.string(forKey: "startScreen") {
+        case "tools": route = .tools
+        case "files": route = .files
+        default: break
+        }
+        #endif
     }
 
     // MARK: Tools

@@ -13,7 +13,6 @@
       "name": "1 Mac",
       "price": 19,
       "detail": "All tools on one Mac.",
-      "featured": true,
       "id": "1-mac",
       "checkout": null
     },
@@ -21,6 +20,7 @@
       "name": "3 Macs",
       "price": 29,
       "detail": "Your laptop, desktop and one more.",
+      "featured": true,
       "id": "3-macs",
       "checkout": null
     },
