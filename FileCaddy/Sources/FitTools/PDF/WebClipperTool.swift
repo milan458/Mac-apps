@@ -47,7 +47,7 @@ public struct WebClipperTool: FileTool {
                    "read later", "web page", "webloc", "obsidian", "screenshot web page", "full page screenshot"],
         pickerRank: 31,
         maxParallel: 2,
-        takesWebAddresses: true
+        acceptsLinks: true
     )
 
     public init() {}

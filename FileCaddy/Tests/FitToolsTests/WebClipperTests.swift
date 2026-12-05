@@ -169,8 +169,8 @@ final class WebClipperTests: XCTestCase {
     }
 
     func testWebClipperTakesTypedAddresses() {
-        XCTAssertTrue(ToolRegistry.tool(id: "web-clipper")?.descriptor.takesWebAddresses ?? false)
-        XCTAssertTrue(ToolRegistry.tool(id: "web-to-pdf")?.descriptor.takesWebAddresses ?? false)
-        XCTAssertFalse(ToolRegistry.tool(id: "compress-pdf")?.descriptor.takesWebAddresses ?? true)
+        XCTAssertTrue(ToolRegistry.tool(id: "web-clipper")?.descriptor.acceptsLinks ?? false)
+        XCTAssertTrue(ToolRegistry.tool(id: "web-to-pdf")?.descriptor.acceptsLinks ?? false)
+        XCTAssertFalse(ToolRegistry.tool(id: "compress-pdf")?.descriptor.acceptsLinks ?? true)
     }
 }

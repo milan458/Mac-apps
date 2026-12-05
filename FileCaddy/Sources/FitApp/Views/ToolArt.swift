@@ -118,13 +118,14 @@ enum ToolArtData {
         "speed": "M12 13l4-4M4 17a9 9 0 1 1 16 0", "sound": "M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6",
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
+        "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
     static let actions: [String: String] = [
         "compress-video": "compress", "convert-video": "convert", "trim": "trim", "resize-crop-video": "crop", "video-to-gif": "loop",
         "screen-recording-to-mp4": "record", "split-video": "split", "rotate-flip-video": "rotate", "extract-frames": "grid", "media-info": "info",
-        "convert-subtitles": "cc", "shift-subtitles": "clock", "extract-audio": "extract", "convert-audio": "convert", "transcribe": "text",
+        "convert-subtitles": "cc", "shift-subtitles": "clock", "download-video": "download", "extract-audio": "extract", "convert-audio": "convert", "transcribe": "text",
         "compress-audio": "compress", "merge-audio": "merge", "compress-images": "compress", "convert-images": "convert", "heic-to-jpg": "convert",
         "resize-images": "crop", "remove-background": "wand", "extract-text": "letter", "remove-metadata": "tagoff", "images-to-gif": "loop",
         "watermark": "drop", "crop-images": "crop", "rotate-flip-images": "rotate", "combine-images": "combine", "compress-pdf": "compress",

@@ -362,10 +362,14 @@ private struct PrivacySettings: View {
                            detail: "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Keeps working offline for 30 days.")
                 NetworkRow(symbol: "arrow.clockwise", title: "Update check",
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
+                NetworkRow(symbol: "link", title: "Links you paste",
+                           detail: "Only in Download Video, Web Page to PDF and Web Clipper. FileCaddy opens the link you give it (for a web page, also its pictures, like a private browser window), and nothing else. No account is used.")
+                NetworkRow(symbol: "arrow.down.circle", title: "Video downloader",
+                           detail: "The first time you use Download Video, FileCaddy gets yt-dlp (about 35 MB) from its page on GitHub and checks it. After that it looks for a newer one about once a week while you use the tool.")
+                NetworkRow(symbol: "play.rectangle", title: "YouTube support",
+                           detail: "Only if this Mac has neither Deno nor Node.js: the first time you download from YouTube, FileCaddy gets Deno (about 40 MB) from its page on GitHub and checks it. After that it looks for a newer one about once a week while you use it.")
                 NetworkRow(symbol: "sparkles", title: "AI apps you connect",
                            detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
-                NetworkRow(symbol: "globe", title: "Web pages you save",
-                           detail: "Only when you run Web Page to PDF or Web Clipper on a link: loads that page and its pictures, like a private browser window.")
                 NetworkRow(symbol: "nosign", title: "Everything else",
                            detail: "Nothing. No file names, sizes, tool usage or crash logs ever leave your Mac.")
             }

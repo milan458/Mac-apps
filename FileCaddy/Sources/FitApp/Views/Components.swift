@@ -81,6 +81,7 @@ enum ToolIcon {
         case "transcribe": return "text.bubble"
         case "convert-subtitles": return "captions.bubble"
         case "shift-subtitles": return "clock.arrow.2.circlepath"
+        case "download-video": return "arrow.down.circle"
         case "compress-images": return "photo"
         case "convert-images", "heic-to-jpg": return "photo.on.rectangle"
         case "resize-images": return "arrow.up.left.and.arrow.down.right"
