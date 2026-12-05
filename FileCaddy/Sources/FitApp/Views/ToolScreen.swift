@@ -45,6 +45,7 @@ struct ToolScreen: View {
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
                 if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
                 if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
+                if workspace.id == "url-encode" || workspace.id == "regex-tester" { TypedTextEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -141,6 +142,9 @@ struct ToolScreen: View {
         switch descriptor.id {
         case "qr-code-maker": return "a list of links or text"
         case "compress-gif": return "GIFs"
+        case "url-encode": return "text files or links"
+        case "regex-tester": return "text files"
+        case "photos-to-video": return "photos and a song"
         default: break
         }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
@@ -254,6 +258,7 @@ struct ToolScreen: View {
     private var runTitle: String {
         guard !workspace.files.isEmpty else {
             if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            if workspace.id == "url-encode" || workspace.id == "regex-tester" { return "Add text to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -476,6 +481,16 @@ enum RunLabel {
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"
         case "normalise-loudness": return "Normalise \(n) \(FileSummary.noun(files))"
         case "remove-silences": return "Remove Pauses from \(n) \(FileSummary.noun(files))"
+        // Next 50: week 5
+        case "reverse-media": return "Reverse \(n) \(FileSummary.noun(files))"
+        case "audiogram": return "Make \(n == 1 ? "Audiogram" : "\(n) Audiograms")"
+        case "photos-to-video":
+            let photos = files.filter { FileKind.of($0) == .image }.count
+            return photos == 0 ? "Add Photos" : "Make Video from \(photos) Photo\(photos == 1 ? "" : "s")"
+        case "audio-eq": return "Apply EQ to \(n) \(FileSummary.noun(files))"
+        case "change-pitch": return "Change Pitch of \(n) \(FileSummary.noun(files))"
+        case "url-encode": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Convert Text" : "Convert \(n) \(FileSummary.noun(files))"
+        case "regex-tester": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Test Pattern" : "Test Pattern on \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

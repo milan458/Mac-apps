@@ -44,7 +44,8 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
+    static let newest = ["reverse-media", "audiogram", "photos-to-video", "audio-eq", "change-pitch", "url-encode", "regex-tester",
+                         "burn-subtitles","merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -74,6 +75,12 @@ enum ToolCatalog {
         "loop-video": Entry(job: "Repeat a clip to make it longer", formats: "Times or length · no re-encode", badge: .new, jobs: [.cut]),
         "extract-subtitles": Entry(job: "Save the subtitles inside a video", formats: "MP4, MOV to SRT or VTT", badge: .new, jobs: [.subtitles, .convert]),
         "translate-subtitles": Entry(job: "Put subtitles into another language", formats: "SRT, VTT · on this Mac", badge: .new, jobs: [.subtitles, .ai]),
+        // Next 50: week 5
+        "reverse-media": Entry(job: "Play a clip or sound backwards", formats: "Reverse or boomerang · video and audio", badge: .new, jobs: [.cut]),
+        "audiogram": Entry(job: "Turn a podcast clip into a video for social posts", formats: "9:16, 1:1, 16:9 · waveform and captions",
+                           badge: .new, jobs: [.convert, .subtitles]),
+        "photos-to-video": Entry(job: "Make a slideshow video from my photos, with music", formats: "MP4 · fades, slow zoom, music",
+                                 badge: .new, jobs: [.convert]),
         // Audio
         "extract-audio": Entry(job: "Pull the sound out of a video", formats: "M4A, WAV, AIFF", jobs: [.convert]),
         "convert-audio": Entry(job: "Change audio to another format", formats: "M4A, WAV, AIFF, FLAC", jobs: [.convert]),
@@ -88,6 +95,9 @@ enum ToolCatalog {
         "normalise-loudness": Entry(job: "Make every episode equally loud", formats: "Podcast, streaming, broadcast", badge: .new, jobs: [.fit]),
         "split-audio": Entry(job: "Cut a long recording into parts", formats: "By length, size or pauses", badge: .new, jobs: [.cut, .fit]),
         "remove-silences": Entry(job: "Cut the long pauses out", formats: "Audio and talking-head video", badge: .new, jobs: [.cut]),
+        // Next 50: week 5
+        "audio-eq": Entry(job: "Make music punchier, or speech clearer", formats: "Bass, treble, voice, small speakers", badge: .new, jobs: []),
+        "change-pitch": Entry(job: "Change a song's key without changing its speed", formats: "±12 semitones · audio and video", badge: .new, jobs: []),
         // Images
         "compress-images": Entry(job: "Make photos smaller to send", formats: "JPG, PNG, HEIC", jobs: [.smaller, .fit]),
         "convert-images": Entry(job: "Change images to another format", formats: "JPG, PNG, HEIC, WebP, TIFF", jobs: [.convert]),
@@ -162,6 +172,11 @@ enum ToolCatalog {
         "json-formatter": Entry(job: "Make JSON readable, or find its mistake", formats: "Pretty, minify, check", badge: .new, jobs: []),
         "zip-unzip": Entry(job: "Zip files with a password, or open a RAR", formats: "ZIP, 7z, RAR, tar", badge: .new, jobs: [.smaller, .privacy, .fit]),
         "find-duplicate-files": Entry(job: "Free up space taken by copies", formats: "Extras go to the Trash", badge: .new, jobs: [.smaller]),
+        // Next 50: week 5
+        "url-encode": Entry(job: "Read or make a link with %20s in it", formats: "Percent codes, HTML entities, query lists", badge: .new,
+                            jobs: [.convert]),
+        "regex-tester": Entry(job: "Check a regular expression against sample text", formats: "Matches, groups, positions, replace",
+                              badge: .new, jobs: []),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
     ]
 }

@@ -174,6 +174,12 @@ public struct SlideshowTimeline: Sendable, Equatable {
         public var index: Int
         public var next: Int?
         public var mix: Double
+
+        public init(index: Int, next: Int?, mix: Double) {
+            self.index = index
+            self.next = next
+            self.mix = mix
+        }
     }
 
     public func moment(at t: Double) -> Moment {
@@ -216,6 +222,12 @@ public enum KenBurns {
         /// −1…1: how far across the spare room the photo has moved (0 = centred).
         public var dx: Double
         public var dy: Double
+
+        public init(scale: Double, dx: Double, dy: Double) {
+            self.scale = scale
+            self.dx = dx
+            self.dy = dy
+        }
     }
 
     public static let amount = 0.12

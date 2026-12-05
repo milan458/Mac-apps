@@ -37,6 +37,10 @@ public enum ToolRegistry {
         AnyTool(LoopVideoTool()),
         AnyTool(ExtractSubtitlesTool()),
         AnyTool(TranslateSubtitlesTool()),
+        // Next 50: week 5
+        AnyTool(ReverseMediaTool()),
+        AnyTool(AudiogramTool()),
+        AnyTool(PhotosToVideoTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
@@ -54,6 +58,9 @@ public enum ToolRegistry {
         AnyTool(NormaliseLoudnessTool()),
         AnyTool(SplitAudioTool()),
         AnyTool(RemoveSilencesTool()),
+        // Next 50: week 5
+        AnyTool(AudioEQTool()),
+        AnyTool(ChangePitchTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),
@@ -125,6 +132,9 @@ public enum ToolRegistry {
         // Batch: files
         AnyTool(ZipUnzipTool()),
         AnyTool(FindDuplicateFilesTool()),
+        // Next 50: week 5
+        AnyTool(URLEncodeTool()),
+        AnyTool(RegexTesterTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

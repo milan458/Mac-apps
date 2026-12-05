@@ -144,6 +144,12 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        // Next 50: week 5
+        "rewind": "M11 6L4 12l7 6zM20 6l-7 6 7 6z", "eq": "M6 4v16M12 4v16M18 4v16M3.5 8h5M9.5 15h5M15.5 10h5",
+        "note": "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+        "percent": "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+        "regex": "M5 18h.01M15 4v9M11 6l8 5M19 6l-8 5", "audiogram": "M3 4h18v16H3zM7 10v4M10 8v8M13 9v6M16 11v2",
+        "slideshow": "M3 7h14v12H3zM7 4h14v12M6 16l3.5-4 2.5 3 1.5-2 2.5 3",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -172,6 +178,9 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 5
+        "reverse-media": "rewind", "audiogram": "audiogram", "photos-to-video": "slideshow", "audio-eq": "eq", "change-pitch": "note",
+        "url-encode": "percent", "regex-tester": "regex",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
