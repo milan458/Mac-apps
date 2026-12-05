@@ -15,7 +15,7 @@ struct HomeView: View {
         (SizeTargets.claude, "compress-pdf", "PDF"),
     ]
 
-    private static let jobs = ["compress-video", "convert-images", "merge-pdfs", "remove-background",
+    private static let jobs = ["compress-video", "make-clips", "convert-images", "merge-pdfs", "remove-background",
                                "heic-to-jpg", "trim", "extract-text", "transcribe", "compress-pdf", "sign-pdf"]
 
     var body: some View {

@@ -78,6 +78,10 @@ struct ToolScreen: View {
                     TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
                         .background(Color.black.opacity(0.34))
                         .environment(\.colorScheme, .dark)
+                case "make-clips":
+                    ClipsEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
+                        .background(Color.black.opacity(0.34))
+                        .environment(\.colorScheme, .dark)
                 case "resize-crop-video":
                     CropEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
                         .background(Color.black.opacity(0.34))

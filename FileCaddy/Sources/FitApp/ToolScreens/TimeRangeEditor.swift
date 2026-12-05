@@ -155,8 +155,21 @@ struct TimeRangeEditor: View {
             .help(handle == .start ? "Drag to choose where to start" : "Drag to choose where to end")
     }
 
-    @ViewBuilder
     private func strip(_ media: Media, width: CGFloat) -> some View {
+        TimelineStrip(media: media, width: width)
+    }
+
+    /// The thumbnails (video) or waveform (audio) under the handles. Shared with Make Clips.
+    struct TimelineStrip: View {
+        let media: Media
+        let width: CGFloat
+
+        var body: some View {
+            content
+        }
+
+        @ViewBuilder
+        private var content: some View {
         if media.hasVideo, !media.thumbnails.isEmpty {
             HStack(spacing: 0) {
                 ForEach(Array(media.thumbnails.enumerated()), id: \.offset) { _, image in
@@ -179,6 +192,7 @@ struct TimeRangeEditor: View {
                     context.fill(Path(r), with: .color(tint.opacity(0.8)))
                 }
             }
+        }
         }
     }
 
@@ -222,28 +236,38 @@ struct TimeRangeEditor: View {
 
     private func loadPreview() async {
         guard case .ready(let media) = load, media.hasVideo, let file else { preview = nil; return }
+        if let image = await Self.frame(of: file, at: previewTime), !Task.isCancelled {
+            preview = image
+        }
+    }
+
+    /// One upright frame of `file` at `time`, up to `maxSide` pixels.
+    static func frame(of file: URL, at time: Double, maxSide: CGFloat = 960) async -> CGImage? {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: file))
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 960, height: 960)
+        generator.maximumSize = CGSize(width: maxSide, height: maxSide)
         let tolerance = CMTime(seconds: 0.1, preferredTimescale: 600)
         generator.requestedTimeToleranceBefore = tolerance
         generator.requestedTimeToleranceAfter = tolerance
-        if let result = try? await generator.image(at: CMTime(seconds: previewTime, preferredTimescale: 600)),
-           !Task.isCancelled {
-            preview = result.image
-        }
+        return try? await generator.image(at: CMTime(seconds: time, preferredTimescale: 600)).image
     }
 
     private func loadMedia() async {
         guard let file else { load = .none; return }
         load = .loading
+        let loaded = await Self.timeline(of: file, emptyMessage: "This file has no length to trim.",
+                                         failedMessage: "Couldn't read this file's timeline. Type the times below instead.")
+        guard !Task.isCancelled else { return }
+        load = loaded
+        if case .ready = loaded { previewTime = time("start") ?? 0 }
+    }
+
+    /// Length plus 12 thumbnails (video) or a waveform (audio), for a timeline. Shared with Make Clips.
+    static func timeline(of file: URL, emptyMessage: String, failedMessage: String) async -> Load {
         do {
             let asset = AVURLAsset(url: file)
             let duration = try await asset.load(.duration).seconds
-            guard duration.isFinite, duration > 0 else {
-                load = .failed("This file has no length to trim.")
-                return
-            }
+            guard duration.isFinite, duration > 0 else { return .failed(emptyMessage) }
             let video = try await asset.loadTracks(withMediaType: .video).first
             var media = Media(duration: duration, hasVideo: video != nil, thumbnails: [], peaks: [])
             if video != nil {
@@ -258,17 +282,14 @@ struct TimeRangeEditor: View {
                     if let result = try? await generator.image(at: CMTime(seconds: t, preferredTimescale: 600)) {
                         media.thumbnails.append(result.image)
                     }
-                    if Task.isCancelled { return }
+                    if Task.isCancelled { return .none }
                 }
             } else {
-                media.peaks = await Self.peaks(of: asset, buckets: 160)
+                media.peaks = await peaks(of: asset, buckets: 160)
             }
-            guard !Task.isCancelled else { return }
-            load = .ready(media)
-            previewTime = time("start") ?? 0
+            return .ready(media)
         } catch {
-            guard !Task.isCancelled else { return }
-            load = .failed("Couldn't read this file's timeline. Type the times below instead.")
+            return .failed(failedMessage)
         }
     }
 
