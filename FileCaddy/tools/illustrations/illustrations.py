@@ -1430,6 +1430,94 @@ def scan_codes():
     s += table(158, 30, 82, 72, 4, 2, c)
     s += '<rect x="155.5" y="27.5" width="87" height="77" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
     return s + badge(166, 110, "CSV", "images", green=True)
+# ---------- documents (week 6) ----------
+def text_card(x, y, w, h, lines, ring=False):
+    """A plain text file shown as monospaced lines (Markdown source)."""
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    s = f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i, (text, color, weight) in enumerate(lines):
+        s += (f'<text x="{x + 8}" y="{y + 15 + i * 11}" font-size="7.4" font-weight="{weight}" fill="{color}" '
+              f'font-family="SF Mono, Menlo, monospace">{text}</text>')
+    return s
+
+
+def convert_documents():
+    s = doc(20, 22, 70, 96, cat="files", ext="DOCX", lines=6)
+    s += arrow(98, 68, 126, 68)
+    s += doc(134, 16, 66, 92, cat="pdf", ext="PDF", ring=True, lines=6)
+    return s + chip(226, 30, "RTF") + chip(226, 52, "ODT") + chip(226, 74, "TXT") + chip(226, 96, "MD")
+
+
+def markdown_to_pdf():
+    ink, mark, mute = INK, CAT["pdf"]["c"], "#8B9096"
+    s = text_card(16, 22, 104, 96, [
+        ("# Trip notes", ink, 800), ("", ink, 400), ("Pack **light**", ink, 600), ("- passport", mute, 500),
+        ("- charger", mute, 500), ("| day | km |", mark, 600), ("|  1  | 12 |", mute, 500),
+    ])
+    s += arrow(128, 68, 156, 68)
+    return s + doc(166, 16, 74, 102, cat="pdf", ext="PDF", ring=True, lines=7)
+
+
+def convert_to_markdown():
+    ink, mark, mute = INK, CAT["files"]["c"], "#8B9096"
+    s = doc(14, 30, 54, 74, cat="pdf", ext="PDF", lines=5, rot=-6)
+    s += doc(52, 22, 58, 80, cat="files", ext="DOCX", lines=5)
+    s += arrow(118, 64, 142, 64)
+    s += text_card(150, 18, 94, 98, [
+        ("# Report", ink, 800), ("", ink, 400), ("Sales were", ink, 500), ("**strong**.", ink, 700),
+        ("", ink, 400), ("- North", mute, 500), ("- South", mute, 500),
+    ], ring=True)
+    return s + badge(214, 100, "MD", "files", green=True)
+
+
+def slide(x, y, w, h, ring=False):
+    """A presentation slide: title bar, a photo and two lines."""
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="7.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    s = f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<rect x="{x + w * .08:.1f}" y="{y + h * .12:.1f}" width="{w * .5:.1f}" height="{max(2.5, h * .07):.1f}" rx="1.2" fill="{INK}"></rect>'
+    pid = next_photo()
+    px, py, pw, ph = x + w * .08, y + h * .3, w * .48, h * .58
+    s += pic(px, py, pw, ph, pid, rx=2) if pid else scene(px, py, pw, ph)
+    for i in range(3):
+        s += f'<rect x="{x + w * .62:.1f}" y="{y + h * (.36 + i * .14):.1f}" width="{w * (.3 - i * .05):.1f}" height="{max(1.6, h * .045):.1f}" rx="1" fill="{LINE}"></rect>'
+    return s
+
+
+def compress_office():
+    s = slide(26, 30, 108, 66) + slide(18, 38, 108, 66)
+    s += chip(72, 112, "84 MB")
+    s += arrow(140, 64, 166, 68)
+    s += slide(176, 48, 62, 38, ring=True)
+    s += chip(207, 96, "7.9 MB", "green")
+    return s + badge(186, 26, "PPTX", "files", small=True)
+
+
+def convert_iwork():
+    s = ""
+    pairs = [("PAGES", "#F29B38", "DOCX", "#2B6CB0"), ("NUMBERS", "#3DAA4D", "XLSX", "#2F855A"), ("KEY", "#3B82F6", "PPTX", "#DD6B20")]
+    for i, (src, sc, dst, dc) in enumerate(pairs):
+        y = 16 + i * 39
+        s += file_icon(52, y, 40, 35, sc, src)
+        s += arrow(104, y + 18, 154, y + 18, lift=6)
+        s += file_icon(166, y, 40, 35, dc, dst)
+    s += '<rect x="161.5" y="11.5" width="50" height="120" rx="7" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s
+
+
+def epub_to_pdf():
+    c = CAT["pdf"]["c"]
+    # An open book with a photo on the left page and lines on the right.
+    s = ('<path d="M14 34 Q46 26 72 36 Q98 26 130 34 V110 Q98 102 72 112 Q46 102 14 110 Z" fill="#fff" filter="url(#f_sh)"></path>'
+         '<path d="M72 36 V112" stroke="#E2E5E8" stroke-width="1.2"></path>')
+    pid = next_photo()
+    s += pic(22, 42, 42, 32, pid, rx=2) if pid else scene(22, 42, 42, 32)
+    s += ''.join(f'<rect x="22" y="{80 + i * 6}" width="{[42, 36, 40][i]}" height="2.2" rx="1.1" fill="{LINE}"></rect>' for i in range(3))
+    s += ''.join(f'<rect x="80" y="{42 + i * 7}" width="{[42, 38, 42, 30, 40, 36, 42, 26, 34][i]}" height="2.2" rx="1.1" fill="{LINE}"></rect>' for i in range(9))
+    s += badge(20, 18, "EPUB", "files", small=True)
+    s += arrow(138, 70, 160, 70)
+    s += doc(184, 25, 54, 74, cat="pdf", lines=6, header=False)
+    s += doc(174, 19, 54, 74, cat="pdf", lines=6, ring=True)
+    return s + f'<text x="201" y="89" text-anchor="middle" font-size="6" font-weight="700" fill="{c}">12</text>' + badge(186, 104, "PDF", "pdf", small=True)
 
 
 LAUNCH = [
@@ -1453,4 +1541,7 @@ LAUNCH = [
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
     ("images", "blur-faces", blur_faces), ("images", "redact-image", redact_image), ("images", "upscale-image", upscale_image),
     ("images", "compress-gif", compress_gif), ("images", "qr-code-maker", qr_code_maker), ("images", "scan-codes", scan_codes),
+    ("files", "convert-documents", convert_documents), ("pdf", "markdown-to-pdf", markdown_to_pdf),
+    ("files", "convert-to-markdown", convert_to_markdown), ("files", "compress-office", compress_office),
+    ("files", "convert-iwork", convert_iwork), ("pdf", "epub-to-pdf", epub_to_pdf),
 ]

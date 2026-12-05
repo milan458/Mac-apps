@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes",
+    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -135,5 +135,17 @@ enum ToolCatalog {
         "fix-file-dates": Entry(job: "Put photos back in the right order", formats: "Uses each photo's date", badge: .new, jobs: []),
         "organize-files": Entry(job: "Sort a messy folder", formats: "By kind, date or extension", jobs: []),
         "merge-csv": Entry(job: "Combine spreadsheets into one", formats: "CSV, matched by header", jobs: []),
+        // Documents
+        "convert-documents": Entry(job: "Change a Word file into PDF, RTF or text", formats: "DOCX, RTF, ODT, HTML, TXT, MD",
+                                   badge: .new, jobs: [.convert]),
+        "markdown-to-pdf": Entry(job: "Turn Markdown notes into a tidy PDF", formats: "MD to PDF, Word or HTML", badge: .new,
+                                 jobs: [.convert, .pages]),
+        "convert-to-markdown": Entry(job: "Turn documents into Markdown for notes or AI", formats: "Word, PDF, HTML, RTF to MD",
+                                     badge: .new, jobs: [.convert]),
+        "compress-office": Entry(job: "Make a slide deck small enough to email", formats: "PPTX, DOCX, XLSX", badge: .new,
+                                 jobs: [.smaller, .fit]),
+        "convert-iwork": Entry(job: "Make iWork files open in Office", formats: "Pages, Numbers, Keynote", badge: .new,
+                               jobs: [.convert]),
+        "epub-to-pdf": Entry(job: "Turn an ebook into a PDF to print", formats: "EPUB to PDF", badge: .new, jobs: [.convert, .pages]),
     ]
 }

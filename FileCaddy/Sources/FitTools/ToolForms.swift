@@ -1228,6 +1228,75 @@ public enum ToolForms {
                     .init("tab", "Tabs"),
                 ]), advanced: true),
             ]
+        case "convert-documents":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("pdf", "PDF"),
+                    .init("docx", "Word (.docx)"),
+                    .init("rtf", "RTF"),
+                    .init("odt", "OpenDocument (.odt)"),
+                    .init("html", "Web page (.html)"),
+                    .init("txt", "Plain text"),
+                    .init("md", "Markdown"),
+                ]), help: "Takes Word, RTF, OpenDocument, HTML, text and Markdown files. Files already in this format are skipped."),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("format", in: ["pdf"])),
+            ]
+        case "markdown-to-pdf":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("pdf", "PDF"),
+                    .init("docx", "Word (.docx)"),
+                    .init("html", "Web page (.html)"),
+                ])),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("format", in: ["pdf"])),
+                OptionField("style", "Style", .choice([
+                    .init("sans", "Clean"),
+                    .init("serif", "Book"),
+                ]), visibleWhen: .init("format", in: ["pdf", "html"])),
+                OptionField("pageNumbers", "Page numbers", .toggle, visibleWhen: .init("format", in: ["pdf"])),
+                OptionField("loadWebImages", "Load pictures from the web", .toggle,
+                            help: "Off: pictures stored online are left out and nothing goes online.", advanced: true),
+            ]
+        case "convert-to-markdown":
+            return [
+                OptionField("keepLinks", "Keep links", .toggle),
+                OptionField("keepImages", "Keep picture links", .toggle,
+                            help: "Web pages only. Markdown is text, so pictures in Word files and PDFs are left out."),
+            ]
+        case "compress-office":
+            return [
+                OptionField("maxSize", "Pictures at most", .integer(range: 0...8000, unit: "px on the longest side (0 = keep)", optional: false),
+                            help: "Slides fill a screen at 1920 px."),
+                OptionField("quality", "Quality", .slider(range: 0.3...0.95, step: 0.05, lowLabel: "Smaller", highLabel: "Better")),
+                OptionField("convertPNG", "Save screenshots as JPEG", .toggle,
+                            help: "Only pictures with no see-through parts, and only when it at least halves them.", advanced: true),
+            ]
+        case "convert-iwork":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("office", "Word, Excel & PowerPoint"),
+                    .init("pdf", "PDF"),
+                ]), help: "Pages, Numbers or Keynote does the export, so it must be installed. macOS asks once for permission to control it."),
+            ]
+        case "epub-to-pdf":
+            return [
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ])),
+                OptionField("textSize", "Text size", .choice([
+                    .init("small", "Small"),
+                    .init("medium", "Medium"),
+                    .init("large", "Large"),
+                ])),
+                OptionField("pageNumbers", "Page numbers", .toggle),
+            ]
         default:
             return []
         }

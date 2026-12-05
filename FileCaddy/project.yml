@@ -54,7 +54,9 @@ targets:
           subpath: Contents/Helpers
     entitlements:
       path: App/FileCaddy.entitlements
-      properties: {}
+      properties:
+        # Convert Pages, Numbers & Keynote asks those apps to export (Apple Events, hardened runtime).
+        com.apple.security.automation.apple-events: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.filecaddy.mac
@@ -81,6 +83,8 @@ targets:
             CFBundleURLSchemes: [filecaddy]
         # Transcribe uses Apple's on-device speech recogniser, which macOS gates behind this prompt.
         NSSpeechRecognitionUsageDescription: "Transcribe and Make Clips turn speech in your audio and video files into text and captions. It runs on this Mac and your recordings are never sent anywhere."
+        # Convert Pages, Numbers & Keynote: macOS shows this when asking to control those apps.
+        NSAppleEventsUsageDescription: "Convert Pages, Numbers & Keynote asks Pages, Numbers or Keynote to export your files to Word, Excel, PowerPoint or PDF. FileCaddy only opens the files you give it and never changes them."
         # Finder right-click › Services. NSMessage names a method on FinderServices.
         NSServices:
           - NSMenuItem: { default: Compress with FileCaddy }

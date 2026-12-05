@@ -132,6 +132,8 @@ enum ToolArtData {
         "face": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M8.5 15a4 4 0 0 0 7 0",
         "upscale": "M14 10l6-6M15 4h5v5M10 14l-6 6M4 15v5h5", "qr": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z",
         "codescan": "M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10",
+        "markdown": "M3 6h18v12H3zM6 15V9l2.5 3L11 9v6M16 9v6M13.5 12.5L16 15l2.5-2.5",
+        "slides": "M3 4h18v12H3zM12 16v4M8 20h8",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -154,6 +156,8 @@ enum ToolArtData {
         "pdf-booklet": "booklet", "batch-print": "print",
         "blur-faces": "face", "redact-image": "redact", "upscale-image": "upscale", "compress-gif": "compress", "qr-code-maker": "qr",
         "scan-codes": "codescan",
+        "convert-documents": "convert", "markdown-to-pdf": "markdown", "convert-to-markdown": "markdown", "compress-office": "compress",
+        "convert-iwork": "slides", "epub-to-pdf": "book",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
