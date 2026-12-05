@@ -50,6 +50,11 @@
           "job": "Put every scan in one PDF"
         },
         {
+          "slug": "scan-document-to-pdf-mac",
+          "job": "Turn a photo of a page into a clean PDF",
+          "badge": "New"
+        },
+        {
           "slug": "web-clipper-mac",
           "job": "Keep an article, minus the ads",
           "badge": "New"
@@ -66,10 +71,6 @@
         {
           "slug": "redact-pdf-mac",
           "job": "Black out an account number"
-        },
-        {
-          "slug": "jpg-to-pdf-mac",
-          "job": "Turn phone photos into a PDF"
         }
       ]
     },
@@ -82,6 +83,11 @@
           "slug": "heic-to-jpg-mac",
           "job": "Open iPhone photos anywhere",
           "badge": "Whole folders"
+        },
+        {
+          "slug": "blur-faces-mac",
+          "job": "Hide faces before you share",
+          "badge": "New"
         },
         {
           "slug": "remove-background-mac",
@@ -99,10 +105,6 @@
         {
           "slug": "batch-rename-files-mac",
           "job": "Rename a shoot by date"
-        },
-        {
-          "slug": "fix-file-dates-mac",
-          "job": "Fix dates after an export"
         }
       ]
     },
@@ -117,16 +119,17 @@
           "badge": "On-device"
         },
         {
+          "slug": "remove-background-noise-mac",
+          "job": "Clean up a noisy voice recording",
+          "badge": "New"
+        },
+        {
           "slug": "extract-audio-from-video-mac",
           "job": "Pull the sound out of a video"
         },
         {
           "slug": "convert-audio-mac",
           "job": "Make any audio play anywhere"
-        },
-        {
-          "slug": "merge-audio-files-mac",
-          "job": "Join voice memos into one"
         },
         {
           "slug": "convert-subtitles-mac",

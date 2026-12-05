@@ -2,50 +2,77 @@
   "cadence": "new tools every week",
   "note": "Planned, not promised: the order changes with what people ask for. Every tool added in 1.x is included in the one-time price.",
   "latest": {
-    "label": "New in 1.1",
+    "label": "46 new tools in 1.2",
     "date": "5 December 2026",
-    "note": "Out now in FileCaddy 1.1, free for everyone who has the app.",
-    "tools": ["make-clips-from-video-mac", "download-video-mac", "web-clipper-mac", "screenshot-tool-mac"]
+    "note": "46 new tools, out now in FileCaddy 1.2 and free for everyone who has the app.",
+    "tools": [
+      "burn-subtitles-into-video-mac",
+      "merge-videos-mac",
+      "change-video-speed-mac",
+      "replace-audio-in-video-mac",
+      "gif-to-mp4-mac",
+      "fix-audio-sync-mac",
+      "loop-video-mac",
+      "extract-subtitles-from-video-mac",
+      "translate-subtitles-mac",
+      "edit-audio-tags-mac",
+      "make-iphone-ringtone-mac",
+      "text-to-speech-mac",
+      "make-audiobook-m4b-mac",
+      "scan-document-to-pdf-mac",
+      "clean-up-scanned-pdf-mac",
+      "combine-odd-even-pages-mac",
+      "change-pdf-page-size-mac",
+      "pdf-booklet-mac",
+      "batch-print-files-mac",
+      "blur-faces-mac",
+      "redact-image-mac",
+      "upscale-image-mac",
+      "compress-gif-mac",
+      "qr-code-generator-mac",
+      "scan-qr-code-from-image-mac",
+      "convert-word-documents-mac",
+      "markdown-to-pdf-mac",
+      "convert-to-markdown-mac",
+      "compress-powerpoint-word-mac",
+      "convert-pages-numbers-keynote-mac",
+      "epub-to-pdf-mac",
+      "convert-csv-to-excel-mac",
+      "split-csv-mac",
+      "clean-up-csv-mac",
+      "convert-json-yaml-xml-mac",
+      "convert-vcf-to-csv-mac",
+      "json-formatter-mac",
+      "open-large-csv-mac",
+      "remove-background-noise-mac",
+      "normalize-audio-loudness-mac",
+      "split-audio-mac",
+      "remove-silence-from-audio-mac",
+      "zip-unzip-files-mac",
+      "find-duplicate-files-mac",
+      "watched-folders-mac",
+      "optimise-copied-images-mac"
+    ]
   },
-  "launch": { "label": "Launch", "date": "15 December 2026" },
+  "launch": {
+    "label": "Launch",
+    "date": "15 December 2026"
+  },
   "planned": [
     {
-      "label": "Week 2",
-      "date": "Week of 22 December 2026",
-      "tools": [
-        { "name": "Burn in Subtitles", "category": "video", "summary": "Bake an SRT or VTT file into the picture so captions show in every player." },
-        { "name": "Merge Videos", "category": "video", "summary": "Join clips into one video, even when their sizes and frame rates differ." },
-        { "name": "Change Speed", "category": "video", "summary": "Speed up or slow down a video or audio file, keeping voices natural." },
-        { "name": "Replace Audio", "category": "video", "summary": "Swap or remove a video's soundtrack, or lay music under it." },
-        { "name": "Fix Audio Sync", "category": "video", "summary": "Shift the audio earlier or later when it drifts from the picture." },
-        { "name": "Loop Video", "category": "video", "summary": "Repeat a clip a set number of times." },
-        { "name": "GIF to Video", "category": "video", "summary": "Turn GIFs into MP4s that are a fraction of the size." }
-      ]
-    },
-    {
-      "label": "Week 3",
-      "date": "Week of 29 December 2026",
-      "tools": [
-        { "name": "Zip & Unzip", "category": "files", "summary": "Zip with a password, split archives into parts, and open 7z and RAR files." },
-        { "name": "Watched Folders", "category": "files", "summary": "Drop files in a folder and a chosen tool runs on them automatically." },
-        { "name": "Optimise Copied Images", "category": "images", "summary": "Images you copy get smaller on the clipboard, if you turn it on." },
-        { "name": "Blur Faces", "category": "images", "summary": "Find and blur faces in photos before you share them." },
-        { "name": "Clean Up Audio", "category": "audio", "summary": "Reduce background noise and hum in voice recordings and videos." },
-        { "name": "Upscale Image", "category": "images", "summary": "Enlarge small images on-device with less blur." },
-        { "name": "Redact Image", "category": "images", "summary": "Black out or pixelate areas, or every email and phone number it can read." }
-      ]
-    },
-    {
-      "label": "Week 4",
+      "label": "Coming next",
       "date": "Week of 5 January 2027",
       "tools": [
-        { "name": "Translate Subtitles", "category": "video", "summary": "Translate SRT and VTT subtitle files on your Mac, keeping the timings." },
-        { "name": "Extract Subtitles", "category": "video", "summary": "Save the subtitle tracks inside MP4 and MOV files as SRT." },
-        { "name": "QR Code Maker", "category": "files", "summary": "Make QR codes for links, Wi-Fi and contacts." },
-        { "name": "Scan QR & Barcodes", "category": "files", "summary": "Read QR codes and barcodes from images and PDFs." },
-        { "name": "JSON Formatter", "category": "files", "summary": "Format, minify and check JSON files." },
-        { "name": "Base64 Encode & Decode", "category": "files", "summary": "Encode and decode files and text." },
-        { "name": "UUID Generator", "category": "files", "summary": "Generate UUIDs in bulk." }
+        {
+          "name": "Base64 Encode & Decode",
+          "category": "files",
+          "summary": "Encode and decode files and text."
+        },
+        {
+          "name": "UUID Generator",
+          "category": "files",
+          "summary": "Generate UUIDs in bulk."
+        }
       ]
     }
   ]
