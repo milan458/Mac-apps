@@ -38,6 +38,10 @@ struct ToolCardItem: Identifiable, Hashable {
                     items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: .images))
                 }
             }
+            if d.id == "screen-recording-to-mp4" {
+                let record = RecordCenter.descriptor
+                items.append(ToolCardItem(id: record.id, name: record.name, summary: record.summary, category: .video))
+            }
             if d.id == "zip-unzip" {
                 let watch = WatchCenter.descriptor
                 items.append(ToolCardItem(id: watch.id, name: watch.name, summary: watch.summary, category: .files))

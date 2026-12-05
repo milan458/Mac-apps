@@ -60,7 +60,7 @@ public final class LauncherController: NSObject, NSWindowDelegate {
         // Snip Screen captures the app you're in, and Open Large CSV has its own window: the main
         // window would only get in the way. Watched Folders and Optimise Copied Images open Settings,
         // which the window shows.
-        if hit.toolID != SnipCenter.id && hit.toolID != LargeCSVCenter.id { showMainWindow() }
+        if hit.toolID != SnipCenter.id && hit.toolID != LargeCSVCenter.id && hit.toolID != RecordCenter.id { showMainWindow() }
     }
 
     private func makePanel() -> LauncherPanel {

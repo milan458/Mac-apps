@@ -43,6 +43,7 @@ public struct AppCommands: Commands {
                     Button("\(seconds) Seconds") { model.snips.capture(.region, delay: seconds) }
                 }
             }
+            Button(model.recorder.isRecording ? "Stop Recording" : "Record Screen…") { model.recorder.start() }
             Divider()
             Button("Open Large CSV…") { model.largeCSV.open() }
             Divider()

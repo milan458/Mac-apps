@@ -167,6 +167,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let snip = NSMenuItem(title: SnipCenter.descriptor.name, action: #selector(snipFromMenu(_:)), keyEquivalent: "")
         snip.target = self
         menu.addItem(snip)
+        let record = NSMenuItem(title: model.recorder.isRecording ? "Stop Recording" : RecordCenter.descriptor.name,
+                                action: #selector(recordFromMenu(_:)), keyEquivalent: "")
+        record.target = self
+        menu.addItem(record)
         menu.addItem(.separator())
         for id in dockTools {
             guard let tool = ToolRegistry.tool(id: id) else { continue }
@@ -180,6 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func snipFromMenu(_ sender: NSMenuItem) {
         model.snips.capture(.region)
+    }
+
+    @objc private func recordFromMenu(_ sender: NSMenuItem) {
+        model.recorder.start()
     }
 
     @objc private func openToolFromMenu(_ sender: NSMenuItem) {
