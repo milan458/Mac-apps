@@ -46,6 +46,8 @@ enum ToolCatalog {
     /// The newest tools first. Tools that shipped together keep their registry order.
     static let newest = ["edit-pdf", "vocal-remover", "bpm-key-finder", "signature-maker", "colour-picker", "placeholder-maker", "timestamp-converter",
                          "remove-video-background", "record-screen", "image-to-svg", "edit-gif", "icon-maker", "compare-documents", "clean-up-text",
+                         "remove-object", "convert-fonts", "add-subtitle-track", "watermark-video", "beautify-images",
+                         "side-by-side-video", "live-photo-to-video", "find-large-files",
                          "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
@@ -186,6 +188,15 @@ enum ToolCatalog {
         // Next 50: week 3
         "compare-documents": Entry(job: "See what changed between two versions", formats: "TXT, Word, PDF · HTML or PDF report", badge: .new, jobs: [.pages]),
         "clean-up-text": Entry(job: "Fix capitals, extra spaces and line breaks in text", formats: "TXT, MD, CSV · case converter", badge: .new, jobs: []),
+        // Next 50: week 7
+        "remove-object": Entry(job: "Erase a person or thing from a photo", formats: "Mark an area, or people", badge: .new, jobs: [.ai, .privacy]),
+        "convert-fonts": Entry(job: "Turn web fonts into fonts I can install, and back", formats: "WOFF2, WOFF, TTF, OTF", badge: .new, jobs: [.convert]),
+        "add-subtitle-track": Entry(job: "Add subtitles viewers can switch on and off", formats: "SRT, VTT into MP4, MOV", badge: .new, jobs: [.subtitles]),
+        "watermark-video": Entry(job: "Put my logo or text on a video", formats: "Corner, centre or tiled", badge: .new, jobs: [.privacy]),
+        "beautify-images": Entry(job: "Add a border, rounded corners or a backdrop to screenshots", formats: "Gradient, shadow, Polaroid", badge: .new, jobs: []),
+        "side-by-side-video": Entry(job: "Put two videos next to each other", formats: "Side by side, grid, picture in picture", badge: .new, jobs: []),
+        "live-photo-to-video": Entry(job: "Turn Live Photos into videos or GIFs to share", formats: "MP4, GIF, loop, boomerang", badge: .new, jobs: [.convert]),
+        "find-large-files": Entry(job: "See what's filling my Mac", formats: "A report; nothing is deleted", badge: .new, jobs: [.smaller]),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
     ]
 }

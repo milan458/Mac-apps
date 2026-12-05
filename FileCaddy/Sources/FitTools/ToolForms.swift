@@ -1845,6 +1845,147 @@ public enum ToolForms {
                     .init("smart", "Curly “ ’"),
                 ]), advanced: true),
             ]
+
+        // MARK: Next 50: week 7
+        case "remove-object":
+            return [
+                OptionField("mode", "Remove", .choice([
+                    .init("area", "An area I mark"),
+                    .init("people", "People"),
+                ]), help: "The gap is filled from the rest of the picture, on this Mac. Plain backgrounds like sky, grass or walls work best."),
+                OptionField("areaX", "From the left", .slider(range: 0...1, step: 0.01, lowLabel: "Left", highLabel: "Right"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaY", "From the top", .slider(range: 0...1, step: 0.01, lowLabel: "Top", highLabel: "Bottom"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaWidth", "Width", .slider(range: 0.01...1, step: 0.01, lowLabel: "Narrow", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaHeight", "Height", .slider(range: 0.01...1, step: 0.01, lowLabel: "Short", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("moreAreas", "More areas", .text(placeholder: "left, top, width, height in %; e.g. 70, 85, 25, 10", optional: false),
+                            help: "Separate several areas with semicolons.", advanced: true, visibleWhen: .init("mode", in: ["area"])),
+                OptionField("grow", "Grow the area by", .integer(range: 0...50, unit: "‰ of the shorter side", optional: false),
+                            help: "Takes soft edges and shadows too.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "convert-fonts":
+            return [
+                OptionField("format", "Convert to", .choice([
+                    .init("desktop", "TTF or OTF (to install)"),
+                    .init("woff2", "WOFF2 (websites)"),
+                    .init("woff", "WOFF (older browsers)"),
+                    .init("ttf", "TTF only"),
+                    .init("otf", "OTF only"),
+                ]), help: "TrueType fonts become .ttf and PostScript (CFF) fonts .otf: the outlines themselves aren't converted, so TTF ↔ OTF isn't possible."),
+            ]
+        case "add-subtitle-track":
+            return [
+                OptionField("language", "Language", .text(placeholder: "e.g. en, fr, pt-BR (empty = from the file name)", optional: false),
+                            help: "For subtitle files whose names don't say, like “Film.srt”. “Film.fr.srt” is read as French."),
+                OptionField("showByDefault", "Show the first track when the video starts", .toggle,
+                            help: "Viewers can still switch subtitles off or pick another language."),
+                OptionField("keepExisting", "Keep subtitles already in the video", .toggle, advanced: true),
+            ]
+        case "watermark-video":
+            return [
+                OptionField("kind", "Watermark", .choice([
+                    .init("text", "Text"),
+                    .init("logo", "Logo"),
+                ])),
+                OptionField("text", "Text", .text(placeholder: "e.g. © Jane Doe or @yourname", optional: false),
+                            visibleWhen: .init("kind", in: ["text"])),
+                OptionField("textSize", "Text size", .integer(range: 1...50, unit: "% of the shorter side", optional: false),
+                            visibleWhen: .init("kind", in: ["text"])),
+                OptionField("color", "Colour", .color, visibleWhen: .init("kind", in: ["text"])),
+                OptionField("logoPath", "Logo", .file(allowedExtensions: ["png", "jpg", "jpeg", "heic", "tiff", "webp"]),
+                            help: "A PNG with a transparent background looks best.", visibleWhen: .init("kind", in: ["logo"])),
+                OptionField("logoSize", "Logo size", .integer(range: 1...100, unit: "% of the shorter side", optional: false),
+                            visibleWhen: .init("kind", in: ["logo"])),
+                OptionField("position", "Position", .choice([
+                    .init("bottomRight", "Bottom right"),
+                    .init("bottomLeft", "Bottom left"),
+                    .init("topRight", "Top right"),
+                    .init("topLeft", "Top left"),
+                    .init("center", "Centre"),
+                    .init("tiled", "Tiled across"),
+                ])),
+                OptionField("opacity", "Opacity", .slider(range: 0.05...1, step: 0.05, lowLabel: "Faint", highLabel: "Solid")),
+                OptionField("margin", "Distance from the edge", .integer(range: 0...40, unit: "% of the shorter side", optional: false),
+                            advanced: true),
+            ]
+        case "beautify-images":
+            return [
+                OptionField("background", "Backdrop", .choice([
+                    .init("gradient", "Gradient"),
+                    .init("color", "Colour"),
+                    .init("none", "None (transparent)"),
+                ])),
+                OptionField("gradientFrom", "Gradient from", .color, visibleWhen: .init("background", in: ["gradient"])),
+                OptionField("gradientTo", "Gradient to", .color, visibleWhen: .init("background", in: ["gradient"])),
+                OptionField("color", "Colour", .color, visibleWhen: .init("background", in: ["color"])),
+                OptionField("padding", "Padding", .integer(range: 0...50, unit: "% of the shorter side", optional: false)),
+                OptionField("cornerRadius", "Rounded corners", .integer(range: 0...50, unit: "% of the shorter side", optional: false)),
+                OptionField("shadow", "Drop shadow", .toggle, help: "Shows on the padding around the picture."),
+                OptionField("borderWidth", "Border", .integer(range: 0...30, unit: "% of the shorter side", optional: false)),
+                OptionField("borderColor", "Border colour", .color),
+                OptionField("bottomBorder", "Deeper bottom edge", .integer(range: 0...60, unit: "% of the shorter side", optional: false),
+                            help: "About 20 gives the Polaroid look.", advanced: true),
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG (keeps transparency)"),
+                    .init("jpeg", "JPG"),
+                ]), advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "side-by-side-video":
+            return [
+                OptionField("layout", "Layout", .choice([
+                    .init("sideBySide", "Side by side"),
+                    .init("stacked", "Stacked"),
+                    .init("grid", "2×2 grid"),
+                    .init("pictureInPicture", "Picture in picture"),
+                ]), help: "Add the videos in the order you want them: left to right, top to bottom; for picture in picture, the main video first."),
+                OptionField("length", "Length", .choice([
+                    .init("longest", "Longest video"),
+                    .init("shortest", "Shortest video"),
+                ])),
+                OptionField("audio", "Sound", .choice([
+                    .init("first", "First video's"),
+                    .init("mix", "All mixed"),
+                    .init("none", "None"),
+                ])),
+                OptionField("insetSize", "Small video's width", .integer(range: 10...60, unit: "% of the frame", optional: false),
+                            visibleWhen: .init("layout", in: ["pictureInPicture"])),
+                OptionField("insetCorner", "Corner", .choice([
+                    .init("bottomRight", "Bottom right"),
+                    .init("bottomLeft", "Bottom left"),
+                    .init("topRight", "Top right"),
+                    .init("topLeft", "Top left"),
+                ]), visibleWhen: .init("layout", in: ["pictureInPicture"])),
+                OptionField("gap", "Gap between videos", .integer(range: 0...200, unit: "px", optional: false), advanced: true,
+                            visibleWhen: .init("layout", in: ["sideBySide", "stacked", "grid"])),
+                OptionField("outputName", "File name", .text(placeholder: "Named after the first video", optional: false), advanced: true),
+            ]
+        case "live-photo-to-video":
+            return [
+                OptionField("output", "Make", .choice([
+                    .init("mp4", "MP4 video"),
+                    .init("gif", "GIF"),
+                    .init("loop", "Loop"),
+                    .init("boomerang", "Boomerang (MP4)"),
+                    .init("boomerangGif", "Boomerang (GIF)"),
+                ]), help: "Add the photo and the .MOV exported from Photos (File > Export > Export Unmodified Original). Picking from the Photos library isn't in this version."),
+                OptionField("loops", "Plays", .integer(range: 2...20, unit: "times", optional: false), visibleWhen: .init("output", in: ["loop"])),
+                OptionField("gifWidth", "GIF width", .integer(range: 64...1080, unit: "px", optional: false),
+                            visibleWhen: .init("output", in: ["gif", "boomerangGif"])),
+                OptionField("keepSound", "Keep the sound", .toggle, visibleWhen: .init("output", in: ["mp4", "loop"])),
+            ]
+        case "find-large-files":
+            return [
+                OptionField("top", "List the largest", .integer(range: 5...500, unit: "files and folders", optional: false),
+                            help: "A report only: nothing is moved or deleted. Folders macOS protects are listed with how to include them."),
+                OptionField("knownPlaces", "Also check iPhone backups, installers, Xcode files and the Trash", .toggle),
+                OptionField("insidePackages", "Look inside apps and photo libraries", .toggle,
+                            help: "Off counts each app or library as one item.", advanced: true),
+            ]
         default:
             return []
         }

@@ -48,6 +48,7 @@ struct ToolScreen: View {
                 if workspace.id == "colour-picker" { ColourEntryField(workspace: workspace) }
                 if workspace.id == "placeholder-maker" { PlaceholderEntryField(workspace: workspace) }
                 if workspace.id == "timestamp-converter" { TimestampEntryField(workspace: workspace) }
+                if workspace.id == "find-large-files" { LargeFilesFolderField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -59,7 +60,8 @@ struct ToolScreen: View {
             // A link dragged from a browser arrives as a web address: make it a link file.
             let links = descriptor.acceptsLinks
                 ? urls.filter { !$0.isFileURL }.compactMap { try? WebLinks.makeLinkFile(for: $0.absoluteString) } : []
-            workspace.add(FileIntake.expand(urls) + links)
+            // Find Large Files looks at the folders themselves.
+            workspace.add(descriptor.id == "find-large-files" ? urls.filter(\.isFileURL) : FileIntake.expand(urls) + links)
             return true
         } isTargeted: { targeted = $0 }
     }
@@ -143,6 +145,10 @@ struct ToolScreen: View {
         if descriptor.id == "make-audiobook" { return "audio or documents" }
         switch descriptor.id {
         case "qr-code-maker": return "a list of links or text"
+        case "convert-fonts": return "fonts"
+        case "add-subtitle-track": return "a video and its subtitles"
+        case "live-photo-to-video": return "Live Photos (photo and movie)"
+        case "find-large-files": return "a folder"
         case "compress-gif": return "GIFs"
         case "placeholder-maker": return "a list of image sizes"
         case "timestamp-converter": return "a text list or a CSV"
@@ -214,7 +220,7 @@ struct ToolScreen: View {
     private func addFiles() {
         let urls = OpenPanel.chooseFiles()
         guard !urls.isEmpty else { return }
-        workspace.add(FileIntake.expand(urls))
+        workspace.add(workspace.id == "find-large-files" ? urls : FileIntake.expand(urls))
     }
 
     // MARK: Settings
@@ -493,6 +499,18 @@ enum RunLabel {
             return "Get Colours from \(pictures) Picture\(pictures == 1 ? "" : "s")"
         case "placeholder-maker": return "Make Placeholders"
         case "timestamp-converter": return "Convert Timestamps"
+        case "remove-object": return "Remove from \(n) Image\(n == 1 ? "" : "s")"
+        case "convert-fonts": return "Convert \(n) Font\(n == 1 ? "" : "s")"
+        case "add-subtitle-track":
+            let videos = files.filter { FileKind.of($0) == .video }.count
+            return videos == 0 ? "Add a Video" : "Add Subtitles to \(videos) Video\(videos == 1 ? "" : "s")"
+        case "watermark-video": return "Watermark \(n) Video\(n == 1 ? "" : "s")"
+        case "beautify-images": return "Frame \(n) Image\(n == 1 ? "" : "s")"
+        case "side-by-side-video": return n < 2 ? "Add Another Video" : "Combine \(n) Videos"
+        case "live-photo-to-video":
+            let movies = files.filter { FileKind.of($0) == .video }.count
+            return movies == 0 ? "Add the Live Photo's Movie" : "Convert \(movies) Live Photo\(movies == 1 ? "" : "s")"
+        case "find-large-files": return "Find Large Files"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"

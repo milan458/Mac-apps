@@ -182,6 +182,8 @@ enum ToolArtData {
         // Next 50: week 3
         "remove-video-background": "person", "record-screen": "record", "image-to-svg": "vector", "edit-gif": "loop",
         "icon-maker": "appicon", "compare-documents": "compare", "clean-up-text": "textcase",
+        "remove-object": "sparkle", "convert-fonts": "convert", "add-subtitle-track": "cc", "watermark-video": "drop",
+        "beautify-images": "crop", "side-by-side-video": "combine", "live-photo-to-video": "play", "find-large-files": "search",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
