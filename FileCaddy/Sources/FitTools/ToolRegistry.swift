@@ -33,6 +33,11 @@ public enum ToolRegistry {
         AnyTool(CompressAudioTool()),
         AnyTool(MergeAudioTool()),
         AnyTool(TranscribeTool()),
+        // Audio batch A
+        AnyTool(CleanUpAudioTool()),
+        AnyTool(NormaliseLoudnessTool()),
+        AnyTool(SplitAudioTool()),
+        AnyTool(RemoveSilencesTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),

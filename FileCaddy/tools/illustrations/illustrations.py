@@ -971,11 +971,67 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+def plain_card(x, y, w, h, ring=False):
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    return f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+
+
+def clean_up_audio():
+    s = audio_card(18, 30, 112, 66)
+    hs = [.5, .9, .3, .7, 1, .4, .8, .6, .2, .95, .55, .35, .75, .45, .85, .25]
+    for i in range(38):  # hiss over the sound
+        hh = 4 + 9 * hs[i % len(hs)]
+        s += f'<rect x="{25 + i * 2.65:.1f}" y="{77.5 - hh / 2:.1f}" width="1.2" height="{hh:.1f}" rx=".6" fill="#8A929A" fill-opacity=".55"></rect>'
+    s += chip(74, 104, "Hiss and hum") + arrow(136, 62, 160, 66)
+    s += audio_card(168, 46, 70, 44, ext="M4A", ring=True) + chip(203, 100, "Clear voice", "green")
+    return s + sparkle(236, 36, 5, CAT["audio"]["c"]) + sparkle(160, 40, 3.5, CAT["audio"]["c"])
+
+
+def normalise_loudness():
+    c = CAT["audio"]["c"]
+    s = ""
+    for i, amp in enumerate((.35, 1, .6)):
+        y = 18 + i * 38
+        s += plain_card(18, y, 84, 30) + wave(26, y + 15 - 11 * amp, 68, 22 * amp, c, n=12, seed=i * 3)
+    s += arrow(110, 70, 136, 70)
+    s += plain_card(144, 22, 98, 96, ring=True)
+    for i in range(3):
+        y = 32 + i * 26
+        s += wave(152, y, 82, 16, c, n=14, seed=i * 5)
+    s += f'<line x1="148" y1="31" x2="238" y2="31" stroke="{CAT["audio"]["deep"]}" stroke-width="1.2" stroke-dasharray="3 2"></line>'
+    return s + chip(193, 122, "−16 LUFS", "green")
+
+
+def split_audio():
+    s = plain_card(20, 16, 220, 48) + wave(28, 24, 204, 32, CAT["audio"]["c"], n=40, seed=1)
+    s += ''.join(f'<line x1="{20 + 220 * k / 3:.1f}" y1="12" x2="{20 + 220 * k / 3:.1f}" y2="68" stroke="{CAT["audio"]["c"]}" stroke-width="2" stroke-dasharray="3 3"></line>' for k in (1, 2))
+    for i in range(3):
+        x = 22 + i * 76
+        s += audio_card(x, 80, 64, 34, ring=i == 1) + chip(x + 32, 120, f"Part {i + 1}", "green" if i == 1 else "plain")
+    return s
+
+
+def remove_silences():
+    c = CAT["audio"]["c"]
+    s = plain_card(18, 18, 224, 42)
+    talk = [(26, 64), (104, 160), (200, 234)]
+    for a, b in talk:
+        s += wave(a, 25, b - a, 28, c, n=max(4, round((b - a) / 5)), seed=a % 7)
+    for a, b in ((64, 104), (160, 200)):
+        s += (f'<rect x="{a + 2}" y="23" width="{b - a - 4}" height="32" rx="4" fill="#FF3B30" fill-opacity=".09"></rect>'
+              f'<line x1="{a + 4}" y1="39" x2="{b - 4}" y2="39" stroke="#B9C0C6" stroke-width="1.4"></line>'
+              f'<line x1="{(a + b) / 2}" y1="20" x2="{(a + b) / 2}" y2="58" stroke="#FF3B30" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 2"></line>')
+    s += plain_card(48, 76, 164, 36, ring=True) + wave(56, 82, 148, 24, c, n=26, seed=2)
+    return s + chip(70, 121, "12:40") + chip(190, 121, "9:05", "green") + arrow(96, 128, 166, 128, lift=0)
+
+
 LAUNCH = [
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
+    ("audio", "clean-up-audio", clean_up_audio), ("audio", "normalise-loudness", normalise_loudness),
+    ("audio", "split-audio", split_audio), ("audio", "remove-silences", remove_silences),
     ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles), ("video", "download-video", download_video),
     ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),

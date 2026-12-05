@@ -72,3 +72,8 @@ in the bundled `filecaddy` helper (`filecaddy _pdf-engine`, see `PDFEngineProces
 freeing a document written with PDFKit's "optimise images for screen" option can crash in
 CoreGraphics on some image-heavy PDFs, so the helper verifies the file and exits without freeing it.
 A crash in Apple's code then ends one job with a message instead of quitting the app.
+
+The audio tools (Clean Up Audio, Normalise Loudness, Split Audio, Remove Silences) add no third-party
+code: noise reduction is Apple's voice isolation audio unit where macOS has it, else our own spectral
+gate on Accelerate's FFT; the loudness meter, limiter, filters and silence detection are our own Swift
+in FitCore. RNNoise (BSD) was considered and not bundled.
