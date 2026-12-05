@@ -119,6 +119,21 @@ public enum Vectorize {
             if !moved { break }
         }
 
+        // Anti-aliased edges make in-between colours (pink between red and white). A small colour
+        // that lies on the line between two others is such a blend: its pixels go to whichever
+        // of the two they're nearer, so shapes don't get a ring of their own.
+        var counts = [Int](repeating: 0, count: centres.count)
+        for (i, p) in points.enumerated() { counts[assignment[i]] += p.w }
+        let total = max(1, counts.reduce(0, +))
+        for c in centres.indices where Double(counts[c]) / Double(total) < 0.12 {
+            guard let (a, b) = blendParents(of: c, centres: centres, counts: counts) else { continue }
+            for (i, p) in points.enumerated() where assignment[i] == c {
+                assignment[i] = p.c.distance2(centres[a]) <= p.c.distance2(centres[b]) ? a : b
+            }
+            counts[a] += counts[c]
+            counts[c] = 0
+        }
+
         var lookup: [Int: Int16] = [:]
         for (i, key) in keys.enumerated() { lookup[key] = Int16(assignment[i]) }
         var indices = [Int16](repeating: -1, count: n)
@@ -131,6 +146,30 @@ public enum Vectorize {
         var result = Quantised(width: width, height: height, palette: centres, indices: indices)
         if cleanSpecks { result.indices = majorityFilter(result) }
         return dropUnused(result)
+    }
+
+    /// Two bigger colours that `c` lies between (within 12% of the distance between them, not at
+    /// either end), or nil.
+    static func blendParents(of c: Int, centres: [RGB], counts: [Int]) -> (Int, Int)? {
+        let p = centres[c]
+        func v(_ x: RGB) -> (Double, Double, Double) { (Double(x.r), Double(x.g), Double(x.b)) }
+        let (px, py, pz) = v(p)
+        var best: (Int, Int)?
+        var bestOff = Double.infinity
+        for a in centres.indices where a != c && counts[a] > counts[c] {
+            for b in centres.indices where b > a && b != c && counts[b] > counts[c] {
+                let (ax, ay, az) = v(centres[a]), (bx, by, bz) = v(centres[b])
+                let dx = bx - ax, dy = by - ay, dz = bz - az
+                let len2 = dx * dx + dy * dy + dz * dz
+                guard len2 > 900 else { continue } // the two must clearly differ
+                let t = ((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / len2
+                guard t > 0.1, t < 0.9 else { continue }
+                let ox = ax + t * dx - px, oy = ay + t * dy - py, oz = az + t * dz - pz
+                let off = (ox * ox + oy * oy + oz * oz).squareRoot() / len2.squareRoot()
+                if off < 0.12 && off < bestOff { bestOff = off; best = (a, b) }
+            }
+        }
+        return best
     }
 
     /// Two colours split at the brightness that best separates them (Otsu's method): dark ink
