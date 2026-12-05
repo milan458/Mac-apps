@@ -40,10 +40,10 @@ public struct FindDuplicateFilesTool: FileTool {
     public var descriptor: ToolDescriptor {
         ToolDescriptor(id: "find-duplicate-files", name: "Find Duplicate Files",
                        summary: "Find identical files by their contents and move the extra copies to the Trash.",
-                       categories: [.files], accepts: Set(FileKind.allCases), mode: .combine, changesOriginals: true,
+                       categories: [.files], accepts: Set(FileKind.allCases), mode: .combine,
                        keywords: ["duplicate", "duplicates", "dupes", "identical", "same files", "copies", "free up space",
                                   "clean up", "trash", "similar photos", "doubles"],
-                       pickerRank: 95)
+                       pickerRank: 95, changesOriginals: true)
     }
 
     public func run(_ job: ToolJob<Options>) async throws -> ToolProduct {
