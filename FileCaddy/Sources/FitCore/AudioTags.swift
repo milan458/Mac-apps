@@ -31,9 +31,12 @@ public struct AudioTags: Equatable, Sendable {
     public var genre: String?
     public var comment: String?
     public var artwork: Artwork?
+    /// Beats per minute (ID3 TBPM, iTunes tmpo).
+    public var bpm: Int?
 
     public init(title: String? = nil, artist: String? = nil, album: String? = nil, albumArtist: String? = nil, year: String? = nil,
-                track: Int? = nil, trackTotal: Int? = nil, genre: String? = nil, comment: String? = nil, artwork: Artwork? = nil) {
+                track: Int? = nil, trackTotal: Int? = nil, genre: String? = nil, comment: String? = nil, artwork: Artwork? = nil,
+                bpm: Int? = nil) {
         self.title = title
         self.artist = artist
         self.album = album
@@ -44,6 +47,7 @@ public struct AudioTags: Equatable, Sendable {
         self.genre = genre
         self.comment = comment
         self.artwork = artwork
+        self.bpm = bpm
     }
 
     /// "Title: …" lines for the result text, skipping empty tags.
@@ -60,6 +64,7 @@ public struct AudioTags: Equatable, Sendable {
         if let track { add("Track", trackTotal.map { "\(track) of \($0)" } ?? "\(track)") }
         add("Genre", genre)
         add("Comment", comment)
+        add("BPM", bpm.map { String($0) })
         if let artwork {
             add("Cover art", "\(artwork.mimeType == "image/png" ? "PNG" : "JPEG"), \(ByteSize.format(Int64(artwork.data.count)))")
         }
@@ -80,12 +85,14 @@ public struct AudioTagChanges: Equatable, Sendable {
     public var comment: String?
     public var artwork: AudioTags.Artwork?
     public var removeArtwork = false
+    /// Beats per minute; 0 removes it.
+    public var bpm: Int?
 
     public init() {}
 
     public var isEmpty: Bool {
         title == nil && artist == nil && album == nil && albumArtist == nil && year == nil && track == nil && trackTotal == nil
-            && genre == nil && comment == nil && artwork == nil && !removeArtwork
+            && genre == nil && comment == nil && artwork == nil && !removeArtwork && bpm == nil
     }
 
     public func applied(to tags: AudioTags) -> AudioTags {
@@ -101,6 +108,7 @@ public struct AudioTagChanges: Equatable, Sendable {
         if let comment { t.comment = comment }
         if removeArtwork { t.artwork = nil }
         if let artwork { t.artwork = artwork }
+        if let bpm { t.bpm = bpm > 0 ? bpm : nil }
         return t
     }
 
@@ -116,6 +124,7 @@ public struct AudioTagChanges: Equatable, Sendable {
         if genre != nil { names.append("genre") }
         if comment != nil { names.append("comment") }
         if artwork != nil { names.append("cover art") } else if removeArtwork { names.append("cover art (removed)") }
+        if bpm != nil { names.append("BPM") }
         return names
     }
 

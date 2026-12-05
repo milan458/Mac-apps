@@ -135,6 +135,7 @@ public struct ID3Tag: Equatable, Sendable {
         t.genre = text("TCON").map(Self.genreName)
         t.comment = comment
         t.artwork = artwork
+        if let bpm = text("TBPM").flatMap({ Double($0) }), bpm > 0, bpm < 1_000 { t.bpm = Int(bpm.rounded()) }
         return t
     }
 
@@ -207,6 +208,7 @@ public struct ID3Tag: Equatable, Sendable {
         set("TALB", changes.album)
         set("TPE2", changes.albumArtist)
         set("TCON", changes.genre)
+        set("TBPM", changes.bpm.map { $0 > 0 ? String($0) : "" })
         if let year = changes.year {
             frames.removeAll { ["TYER", "TDRC", "TDAT", "TIME", "TORY"].contains($0.id) }
             if !year.isEmpty { frames.append(textFrame(version == 4 ? "TDRC" : "TYER", year)) }
