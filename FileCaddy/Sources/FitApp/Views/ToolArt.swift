@@ -134,6 +134,10 @@ enum ToolArtData {
         "codescan": "M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10",
         "markdown": "M3 6h18v12H3zM6 15V9l2.5 3L11 9v6M16 9v6M13.5 12.5L16 15l2.5-2.5",
         "slides": "M3 4h18v12H3zM12 16v4M8 20h8",
+        "tidy": "M10 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1z",
+        "code": "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
+        "braces": "M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1",
+        "person": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -158,6 +162,8 @@ enum ToolArtData {
         "scan-codes": "codescan",
         "convert-documents": "convert", "markdown-to-pdf": "markdown", "convert-to-markdown": "markdown", "compress-office": "compress",
         "convert-iwork": "slides", "epub-to-pdf": "book",
+        "convert-spreadsheets": "convert", "split-csv": "split", "clean-up-csv": "tidy", "convert-data-formats": "code",
+        "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

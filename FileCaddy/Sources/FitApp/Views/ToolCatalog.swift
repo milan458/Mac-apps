@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf",
+    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -147,5 +147,13 @@ enum ToolCatalog {
         "convert-iwork": Entry(job: "Make iWork files open in Office", formats: "Pages, Numbers, Keynote", badge: .new,
                                jobs: [.convert]),
         "epub-to-pdf": Entry(job: "Turn an ebook into a PDF to print", formats: "EPUB to PDF", badge: .new, jobs: [.convert, .pages]),
+        // Batch: data
+        "convert-spreadsheets": Entry(job: "Open a CSV in Excel without garbled text", formats: "CSV, TSV, XLSX, JSON", badge: .new, jobs: [.convert]),
+        "split-csv": Entry(job: "Cut a huge spreadsheet into smaller ones", formats: "By rows, size or column", badge: .new, jobs: [.cut, .fit]),
+        "clean-up-csv": Entry(job: "Tidy a messy spreadsheet export", formats: "Spaces, repeats, encoding", badge: .new, jobs: []),
+        "convert-data-formats": Entry(job: "Turn JSON into YAML, XML and back", formats: "JSON, YAML, XML, plist, CSV", badge: .new, jobs: [.convert]),
+        "open-large-csv": Entry(job: "Look inside a CSV too big for Excel", formats: "Millions of rows, searchable", badge: .new, jobs: []),
+        "convert-contacts": Entry(job: "Move contacts between phone, Google and Outlook", formats: "vCard and CSV", badge: .new, jobs: [.convert]),
+        "json-formatter": Entry(job: "Make JSON readable, or find its mistake", formats: "Pretty, minify, check", badge: .new, jobs: []),
     ]
 }

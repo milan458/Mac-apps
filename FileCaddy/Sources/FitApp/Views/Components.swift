@@ -151,6 +151,14 @@ enum ToolIcon {
         case "compress-office": return "arrow.down.right.and.arrow.up.left"
         case "convert-iwork": return "rectangle.on.rectangle"
         case "epub-to-pdf": return "book"
+        // Batch: data
+        case "convert-spreadsheets": return "tablecells.badge.ellipsis"
+        case "split-csv": return "square.split.1x2"
+        case "clean-up-csv": return "sparkles"
+        case "convert-data-formats": return "chevron.left.forwardslash.chevron.right"
+        case "open-large-csv": return "text.magnifyingglass"
+        case "convert-contacts": return "person.crop.rectangle.stack"
+        case "json-formatter": return "curlybraces"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -276,6 +284,7 @@ enum FileSummary {
 enum ToolNames {
     static func name(for id: String) -> String {
         if id == SnipCenter.id { return SnipCenter.descriptor.name }
+        if id == LargeCSVCenter.id { return LargeCSVCenter.descriptor.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

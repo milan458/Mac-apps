@@ -1545,3 +1545,145 @@ LAUNCH = [
     ("files", "convert-to-markdown", convert_to_markdown), ("files", "compress-office", compress_office),
     ("files", "convert-iwork", convert_iwork), ("pdf", "epub-to-pdf", epub_to_pdf),
 ]
+
+
+# ---------- batch: data ----------
+MONO = 'font-family="ui-monospace, Menlo, monospace"'
+
+
+def code_card(x, y, w, h, lines, ext, cat="files", ring=False):
+    """A white card of monospace text. Each line is a list of (text, colour) runs."""
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    if ring:
+        s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    for i, runs in enumerate(lines):
+        tsp = "".join(f'<tspan fill="{c}">{t}</tspan>' for t, c in runs)
+        s += f'<text x="{x + 8}" y="{y + 16 + i * 10.5:.1f}" font-size="7.2" {MONO} xml:space="preserve">{tsp}</text>'
+    return s + badge(x + w - len(ext) * 5.6 - 14, y + h - 16, ext, cat, small=True)
+
+
+KEY, STR, NUM, PUN = "#0F766E", "#B45309", "#7C3AED", "#8B9096"
+
+
+def convert_spreadsheets():
+    c = CAT["files"]["c"]
+    s = code_card(16, 30, 84, 74, [[("Name;Price", PUN)], [("CafÃ©;12,5", "#E5484D")], [("TÃ¨;3", "#E5484D")], [("CrÃªpe;4", "#E5484D")]], "CSV")
+    s += arrow(106, 66, 130, 66)
+    s += table(140, 24, 102, 84, 5, 3, c)
+    for r, word in enumerate(["Café", "Tè", "Crêpe"]):
+        s += f'<rect x="143" y="{24 + (r + 1) * 16.8 + 2:.1f}" width="30" height="12" fill="#fff"></rect>'
+        s += f'<text x="145" y="{24 + (r + 1) * 16.8 + 11:.1f}" font-size="7.5" font-weight="700" fill="{INK}">{word}</text>'
+    s += '<rect x="137.5" y="21.5" width="107" height="89" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(212, 114, "XLSX", "files", green=True)
+
+
+def split_csv():
+    c = CAT["files"]["c"]
+    s = table(18, 14, 70, 108, 9, 3, c)
+    s += chip(53, 118, "80,000 rows")
+    s += arrow(96, 68, 120, 68)
+    for i in range(3):
+        x, y = 126 + i * 30, 20 + i * 15
+        s += table(x, y, 60, 52, 4, 3, c)
+    return s + chip(186, 112, "Header in each", "green")
+
+
+def clean_up_csv():
+    c = CAT["files"]["c"]
+    red = "#E5484D"
+    s = table(16, 22, 92, 92, 6, 3, c)
+    rh = 92 / 6
+    for r in (2, 4):
+        s += f'<rect x="17" y="{22 + r * rh + .5:.1f}" width="90" height="{rh - 1:.1f}" fill="{red}" fill-opacity=".12"></rect>'
+        s += f'<line x1="20" x2="104" y1="{22 + r * rh + rh / 2:.1f}" y2="{22 + r * rh + rh / 2:.1f}" stroke="{red}" stroke-width="1.4"></line>'
+    s += arrow(116, 68, 140, 68)
+    s += table(150, 30, 92, 62, 4, 3, c)
+    s += '<rect x="147.5" y="27.5" width="97" height="67" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += sparkle(240, 26, 7, "#F5B700") + sparkle(228, 18, 4, "#F5B700")
+    return s + chip(196, 110, "2 repeats removed", "green")
+
+
+def convert_data_formats():
+    json_lines = [[("{", PUN)], [('  "name": ', KEY), ('"App"', STR), (",", PUN)], [('  "port": ', KEY), ("8080", NUM), (",", PUN)],
+                  [('  "hosts": ', KEY), ('["a"]', STR)], [("}", PUN)]]
+    yaml_lines = [[("name: ", KEY), ("App", STR)], [("port: ", KEY), ("8080", NUM)], [("hosts:", KEY)], [("  - ", PUN), ("a", STR)]]
+    s = code_card(14, 22, 104, 92, json_lines, "JSON")
+    s += arrow(122, 68, 144, 68)
+    s += code_card(150, 28, 96, 80, yaml_lines, "YAML", ring=True)
+    return s + chip(186, 118, "XML · plist · CSV too")
+
+
+def open_large_csv():
+    c = CAT["files"]["c"]
+    s = window(16, 12, 228, 112)
+    # Search field.
+    s += '<rect x="60" y="15.5" width="110" height="7" rx="3.5" fill="#fff"></rect>'
+    s += '<circle cx="65" cy="19" r="2" fill="none" stroke="#8B9096" stroke-width="1"></circle><path d="M66.5 20.5 L68 22" stroke="#8B9096" stroke-width="1"></path>'
+    s += '<text x="71" y="21" font-size="5.5" fill="#5B6167">Leeds</text>'
+    rows = 7
+    rh = 98 / rows
+    for r in range(rows):
+        y = 26 + r * rh
+        if r == 0:
+            s += f'<rect x="16" y="{y:.1f}" width="228" height="{rh:.1f}" fill="{c}" fill-opacity=".14"></rect>'
+        if r == 4:
+            s += f'<rect x="16" y="{y:.1f}" width="228" height="{rh:.1f}" fill="{c}" fill-opacity=".28"></rect>'
+        if r < rows - 1:
+            s += f'<line x1="16" x2="244" y1="{y + rh:.1f}" y2="{y + rh:.1f}" stroke="#EEF0F2"></line>'
+        num = "#" if r == 0 else f"{1_204_317 + r:,}"
+        s += f'<text x="54" y="{y + rh * .68:.1f}" text-anchor="end" font-size="5.6" {MONO} fill="#8B9096">{num}</text>'
+        for k in range(4):
+            w = 20 + ((r * 3 + k * 5) % 4) * 5
+            s += f'<rect x="{64 + k * 44}" y="{y + rh / 2 - 1.3:.1f}" width="{w}" height="2.6" rx="1.3" fill="{c if r == 0 else "#C9CED3"}"></rect>'
+    s += '<line x1="58" x2="58" y1="26" y2="124" stroke="#EEF0F2"></line>'
+    return s + chip(186, 116, "3.2 million rows", "green")
+
+
+def contact_card(x, y, w, h, name, phone, ring=False):
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    if ring:
+        s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="11.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    r = 11
+    cx, cy = x + 8 + r, y + h / 2
+    if pid:
+        clip = uid("cc")
+        s += f'<clipPath id="{clip}"><circle cx="{cx}" cy="{cy}" r="{r}"></circle></clipPath>'
+        s += f'<image href="{photo_uri(pid)}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{clip})"></image>'
+    else:
+        s += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#g_files)"></circle>'
+    s += f'<text x="{cx + r + 7}" y="{cy - 2}" font-size="8" font-weight="800" fill="{INK}">{name}</text>'
+    s += f'<text x="{cx + r + 7}" y="{cy + 8}" font-size="6.5" fill="#8B9096">{phone}</text>'
+    return s
+
+
+def convert_contacts():
+    c = CAT["files"]["c"]
+    s = contact_card(14, 16, 100, 34, "Ann Smith", "07700 900123")
+    s += contact_card(20, 54, 100, 34, "Bo Jones", "0113 496 0000")
+    s += contact_card(26, 92, 100, 34, "Cara Lee", "07700 900456")
+    s += badge(98, 20, "VCF", "files", small=True)
+    s += arrow(132, 70, 152, 70)
+    s += table(160, 30, 84, 76, 4, 3, c)
+    s += '<rect x="157.5" y="27.5" width="89" height="81" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(202, 116, "Google · Outlook", "green")
+
+
+def json_formatter():
+    s = '<rect x="14" y="30" width="96" height="56" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    blob = ['{"name":"App","port":', '8080,"hosts":["a","b"],', '"debug":false,"tags":', '{"x":1}}']
+    for i, t in enumerate(blob):
+        s += f'<text x="20" y="{44 + i * 10}" font-size="6.4" {MONO} fill="#8B9096">{t}</text>'
+    s += arrow(116, 58, 138, 58)
+    lines = [[("{", PUN)], [('  "name": ', KEY), ('"App"', STR), (",", PUN)], [('  "port": ', KEY), ("8080", NUM), (",", PUN)],
+             [('  "hosts": [', KEY)], [('    "a", "b"', STR)], [("  ]", KEY)], [("}", PUN)]]
+    s += code_card(144, 16, 102, 98, lines, "JSON", ring=True)
+    s += '<circle cx="243" cy="19" r="8" fill="url(#g_green)" filter="url(#f_sh)"></circle><path d="M239 19 l3 3 l5 -5.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>'
+    return s + chip(62, 100, "Valid", "green")
+
+
+LAUNCH += [
+    ("files", "convert-spreadsheets", convert_spreadsheets), ("files", "split-csv", split_csv), ("files", "clean-up-csv", clean_up_csv),
+    ("files", "convert-data-formats", convert_data_formats), ("files", "open-large-csv", open_large_csv),
+    ("files", "convert-contacts", convert_contacts), ("files", "json-formatter", json_formatter),
+]

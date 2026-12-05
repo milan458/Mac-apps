@@ -110,6 +110,13 @@ public enum ToolRegistry {
         AnyTool(CompressOfficeTool()),
         AnyTool(ConvertIWorkTool()),
         AnyTool(EPUBToPDFTool()),
+        // Batch: data
+        AnyTool(ConvertSpreadsheetsTool()),
+        AnyTool(SplitCSVTool()),
+        AnyTool(CleanUpCSVTool()),
+        AnyTool(ConvertDataFormatsTool()),
+        AnyTool(ConvertContactsTool()),
+        AnyTool(JSONFormatterTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

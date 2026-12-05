@@ -1297,6 +1297,143 @@ public enum ToolForms {
                 ])),
                 OptionField("pageNumbers", "Page numbers", .toggle),
             ]
+        // Batch: data
+        case "convert-spreadsheets":
+            return [
+                OptionField("format", "Convert to", .choice([
+                    .init("xlsx", "Excel (.xlsx)"),
+                    .init("csv", "CSV"),
+                    .init("tsv", "Tab separated (.tsv)"),
+                    .init("json", "JSON"),
+                ])),
+                OptionField("sheets", "From a workbook", .choice([
+                    .init("all", "Every sheet"),
+                    .init("first", "First sheet only"),
+                ]), help: "As CSV, each sheet becomes its own file."),
+                OptionField("excelFriendly", "Save so Excel shows accents correctly", .toggle,
+                            help: "Adds a UTF-8 marker at the start. Turn off for code that doesn't expect it.",
+                            visibleWhen: .init("format", in: ["csv", "tsv"])),
+                OptionField("delimiter", "Separate values with", .choice([
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                ]), help: "Semicolons suit Excel set up for European number formats.",
+                            visibleWhen: .init("format", in: ["csv"])),
+                OptionField("numbersAsNumbers", "Store numbers as numbers", .toggle,
+                            help: "So Excel can add them up. Codes with leading zeros, like 007, stay as text.",
+                            visibleWhen: .init("format", in: ["xlsx"])),
+                OptionField("headerRow", "First row is a header", .toggle,
+                            help: "Bold and frozen in Excel; the names of each field in JSON.", advanced: true),
+            ]
+        case "split-csv":
+            return [
+                OptionField("splitBy", "Split by", .choice([
+                    .init("rows", "Rows per file"),
+                    .init("files", "Number of files"),
+                    .init("size", "File size"),
+                    .init("column", "Values in a column"),
+                ])),
+                OptionField("rowsPerFile", "Rows per file", .integer(range: 1...10_000_000, unit: "rows", optional: false),
+                            visibleWhen: .init("splitBy", in: ["rows"])),
+                OptionField("fileCount", "Number of files", .integer(range: 2...1000, unit: "files", optional: false),
+                            visibleWhen: .init("splitBy", in: ["files"])),
+                OptionField("maxSizeMB", "Largest file", .integer(range: 1...10_000, unit: "MB", optional: false),
+                            visibleWhen: .init("splitBy", in: ["size"])),
+                OptionField("column", "Column", .text(placeholder: "Name from the first row, or 1, 2, 3…", optional: false),
+                            help: "Each different value gets its own file, such as one per country.",
+                            visibleWhen: .init("splitBy", in: ["column"])),
+                OptionField("keepHeader", "Repeat the header row in every file", .toggle),
+            ]
+        case "clean-up-csv":
+            return [
+                OptionField("trimSpaces", "Trim spaces around values", .toggle),
+                OptionField("removeEmptyRows", "Remove empty rows", .toggle),
+                OptionField("removeDuplicates", "Remove repeated rows", .toggle,
+                            help: "Keeps the first of rows that match exactly."),
+                OptionField("fixEncoding", "Fix garbled text", .toggle,
+                            help: "Repairs text like CafÃ© that was saved in the wrong encoding."),
+                OptionField("dates", "Dates", .choice([
+                    .init("keep", "Leave as they are"),
+                    .init("iso", "Year-month-day (2024-03-31)"),
+                ])),
+                OptionField("dateOrder", "Dates like 03/04/2024 are", .choice([
+                    .init("auto", "Work it out"),
+                    .init("dayFirst", "Day first (UK)"),
+                    .init("monthFirst", "Month first (US)"),
+                ]), visibleWhen: .init("dates", in: ["iso"])),
+                OptionField("removeEmptyColumns", "Remove empty columns", .toggle, advanced: true),
+                OptionField("headerRow", "First row is a header", .toggle, advanced: true),
+                OptionField("delimiter", "Separate values with", .choice([
+                    .init("keep", "Same as now"),
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                    .init("tab", "Tabs (.tsv)"),
+                ]), advanced: true),
+                OptionField("lineEndings", "Line endings", .choice([
+                    .init("crlf", "Windows and Excel (CRLF)"),
+                    .init("lf", "Mac and Linux (LF)"),
+                ]), advanced: true),
+                OptionField("encoding", "Save as", .choice([
+                    .init("utf8bom", "UTF-8 for Excel"),
+                    .init("utf8", "Plain UTF-8"),
+                ]), advanced: true),
+            ]
+        case "convert-data-formats":
+            return [
+                OptionField("format", "Convert to", .choice([
+                    .init("yaml", "YAML"),
+                    .init("json", "JSON"),
+                    .init("xml", "XML"),
+                    .init("plist", "Property list"),
+                    .init("csv", "CSV"),
+                ])),
+                OptionField("prettyPrint", "Indent so it's readable", .toggle,
+                            visibleWhen: .init("format", in: ["json"])),
+                OptionField("plistFormat", "Property list", .choice([
+                    .init("xml", "Readable (XML)"),
+                    .init("binary", "Binary (smaller)"),
+                ]), visibleWhen: .init("format", in: ["plist"])),
+                OptionField("rootName", "Outer element", .text(placeholder: "root", optional: false),
+                            help: "Used when the data doesn't have a single top-level key.",
+                            visibleWhen: .init("format", in: ["xml"])),
+                OptionField("sortKeys", "Sort keys A to Z", .toggle),
+                OptionField("detectTypes", "From CSV, turn 12 into a number and true into true", .toggle,
+                            help: "Off keeps every value as text.", advanced: true),
+            ]
+        case "convert-contacts":
+            return [
+                OptionField("action", "Do", .choice([
+                    .init("auto", "Convert (vCard ⇄ CSV)"),
+                    .init("toCSV", "Make a CSV"),
+                    .init("toVCard", "Make a vCard"),
+                    .init("split", "One card per file"),
+                    .init("merge", "Merge into one .vcf"),
+                ])),
+                OptionField("csvLayout", "CSV for", .choice([
+                    .init("google", "Google Contacts"),
+                    .init("outlook", "Outlook"),
+                ]), visibleWhen: .init("action", in: ["auto", "toCSV"])),
+                OptionField("vcardVersion", "vCard version", .choice([
+                    .init("3.0", "3.0 (works everywhere)"),
+                    .init("4.0", "4.0"),
+                ]), help: "For cards made from CSV. Cards from .vcf files are kept as they are.", advanced: true),
+                OptionField("removeDuplicates", "Leave out repeated contacts", .toggle,
+                            help: "Same name and first email or phone number."),
+            ]
+        case "json-formatter":
+            return [
+                OptionField("action", "Do", .choice([
+                    .init("pretty", "Pretty-print"),
+                    .init("minify", "Minify"),
+                    .init("check", "Check only"),
+                ])),
+                OptionField("indent", "Indent with", .choice([
+                    .init("2", "2 spaces"),
+                    .init("4", "4 spaces"),
+                    .init("tab", "Tabs"),
+                ]), visibleWhen: .init("action", in: ["pretty"])),
+                OptionField("sortKeys", "Sort keys A to Z", .toggle,
+                            visibleWhen: .init("action", in: ["pretty", "minify"])),
+            ]
         default:
             return []
         }

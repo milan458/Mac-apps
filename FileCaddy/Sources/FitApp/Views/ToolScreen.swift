@@ -441,6 +441,10 @@ enum RunLabel {
         case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
         case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
+        case "clean-up-csv": return "Clean Up \(n) CSV File\(n == 1 ? "" : "s")"
+        case "split-csv": return "Split \(n) CSV File\(n == 1 ? "" : "s")"
+        case "json-formatter": return "Format \(n) JSON File\(n == 1 ? "" : "s")"
+        case "convert-contacts": return "Convert \(n) Contact File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
         case "burn-subtitles", "replace-audio":

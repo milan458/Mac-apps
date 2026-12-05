@@ -13,12 +13,16 @@ struct ToolCardItem: Identifiable, Hashable {
     /// Whether the tool can open all of these files. HEIC to JPG only takes iPhone photos.
     @MainActor func takes(_ files: [URL]) -> Bool {
         if id == "heic-to-jpg", !files.allSatisfy({ ["heic", "heif"].contains($0.pathExtension.lowercased()) }) { return false }
+        if id == LargeCSVCenter.id {
+            return !files.isEmpty && files.allSatisfy { LargeCSVCenter.extensions.contains($0.pathExtension.lowercased()) }
+        }
         guard let tool = ToolRegistry.tool(id: ToolNames.toolID(for: id)) else { return false }
         return files.allSatisfy { tool.descriptor.accepts($0) }
     }
 
-    /// Every tool in registry order, with HEIC to JPG right after Convert Images and Snip Screen
-    /// (an action, not a file tool: clicking it starts a snip) right after Extract Text.
+    /// Every tool in registry order, with HEIC to JPG right after Convert Images, Snip Screen
+    /// (an action, not a file tool: clicking it starts a snip) right after Extract Text, and Open
+    /// Large CSV (a viewer window) right after Split CSV.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
         for tool in ToolRegistry.all {
@@ -32,10 +36,18 @@ struct ToolCardItem: Identifiable, Hashable {
                 let snip = SnipCenter.descriptor
                 items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
             }
+            if d.id == "split-csv" {
+                let viewer = LargeCSVCenter.descriptor
+                items.append(ToolCardItem(id: viewer.id, name: viewer.name, summary: viewer.summary, category: .files))
+            }
         }
         if !items.contains(where: { $0.id == SnipCenter.id }) {
             let snip = SnipCenter.descriptor
             items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
+        }
+        if !items.contains(where: { $0.id == LargeCSVCenter.id }) {
+            let viewer = LargeCSVCenter.descriptor
+            items.append(ToolCardItem(id: viewer.id, name: viewer.name, summary: viewer.summary, category: .files))
         }
         return items
     }

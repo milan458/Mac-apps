@@ -79,3 +79,8 @@ PowerPoint, Excel, OpenDocument and EPUB packages are read and written by `Packa
 (DEFLATE through Apple's Compression framework, so on Linux only stored entries unpack). Zip &
 Unzip has its own archive engine; the two can be merged later. Convert Pages, Numbers & Keynote
 drives Apple's own apps through Apple Events (`osascript`), which needs the Automation permission.
+
+The spreadsheet and data tools use no third-party code: Excel files are read and written by our own
+ZIP, inflate and SpreadsheetML code (`Sources/FitCore/XLSXPackage.swift`), and JSON, YAML and vCard
+by our own parsers in FitCore. Apple's Compression framework does deflate on macOS; elsewhere (the
+Linux tests) a pure Swift inflate stands in.
