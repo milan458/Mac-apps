@@ -103,7 +103,11 @@ final class SpectralDenoiser {
     }
 
     static func window(size: Int) -> [Float] {
-        (0..<size).map { Float((0.5 - 0.5 * cos(2 * Double.pi * Double($0) / Double(size))).squareRoot()) }
+        let step: Double = 2 * Double.pi / Double(size)
+        return (0..<size).map { i -> Float in
+            let hann: Double = 0.5 - 0.5 * cos(step * Double(i))
+            return Float(hann.squareRoot())
+        }
     }
 
     init?(sampleRate: Double, channels count: Int, gate: SpectralGate) {

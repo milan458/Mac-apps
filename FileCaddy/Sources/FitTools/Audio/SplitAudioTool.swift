@@ -133,7 +133,10 @@ public struct SplitAudioTool: FileTool {
             var made: [ProducedFile] = []
             for (i, span) in spans.enumerated() {
                 try Task.checkCancellation()
-                let url = try await export(i + 1, span.start, span.end) { f in job.progress(start + (1 - start) * (Double(i) + f) / n) }
+                let url = try await export(i + 1, span.start, span.end) { f in
+                    let done: Double = (Double(i) + f) / n
+                    job.progress(start + (1 - start) * done)
+                }
                 made.append(ProducedFile(url: url))
             }
             return made
