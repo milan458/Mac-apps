@@ -899,6 +899,37 @@ public enum ToolForms {
                 OptionField("pages", "PDF pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
                 OptionField("outputName", "File name", .text(placeholder: "Scanned Codes", optional: false), advanced: true),
             ]
+        // Next 50: week 1
+        case "barcode-maker":
+            return [
+                OptionField("symbology", "Type", .choice([
+                    .init("code128", "Code 128 (labels, shipping)"),
+                    .init("ean13", "EAN-13 (products)"),
+                    .init("upca", "UPC-A (US products)"),
+                    .init("ean8", "EAN-8 (small products)"),
+                    .init("code39", "Code 39 (older systems)"),
+                    .init("pdf417", "PDF417 (tickets, IDs)"),
+                    .init("aztec", "Aztec (tickets, phones)"),
+                ]), help: "EAN and UPC take digits only; the check digit is added for you, or checked if you type it. Shop barcodes need numbers registered with GS1."),
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG"),
+                    .init("svg", "SVG"),
+                    .init("pdf", "PDF"),
+                ]), help: "SVG and PDF stay sharp at any size, for print."),
+                OptionField("moduleWidth", "Bar width", .integer(range: 1...40, unit: "px", optional: false),
+                            help: "The thinnest bar. 4 prints at about 0.34 mm, the standard size for EAN."),
+                OptionField("height", "Bar height", .integer(range: 20...4000, unit: "px", optional: false),
+                            visibleWhen: .init("symbology", in: ["code128", "ean13", "upca", "ean8", "code39"])),
+                OptionField("showText", "Show the text under the bars", .toggle,
+                            visibleWhen: .init("symbology", in: ["code128", "ean13", "upca", "ean8", "code39"])),
+                OptionField("foreground", "Bar colour", .color),
+                OptionField("transparentBackground", "Transparent background", .toggle),
+                OptionField("background", "Background", .color, visibleWhen: .init("transparentBackground", in: ["false"])),
+                OptionField("checkDigit", "Add a check character", .toggle, advanced: true,
+                            visibleWhen: .init("symbology", in: ["code39"])),
+                OptionField("onePerLine", "One code per line of a text file", .toggle,
+                            help: "Off makes a single PDF417 or Aztec code of the whole file.", advanced: true),
+            ]
 
         // Next 50: week 4
         case "passport-photo":
@@ -1381,6 +1412,53 @@ public enum ToolForms {
                 OptionField("author", "Author", .text(placeholder: "The PDF's own author", optional: false)),
                 OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
             ]
+
+        // Next 50: week 1
+        case "pdf-to-word":
+            return [
+                OptionField("pictures", "Keep pictures", .toggle),
+                OptionField("tables", "Rebuild tables", .toggle,
+                            help: "Text that lines up in columns becomes a Word table."),
+                OptionField("keepPageBreaks", "Start a new page where the PDF does", .toggle,
+                            help: "Off lets the text flow, which is easier to edit."),
+                OptionField("ocr", "Read scanned pages", .toggle,
+                            help: "Pages that are pictures of text are read with Live Text, on this Mac."),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "powerpoint-to-pdf":
+            return [
+                OptionField("layout", "Layout", .choice([
+                    .init("slides", "Slides"),
+                    .init("notes", "Slides with notes"),
+                    .init("handouts", "Handouts"),
+                ]), help: "Keynote opens each PowerPoint file and exports it, so it must be installed (free from the App Store). macOS asks once for permission to control it."),
+                OptionField("includeSkipped", "Include skipped slides", .toggle),
+                OptionField("imageQuality", "Picture quality", .choice([
+                    .init("best", "Best"),
+                    .init("better", "Better"),
+                    .init("good", "Good (smaller)"),
+                ]), advanced: true),
+            ]
+        case "excel-to-pdf":
+            return [
+                OptionField("engine", "Lay out with", .choice([
+                    .init("auto", "Numbers if installed"),
+                    .init("numbers", "Numbers"),
+                    .init("table", "FileCaddy (CSV and .xlsx)"),
+                ]), help: "Numbers keeps Excel's look (free from the App Store; macOS asks once for permission to control it). FileCaddy draws a plain table of the values, with no other app needed."),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("engine", in: ["auto", "table"])),
+                OptionField("orientation", "Orientation", .choice([
+                    .init("auto", "Automatic"),
+                    .init("portrait", "Portrait"),
+                    .init("landscape", "Landscape"),
+                ]), help: "Automatic turns wide tables sideways.", visibleWhen: .init("engine", in: ["auto", "table"])),
+                OptionField("fontSize", "Text size", .integer(range: 6...24, unit: "pt", optional: false), advanced: true,
+                            visibleWhen: .init("engine", in: ["auto", "table"])),
+            ]
         // MARK: Files (launch batch E)
         case "batch-rename":
             return [
@@ -1496,12 +1574,13 @@ public enum ToolForms {
                 OptionField("format", "Save as", .choice([
                     .init("pdf", "PDF"),
                     .init("docx", "Word (.docx)"),
+                    .init("doc", "Word 97–2004 (.doc)"),
                     .init("rtf", "RTF"),
                     .init("odt", "OpenDocument (.odt)"),
                     .init("html", "Web page (.html)"),
                     .init("txt", "Plain text"),
                     .init("md", "Markdown"),
-                ]), help: "Takes Word, RTF, OpenDocument, HTML, text and Markdown files. Files already in this format are skipped."),
+                ]), help: "Takes Word (.docx and old .doc), RTF, OpenDocument, HTML, text and Markdown files. Files already in this format are skipped."),
                 OptionField("pageSize", "Pages", .choice([
                     .init("a4", "A4"),
                     .init("letter", "Letter"),
@@ -2294,6 +2373,50 @@ public enum ToolForms {
                             visibleWhen: .init("replace", in: ["true"])),
                 OptionField("dotMatchesLineBreaks", ". matches line breaks too", .toggle, advanced: true),
                 OptionField("allowComments", "Ignore spaces and # comments in the pattern", .toggle, advanced: true),
+            ]
+
+        // Next 50: week 1
+        case "word-counter":
+            return [
+                OptionField("saveAs", "Save", .choice([
+                    .init("none", "Nothing (just show it)"),
+                    .init("txt", "A report (.txt)"),
+                    .init("csv", "A spreadsheet (.csv)"),
+                ]), help: "The counts always show in the results. Your files are never changed."),
+                OptionField("readingSpeed", "Reading speed", .integer(range: 50...1000, unit: "words a minute", optional: false), advanced: true),
+                OptionField("speakingSpeed", "Speaking speed", .integer(range: 50...1000, unit: "words a minute", optional: false), advanced: true),
+            ]
+        case "base64":
+            return [
+                OptionField("direction", "Do", .choice([
+                    .init("auto", "Work it out"),
+                    .init("encode", "Encode"),
+                    .init("decode", "Decode"),
+                ]), help: "Work it out decodes .b64 files, data: addresses and Base64 text, and encodes everything else."),
+                OptionField("encodeAs", "Encode as", .choice([
+                    .init("b64", "Base64 text (.b64)"),
+                    .init("datauri", "Data URI (for HTML and CSS)"),
+                ]), visibleWhen: .init("direction", in: ["auto", "encode"])),
+                OptionField("lineBreaks", "Break lines every 76 characters", .toggle, advanced: true,
+                            visibleWhen: .init("encodeAs", in: ["b64"])),
+                OptionField("urlSafe", "URL-safe (- and _ instead of + and /)", .toggle, advanced: true,
+                            visibleWhen: .init("encodeAs", in: ["b64"])),
+            ]
+        case "uuid-generator":
+            return [
+                OptionField("version", "Kind", .choice([
+                    .init("v4", "Random (v4)"),
+                    .init("v7", "Time-ordered (v7)"),
+                ]), help: "Version 7 UUIDs sort in the order they were made, which databases like."),
+                OptionField("count", "How many", .integer(range: 1...100000, unit: nil, optional: false),
+                            help: "For Make UUIDs. A dropped list gets one for each line or row."),
+                OptionField("saveAs", "Save as", .choice([
+                    .init("txt", "Text (.txt)"),
+                    .init("csv", "Spreadsheet (.csv)"),
+                ])),
+                OptionField("uppercase", "Capital letters", .toggle),
+                OptionField("hyphens", "Hyphens", .toggle),
+                OptionField("braces", "In braces {…}", .toggle, advanced: true),
             ]
         default:
             return []

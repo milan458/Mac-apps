@@ -44,18 +44,23 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["edit-pdf", "vocal-remover", "bpm-key-finder", "signature-maker", "colour-picker", "placeholder-maker", "timestamp-converter",
-                         "remove-video-background", "record-screen", "image-to-svg", "edit-gif", "icon-maker", "compare-documents", "clean-up-text",
-                         "remove-object", "convert-fonts", "add-subtitle-track", "watermark-video", "beautify-images",
-                         "side-by-side-video", "live-photo-to-video", "find-large-files",
-                         "pdf-to-excel", "passport-photo", "enhance-photos", "pdf-to-powerpoint", "pdf-to-epub", "split-image", "jwt-decoder",
-                         "blur-background", "make-pdf-fillable", "email-to-pdf", "translate-documents", "merge-word-documents",
-                         "open-winmail-dat", "open-sqlite",
-                         "reverse-media", "audiogram", "photos-to-video", "audio-eq", "change-pitch", "url-encode", "regex-tester",
-                         "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
-                         "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
-                         "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
-                         "web-to-pdf", "extract-pdf-images"]
+    static let newest = ["pdf-to-word", "barcode-maker", "word-counter", "powerpoint-to-pdf", "excel-to-pdf", "base64", "uuid-generator",
+                         "word-to-pdf", "edit-pdf", "vocal-remover", "bpm-key-finder", "signature-maker", "colour-picker", "placeholder-maker",
+                         "timestamp-converter", "remove-video-background", "record-screen", "image-to-svg", "edit-gif", "icon-maker", "compare-documents",
+                         "clean-up-text", "pdf-to-excel", "passport-photo", "enhance-photos", "pdf-to-powerpoint", "pdf-to-epub", "split-image",
+                         "jwt-decoder", "reverse-media", "audiogram", "photos-to-video", "audio-eq", "change-pitch", "url-encode", "regex-tester",
+                         "blur-background", "make-pdf-fillable", "email-to-pdf", "translate-documents", "merge-word-documents", "open-winmail-dat",
+                         "open-sqlite", "remove-object", "convert-fonts", "add-subtitle-track", "watermark-video", "beautify-images", "side-by-side-video",
+                         "live-photo-to-video", "find-large-files", "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video",
+                         "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker",
+                         "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet",
+                         "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents",
+                         "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets",
+                         "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio",
+                         "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
+                         "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv",
+                         "organize-files", "split-join-files", "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers",
+                         "crop-pdf", "grayscale-pdf", "web-to-pdf", "extract-pdf-images"]
 
     private static let entries: [String: Entry] = [
         // Video
@@ -146,6 +151,9 @@ enum ToolCatalog {
         "split-image": Entry(job: "Cut an image into tiles for an Instagram grid or a big print", formats: "3×3, 3×1, any grid · A4 poster", badge: .new, jobs: [.cut]),
         // Next 50: week 6
         "blur-background": Entry(job: "Blur the background of a photo like Portrait mode", formats: "Soft, strong or portrait", badge: .new, jobs: [.ai]),
+        // Next 50: week 1
+        "barcode-maker": Entry(job: "Make a barcode for a product, label or ticket", formats: "EAN, UPC, Code 128 · PNG, SVG, PDF",
+                               badge: .new, jobs: [.convert]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
@@ -179,6 +187,12 @@ enum ToolCatalog {
         // Next 50: week 6
         "make-pdf-fillable": Entry(job: "Turn a flat form into one people can type into", formats: "Lines, boxes and tick boxes become fields", badge: .new, jobs: [.pages]),
         "email-to-pdf": Entry(job: "Save emails as PDFs for records or a case file", formats: "EML and Outlook MSG to PDF", badge: .new, jobs: [.convert]),
+        // Next 50: week 1
+        "pdf-to-word": Entry(job: "Turn a PDF into a Word file I can edit", formats: "PDF to DOCX, scans too", badge: .new, jobs: [.convert]),
+        "powerpoint-to-pdf": Entry(job: "Turn slides into a PDF to send or print", formats: "PPTX, PPT · uses Keynote", badge: .new,
+                                   jobs: [.convert]),
+        "excel-to-pdf": Entry(job: "Turn a spreadsheet into a PDF that fits the page", formats: "XLSX, XLS, CSV", badge: .new,
+                              jobs: [.convert, .fit]),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
@@ -236,5 +250,11 @@ enum ToolCatalog {
         "merge-word-documents": Entry(job: "Combine several Word files into one", formats: "DOCX, pictures and styles kept", badge: .new, jobs: []),
         "open-winmail-dat": Entry(job: "Get the attachments out of a winmail.dat from Outlook", formats: "winmail.dat, ATT00001.dat", badge: .new, jobs: [.convert]),
         "open-sqlite": Entry(job: "Look inside a .db file and export its tables", formats: "SQLite to Excel, CSV or JSON", badge: .new, jobs: [.convert]),
+        // Next 50: week 1
+        "word-to-pdf": Entry(job: "Turn a Word file into a PDF", formats: "DOCX and DOC to PDF", badge: .new, jobs: [.convert]),
+        "word-counter": Entry(job: "Count the words in my essay or document", formats: "Word, PDF, text · reading time", badge: .new,
+                              jobs: []),
+        "base64": Entry(job: "Turn a file or text into Base64 and back", formats: "B64, data URI", badge: .new, jobs: [.convert]),
+        "uuid-generator": Entry(job: "Get UUIDs for code or a spreadsheet", formats: "v4 or v7 · text or CSV", badge: .new, jobs: []),
     ]
 }

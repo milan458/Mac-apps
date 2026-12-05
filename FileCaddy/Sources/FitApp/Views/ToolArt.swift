@@ -161,6 +161,12 @@ enum ToolArtData {
         "percent": "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
         "regex": "M5 18h.01M15 4v9M11 6l8 5M19 6l-8 5", "audiogram": "M3 4h18v16H3zM7 10v4M10 8v8M13 9v6M16 11v2",
         "slideshow": "M3 7h14v12H3zM7 4h14v12M6 16l3.5-4 2.5 3 1.5-2 2.5 3",
+        // Next 50: week 1
+        "barcode": "M4 5v14M7 5v14M9.5 5v14M13 5v14M15 5v14M18 5v14M20 5v14",
+        "toword": "M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.5 6 2.5-4.5 2.5 4.5 1.5-6",
+        "count": "M4 7h4M6 5v14M4 19h4M11 9h3a2 2 0 0 1 0 4h-2a2 2 0 0 0 0 4h3M18 9h2v10M17 19h4",
+        "base64": "M7 8l-4 4 4 4M17 8l4 4-4 4M10 17h4M12 7v10",
+        "uuid": "M4 9h16M4 15h16M10 3L8 21M16 3l-2 18M2 3h3M19 21h3",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -206,6 +212,9 @@ enum ToolArtData {
         // Next 50: week 5
         "reverse-media": "rewind", "audiogram": "audiogram", "photos-to-video": "slideshow", "audio-eq": "eq", "change-pitch": "note",
         "url-encode": "percent", "regex-tester": "regex",
+        // Next 50: week 1
+        "pdf-to-word": "toword", "word-to-pdf": "convert", "barcode-maker": "barcode", "word-counter": "count",
+        "powerpoint-to-pdf": "slides", "excel-to-pdf": "table", "base64": "base64", "uuid-generator": "uuid",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

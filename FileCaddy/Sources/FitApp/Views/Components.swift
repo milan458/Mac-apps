@@ -132,6 +132,8 @@ enum ToolIcon {
         case "split-image": return "square.grid.3x3"
         // Next 50: week 6
         case "blur-background": return "camera.aperture"
+        // Next 50: week 1
+        case "barcode-maker": return "barcode"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
@@ -163,6 +165,11 @@ enum ToolIcon {
         // Next 50: week 6
         case "make-pdf-fillable": return "rectangle.and.pencil.and.ellipsis"
         case "email-to-pdf": return "envelope"
+        // Next 50: week 1
+        case "pdf-to-word": return "doc.richtext.fill"
+        case "word-to-pdf": return "doc.badge.arrow.up"
+        case "powerpoint-to-pdf": return "rectangle.on.rectangle.angled"
+        case "excel-to-pdf": return "tablecells.fill"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"
@@ -199,6 +206,10 @@ enum ToolIcon {
         case "find-large-files": return "externaldrive.badge.exclamationmark"
         // Next 50: week 4
         case "jwt-decoder": return "key"
+        // Next 50: week 1
+        case "word-counter": return "textformat.123"
+        case "base64": return "chevron.left.slash.chevron.right"
+        case "uuid-generator": return "number"
         case "watched-folders": return "eye"
         // Next 50: week 2
         case "edit-pdf": return "square.and.pencil"
