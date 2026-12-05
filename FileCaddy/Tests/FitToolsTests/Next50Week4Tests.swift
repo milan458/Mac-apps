@@ -133,8 +133,8 @@ final class Next50Week4Tests: XCTestCase {
         let pdf = try tablePDF()
         let csv = try onlyReport(try await runTool("pdf-to-excel", [pdf], into: outDir, preset: "CSV"))
         let text = try String(contentsOf: try XCTUnwrap(csv.saved.first), encoding: .utf8)
-        XCTAssertTrue(text.contains("Coffee shop"))
-        XCTAssertTrue(text.contains("2500.00"))
+        XCTAssertTrue(text.contains("Coffee shop"), text)
+        XCTAssertTrue(text.contains("2500.00"), text)
         let whole = try onlyReport(try await runTool("pdf-to-excel", [pdf], into: outDir, preset: "Whole pages"))
         let rows = try XLSXWorkbook.read(Data(contentsOf: try XCTUnwrap(whole.saved.first)))[0].rows
         XCTAssertTrue(rows.flatMap { $0 }.contains { $0.contains("Thank you") })
