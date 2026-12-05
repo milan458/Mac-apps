@@ -53,7 +53,7 @@ public struct RedactImageTool: FileTool {
         summary: "Black out emails, phone numbers and words in screenshots and photos, or any area you choose.",
         categories: [.images],
         accepts: [.image],
-        keywords: ["redact", "black out", "censor", "hide text", "screenshot", "email", "phone number", "card number",
+        keywords: ["redact", "black out", "censor", "hide text", "screenshots", "email", "phone number", "card number",
                    "privacy", "pixelate", "personal data", "gdpr"],
         pickerRank: 60,
         maxParallel: 2

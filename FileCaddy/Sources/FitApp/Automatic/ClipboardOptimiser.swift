@@ -43,7 +43,7 @@ public final class ClipboardOptimiser {
         summary: "Shrink images on the clipboard as you copy them, if you turn it on.",
         categories: [.images],
         accepts: [],
-        keywords: ["clipboard", "copied image", "copy", "paste", "screenshot", "optimise", "optimize", "shrink",
+        keywords: ["clipboard", "copied image", "copy", "paste", "screenshots", "optimise", "optimize", "shrink",
                    "compress clipboard", "smaller screenshots"],
         pickerRank: 99
     )
