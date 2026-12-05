@@ -971,6 +971,104 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+
+def scan_document():
+    # A photo of a sheet lying crooked on a desk, found and squared up into a clean PDF page.
+    c = CAT["pdf"]["c"]
+    s = '<rect x="16" y="16" width="118" height="108" rx="8" fill="#5A4636" filter="url(#f_sh)"></rect>'
+    s += '<rect x="16" y="16" width="118" height="108" rx="8" fill="#000" fill-opacity=".12"></rect>'
+    pts = [(38, 34), (112, 26), (118, 108), (30, 112)]
+    s += f'<path d="M{pts[0][0]} {pts[0][1]} L{pts[1][0]} {pts[1][1]} L{pts[2][0]} {pts[2][1]} L{pts[3][0]} {pts[3][1]} Z" fill="#F4F1EA"></path>'
+    for i in range(6):
+        y0 = 46 + i * 9
+        s += f'<path d="M{44 - i * .6:.1f} {y0 - 1 - i * .1:.1f} L{100 - i * .6 - (12 if i == 5 else 0):.1f} {y0 - 6 - i * .1:.1f}" stroke="#C6BFAF" stroke-width="2.4" stroke-linecap="round"></path>'
+    s += f'<path d="M{pts[0][0]} {pts[0][1]} L{pts[1][0]} {pts[1][1]} L{pts[2][0]} {pts[2][1]} L{pts[3][0]} {pts[3][1]} Z" fill="none" stroke="{c}" stroke-width="1.6" stroke-dasharray="4 3"></path>'
+    s += ''.join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="#fff" stroke="{c}" stroke-width="2"></circle>' for x, y in pts)
+    s += arrow(140, 66, 162, 68)
+    s += doc(170, 18, 72, 98, lines=7, ring=True, ext="PDF")
+    return s + chip(206, 122, "Squared up", "green")
+
+
+def clean_up_scans():
+    # A grey, tilted, speckled scan becomes a straight page on white paper.
+    s = '<g transform="rotate(-5 76 72)">'
+    s += '<rect x="34" y="16" width="84" height="112" fill="#DCD8CF" filter="url(#f_sh)"></rect>'
+    s += '<rect x="34" y="16" width="26" height="112" fill="#000" fill-opacity=".1"></rect>'
+    s += f'<rect x="46" y="30" width="40" height="5" rx="1.2" fill="{CAT["pdf"]["c"]}" fill-opacity=".7"></rect>'
+    s += ''.join(f'<rect x="46" y="{44 + i * 10}" width="{[60, 52, 58, 44, 56, 38, 50, 30][i]}" height="2.6" rx="1" fill="#8F8A80"></rect>' for i in range(8))
+    s += ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#5F5B54"></circle>' for x, y, r in
+                 [(52, 38, .9), (100, 26, 1.2), (108, 92, .8), (40, 70, 1), (96, 118, 1.1), (70, 120, .7), (112, 58, .9)])
+    s += '</g>'
+    s += arrow(134, 66, 156, 68)
+    s += '<rect x="164" y="18" width="76" height="102" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<rect x="174" y="30" width="36" height="5" rx="1.2" fill="{CAT["pdf"]["c"]}"></rect>'
+    s += ''.join(f'<rect x="174" y="{42 + i * 9}" width="{[54, 47, 52, 40, 50, 34, 45, 27][i]}" height="2.4" rx="1" fill="#3D4248"></rect>' for i in range(8))
+    s += '<rect x="161.5" y="15.5" width="81" height="107" rx="2" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + sparkle(244, 22, 5, CAT["pdf"]["c"]) + chip(202, 124, "Straight and white", "green")
+
+
+def combine_odd_even():
+    # Fronts and backs, scanned in two passes, merged back into page order.
+    c = CAT["pdf"]["c"]
+    s = ""
+    for i in range(3):
+        s += doc(14 + i * 4, 10 + i * 4, 40, 50, lines=3, header=False)
+    s += f'<text x="38" y="54" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">1 3 5</text>'
+    for i in range(3):
+        s += doc(14 + i * 4, 74 + i * 4, 40, 50, lines=3, header=False, scan=True)
+    s += '<text x="38" y="118" text-anchor="middle" font-size="8" font-weight="800" fill="#8F8A80">6 4 2</text>'
+    s += arrow(68, 70, 94, 70)
+    for i in range(6):
+        x = 102 + i * 23
+        s += doc(x, 34 + (i % 2) * 4, 32, 44, lines=3, header=False, scan=i % 2 == 1, ring=i == 5)
+        s += f'<text x="{x + 16}" y="{70 + (i % 2) * 4}" text-anchor="middle" font-size="8" font-weight="800" fill="{c if i % 2 == 0 else "#8F8A80"}">{i + 1}</text>'
+    return s + chip(172, 98, "Fronts and backs in order", "green")
+
+
+def change_page_size():
+    # A Letter page redrawn on A4, content scaled to fit.
+    c = CAT["pdf"]["c"]
+    s = doc(22, 26, 84, 98, lines=6)
+    s += chip(64, 8, "Letter")
+    s += arrow(114, 72, 138, 72)
+    s += doc(146, 14, 82, 116, lines=0, ring=True, header=False)
+    s += f'<rect x="150" y="24" width="70" height="82" fill="none" stroke="{c}" stroke-opacity=".35" stroke-dasharray="3 2"></rect>'
+    s += doc(151, 25, 68, 80, lines=6)
+    return s + chip(234, 66, "A4", "green")
+
+
+def pdf_booklet():
+    # Pages laid out two to a sheet in booklet order, and four to a sheet.
+    c = CAT["pdf"]["c"]
+    s = '<rect x="16" y="26" width="128" height="88" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += doc(22, 32, 56, 76, lines=5) + doc(82, 32, 56, 76, lines=5)
+    s += '<line x1="80" y1="28" x2="80" y2="112" stroke="#9AA2AA" stroke-width="1.2" stroke-dasharray="3 2"></line>'
+    s += f'<text x="50" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">8</text>'
+    s += f'<text x="110" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">1</text>'
+    s += chip(80, 120, "Booklet", "green")
+    s += '<rect x="160" y="22" width="80" height="96" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i in range(4):
+        s += doc(166 + (i % 2) * 36, 28 + (i // 2) * 44, 32, 40, lines=3, header=i % 2 == 0)
+    s += '<rect x="157.5" y="19.5" width="85" height="101" rx="6" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(200, 124, "4 per sheet")
+
+
+def batch_print():
+    # Several kinds of file, one dialog, everything out of the printer.
+    c = CAT["pdf"]["c"]
+    s = file_icon(10, 46, 34, 46, c, "PDF", photo=True)
+    s += file_icon(48, 40, 34, 46, CAT["images"]["c"], "JPG", photo=True)
+    s += file_icon(86, 46, 34, 46, "#2B6CB0", "DOCX")
+    s += arrow(124, 70, 142, 70)
+    s += '<rect x="158" y="24" width="76" height="28" rx="3" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="148" y="48" width="96" height="44" rx="10" fill="#3A3F45" filter="url(#f_sh)"></rect>'
+    s += '<rect x="158" y="78" width="76" height="6" rx="3" fill="#1F2328"></rect>'
+    s += '<circle cx="232" cy="60" r="3" fill="#34C46A"></circle>'
+    s += '<rect x="162" y="82" width="68" height="40" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += ''.join(f'<rect x="170" y="{92 + i * 7}" width="{[46, 38, 50, 30][i]}" height="2.4" rx="1" fill="{LINE}"></rect>' for i in range(4))
+    s += f'<rect x="170" y="86" width="26" height="3" rx="1" fill="{c}"></rect>'
+    return s + chip(65, 22, "One print dialog") + chip(196, 124, "3 files printed", "green")
+
 LAUNCH = [
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
@@ -980,6 +1078,8 @@ LAUNCH = [
     ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
     ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "web-clipper", web_clipper), ("pdf", "extract-pdf-images", extract_pdf_images),
+    ("pdf", "scan-document", scan_document), ("pdf", "clean-up-scans", clean_up_scans), ("pdf", "combine-odd-even", combine_odd_even),
+    ("pdf", "change-page-size", change_page_size), ("pdf", "pdf-booklet", pdf_booklet), ("pdf", "batch-print", batch_print),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
 ]
