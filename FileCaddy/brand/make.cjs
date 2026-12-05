@@ -45,6 +45,8 @@ const faviconSvg = svg("glyph-inline.svg")
   await png(icon, 512, join(site, "icons", "icon-512.png"));
   await png(square, 512, join(site, "icons", "icon-maskable-512.png"));
   await png(icon, 256, join(tmp, "app-icon-256.png"));
+  mkdirSync(join(site, "press"), { recursive: true });
+  await png(icon, 1024, join(site, "press", "filecaddy-icon-1024.png")); // the press kit's app icon (/press/)
   execFileSync("python3", ["-I", "-c", `
 import sys
 from PIL import Image

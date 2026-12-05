@@ -315,3 +315,15 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
 document.querySelectorAll("[data-until]").forEach(function (el) {
   if (Date.now() >= Date.parse(el.getAttribute("data-until"))) el.hidden = true;
 });
+
+// ---- Copy buttons (press kit): <button data-copy="#id"> copies that element's text ----
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var el = document.querySelector(b.getAttribute("data-copy"));
+    if (!el) return;
+    var text = Array.prototype.map.call(el.querySelectorAll("p"), function (p) { return p.textContent; }).join("\n\n") || el.textContent;
+    var done = function (ok) { var t = b.textContent; b.textContent = ok ? "Copied" : "Select and copy"; setTimeout(function () { b.textContent = t; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+});

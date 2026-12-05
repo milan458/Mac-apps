@@ -1,7 +1,7 @@
 // Builds filecaddy.app into public/. Node 18+, no dependencies.
 //   node build.mjs                      uses ./content
 //   CONTENT_DIR=/path node build.mjs    uses another content folder (testing)
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from "node:fs";
 import { lightDarkFallback } from "./css-fallback.mjs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
@@ -292,6 +292,7 @@ const footer = (root) => {
     <li><a href="${root}pricing/">Pricing</a></li>
     <li><a href="${root}download/">Download</a></li>
     <li><a href="${root}about/">About</a></li>
+    <li><a href="${root}press/">Press kit</a></li>
     <li><a href="${root}support/">Support</a></li>
     <li><a href="${root}terms/">Terms</a></li>
     <li><a href="${root}refund/">Refund policy</a></li>
@@ -1289,6 +1290,158 @@ addPage({ path: "about/", title: "About", summary: `Who builds ${site.name}.`, k
    <p>Questions, bugs or a tool you'd like to see: <a href="mailto:${esc(site.supportEmail)}">${esc(site.supportEmail)}</a>.</p>
   </article></div></section>${ctaBand(root, "web_about", `Try ${site.name}`, tryText())}` }));
 
+// Press kit (/press/): fact sheet, ready-to-use descriptions, logos, icon, images and one ZIP of all of it.
+// Files are written to public/press/ (not /assets/, which is cached for a year without a version).
+// Screenshots: put PNG or JPG files in src/press/screenshots/ and they appear here and in the ZIP.
+{
+  const pressDir = join(here, "src", "press");
+  const shotDir = join(pressDir, "screenshots");
+  const shots = existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort() : [];
+  const offer = site.launchOffer && site.launchOffer.ends && site.launchOffer.ends >= new Date().toISOString().slice(0, 10) ? site.launchOffer : null;
+  const plans = paidPlans();
+  const priceLine = plans.map((p) => `${p.name} $${p.price}`).join(", ");
+  const catCounts = CAT_ORDER.map((id) => [catById[id].name, readyTools.filter((t) => t.category === id).length]).filter(([, n]) => n);
+  const examples = { video: "compress a video to fit Discord, email or WhatsApp, trim it, make clips or turn it into a GIF",
+    audio: "convert, compress, merge or transcribe audio", images: "convert HEIC to JPG, compress, resize, remove backgrounds, read text (OCR) or strip metadata",
+    pdf: "compress, merge, split, sign, redact, password-protect or make PDFs searchable", files: "batch rename, check checksums, fix photo dates or merge CSV files" };
+  const desc = {
+    line: `${site.name}: ${readyTools.length} file tools for your Mac. ${site.tagline}`,
+    short: `${site.name} is a Mac app with ${readyTools.length} tools for compressing, converting and fixing video, audio, images, PDFs and other files. Everything runs on your Mac, nothing is uploaded, and you pay once.`,
+    long: [
+      `${site.name} is a native Mac app with ${readyTools.length} file tools in one window. You can ${examples.video}; ${examples.images}; ${examples.pdf}; ${examples.audio}; and ${examples.files}.`,
+      `Every tool runs on your Mac, so files are never uploaded, and there's no account. Presets are named by where the file is going, such as Discord, Gmail or WhatsApp, so you don't need to know codec settings. Results are saved as new files, and a compressed file that wouldn't be smaller is never saved.`,
+      `${site.name} also has a built-in MCP server, so AI apps such as Claude, ChatGPT and Cursor can use the same tools on files on your Mac.`,
+      `It costs $${PRICE()} once for one Mac (${priceLine}), with every 1.x update and the new tools added in them included, and a 7-day refund. It needs ${site.requirements}. ${site.name} is made by ${MAKER}, an independent studio.`,
+    ],
+  };
+  const facts = [
+    ["Product", site.name],
+    ["Made by", `${MAKER}, an independent studio`],
+    ...(site.launched ? [["Released", fmtDate(site.launched)]] : []),
+    ["What it is", `A native Mac app with ${readyTools.length} file tools: ${catCounts.map(([n, c]) => `${n} ${c}`).join(", ")}`],
+    ["Runs on", site.requirements],
+    ["Price", `One-time purchase: ${priceLine}. No subscription.`],
+    ...(offer ? [["Launch offer", `${offer.percent}% off with the code ${offer.code} until ${fmtDate(offer.ends)}`]] : []),
+    ["Refund", site.refund],
+    ["Updates", `${site.updates}, including new tools`],
+    ["Privacy", "Files are processed on the Mac and never uploaded. No account, no analytics in the app."],
+    ["AI apps", "Built-in MCP server for Claude, ChatGPT, Cursor and other AI apps"],
+    ["Website", URL_BASE.replace(/^https?:\/\//, "")],
+    ["Press contact", site.supportEmail],
+  ];
+  const keyPoints = [
+    ["Every file job in one app", `${readyTools.length} tools for video, audio, images, PDFs and files, so there's no need for a different app or website for each job.`],
+    ["Nothing is uploaded", "Every tool runs on the Mac, with Apple's frameworks or engines bundled in the app. It works offline, apart from tools that need a link you give them."],
+    ["Fit any file under any limit", "Pick where the file is going (Discord, Gmail, WhatsApp or a size in MB) and FileCaddy makes it fit."],
+    ["Safe with your files", "Results are new files. Originals aren't overwritten, and a compressed result that isn't smaller is never saved."],
+    ["Works with AI apps", "A built-in MCP server lets Claude, ChatGPT, Cursor and other AI apps use the same tools on the Mac."],
+    ["Pay once", `$${PRICE()} once for one Mac. Every 1.x update is included, with a 7-day refund.`],
+  ];
+  // Files offered one by one and in the ZIP: [file name in /press/, source, label, preview background]
+  const brandSrc = (f) => join(here, "src", "assets", "brand", f);
+  const files = [
+    ["filecaddy-icon-1024.png", join(pressDir, "filecaddy-icon-1024.png"), "App icon, PNG, 1024 × 1024", ""],
+    ["filecaddy-icon.svg", brandSrc("icon.svg"), "App icon, SVG", ""],
+    ["filecaddy-mark-color.svg", brandSrc("glyph-color.svg"), "Logo mark for light backgrounds, SVG", "light"],
+    ["filecaddy-mark-on-dark.svg", brandSrc("glyph-dark.svg"), "Logo mark for dark backgrounds, SVG", "dark"],
+    ["filecaddy-mark-white.svg", brandSrc("glyph-white.svg"), "Logo mark, white, SVG", "dark"],
+    ["filecaddy-mark-mono.svg", brandSrc("glyph-mono.svg"), "Logo mark, one colour, SVG", "light"],
+    ["filecaddy-share-image.png", join(here, "src", "assets", "og.png"), "Share image, PNG, 1200 × 630", ""],
+  ].filter(([, src]) => existsSync(src));
+  const ills = readyTools.filter(hasIll);
+  const readme = `${site.name} press kit
+${URL_BASE}/press/
+
+ONE LINE
+${desc.line}
+
+SHORT DESCRIPTION
+${desc.short}
+
+LONG DESCRIPTION
+${desc.long.join("\n\n")}
+
+FACT SHEET
+${facts.map(([k, v]) => `${k}: ${v}`).join("\n")}
+
+ALL ${readyTools.length} TOOLS
+${CAT_ORDER.map((id) => `${catById[id].label}: ${toolsIn(id).filter((t) => t.status !== "coming").map((t) => t.name).join(", ")}`).join("\n")}
+
+USING THESE FILES
+You're free to use the icon, logo, images and text in articles, videos and reviews about ${site.name}.
+Please write the name as ${site.name} (one word, capital F and C) and don't change the icon's colours or shape.
+For a review licence or anything else, email ${site.supportEmail}.
+`;
+  // A small ZIP writer (stored, no compression: the images are already compressed). No dependencies.
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (buf) => { let c = 0xffffffff; for (const b of buf) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const zip = (entries) => {
+    const local = [], central = []; let offset = 0;
+    const dosTime = 0, dosDate = ((2026 - 1980) << 9) | (12 << 5) | 5; // fixed date, so the ZIP only changes when its files do
+    for (const [name, data] of entries) {
+      const n = Buffer.from(name, "utf8"), crc = crc32(data);
+      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(0, 8);
+      h.writeUInt16LE(dosTime, 10); h.writeUInt16LE(dosDate, 12); h.writeUInt32LE(crc, 14); h.writeUInt32LE(data.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(n.length, 26); h.writeUInt16LE(0, 28);
+      const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(0, 10);
+      c.writeUInt16LE(dosTime, 12); c.writeUInt16LE(dosDate, 14); c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(offset, 42);
+      local.push(h, n, data); central.push(c, n); offset += 30 + n.length + data.length;
+    }
+    const cd = Buffer.concat(central), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+    return Buffer.concat([...local, cd, end]);
+  };
+  const ZIP_NAME = "filecaddy-press-kit.zip";
+  const zipBuf = zip([
+    ["FileCaddy press kit/README.txt", Buffer.from(readme)],
+    ...files.map(([f, src]) => [`FileCaddy press kit/${f}`, readFileSync(src)]),
+    ...shots.map((f) => [`FileCaddy press kit/screenshots/${f}`, readFileSync(join(shotDir, f))]),
+    ...ills.map((t) => [`FileCaddy press kit/tool-illustrations/${illId(t)}.webp`, readFileSync(join(here, "src", "assets", "tools", `${illId(t)}.webp`))]),
+  ]);
+  const kb = (n) => n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
+  const copyBlock = (id, label, text) => `<div class="pressCopy glass"><div class="pressCopyHead"><h3 id="${id}-h">${esc(label)}</h3><button type="button" class="btn ghost small" data-copy="#${id}">Copy</button></div><div id="${id}" class="pressText">${[].concat(text).map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>`;
+  const pressCt = "web_press";
+  addPage({ path: "press/", title: "Press kit", summary: `Fact sheet, descriptions, logos, icon and images for writing about ${site.name}.`, kind: "Page", keywords: "press kit media kit logo icon screenshots review" },
+    layout({ path: "press/", ct: pressCt, title: `Press kit · ${site.name}`, description: `Everything for writing about ${site.name}: fact sheet, ready-to-use descriptions, app icon, logos and images, in one download.`,
+      jsonld: [crumbsLd([["Press kit", "press/"]]), appLd()],
+      body: (root) => `<section class="band"><div class="wrap">${crumbsHtml(root, [["Press kit"]])}
+  <div class="pressHead">${appIcon(root, 96, "appIcon", true)}<div><h1 class="page">Press kit</h1>
+   <p class="lead">Everything you need to write about ${esc(site.name)}: the facts, descriptions you can paste, and the icon, logos and images. Free to use in articles, videos and reviews.</p>
+   <div class="ctas"><a class="btn main" href="${ZIP_NAME}" download>Download everything (ZIP, ${kb(zipBuf.length)})</a><a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=${encodeURIComponent(`Press: ${site.name}`)}">Email us</a></div></div></div>
+
+  <h2 class="pressH">Fact sheet</h2>
+  <div class="glass pressFacts"><dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k === "Website" ? `<a href="${esc(URL_BASE)}/">${esc(v)}</a>` : k === "Press contact" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</dd></div>`).join("")}</dl></div>
+
+  <h2 class="pressH">Descriptions</h2>
+  <p class="note">Use them as they are or edit them. The tool count and prices update with the site.</p>
+  <div class="pressCopies">${copyBlock("desc-line", "One line", desc.line)}${copyBlock("desc-short", "Short", desc.short)}${copyBlock("desc-long", "Long", desc.long)}</div>
+
+  <h2 class="pressH">What makes it different</h2>
+  <div class="cards">${keyPoints.map(([h, p]) => `<div class="feature glass"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("")}</div>
+
+  <h2 class="pressH">Icon and logos</h2>
+  <div class="pressAssets">${files.map(([f, , label, bg]) => `<a class="pressAsset glass" href="${f}" download><span class="pressPrev${bg ? ` ${bg}` : ""}${f.endsWith("share-image.png") ? " wide" : ""}"><img src="${f}" alt="" loading="lazy" decoding="async"></span><b>${esc(label)}</b><span>${esc(f)}</span></a>`).join("")}</div>
+
+  <h2 class="pressH">Screenshots</h2>
+  ${shots.length
+    ? `<div class="pressShots">${shots.map((f) => `<a class="glass" href="screenshots/${esc(f)}" download><img src="screenshots/${esc(f)}" alt="${esc(`${site.name} screenshot: ${f.replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ")}`)}" loading="lazy" decoding="async"></a>`).join("")}</div>`
+    : `<p>Email <a href="mailto:${esc(site.supportEmail)}?subject=${encodeURIComponent(`Screenshots: ${site.name}`)}">${esc(site.supportEmail)}</a> and we'll send current high-resolution screenshots, or tell us which tools you'd like shown.</p>`}
+
+  ${ills.length ? `<h2 class="pressH">Tool illustrations</h2><p class="note">One for each tool, in light and dark. All ${ills.length} light versions are in the ZIP.</p>
+  <div class="pressIlls">${ills.slice(0, 8).map((t) => `<a class="pressIll glass" href="${root}${esc(t.slug)}/">${ill(root, t)}<b>${esc(t.name)}</b></a>`).join("")}</div>` : ""}
+
+  <h2 class="pressH">All ${readyTools.length} tools</h2>
+  <div class="pressTools">${CAT_ORDER.map((id) => `<div><h3>${sq(id)}<a href="${root}${esc(catById[id].slug)}/">${esc(catById[id].label)}</a></h3><ul>${toolsIn(id).filter((t) => t.status !== "coming").map((t) => `<li><a href="${root}${esc(t.slug)}/">${esc(t.name)}</a></li>`).join("")}</ul></div>`).join("")}</div>
+
+  <div class="split pressFoot">
+   <div class="glass feature"><h3>Reviewing ${esc(site.name)}?</h3><p>Email <a href="mailto:${esc(site.supportEmail)}?subject=${encodeURIComponent(`Review licence: ${site.name}`)}">${esc(site.supportEmail)}</a> from your publication or channel and we'll send a free licence key. We usually answer within a day.</p></div>
+   <div class="glass feature"><h3>Using these files</h3><p>You can use the icon, logos, images and text in anything about ${esc(site.name)}. Please write the name as ${esc(site.name)} (one word, capital F and C) and keep the icon's colours and shape as they are.</p></div>
+  </div>
+ </div></section>` }));
+  mkdirSync(join(out, "press"), { recursive: true });
+  writeFileSync(join(out, "press", ZIP_NAME), zipBuf);
+  for (const [f, src] of files) cpSync(src, join(out, "press", f));
+}
+
 // 404
 write("404.html", layout({ path: "404.html", noindex: true, title: `Page not found · ${site.name}`, description: "This page doesn't exist.",
   body: (root) => `<section class="band"><div class="wrap narrow"><h1 class="page">That page isn't here.</h1><p class="lead">Try the search (⌘K), or start from all tools.</p><div class="ctas"><a class="btn main" href="/tools/">All tools</a><a class="btn ghost" href="/">Home</a></div></div></section>` })
@@ -1348,6 +1501,7 @@ ${toolLines || "- [All tools](" + abs("tools/") + ")"}
 - [Privacy](${abs("privacy/")}): every network call the app makes
 - [Security](${abs("security/")})
 ${guidesIndexable ? `- [Guides](${abs("guides/")})\n` : ""}${glossaryIndexable ? `- [Glossary](${abs("glossary/")})\n` : ""}- [About](${abs("about/")})
+- [Press kit](${abs("press/")}): fact sheet, descriptions, logos and icon
 - [Full text for AI tools](${abs("llms-full.txt")})
 `);
 write("llms-full.txt", `# ${site.name} (${URL_BASE})
