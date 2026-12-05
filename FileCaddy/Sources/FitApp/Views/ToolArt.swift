@@ -119,6 +119,9 @@ enum ToolArtData {
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
         "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+        "play": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 8.5v7l6-3.5z", "audiosync": "M3 9v6h3l4 4V5L6 9zM14 12h7M18 9l3 3-3 3",
+        "ccout": "M3 3h18v11H3zM7 8.5h4M13 8.5h4M12 17v5M9 19l3 3 3-3",
+        "translate": "M3 5h8M7 3v2M4.5 5c.5 3 2.5 5.5 6 7M9.5 5c-.5 3-2.5 5.5-6 7M13 21l4-10 4 10M14.5 17.5h5",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -135,6 +138,7 @@ enum ToolArtData {
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
         "burn-subtitles": "cc", "merge-videos": "merge", "change-speed": "speed", "replace-audio": "sound",
+        "gif-to-video": "play", "fix-audio-sync": "audiosync", "loop-video": "loop", "extract-subtitles": "ccout", "translate-subtitles": "translate",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

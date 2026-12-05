@@ -222,6 +222,47 @@ public enum ToolForms {
                 OptionField("loop", "Repeat it if it's shorter than the video", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
                 OptionField("fadeOut", "Fade it out at the end", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
             ]
+        // 1.1 video batch B
+        case "gif-to-video":
+            return [
+                OptionField("container", "File type", .choice(videoContainers)),
+                OptionField("loops", "Play it", .integer(range: 1...100, unit: "times", optional: false),
+                            help: "Repeats the animation inside the video, since most players don't loop."),
+                OptionField("background", "Behind see-through parts", .color,
+                            help: "Video can't be see-through, so this colour shows instead."),
+                OptionField("codec", "Format", .choice(videoCodecs), advanced: true),
+            ]
+        case "fix-audio-sync":
+            return [
+                OptionField("offset", "Move the sound by", .text(placeholder: "e.g. -0.2 s (sound is late) or +0.2 s (sound is early)", optional: false),
+                            help: "Minus plays the sound earlier, plus plays it later. Nothing is re-encoded."),
+            ]
+        case "loop-video":
+            return [
+                OptionField("mode", "Repeat", .choice([
+                    .init("times", "A number of times"),
+                    .init("length", "To a length"),
+                ]), help: "Nothing is re-encoded, so it takes seconds."),
+                OptionField("times", "Play it", .integer(range: 2...100, unit: "times", optional: false),
+                            visibleWhen: .init("mode", in: ["times"])),
+                OptionField("length", "Make it", .text(placeholder: "e.g. 0:30 or 10:00", optional: false),
+                            help: "The last copy is cut short to land on this length.",
+                            visibleWhen: .init("mode", in: ["length"])),
+            ]
+        case "extract-subtitles":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("srt", "SRT"),
+                    .init("vtt", "WebVTT"),
+                ]), help: "Each subtitle track becomes its own file, named with its language."),
+                OptionField("includeCaptions", "Include closed captions", .toggle),
+            ]
+        case "translate-subtitles":
+            return [
+                OptionField("target", "Translate into", .choice([.init("system", "This Mac's language")] + translationLanguages),
+                            help: "Apple's translation runs on this Mac. Each language is a one-time download."),
+                OptionField("source", "From", .choice([.init("auto", "Work it out")] + translationLanguages), advanced: true),
+            ]
 
         // Launch batch A
         case "screen-recording-to-mp4":
@@ -925,6 +966,9 @@ public enum ToolForms {
         .init("h264", "H.264 (plays everywhere)"),
         .init("hevc", "HEVC (smaller)"),
     ]
+
+    static let translationLanguages: [OptionField.Choice] =
+        SubtitleTranslation.languages.map { OptionField.Choice($0.id, $0.name) }
 
     static let videoContainers: [OptionField.Choice] = [
         .init("mp4", "MP4"),

@@ -31,6 +31,12 @@ public enum ToolRegistry {
         AnyTool(MergeVideosTool()),
         AnyTool(ChangeSpeedTool()),
         AnyTool(ReplaceAudioTool()),
+        // 1.1 video batch B
+        AnyTool(GIFToVideoTool()),
+        AnyTool(FixAudioSyncTool()),
+        AnyTool(LoopVideoTool()),
+        AnyTool(ExtractSubtitlesTool()),
+        AnyTool(TranslateSubtitlesTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
