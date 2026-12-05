@@ -140,7 +140,7 @@ public struct EPUBToPDFTool: FileTool {
                        to out: URL) async throws -> (pages: Int, skipped: Int, truncated: Bool) {
         let width: CGFloat = 680
         let renderer = WebPageRenderer(width: width, javaScript: false)
-        try await renderer.blockWebLoads()
+        await renderer.blockWebLoads()
         let style = printStyle(fontSize: fontSize)
         let styleJSON = String(data: (try? JSONEncoder().encode(style)) ?? Data("\"\"".utf8), encoding: .utf8) ?? "\"\""
         let inject = """

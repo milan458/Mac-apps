@@ -333,23 +333,24 @@ extension WebPageRenderer {
     }
 
     /// Stops the page loading anything from the internet (pictures, fonts, styles), so turning a
-    /// local file into a PDF never goes online. Local files still load.
-    func blockWebLoads() async throws {
+    /// local file into a PDF doesn't go online. Local files still load. Returns false if WebKit
+    /// wouldn't take the rules; the page still renders then (Markdown has its web pictures removed
+    /// beforehand either way).
+    @discardableResult
+    func blockWebLoads() async -> Bool {
         // Content rule filters take a small regex subset: no groups or alternation, so one rule per scheme.
         let rules = #"[{"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},"#
             + #"{"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}},"#
             + #"{"trigger":{"url-filter":"^ftp://"},"action":{"type":"block"}}]"#
-        let list: WKContentRuleList = try await withCheckedThrowingContinuation { cont in
+        let list: WKContentRuleList? = await withCheckedContinuation { cont in
             WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "FileCaddyOffline",
-                                                                     encodedContentRuleList: rules) { list, error in
-                if let list {
-                    cont.resume(returning: list)
-                } else {
-                    cont.resume(throwing: ToolFailure("Couldn't set up the page renderer.", suggestion: error?.localizedDescription))
-                }
+                                                                     encodedContentRuleList: rules) { list, _ in
+                cont.resume(returning: list)
             }
         }
+        guard let list else { return false }
         webView.configuration.userContentController.add(list)
+        return true
     }
 
     private func measure() async throws -> PageLayout {

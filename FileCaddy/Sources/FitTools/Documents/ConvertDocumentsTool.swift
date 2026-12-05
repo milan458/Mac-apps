@@ -115,7 +115,7 @@ public struct ConvertDocumentsTool: FileTool {
     @MainActor
     static func renderWebPage(_ url: URL, title: String, pageSize: CGSize, to out: URL) async throws -> (pages: Int, truncated: Bool) {
         let renderer = WebPageRenderer(width: 720, javaScript: false)
-        try await renderer.blockWebLoads()
+        await renderer.blockWebLoads()
         try await renderer.load(url, timeout: 60)
         let paged = try await renderer.pagedPDF(pageSize: pageSize, margin: 54, firstPageNumber: 1)
         let pageTitle = renderer.title.trimmingCharacters(in: .whitespacesAndNewlines)

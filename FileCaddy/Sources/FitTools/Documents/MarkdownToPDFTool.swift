@@ -119,7 +119,7 @@ public struct MarkdownToPDFTool: FileTool {
     static func renderPDF(html: String, title: String, baseURL: URL?, pageSize: CGSize, pageNumbers: Bool,
                           offline: Bool = true, to out: URL) async throws -> (pages: Int, truncated: Bool) {
         let renderer = WebPageRenderer(width: 720, javaScript: false)
-        if offline { try await renderer.blockWebLoads() }
+        if offline { await renderer.blockWebLoads() }
         try await renderer.load(html: html, baseURL: baseURL, timeout: 60)
         let paged = try await renderer.pagedPDF(pageSize: pageSize, margin: 54, firstPageNumber: pageNumbers ? 1 : nil)
         paged.doc.documentAttributes = [PDFDocumentAttribute.titleAttribute: title]

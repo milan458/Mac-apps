@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import FitCore
-import FitTools
+@testable import FitTools
 import ImageIO
 import PDFKit
 import XCTest
@@ -342,6 +342,15 @@ final class DocumentToolsRunTests: XCTestCase {
         XCTAssertEqual(doc.outlineRoot?.numberOfChildren, 2)
         XCTAssertEqual(doc.outlineRoot?.child(at: 1)?.label, "The Crow")
         XCTAssertEqual(doc.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String, "Small Tales")
+    }
+
+    // MARK: Offline rendering
+
+    @MainActor
+    func testWebLoadsAreBlocked() async throws {
+        let renderer = WebPageRenderer(width: 400, javaScript: false)
+        let blocked = await renderer.blockWebLoads()
+        XCTAssertTrue(blocked, "WebKit took the offline rules")
     }
 
     // MARK: Convert Pages, Numbers & Keynote
