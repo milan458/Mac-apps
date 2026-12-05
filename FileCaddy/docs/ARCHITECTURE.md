@@ -72,3 +72,8 @@ in the bundled `filecaddy` helper (`filecaddy _pdf-engine`, see `PDFEngineProces
 freeing a document written with PDFKit's "optimise images for screen" option can crash in
 CoreGraphics on some image-heavy PDFs, so the helper verifies the file and exits without freeing it.
 A crash in Apple's code then ends one job with a message instead of quitting the app.
+
+The spreadsheet and data tools use no third-party code: Excel files are read and written by our own
+ZIP, inflate and SpreadsheetML code (`Sources/FitCore/XLSXPackage.swift`), and JSON, YAML and vCard
+by our own parsers in FitCore. Apple's Compression framework does deflate on macOS; elsewhere (the
+Linux tests) a pure Swift inflate stands in.

@@ -241,7 +241,7 @@ final class DataToolsCoreTests: XCTestCase {
         """
         let node = try DataConvert.read(Data(xml.utf8), as: .xml)
         let json = JSONText.format(node, indent: nil)
-        XCTAssertEqual(json, #"{"library":{"@name":"Home","book":[{"@id":"1","title":"Emma"},{"@id":"2","title":"Persuasion"}],"note":{"b":"there","#text":"Hi"}}}"#)
+        XCTAssertEqual(json, ##"{"library":{"@name":"Home","book":[{"@id":"1","title":"Emma"},{"@id":"2","title":"Persuasion"}],"note":{"b":"there","#text":"Hi"}}}"##)
         var notes: [String] = []
         let back = try DataConvert.write(node, as: .xml, notes: &notes)
         XCTAssertEqual(try DataConvert.read(back, as: .xml), node)
