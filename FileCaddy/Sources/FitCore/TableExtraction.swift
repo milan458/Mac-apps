@@ -208,7 +208,7 @@ public enum TableExtraction {
         let left = region.flatMap(\.segments).map(\.x0).min() ?? 0
         let right = region.flatMap(\.segments).map(\.x1).max() ?? 0
         let across = rulings.filter { !$0.vertical && $0.start <= left + (right - left) * 0.25 && $0.end >= right - (right - left) * 0.25 }
-            .map(\.position).filter { $0 > top - 4 && $0 < bottom + 6 }.sorted()
+            .map(\.position).filter { $0 > top - 8 && $0 < bottom + 6 }.sorted()
         let ruledRows = across.count >= 2
         func band(_ line: Line) -> Int { across.filter { $0 <= line.top + line.height * 0.5 }.count }
 

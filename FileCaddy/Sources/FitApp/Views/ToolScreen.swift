@@ -45,6 +45,7 @@ struct ToolScreen: View {
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
                 if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
                 if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
+                if workspace.id == "jwt-decoder" { JWTEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -140,6 +141,7 @@ struct ToolScreen: View {
         if descriptor.id == "make-audiobook" { return "audio or documents" }
         switch descriptor.id {
         case "qr-code-maker": return "a list of links or text"
+        case "jwt-decoder": return "text files with tokens"
         case "compress-gif": return "GIFs"
         default: break
         }
@@ -254,6 +256,7 @@ struct ToolScreen: View {
     private var runTitle: String {
         guard !workspace.files.isEmpty else {
             if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            if workspace.id == "jwt-decoder" { return "Paste a token to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -471,6 +474,13 @@ enum RunLabel {
             guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
             return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
         case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
+        case "passport-photo": return n == 1 ? "Make Passport Photo" : "Make \(n) Passport Photos"
+        case "enhance-photos": return "Enhance \(n) Photo\(n == 1 ? "" : "s")"
+        case "split-image": return "Split \(n) Image\(n == 1 ? "" : "s")"
+        case "pdf-to-excel": return "Convert \(n) PDF\(n == 1 ? "" : "s") to Excel"
+        case "pdf-to-powerpoint": return "Convert \(n) PDF\(n == 1 ? "" : "s") to PowerPoint"
+        case "pdf-to-epub": return "Convert \(n) PDF\(n == 1 ? "" : "s") to EPUB"
+        case "jwt-decoder": return n == 1 ? "Decode Token" : "Decode \(n) Tokens"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"

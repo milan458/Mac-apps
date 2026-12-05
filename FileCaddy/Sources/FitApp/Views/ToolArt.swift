@@ -144,6 +144,9 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        // Next 50: week 4
+        "passport": "M5 3h14v18H5zM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 18a4 4 0 0 1 8 0",
+        "key": "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -172,6 +175,9 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 4
+        "passport-photo": "passport", "enhance-photos": "sparkle", "split-image": "grid", "pdf-to-excel": "table",
+        "pdf-to-powerpoint": "slides", "pdf-to-epub": "book", "jwt-decoder": "key",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

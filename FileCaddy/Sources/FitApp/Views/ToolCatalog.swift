@@ -44,7 +44,8 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
+    static let newest = ["pdf-to-excel", "passport-photo", "enhance-photos", "pdf-to-powerpoint", "pdf-to-epub", "split-image", "jwt-decoder",
+                         "burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "zip-unzip", "find-duplicate-files", "watched-folders", "optimise-copied-images",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -109,6 +110,10 @@ enum ToolCatalog {
         "compress-gif": Entry(job: "Make a GIF small enough to post", formats: "Fits emoji and upload limits", badge: .new, jobs: [.smaller, .fit]),
         "qr-code-maker": Entry(job: "Make a code for a link or Wi-Fi", formats: "PNG or SVG, from a list too", badge: .new, jobs: [.convert]),
         "scan-codes": Entry(job: "Read the codes in photos and PDFs", formats: "QR codes and barcodes to CSV", badge: .new, jobs: [.convert]),
+        // Next 50: week 4
+        "passport-photo": Entry(job: "Make a passport or visa photo at the right size", formats: "US, UK, EU, India, Canada · print sheet", badge: .new, jobs: [.fit, .ai]),
+        "enhance-photos": Entry(job: "Fix dull photos, or make them black and white", formats: "Auto, B&W, sepia, invert", badge: .new, jobs: []),
+        "split-image": Entry(job: "Cut an image into tiles for an Instagram grid or a big print", formats: "3×3, 3×1, any grid · A4 poster", badge: .new, jobs: [.cut]),
         // PDF
         "compress-pdf": Entry(job: "Make a PDF small enough to email", formats: "Fits upload limits", badge: .mostUsed, jobs: [.smaller, .fit]),
         "merge-pdfs": Entry(job: "Combine PDFs into one file", formats: "PDFs and images", jobs: [.pages]),
@@ -133,6 +138,10 @@ enum ToolCatalog {
         "change-page-size": Entry(job: "Make every page A4 or Letter", formats: "A4, Letter, A3, A5, custom", badge: .new, jobs: [.pages, .fit]),
         "pdf-booklet": Entry(job: "Print a PDF as a folded booklet", formats: "Booklet, 2, 4, 6 or 9 per sheet", badge: .new, jobs: [.pages]),
         "batch-print": Entry(job: "Print a pile of files in one go", formats: "PDFs, pictures, Word, RTF, text", badge: .new, jobs: []),
+        // Next 50: week 4
+        "pdf-to-excel": Entry(job: "Get the tables out of a PDF into a spreadsheet", formats: "XLSX or CSV, scans too", badge: .new, jobs: [.convert]),
+        "pdf-to-powerpoint": Entry(job: "Turn a PDF into slides I can present and edit", formats: "PPTX, one slide per page", badge: .new, jobs: [.convert]),
+        "pdf-to-epub": Entry(job: "Read a PDF on an e-reader with text that reflows", formats: "EPUB with chapters and pictures", badge: .new, jobs: [.convert]),
         // Files
         "batch-rename": Entry(job: "Rename many files at once", formats: "Preview first", jobs: []),
         "file-checksums": Entry(job: "Check a download isn't broken", formats: "MD5, SHA-1, SHA-256", jobs: [.privacy]),
@@ -162,6 +171,8 @@ enum ToolCatalog {
         "json-formatter": Entry(job: "Make JSON readable, or find its mistake", formats: "Pretty, minify, check", badge: .new, jobs: []),
         "zip-unzip": Entry(job: "Zip files with a password, or open a RAR", formats: "ZIP, 7z, RAR, tar", badge: .new, jobs: [.smaller, .privacy, .fit]),
         "find-duplicate-files": Entry(job: "Free up space taken by copies", formats: "Extras go to the Trash", badge: .new, jobs: [.smaller]),
+        // Next 50: week 4
+        "jwt-decoder": Entry(job: "See what's inside a login token", formats: "Claims, dates, expiry, HS256 check", badge: .new, jobs: [.privacy]),
         "watched-folders": Entry(job: "Run a tool on files dropped in a folder", formats: "Any tool, saved settings", badge: .new, jobs: []),
     ]
 }

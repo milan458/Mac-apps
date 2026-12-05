@@ -821,6 +821,85 @@ public enum ToolForms {
                 OptionField("outputName", "File name", .text(placeholder: "Scanned Codes", optional: false), advanced: true),
             ]
 
+        // Next 50: week 4
+        case "passport-photo":
+            return [
+                OptionField("country", "Photo for", .choice(PassportPhoto.specs.map { OptionField.Choice($0.id, "\($0.name) (\($0.sizeText))") }),
+                            help: "Sets the size, how big the head is and where the eyes go. Check the latest rules on your government's site before you apply."),
+                OptionField("background", "Background", .choice([
+                    .init("rules", "What the rules ask for"),
+                    .init("white", "White"),
+                    .init("lightgrey", "Light grey"),
+                    .init("keep", "Keep the photo's own"),
+                ]), help: "The person is cut out and put on a plain background."),
+                OptionField("sheet", "Print sheet", .choice([
+                    .init("4x6", "4 × 6 in photo print (JPG)"),
+                    .init("a4", "A4 to print at home (PDF)"),
+                    .init("none", "None, just the photo"),
+                ]), help: "Copies to cut out. A 4 × 6 print costs little at any photo counter."),
+                OptionField("cutLines", "Lines to cut along", .toggle, visibleWhen: .init("sheet", in: ["4x6", "a4"])),
+                OptionField("dpi", "Resolution", .integer(range: 300...600, unit: "DPI", optional: false), advanced: true),
+            ]
+        case "enhance-photos":
+            return [
+                OptionField("effect", "Effect", .choice([
+                    .init("auto", "Auto enhance"),
+                    .init("bw", "Black & white"),
+                    .init("noir", "Noir (high contrast)"),
+                    .init("sepia", "Sepia"),
+                    .init("invert", "Invert colours"),
+                    .init("warmer", "Warmer"),
+                    .init("cooler", "Cooler"),
+                ]), help: "Auto enhance fixes brightness, contrast and colour for each photo on its own."),
+                OptionField("strength", "Strength", .slider(range: 0.1...1, step: 0.05, lowLabel: "Subtle", highLabel: "Full")),
+                OptionField("format", "Save as", .choice([
+                    .init("keep", "Same as original"),
+                    .init("jpeg", "JPG"),
+                    .init("png", "PNG"),
+                    .init("heic", "HEIC"),
+                ]), advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "split-image":
+            return [
+                OptionField("mode", "Split into", .choice([
+                    .init("grid", "Tiles"),
+                    .init("poster", "Pages to print large (PDF)"),
+                ])),
+                OptionField("rows", "Rows", .integer(range: 1...20, unit: nil, optional: false), visibleWhen: .init("mode", in: ["grid"])),
+                OptionField("columns", "Columns", .integer(range: 1...20, unit: nil, optional: false), visibleWhen: .init("mode", in: ["grid"])),
+                OptionField("tileShape", "Tile shape", .choice([
+                    .init("square", "Square"),
+                    .init("portrait", "Portrait 4:5"),
+                    .init("any", "Keep the picture's shape"),
+                ]), help: "Square and portrait trim the picture around its centre so every tile is that shape.",
+                            visibleWhen: .init("mode", in: ["grid"])),
+                OptionField("numbering", "Name tiles", .choice([
+                    .init("post", "In posting order (Instagram)"),
+                    .init("reading", "By row and column"),
+                ]), help: "Instagram shows the newest post first, so post-1, the bottom-right tile, goes up first.",
+                            visibleWhen: .init("mode", in: ["grid"])),
+                OptionField("paper", "Paper", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("mode", in: ["poster"])),
+                OptionField("pagesAcross", "Pages across", .integer(range: 1...10, unit: "pages", optional: false),
+                            help: "How wide the poster is; the height follows the picture's shape.", visibleWhen: .init("mode", in: ["poster"])),
+                OptionField("overlap", "Overlap", .integer(range: 0...50, unit: "mm", optional: false),
+                            help: "Each page repeats this much of the next, to trim and glue.", visibleWhen: .init("mode", in: ["poster"])),
+                OptionField("margin", "Printer margin", .integer(range: 0...30, unit: "mm", optional: false), advanced: true,
+                            visibleWhen: .init("mode", in: ["poster"])),
+                OptionField("format", "Save tiles as", .choice([
+                    .init("keep", "Same as original"),
+                    .init("jpeg", "JPG"),
+                    .init("png", "PNG"),
+                ]), advanced: true, visibleWhen: .init("mode", in: ["grid"])),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true, visibleWhen: .init("mode", in: ["grid"])),
+            ]
+
         // Launch batch A
         case "images-to-gif":
             return [
@@ -1187,6 +1266,42 @@ public enum ToolForms {
                 ]), advanced: true),
                 OptionField("printer", "Printer", .text(placeholder: "Default printer", optional: false), advanced: true),
             ]
+        // Next 50: week 4
+        case "pdf-to-excel":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("xlsx", "Excel (.xlsx)"),
+                    .init("csv", "CSV"),
+                ])),
+                OptionField("layout", "Sheets", .choice([
+                    .init("tables", "A sheet for each table"),
+                    .init("combined", "All tables in one sheet"),
+                    .init("pages", "Each page, every line"),
+                ]), help: "One sheet suits statements whose table runs over many pages: the repeated header row is kept once."),
+                OptionField("readScans", "Read scanned pages", .toggle, help: "Pages that are pictures of text are read on this Mac."),
+                OptionField("cleanNumbers", "Make amounts real numbers", .toggle,
+                            help: "1,234.50 and (12.00) become numbers you can add up."),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "pdf-to-powerpoint":
+            return [
+                OptionField("editableText", "Editable text", .toggle,
+                            help: "Off: each slide is a picture of the page and looks exactly like it. On: the text goes in text boxes you can change."),
+                OptionField("resolution", "Picture quality", .integer(range: 72...300, unit: "DPI", optional: false),
+                            help: "Higher is sharper on big screens; lower makes a smaller file."),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "pdf-to-epub":
+            return [
+                OptionField("includePictures", "Include pictures", .toggle),
+                OptionField("minPictureSize", "Skip pictures smaller than", .integer(range: 1...4000, unit: "px", optional: false),
+                            visibleWhen: .init("includePictures", in: ["true"])),
+                OptionField("title", "Title", .text(placeholder: "The PDF's own title", optional: false)),
+                OptionField("author", "Author", .text(placeholder: "The PDF's own author", optional: false)),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
         // MARK: Files (launch batch E)
         case "batch-rename":
             return [
@@ -1545,6 +1660,18 @@ public enum ToolForms {
                 ])),
                 OptionField("similarPhotos", "Also list photos that look alike", .toggle,
                             help: "Resized or re-saved copies and bursts. These are only listed, never moved."),
+            ]
+        // Next 50: week 4
+        case "jwt-decoder":
+            return [
+                OptionField("saveAs", "Save as", .choice([
+                    .init("txt", "Readable report"),
+                    .init("json", "JSON"),
+                ])),
+                OptionField("utcTimes", "Show times in UTC", .toggle, help: "Off shows them in this Mac's time zone."),
+                OptionField("secret", "Secret to check the signature", .secret(placeholder: "Optional, for HS256, HS384 and HS512 tokens"),
+                            help: "Checked on this Mac and never saved in the result."),
+                OptionField("secretIsBase64", "Secret is base64", .toggle, advanced: true),
             ]
         default:
             return []
