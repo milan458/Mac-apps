@@ -71,8 +71,10 @@ public struct JWTDecoderTool: FileTool {
             // Only for a pasted token or a file that is one (a word or three, like "Bearer eyJ…"); other
             // text without tokens is skipped.
             let cleaned = JWTToken.clean(text)
-            let words = text.split(whereSeparator: { $0.isWhitespace }).count
-            guard ext == Self.typedExtension || (words <= 3 && cleaned.count < 20_000 && cleaned.contains(".")) else {
+            let words = text.split(whereSeparator: { $0.isWhitespace })
+            let last = words.last.map(String.init) ?? ""
+            let tokenLike = words.count <= 3 && last.count >= 10 && (last.hasPrefix("eyJ") || last.filter { $0 == "." }.count >= 2)
+            guard ext == Self.typedExtension || (tokenLike && cleaned.count < 20_000) else {
                 throw ToolSkip("No JSON Web Tokens in “\(input.lastPathComponent)”. A token is three parts separated by dots, starting with eyJ.")
             }
             raw = [cleaned]

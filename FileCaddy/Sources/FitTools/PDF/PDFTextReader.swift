@@ -13,11 +13,12 @@ enum PDFTextReader {
     // MARK: Words
 
     /// Every word on the page, built from PDFKit's characters: a space, a line change or a jump
-    /// sideways ends a word.
+    /// sideways ends a word. Each character is read through its own one-character selection,
+    /// because `page.string` adds line breaks that PDFKit's character indexes don't count.
     static func words(on page: PDFPage) -> [PDFWord] {
-        guard let string = page.string, !string.isEmpty else { return [] }
+        let count = page.numberOfCharacters
+        guard count > 0 else { return [] }
         let crop = page.bounds(for: .cropBox)
-        let ns = string as NSString
         var words: [PDFWord] = []
         var text = ""
         var box = CGRect.null
@@ -29,17 +30,16 @@ enum PDFTextReader {
             text = ""
             box = .null
         }
-        var i = 0
-        let count = min(ns.length, page.numberOfCharacters)
-        while i < count {
-            let range = ns.rangeOfComposedCharacterSequence(at: i)
-            defer { i = range.location + max(range.length, 1) }
-            let piece = ns.substring(with: range)
+        for i in 0..<count {
+            guard let piece = page.selection(for: NSRange(location: i, length: 1))?.string, !piece.isEmpty else {
+                finish()
+                continue
+            }
             if piece.unicodeScalars.allSatisfy({ CharacterSet.whitespacesAndNewlines.contains($0) || $0.properties.generalCategory == .control }) {
                 finish()
                 continue
             }
-            let b = page.characterBounds(at: range.location)
+            let b = page.characterBounds(at: i)
             guard b.width > 0 || b.height > 0 else { continue }
             if !box.isNull {
                 let h = max(box.height, b.height, 1)
@@ -47,7 +47,7 @@ enum PDFTextReader {
                 let otherLine = abs(b.midY - box.midY) > h * 0.5
                 if sideways || otherLine { finish() }
             }
-            text += piece
+            text += piece.trimmingCharacters(in: .whitespacesAndNewlines)
             box = box.isNull ? b : box.union(b)
         }
         finish()
