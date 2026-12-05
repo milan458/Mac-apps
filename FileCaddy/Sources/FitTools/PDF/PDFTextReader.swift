@@ -13,8 +13,9 @@ enum PDFTextReader {
     // MARK: Words
 
     /// Every word on the page, built from PDFKit's characters: a space, a line change or a jump
-    /// sideways ends a word. Each character is read through its own one-character selection,
-    /// because `page.string` adds line breaks that PDFKit's character indexes don't count.
+    /// sideways ends a word. Each character and its box are read through its own one-character
+    /// selection: `page.string` adds line breaks that `characterBounds(at:)` doesn't count, so
+    /// pairing the two by index shifts boxes by a character per line.
     static func words(on page: PDFPage) -> [PDFWord] {
         let count = page.numberOfCharacters
         guard count > 0 else { return [] }
@@ -31,7 +32,9 @@ enum PDFTextReader {
             box = .null
         }
         for i in 0..<count {
-            guard let piece = page.selection(for: NSRange(location: i, length: 1))?.string, !piece.isEmpty else {
+            // The character and its box both come from the same selection, so they always match.
+            guard let selection = page.selection(for: NSRange(location: i, length: 1)),
+                  let piece = selection.string, !piece.isEmpty else {
                 finish()
                 continue
             }
@@ -39,7 +42,7 @@ enum PDFTextReader {
                 finish()
                 continue
             }
-            let b = page.characterBounds(at: i)
+            let b = selection.bounds(for: page)
             guard b.width > 0 || b.height > 0 else { continue }
             if !box.isNull {
                 let h = max(box.height, b.height, 1)
