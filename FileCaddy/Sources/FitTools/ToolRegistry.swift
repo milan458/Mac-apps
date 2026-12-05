@@ -75,6 +75,8 @@ public enum ToolRegistry {
         AnyTool(CompressGIFTool()),
         AnyTool(QRCodeMakerTool()),
         AnyTool(ScanCodesTool()),
+        // Next 50: week 1
+        AnyTool(BarcodeMakerTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
@@ -100,6 +102,10 @@ public enum ToolRegistry {
         AnyTool(ChangePageSizeTool()),
         AnyTool(BookletNUpTool()),
         AnyTool(BatchPrintTool()),
+        // Next 50: week 1
+        AnyTool(PDFToWordTool()),
+        AnyTool(PowerPointToPDFTool()),
+        AnyTool(ExcelToPDFTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),
@@ -125,12 +131,19 @@ public enum ToolRegistry {
         // Batch: files
         AnyTool(ZipUnzipTool()),
         AnyTool(FindDuplicateFilesTool()),
+        // Next 50: week 1
+        AnyTool(WordCounterTool()),
+        AnyTool(Base64Tool()),
+        AnyTool(UUIDGeneratorTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.
     public static let shortcuts: [ToolShortcut] = [
         ToolShortcut(id: "heic-to-jpg", name: "HEIC to JPG", toolID: "convert-images", presetName: "JPG",
                      keywords: ["heic", "iphone photos", "jpeg"]),
+        // Next 50: week 1
+        ToolShortcut(id: "word-to-pdf", name: "Word to PDF", toolID: "convert-documents", presetName: "PDF",
+                     keywords: ["word to pdf", "docx to pdf", "doc to pdf", "convert word to pdf", "word", "docx", "doc"]),
     ]
 
     public static var descriptors: [ToolDescriptor] { all.map(\.descriptor) }

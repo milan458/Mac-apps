@@ -9,7 +9,7 @@ import PDFKit
 /// Markdown; Markdown is written by Convert to Markdown's engine.
 public struct ConvertDocumentsTool: FileTool {
     public struct Options: ToolOptions {
-        /// "pdf", "docx", "rtf", "odt", "html", "txt" or "md".
+        /// "pdf", "docx", "doc", "rtf", "odt", "html", "txt" or "md".
         public var format: String = "pdf"
         /// For PDFs: "a4" or "letter".
         public var pageSize: String = "a4"
@@ -26,6 +26,7 @@ public struct ConvertDocumentsTool: FileTool {
                 ToolPreset("Web page (.html)", to("html")),
                 ToolPreset("Plain text", to("txt")),
                 ToolPreset("Markdown", to("md")),
+                ToolPreset(".doc (Word 97–2004)", detail: "For older Word and office systems", to("doc")),
             ]
         }
     }
@@ -37,7 +38,7 @@ public struct ConvertDocumentsTool: FileTool {
         categories: [.files, .pdf],
         accepts: [.other],
         keywords: ["docx", "word", "doc", "rtf", "odt", "opendocument", "libreoffice", "html", "txt", "text", "markdown",
-                   "word to pdf", "docx to pdf", "rtf to docx", "document converter", "textedit"],
+                   "word to pdf", "docx to pdf", "doc to pdf", "docx to doc", "doc to docx", "rtf to docx", "document converter", "textedit"],
         pickerRank: 38,
         maxParallel: 2
     )
@@ -45,7 +46,7 @@ public struct ConvertDocumentsTool: FileTool {
     public init() {}
 
     static let formats: [String: (ext: String, name: String)] = [
-        "pdf": ("pdf", "PDF"), "docx": ("docx", "Word"), "rtf": ("rtf", "RTF"), "odt": ("odt", "OpenDocument"),
+        "pdf": ("pdf", "PDF"), "docx": ("docx", "Word"), "doc": ("doc", "Word 97–2004"), "rtf": ("rtf", "RTF"), "odt": ("odt", "OpenDocument"),
         "html": ("html", "HTML"), "txt": ("txt", "plain text"), "md": ("md", "Markdown"),
     ]
 
@@ -58,7 +59,7 @@ public struct ConvertDocumentsTool: FileTool {
         let format = job.options.format.lowercased()
         guard let target = Self.formats[format] else {
             throw ToolFailure("“\(job.options.format)” isn't a format Convert Documents can save.",
-                              suggestion: "Use pdf, docx, rtf, odt, html, txt or md.")
+                              suggestion: "Use pdf, docx, doc, rtf, odt, html, txt or md.")
         }
         if Self.sameFormat(ext, format) { throw ToolSkip("Already a \(target.name) file.") }
         let pageSize = try DocumentSupport.pageSize(job.options.pageSize)
@@ -147,6 +148,7 @@ public struct ConvertDocumentsTool: FileTool {
             let type: NSAttributedString.DocumentType
             switch format {
             case "docx": type = .officeOpenXML
+            case "doc": type = .docFormat
             case "rtf": type = .rtf
             case "odt": type = .openDocument
             default: type = .html
