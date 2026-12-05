@@ -146,7 +146,7 @@ enum ScanImaging {
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         let document = VNDetectDocumentSegmentationRequest()
         if (try? handler.perform([document])) != nil, let found = document.results?.first, found.confidence >= 0.5,
-           let quad = usable([found.topLeft, found.topRight, found.bottomRight, found.bottomLeft]) {
+           let quad = usable([found.topLeft, found.topRight, found.bottomRight, found.bottomLeft], in: image) {
             return quad
         }
         let rectangles = VNDetectRectanglesRequest()
@@ -157,20 +157,38 @@ enum ScanImaging {
         rectangles.quadratureTolerance = 25
         rectangles.maximumObservations = 1
         if (try? handler.perform([rectangles])) != nil, let found = rectangles.results?.first,
-           let quad = usable([found.topLeft, found.topRight, found.bottomRight, found.bottomLeft]) {
+           let quad = usable([found.topLeft, found.topRight, found.bottomRight, found.bottomLeft], in: image) {
             return quad
         }
         // A light sheet on a darker table, by brightness alone.
         let small = ImageIOSupport.resized(image, maxWidth: 800, maxHeight: 800)
         guard let plane = try? gray(of: small), let corners = ScanCleanup.paperCorners(plane) else { return nil }
         let w = Double(plane.width), h = Double(plane.height)
-        return usable(corners.map { CGPoint(x: $0.x / w, y: 1 - $0.y / h) })
+        return usable(corners.map { CGPoint(x: $0.x / w, y: 1 - $0.y / h) }, in: image)
     }
 
-    /// A quad worth squaring up: big enough to be the page, but not already the whole picture.
-    private static func usable(_ quad: [CGPoint]) -> [CGPoint]? {
+    /// A quad worth squaring up: big enough to be the page, not already the whole picture, and with
+    /// corners near square. A photographed sheet keeps its corners within about 30° of square even at
+    /// an angle; a sheared quad is a block of text or a shadow, and squaring it up would skew the page.
+    private static func usable(_ quad: [CGPoint], in image: CGImage) -> [CGPoint]? {
+        guard quad.count == 4 else { return nil }
         let area = ScanCleanup.quadArea(quad.map { ScanPoint(x: Double($0.x), y: Double($0.y)) })
-        return area >= 0.12 && area <= 0.95 ? quad : nil
+        guard area >= 0.12 && area <= 0.95 else { return nil }
+        // In pixels, so the angles are the real ones.
+        let p = quad.map { (x: Double($0.x) * Double(image.width), y: Double($0.y) * Double(image.height)) }
+        var turn = 0.0
+        for i in 0..<4 {
+            let a = p[(i + 3) % 4], b = p[i], c = p[(i + 1) % 4]
+            let v1 = (x: a.x - b.x, y: a.y - b.y), v2 = (x: c.x - b.x, y: c.y - b.y)
+            let l1 = (v1.x * v1.x + v1.y * v1.y).squareRoot(), l2 = (v2.x * v2.x + v2.y * v2.y).squareRoot()
+            guard l1 > 1, l2 > 1 else { return nil }
+            let cross = v1.x * v2.y - v1.y * v2.x
+            // Every corner turns the same way, or the quad is folded over itself.
+            if turn == 0 { turn = cross } else if (turn > 0) != (cross > 0) { return nil }
+            let degrees = acos(max(-1, min(1, (v1.x * v2.x + v1.y * v2.y) / (l1 * l2)))) * 180 / .pi
+            guard (60...120).contains(degrees) else { return nil }
+        }
+        return quad
     }
 
     /// The sheet cut out and squared up with Core Image's perspective correction.

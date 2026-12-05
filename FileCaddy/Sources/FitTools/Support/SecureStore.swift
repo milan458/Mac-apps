@@ -37,14 +37,53 @@ public struct KeychainStore: SecureStore {
          kSecAttrAccount as String: key.rawValue]
     }
 
+    public enum Lookup: Equatable { case value(String), missing, blocked }
+
     public func get(_ key: SecureKey) -> String? {
+        if case .value(let value) = lookup(key) { return value }
+        return nil
+    }
+
+    /// Like `get`, but says whether the item is there and only reading it was refused.
+    public func lookup(_ key: SecureKey) -> Lookup {
         var q = query(key)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
-        if !allowsPrompt { q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail }
         var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        let status: OSStatus
+        if allowsPrompt {
+            status = SecItemCopyMatching(q as CFDictionary, &out)
+        } else {
+            // kSecUseAuthenticationUI only covers the data protection keychain. The licence is in the
+            // login keychain, where a reader missing from the item's access list gets a password
+            // dialog and waits for it, so an AI app's request would hang. With user interaction off,
+            // that read fails at once instead.
+            q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+            status = Self.withoutUserInteraction { SecItemCopyMatching(q as CFDictionary, &out) }
+        }
+        switch status {
+        case errSecSuccess:
+            guard let data = out as? Data, let value = String(data: data, encoding: .utf8) else { return .missing }
+            return .value(value)
+        case errSecItemNotFound:
+            return .missing
+        case errSecInteractionNotAllowed, errSecAuthFailed, errSecUserCanceled, errSecInteractionRequired:
+            return .blocked
+        default:
+            return .missing
+        }
+    }
+
+    private static let interactionLock = NSLock()
+
+    private static func withoutUserInteraction(_ body: () -> OSStatus) -> OSStatus {
+        interactionLock.lock()
+        defer { interactionLock.unlock() }
+        var previous: DarwinBoolean = true
+        SecKeychainGetUserInteractionAllowed(&previous)
+        SecKeychainSetUserInteractionAllowed(false)
+        defer { SecKeychainSetUserInteractionAllowed(previous.boolValue) }
+        return body()
     }
 
     public func set(_ key: SecureKey, _ value: String) {
@@ -95,6 +134,7 @@ public final class MemoryStore: SecureStore, @unchecked Sendable {
 /// the app stored; the app owns activation and refresh.
 public enum LicenseReader {
     public static func state(store: SecureStore = KeychainStore(allowsPrompt: false), now: Date = Date()) -> LicenseState {
+        if let keychain = store as? KeychainStore, keychain.lookup(.licenseKey) == .blocked { return .unreadable }
         let date = { (key: SecureKey) in store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
         return LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: date(.lastValidated), now: now)
     }

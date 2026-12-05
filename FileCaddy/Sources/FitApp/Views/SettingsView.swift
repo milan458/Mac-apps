@@ -170,7 +170,7 @@ private struct LicenseSettings: View {
                     Text("Frees this Mac's activation so you can use your key on another Mac.")
                         .font(.caption)
                         .foregroundStyle(.quiet)
-                case .unlicensed:
+                case .unlicensed, .unreadable:
                     LabeledContent("Status", value: "Not activated")
                     Text("Every tool needs a licence. Enter the key from your receipt email below.")
                         .font(.caption)

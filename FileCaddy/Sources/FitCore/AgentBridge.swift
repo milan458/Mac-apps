@@ -459,6 +459,7 @@ public struct FileCaddyMCPHost: MCPToolHost {
         switch license() {
         case .licensed: licence = ["state": "licensed"]
         case .unlicensed: licence = ["state": "unlicensed", "note": "FileCaddy isn't activated on this Mac, so its tools won't run. Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence."]
+        case .unreadable: licence = ["state": "unreadable", "note": "FileCaddy's licence couldn't be read from the Keychain without a password prompt, so its tools won't run. Open the FileCaddy app once, then try again."]
         }
         let usable = LicenseRules.canUse(Self.renameDescriptor, in: license())
         return [

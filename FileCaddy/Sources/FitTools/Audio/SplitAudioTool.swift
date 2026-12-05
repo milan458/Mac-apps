@@ -183,10 +183,18 @@ public struct SplitAudioTool: FileTool {
                                 progress: { job.progress($0 * 0.3) }) {
                 detector.process($0)
             }
-            let cuts = SilencePlan.cuts(duration: duration, silences: detector.finish(), minimumPart: minPart)
+            let silences = detector.finish()
+            let cuts = SilencePlan.cuts(duration: duration, silences: silences, minimumPart: minPart)
             guard !cuts.isEmpty else {
+                // Pauses were found, but every split would leave a part under Shortest part.
+                if !SilencePlan.cuts(duration: duration, silences: silences, minimumPart: 0.01).isEmpty {
+                    throw ToolSkip("Splitting at its pauses would leave a part shorter than \(RemoveSilencesTool.seconds(minPart)), "
+                        + "the Shortest part setting. Lower Shortest part to split this \(TimeCode.format(duration)) recording.")
+                }
+                let higher = o.threshold < -35 ? " If the background is noisy, try a higher threshold such as −35 dB."
+                    : o.threshold < -25 ? " If the background is noisy, try a higher threshold such as −25 dB." : ""
                 throw ToolSkip("No pauses of \(RemoveSilencesTool.seconds(o.minSilence)) or more quieter than "
-                    + "\(Decibels.format(o.threshold, decimals: 0)) dB to split at. If the background is noisy, try a higher threshold such as −35 dB.")
+                    + "\(Decibels.format(o.threshold, decimals: 0)) dB to split at." + higher)
             }
             job.status("Saving parts…")
             let spans = SplitPlan.between(cuts: cuts, duration: duration)
