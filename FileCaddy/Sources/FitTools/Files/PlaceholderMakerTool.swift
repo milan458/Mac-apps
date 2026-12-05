@@ -106,7 +106,7 @@ public struct PlaceholderMakerTool: FileTool {
         if let unit {
             let paragraphs = LoremIpsum.make(unit, count: o.count, startWithLorem: o.startWithLorem)
             let url = job.scratchFile(ext: format)
-            try Self.write(paragraphs, as: format, title: "Lorem ipsum", to: url)
+            try await MainActor.run { try Self.write(paragraphs, as: format, title: "Lorem ipsum", to: url) }
             files.append(ProducedFile(url: url, preferredName: "\(base).\(format)"))
             let words = LoremIpsum.wordCount(paragraphs)
             notes.append("\(paragraphs.count) paragraph\(paragraphs.count == 1 ? "" : "s"), \(words) word\(words == 1 ? "" : "s").")
@@ -138,6 +138,8 @@ public struct PlaceholderMakerTool: FileTool {
                            detail: [unit.map { _ in format.uppercased() }, sizes.isEmpty ? nil : imageFormat.title].compactMap { $0 }.joined(separator: " · "))
     }
 
+    /// On the main actor: AppKit's document writers (and `DocumentSupport`) need it.
+    @MainActor
     static func write(_ paragraphs: [String], as format: String, title: String, to url: URL) throws {
         switch format {
         case "txt":
