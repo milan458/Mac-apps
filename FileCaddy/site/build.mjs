@@ -583,6 +583,18 @@ const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<
 
 // One pricing card, as on mactoolbox.app: pick the number of Macs, see one price and one button.
 // Radios + :has() switch the plan, so it works without JavaScript.
+// Launch offer (content/site.json > launchOffer): a line on each plan with its price after the Dodo
+// discount code. Left out of builds after the end date, and site.js hides it once that day is over (UTC).
+const launchOffer = (() => {
+  const o = site.launchOffer;
+  if (!o || !o.code || !(o.percent > 0) || !o.ends) return null;
+  const until = new Date(`${o.ends}T00:00:00Z`);
+  until.setUTCDate(until.getUTCDate() + 1);
+  return isNaN(until) || until <= new Date() ? null : { ...o, until: until.toISOString() };
+})();
+const offerLine = (p) => launchOffer
+  ? `<p class="pOffer" data-until="${esc(launchOffer.until)}">Launch offer: <b>$${(Math.round(p.price * (100 - launchOffer.percent)) / 100).toFixed(2)}</b> with code <b class="code">${esc(launchOffer.code)}</b> at checkout (${esc(launchOffer.percent)}% off), until ${esc(fmtDate(launchOffer.ends))}.</p>`
+  : "";
 const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
 const pricing = (root, withHeading = true) => {
   const plans = paidPlans(), first = plans.find((p) => p.featured) || plans[0];
@@ -596,7 +608,7 @@ const pricing = (root, withHeading = true) => {
    <div class="pTop">
     <div class="pHead">${appIcon(root, 52, "appIcon")}<div><b>${esc(site.name)}</b><span>All ${TOOL_COUNT} tools and every 1.x update, on your Macs.</span></div></div>
     <fieldset class="pSeg"><legend class="sr">How many Macs</legend>${plans.map((p) => `<input class="sr" type="radio" name="plan" id="pp-${esc(p.id)}"${p === first ? " checked" : ""}><label for="pp-${esc(p.id)}">${esc(p.name)}</label>`).join("")}</fieldset>
-    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p><a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
+    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p>${offerLine(p)}<a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
     <p class="pFine">${esc(site.requirements)} · <b>Notarized by Apple</b> · ${esc(site.refund)}</p>
     <p class="pFine pPay">${lockIcon}<span>Checkout by Dodo Payments, our merchant of record. One-time payment in US dollars; tax is added at checkout where it applies.</span></p>
    </div>

@@ -310,3 +310,8 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
     ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
   });
 })();
+
+// Launch offer: hide it once its end date has passed, even if the page was built before then.
+document.querySelectorAll("[data-until]").forEach(function (el) {
+  if (Date.now() >= Date.parse(el.getAttribute("data-until"))) el.hidden = true;
+});
