@@ -297,15 +297,25 @@ final class BatchFilesToolsTests: XCTestCase {
         let none = try await runTool("find-duplicate-files", [a, try write("b.txt", "b")], into: outDir)
         XCTAssertTrue(none[0].report?.text?.hasPrefix("No duplicates among 2 files") ?? false, "\(none[0])")
 
-        // The same picture saved twice in different formats: not identical bytes, but alike.
-        let jpg = try Fixtures.image(in: inDir, name: "beach.jpg", width: 800, height: 600)
-        let png = try Fixtures.image(in: inDir, name: "beach.png", width: 800, height: 600)
-        let other = try writeData("other.png", try XCTUnwrap(NSBitmapImageRep(cgImage: Self.stripes()).representation(using: .png, properties: [:])))
+        // One scene saved as a JPG, as a PNG and as a small, rougher JPG: alike, not identical.
+        let jpg = inDir.appendingPathComponent("beach.jpg")
+        let png = inDir.appendingPathComponent("beach.png")
+        let small = inDir.appendingPathComponent("beach small.jpg")
+        let other = inDir.appendingPathComponent("stripes.png")
+        let otherScene = inDir.appendingPathComponent("city.jpg")
+        try ImageIOSupport.write(Self.scene(variant: 0), to: jpg, format: .jpeg, quality: 0.9)
+        try ImageIOSupport.write(Self.scene(variant: 0), to: png, format: .png)
+        try ImageIOSupport.write(Self.scene(variant: 0, width: 400, height: 300), to: small, format: .jpeg, quality: 0.5)
+        try ImageIOSupport.write(Self.stripes(), to: other, format: .png)
+        try ImageIOSupport.write(Self.scene(variant: 1), to: otherScene, format: .jpeg, quality: 0.9)
+        let noisyJPG = try Fixtures.image(in: inDir, name: "noisy.jpg", width: 800, height: 600)
+        let noisyPNG = try Fixtures.image(in: inDir, name: "noisy.png", width: 800, height: 600)
+        let all = [jpg, png, small, other, otherScene, noisyJPG, noisyPNG]
 
         // Vision's feature prints need hardware some virtual Macs don't have.
         let prints: [VNFeaturePrintObservation]
         do {
-            prints = try [jpg, png, other].map { url in
+            prints = try all.map { url in
                 guard let fp = try FindDuplicateFilesTool.featurePrint(url) else { throw CocoaError(.featureUnsupported) }
                 return fp
             }
@@ -314,19 +324,66 @@ final class BatchFilesToolsTests: XCTestCase {
             XCTAssertTrue(out[0].report?.text?.contains("Couldn't compare the photos") ?? false, "\(out[0])")
             throw XCTSkip("Vision can't make feature prints on this Mac: \(error)")
         }
-        var same: Float = 0
-        var different: Float = 0
-        try prints[0].computeDistance(&same, to: prints[1])
-        try prints[0].computeDistance(&different, to: prints[2])
-        XCTAssertLessThan(same, FindDuplicateFilesTool.similarThreshold, "same picture, JPG and PNG: \(same)")
-        XCTAssertGreaterThan(different, FindDuplicateFilesTool.similarThreshold, "different picture: \(different)")
+        func distance(_ i: Int, _ j: Int) throws -> Float {
+            var d: Float = 0
+            try prints[i].computeDistance(&d, to: prints[j])
+            return d
+        }
+        var table: [String] = []
+        for i in all.indices {
+            for j in all.indices where j > i {
+                let d = try distance(i, j)
+                table.append("\(all[i].lastPathComponent) ~ \(all[j].lastPathComponent): \(d)")
+            }
+        }
+        let report = table.joined(separator: "\n")
+        print("Feature print distances (revision 2):\n" + report)
+        let t = FindDuplicateFilesTool.similarThreshold
+        XCTAssertLessThan(try distance(0, 1), t, report)
+        XCTAssertLessThan(try distance(0, 2), t, report)
+        XCTAssertGreaterThan(try distance(0, 3), t, report)
+        XCTAssertGreaterThan(try distance(0, 4), t, report)
 
-        let out = try await runTool("find-duplicate-files", [jpg, png, other], into: outDir, preset: "Similar photos too")
+        let out = try await runTool("find-duplicate-files", [jpg, png, small, other, otherScene], into: outDir, preset: "Similar photos too")
         let r = try XCTUnwrap(out[0].report, "\(out[0])")
         let text = try XCTUnwrap(r.text)
-        XCTAssertTrue(text.contains("look alike") && text.contains("beach.jpg, beach.png"), text)
-        XCTAssertFalse(text.contains("other.png"), text)
-        XCTAssertTrue(fm.fileExists(atPath: jpg.path) && fm.fileExists(atPath: png.path), "look-alikes are never moved")
+        XCTAssertTrue(text.contains("look alike") && text.contains("beach.jpg, beach.png, beach small.jpg"), text)
+        XCTAssertFalse(text.contains("stripes.png") || text.contains("city.jpg"), text)
+        XCTAssertTrue([jpg, png, small].allSatisfy { fm.fileExists(atPath: $0.path) }, "look-alikes are never moved")
+    }
+
+    /// A simple drawn landscape: sky, sun, hills and a house (variant 1 is a night city instead).
+    static func scene(variant: Int, width: Int = 800, height: Int = 600) -> CGImage {
+        let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        ctx.scaleBy(x: CGFloat(width) / 800, y: CGFloat(height) / 600)
+        func fill(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ rect: CGRect, oval: Bool = false) {
+            ctx.setFillColor(CGColor(red: r, green: g, blue: b, alpha: 1))
+            if oval { ctx.fillEllipse(in: rect) } else { ctx.fill(rect) }
+        }
+        if variant == 0 {
+            for y in 0..<60 {
+                let f = CGFloat(y) / 60
+                fill(0.35 + 0.5 * f, 0.6 + 0.3 * f, 0.95, CGRect(x: 0, y: 200 + y * 7, width: 800, height: 7))
+            }
+            fill(1, 0.85, 0.3, CGRect(x: 560, y: 430, width: 110, height: 110), oval: true)
+            fill(0.25, 0.6, 0.3, CGRect(x: -200, y: -300, width: 900, height: 620), oval: true)
+            fill(0.2, 0.5, 0.25, CGRect(x: 300, y: -350, width: 900, height: 600), oval: true)
+            fill(0.85, 0.3, 0.25, CGRect(x: 180, y: 200, width: 160, height: 110))
+            fill(0.95, 0.9, 0.8, CGRect(x: 240, y: 200, width: 40, height: 60))
+            fill(0.9, 0.95, 1, CGRect(x: 100, y: 470, width: 140, height: 40), oval: true)
+        } else {
+            fill(0.05, 0.05, 0.15, CGRect(x: 0, y: 0, width: 800, height: 600))
+            for (i, h) in [220, 340, 180, 400, 260, 300, 150].enumerated() {
+                fill(0.15, 0.15, 0.2 + CGFloat(i) * 0.03, CGRect(x: i * 115, y: 0, width: 100, height: h))
+                for w in stride(from: 20, to: h - 20, by: 40) {
+                    fill(1, 0.9, 0.5, CGRect(x: i * 115 + 20, y: w, width: 18, height: 14))
+                    fill(1, 0.9, 0.5, CGRect(x: i * 115 + 60, y: w, width: 18, height: 14))
+                }
+            }
+            fill(0.95, 0.95, 0.85, CGRect(x: 640, y: 470, width: 70, height: 70), oval: true)
+        }
+        return ctx.makeImage()!
     }
 
     // MARK: Optimise Copied Images engine
