@@ -473,6 +473,9 @@ enum RunLabel {
         case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
+        case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "normalise-loudness": return "Normalise \(n) \(FileSummary.noun(files))"
+        case "remove-silences": return "Remove Pauses from \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

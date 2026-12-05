@@ -438,6 +438,75 @@ public enum ToolForms {
                 OptionField("readHeadings", "Read chapter headings", .toggle, advanced: true),
                 OptionField("outputName", "File name", .text(placeholder: "The title", optional: false), advanced: true),
             ]
+        // Audio batch A
+        case "clean-up-audio":
+            return [
+                OptionField("method", "Noise", .choice([
+                    .init("auto", "Automatic"),
+                    .init("voiceIsolation", "Isolate the voice (Apple)"),
+                    .init("noiseReduction", "Reduce steady noise"),
+                    .init("off", "Leave it"),
+                ]), help: "Automatic uses this Mac's voice isolation when it has it. Isolating the voice also removes music; "
+                    + "reducing steady noise suits fans, hiss and air conditioning."),
+                OptionField("strength", "Strength", .choice([
+                    .init("light", "Light"),
+                    .init("medium", "Medium"),
+                    .init("strong", "Strong"),
+                ]), visibleWhen: .init("method", in: ["auto", "voiceIsolation", "noiseReduction"])),
+                OptionField("hum", "Mains hum", .choice([
+                    .init("auto", "Find it"),
+                    .init("50", "50 Hz (UK, Europe)"),
+                    .init("60", "60 Hz (US)"),
+                    .init("off", "Leave it"),
+                ]), help: "The low buzz from mains power and cheap cables."),
+                OptionField("removeRumble", "Cut rumble under 80 Hz", .toggle,
+                            help: "Traffic, handling noise and wind. Voices are left alone.", advanced: true),
+            ]
+        case "normalise-loudness":
+            return [
+                OptionField("target", "Loudness", .choice([
+                    .init("podcast", "Podcast (−16 LUFS)"),
+                    .init("streaming", "Streaming (−14 LUFS)"),
+                    .init("broadcast", "Broadcast (−23 LUFS)"),
+                    .init("custom", "Custom"),
+                ]), help: "Measured the way streaming services and broadcasters do (ITU-R BS.1770)."),
+                OptionField("loudness", "Target", .integer(range: -40 ... -5, unit: "LUFS", optional: false),
+                            visibleWhen: .init("target", in: ["custom"])),
+                OptionField("peakLimit", "Peaks no higher than", .slider(range: -9...0, step: 0.5, lowLabel: "−9 dBTP", highLabel: "0 dBTP"),
+                            help: "−1 dBTP leaves room for MP3 and AAC encoders.", advanced: true),
+            ]
+        case "split-audio":
+            return [
+                OptionField("mode", "Split", .choice([
+                    .init("duration", "By length"),
+                    .init("count", "Into equal parts"),
+                    .init("size", "By size"),
+                    .init("silence", "At pauses"),
+                ]), help: "WAV, AIFF and FLAC are cut exactly; M4A is copied without re-encoding."),
+                OptionField("partLength", "Each part", .text(placeholder: "e.g. 10:00 or 90", optional: false),
+                            visibleWhen: .init("mode", in: ["duration"])),
+                OptionField("parts", "Number of parts", .integer(range: 2...100, unit: nil, optional: false),
+                            visibleWhen: .init("mode", in: ["count"])),
+                OptionField("maxPartSize", "Each part under", .sizeTarget([SizeTargets.mb25, SizeTargets.email, SizeTargets.discord,
+                                                                            SizeTargets.mb10, SizeTargets.mb5]),
+                            visibleWhen: .init("mode", in: ["size"])),
+                OptionField("minSilence", "Pauses of at least", .slider(range: 0.5...10, step: 0.5, lowLabel: "0.5 s", highLabel: "10 s"),
+                            visibleWhen: .init("mode", in: ["silence"])),
+                OptionField("threshold", "Quieter than", .integer(range: -80 ... -10, unit: "dB", optional: false),
+                            help: "Raise it (e.g. −35 dB) if the background is noisy.", advanced: true,
+                            visibleWhen: .init("mode", in: ["silence"])),
+                OptionField("minPartLength", "Shortest part", .integer(range: 1...3600, unit: "seconds", optional: false),
+                            advanced: true, visibleWhen: .init("mode", in: ["silence"])),
+            ]
+        case "remove-silences":
+            return [
+                OptionField("minSilence", "Cut pauses longer than", .slider(range: 0.3...10, step: 0.1, lowLabel: "0.3 s", highLabel: "10 s")),
+                OptionField("padding", "Keep either side", .slider(range: 0...2, step: 0.05, lowLabel: "None", highLabel: "2 s"),
+                            help: "A little of each pause stays so speech doesn't run together."),
+                OptionField("threshold", "Quieter than", .integer(range: -80 ... -10, unit: "dB", optional: false),
+                            help: "Raise it (e.g. −35 dB) if the background is noisy. Videos are re-encoded so every cut is exact.",
+                            advanced: true),
+            ]
 
         // MARK: Images
         case "compress-images":

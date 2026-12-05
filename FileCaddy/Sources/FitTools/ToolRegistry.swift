@@ -49,6 +49,11 @@ public enum ToolRegistry {
         AnyTool(RingtoneMakerTool()),
         AnyTool(TextToSpeechTool()),
         AnyTool(MakeAudiobookTool()),
+        // Audio batch A
+        AnyTool(CleanUpAudioTool()),
+        AnyTool(NormaliseLoudnessTool()),
+        AnyTool(SplitAudioTool()),
+        AnyTool(RemoveSilencesTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),

@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv",
+    static let newest = ["burn-subtitles", "merge-videos", "change-speed", "replace-audio", "gif-to-video", "fix-audio-sync", "loop-video", "extract-subtitles", "translate-subtitles", "edit-audio-tags", "ringtone-maker", "text-to-speech", "make-audiobook", "scan-document", "clean-up-scans", "combine-odd-even", "change-page-size", "pdf-booklet", "batch-print", "blur-faces", "redact-image", "upscale-image", "compress-gif", "qr-code-maker", "scan-codes", "convert-documents", "markdown-to-pdf", "convert-to-markdown", "compress-office", "convert-iwork", "epub-to-pdf", "convert-spreadsheets", "split-csv", "clean-up-csv", "convert-data-formats", "convert-contacts", "json-formatter", "open-large-csv", "clean-up-audio", "normalise-loudness", "split-audio", "remove-silences",
                          "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
@@ -84,6 +84,10 @@ enum ToolCatalog {
         "ringtone-maker": Entry(job: "Turn a song into an iPhone ringtone", formats: "M4R, up to 40 seconds", badge: .new, jobs: [.cut]),
         "text-to-speech": Entry(job: "Hear a document read aloud", formats: "TXT, Word, EPUB, PDF to M4A", badge: .new, jobs: [.convert]),
         "make-audiobook": Entry(job: "Join MP3s into one audiobook with chapters", formats: "M4B with chapters", badge: .new, jobs: [.convert]),
+        "clean-up-audio": Entry(job: "Take the hiss and hum out of a recording", formats: "Audio and video, on this Mac", badge: .new, jobs: [.ai]),
+        "normalise-loudness": Entry(job: "Make every episode equally loud", formats: "Podcast, streaming, broadcast", badge: .new, jobs: [.fit]),
+        "split-audio": Entry(job: "Cut a long recording into parts", formats: "By length, size or pauses", badge: .new, jobs: [.cut, .fit]),
+        "remove-silences": Entry(job: "Cut the long pauses out", formats: "Audio and talking-head video", badge: .new, jobs: [.cut]),
         // Images
         "compress-images": Entry(job: "Make photos smaller to send", formats: "JPG, PNG, HEIC", jobs: [.smaller, .fit]),
         "convert-images": Entry(job: "Change images to another format", formats: "JPG, PNG, HEIC, WebP, TIFF", jobs: [.convert]),

@@ -84,3 +84,8 @@ The spreadsheet and data tools use no third-party code: Excel files are read and
 ZIP, inflate and SpreadsheetML code (`Sources/FitCore/XLSXPackage.swift`), and JSON, YAML and vCard
 by our own parsers in FitCore. Apple's Compression framework does deflate on macOS; elsewhere (the
 Linux tests) a pure Swift inflate stands in.
+
+The audio tools (Clean Up Audio, Normalise Loudness, Split Audio, Remove Silences) add no third-party
+code: noise reduction is Apple's voice isolation audio unit where macOS has it, else our own spectral
+gate on Accelerate's FFT; the loudness meter, limiter, filters and silence detection are our own Swift
+in FitCore. RNNoise (BSD) was considered and not bundled.

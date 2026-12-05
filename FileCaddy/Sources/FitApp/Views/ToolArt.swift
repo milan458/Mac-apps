@@ -138,6 +138,8 @@ enum ToolArtData {
         "code": "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
         "braces": "M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1",
         "person": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+        "wave": "M3 11v2M7 8v8M11 4v16M15 7v10M19 10v4", "level": "M3 5h18M6 9v10M10 9v10M14 9v10M18 9v10",
+        "close": "M3 12h6M15 12h6M6 9l3 3-3 3M18 9l-3 3 3 3M12 5v14",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -164,6 +166,7 @@ enum ToolArtData {
         "convert-iwork": "slides", "epub-to-pdf": "book",
         "convert-spreadsheets": "convert", "split-csv": "split", "clean-up-csv": "tidy", "convert-data-formats": "code",
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
+        "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
