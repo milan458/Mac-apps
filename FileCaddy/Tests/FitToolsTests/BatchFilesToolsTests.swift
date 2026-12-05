@@ -23,7 +23,7 @@ final class BatchFilesToolsTests: XCTestCase {
     }
 
     @discardableResult
-    func write(_ name: String, _ data: Data, in dir: URL? = nil) throws -> URL {
+    func writeData(_ name: String, _ data: Data, in dir: URL? = nil) throws -> URL {
         let url = (dir ?? inDir).appendingPathComponent(name)
         try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url)
@@ -32,7 +32,7 @@ final class BatchFilesToolsTests: XCTestCase {
 
     @discardableResult
     func write(_ name: String, _ text: String, in dir: URL? = nil) throws -> URL {
-        try write(name, Data(text.utf8), in: dir)
+        try writeData(name, Data(text.utf8), in: dir)
     }
 
     func read(_ url: URL) -> String? {
@@ -76,7 +76,7 @@ final class BatchFilesToolsTests: XCTestCase {
         let a = try write("day1/a.txt", "first day", in: trip)
         let b = try write("b.txt", "second", in: trip)
         let c = try write("Café ünï 日本.txt", "unicode", in: trip)
-        let big = try write("day2/photo.bin", noise(300_000), in: trip)
+        let big = try writeData("day2/photo.bin", noise(300_000), in: trip)
 
         let zipped = try await runTool("zip-unzip", [a, b, c, big], into: outDir)
         let r = try XCTUnwrap(zipped[0].report, "\(zipped[0])")
@@ -161,7 +161,7 @@ final class BatchFilesToolsTests: XCTestCase {
     }
 
     func testSplitIntoPartsThenUnzipFromTheFirstPart() async throws {
-        let big = try write("film.bin", noise(2_500_000))
+        let big = try writeData("film.bin", noise(2_500_000))
         let zipped = try await runTool("zip-unzip", [big], into: outDir, set: ["splitSize=custom", "customSplitMB=1"])
         let parts = try XCTUnwrap(zipped[0].report?.saved, "\(zipped[0])")
         XCTAssertEqual(parts.map(\.lastPathComponent), ["film.zip.001", "film.zip.002", "film.zip.003"])
@@ -179,14 +179,14 @@ final class BatchFilesToolsTests: XCTestCase {
 
     func testRARFromLibarchivesTestSuite() async throws {
         // RAR5 with one file, and RAR4 with a folder, an empty folder and a link (libarchive test suite, BSD).
-        let rar5 = try write("hello.rar", Data(base64Encoded: Self.rar5)!)
+        let rar5 = try writeData("hello.rar", Data(base64Encoded: Self.rar5)!)
         let five = try await runTool("zip-unzip", [rar5], into: outDir)
         let f = try XCTUnwrap(five[0].report, "\(five[0])")
         XCTAssertEqual(f.saved.map(\.lastPathComponent), ["helloworld.txt"])
         XCTAssertEqual(read(f.saved[0]), "hello libarchive test suite!\n")
         XCTAssertEqual(f.detail, "RAR5")
 
-        let rar4 = try write("sample.rar", Data(base64Encoded: Self.rar4)!)
+        let rar4 = try writeData("sample.rar", Data(base64Encoded: Self.rar4)!)
         let four = try await runTool("zip-unzip", [rar4], into: try fresh())
         let r = try XCTUnwrap(four[0].report, "\(four[0])")
         let folder = try XCTUnwrap(r.saved.first)
@@ -226,7 +226,7 @@ final class BatchFilesToolsTests: XCTestCase {
             .init(name: "ok/out", link: "../../outside"),
             .init(name: "ok/in", link: "fine.txt"),
         ])
-        let url = try write("evil.tar", tar)
+        let url = try writeData("evil.tar", tar)
         let dest = try fresh()
         let out = try await runTool("zip-unzip", [url], into: dest)
         let r = try XCTUnwrap(out[0].report, "\(out[0])")
@@ -259,12 +259,12 @@ final class BatchFilesToolsTests: XCTestCase {
 
     func testDuplicatesListedThenExtrasMovedToTheTrash() async throws {
         let photo = noise(200_000, seed: 9)
-        let original = try write("Photos/IMG_1.jpg", photo)
-        let copy = try write("Photos/IMG_1 copy.jpg", photo)
-        let elsewhere = try write("Backup/old/IMG_1.jpg", photo)
+        let original = try writeData("Photos/IMG_1.jpg", photo)
+        let copy = try writeData("Photos/IMG_1 copy.jpg", photo)
+        let elsewhere = try writeData("Backup/old/IMG_1.jpg", photo)
         var different = photo
         different[different.count - 1] ^= 0xFF
-        let lookalike = try write("Photos/IMG_2.jpg", different)
+        let lookalike = try writeData("Photos/IMG_2.jpg", different)
         let unique = try write("notes.txt", "just me")
         try fm.setAttributes([.creationDate: Date(timeIntervalSince1970: 1_000), .modificationDate: Date(timeIntervalSince1970: 1_000)],
                              ofItemAtPath: original.path)
