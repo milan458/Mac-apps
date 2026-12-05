@@ -335,7 +335,10 @@ extension WebPageRenderer {
     /// Stops the page loading anything from the internet (pictures, fonts, styles), so turning a
     /// local file into a PDF never goes online. Local files still load.
     func blockWebLoads() async throws {
-        let rules = #"[{"trigger":{"url-filter":"^(https?|wss?|ftp)://"},"action":{"type":"block"}}]"#
+        // Content rule filters take a small regex subset: no groups or alternation, so one rule per scheme.
+        let rules = #"[{"trigger":{"url-filter":"^https?://"},"action":{"type":"block"}},"#
+            + #"{"trigger":{"url-filter":"^wss?://"},"action":{"type":"block"}},"#
+            + #"{"trigger":{"url-filter":"^ftp://"},"action":{"type":"block"}}]"#
         let list: WKContentRuleList = try await withCheckedThrowingContinuation { cont in
             WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "FileCaddyOffline",
                                                                      encodedContentRuleList: rules) { list, error in
