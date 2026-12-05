@@ -54,6 +54,9 @@ public enum ToolRegistry {
         AnyTool(NormaliseLoudnessTool()),
         AnyTool(SplitAudioTool()),
         AnyTool(RemoveSilencesTool()),
+        // Next 50: week 2
+        AnyTool(VocalRemoverTool()),
+        AnyTool(BPMKeyFinderTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),
@@ -75,6 +78,9 @@ public enum ToolRegistry {
         AnyTool(CompressGIFTool()),
         AnyTool(QRCodeMakerTool()),
         AnyTool(ScanCodesTool()),
+        // Next 50: week 2
+        AnyTool(SignatureMakerTool()),
+        AnyTool(ColourPickerTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
@@ -100,6 +106,8 @@ public enum ToolRegistry {
         AnyTool(ChangePageSizeTool()),
         AnyTool(BookletNUpTool()),
         AnyTool(BatchPrintTool()),
+        // Next 50: week 2
+        AnyTool(EditPDFTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),
@@ -125,6 +133,9 @@ public enum ToolRegistry {
         // Batch: files
         AnyTool(ZipUnzipTool()),
         AnyTool(FindDuplicateFilesTool()),
+        // Next 50: week 2
+        AnyTool(PlaceholderMakerTool()),
+        AnyTool(TimestampConverterTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

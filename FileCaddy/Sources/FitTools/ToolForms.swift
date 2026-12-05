@@ -1546,6 +1546,168 @@ public enum ToolForms {
                 OptionField("similarPhotos", "Also list photos that look alike", .toggle,
                             help: "Resized or re-saved copies and bursts. These are only listed, never moved."),
             ]
+
+        // Next 50: week 2
+        case "edit-pdf":
+            let shapes = ["rectangle", "ellipse"]
+            return [
+                OptionField("add", "Add", .choice([
+                    .init("text", "Text"),
+                    .init("image", "Picture"),
+                    .init("whiteout", "White-out"),
+                    .init("highlight", "Highlight"),
+                    .init("rectangle", "Box"),
+                    .init("ellipse", "Oval"),
+                    .init("line", "Line"),
+                ])),
+                OptionField("text", "Text", .text(placeholder: "What to write (new lines allowed)", optional: false),
+                            visibleWhen: .init("add", in: ["text"])),
+                OptionField("imagePath", "Picture", .file(allowedExtensions: ["png", "jpg", "jpeg", "heic", "tiff", "gif", "webp"]),
+                            help: "A PNG with a transparent background looks best for logos and stamps.",
+                            visibleWhen: .init("add", in: ["image"])),
+                OptionField("pages", "Pages", .text(placeholder: "1, or e.g. 1-3, last, all", optional: false)),
+                OptionField("x", "From the left", .slider(range: 0...1, step: 0.01, lowLabel: "Left", highLabel: "Right")),
+                OptionField("y", "From the top", .slider(range: 0...1, step: 0.01, lowLabel: "Top", highLabel: "Bottom")),
+                OptionField("width", "Width", .slider(range: 0.01...1, step: 0.01, lowLabel: "Narrow", highLabel: "Full"),
+                            help: "Text wraps at this width; a picture is this wide."),
+                OptionField("height", "Height", .slider(range: 0...1, step: 0.01, lowLabel: "Short", highLabel: "Full"),
+                            help: "For text, the height of the box painted under it. For a line, 0 keeps it level.",
+                            visibleWhen: .init("add", in: ["text", "whiteout", "highlight", "line"] + shapes)),
+                OptionField("fontSize", "Text size", .integer(range: 4...200, unit: "pt", optional: false),
+                            visibleWhen: .init("add", in: ["text"])),
+                OptionField("font", "Font", .choice([
+                    .init("sans", "Helvetica"),
+                    .init("serif", "Times"),
+                    .init("mono", "Courier"),
+                ]), visibleWhen: .init("add", in: ["text"])),
+                OptionField("bold", "Bold", .toggle, visibleWhen: .init("add", in: ["text"])),
+                OptionField("color", "Colour", .color, visibleWhen: .init("add", in: ["text", "line"] + shapes)),
+                OptionField("coverFirst", "White out what's under the text first", .toggle,
+                            help: "To correct a word: the old one is covered with the fill colour, then the new one written on top.",
+                            visibleWhen: .init("add", in: ["text"])),
+                OptionField("fillColor", "Fill colour", .color, visibleWhen: .init("add", in: ["text", "whiteout", "highlight"] + shapes)),
+                OptionField("filled", "Fill the shape", .toggle, visibleWhen: .init("add", in: shapes)),
+                OptionField("lineWidth", "Line width", .slider(range: 0.5...12, step: 0.5, lowLabel: "Thin", highLabel: "Thick"),
+                            visibleWhen: .init("add", in: ["line"] + shapes)),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "vocal-remover":
+            return [
+                OptionField("output", "Save", .choice([
+                    .init("instrumental", "Instrumental"),
+                    .init("vocals", "Vocals only"),
+                    .init("both", "Both"),
+                ]), help: "Instrumental is the song without the singing, for karaoke. Both saves two files."),
+                OptionField("method", "How", .choice([
+                    .init("auto", "Automatic"),
+                    .init("voiceIsolation", "Voice isolation"),
+                    .init("centre", "Centre removal"),
+                ]), help: "Automatic uses Apple's voice isolation where this Mac has it. Centre removal works on stereo songs only, and can't make vocals on their own."),
+                OptionField("keepBass", "Keep the bass", .toggle,
+                            help: "Kick drum and bass are mixed in the centre too; this keeps them.",
+                            visibleWhen: .init("method", in: ["auto", "centre"])),
+                OptionField("bassCutoff", "Keep the centre below", .integer(range: 40...400, unit: "Hz", optional: false),
+                            advanced: true, visibleWhen: .init("keepBass", in: ["true"])),
+            ]
+        case "bpm-key-finder":
+            return [
+                OptionField("saveAs", "Save as", .choice([
+                    .init("txt", "Report"),
+                    .init("csv", "Spreadsheet (CSV)"),
+                ])),
+                OptionField("keyNotation", "Keys as", .choice([
+                    .init("both", "C major (8B)"),
+                    .init("standard", "C major"),
+                    .init("camelot", "Camelot (8B)"),
+                ]), help: "Camelot codes are what DJ software uses for mixing in key."),
+                OptionField("writeBPMTag", "Also save MP3 and M4A copies with the BPM in their tags", .toggle,
+                            help: "The originals aren't changed."),
+                OptionField("listenSeconds", "Listen to", .integer(range: 0...3_600, unit: "s (0 = the whole song)", optional: false),
+                            advanced: true),
+                OptionField("outputName", "File name", .text(placeholder: "BPM and Key", optional: false), advanced: true),
+            ]
+        case "signature-maker":
+            return [
+                OptionField("ink", "Ink", .choice([
+                    .init("black", "Black"),
+                    .init("blue", "Blue"),
+                    .init("keep", "Pen's own colour"),
+                ])),
+                OptionField("width", "Width", .integer(range: 0...4_000, unit: "px (0 = fit the ink)", optional: false),
+                            help: "Forms often ask for 140 × 60 or 300 × 100 pixels."),
+                OptionField("height", "Height", .integer(range: 0...4_000, unit: "px (0 = fit the ink)", optional: false)),
+                OptionField("maxKB", "File size at most", .integer(range: 0...10_000, unit: "KB (0 = no limit)", optional: false)),
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG (transparent)"),
+                    .init("jpeg", "JPG (on white)"),
+                ])),
+                OptionField("strength", "Strength", .slider(range: 0...1, step: 0.05, lowLabel: "Less paper", highLabel: "Fainter strokes"),
+                            help: "Raise it for pencil or a light pen; lower it if paper texture shows."),
+                OptionField("removeSpecks", "Clear dust and specks", .toggle, advanced: true),
+            ]
+        case "colour-picker":
+            return [
+                OptionField("colours", "Colours", .integer(range: 1...16, unit: nil, optional: false),
+                            help: "1 gives the picture's average colour."),
+                OptionField("saveAs", "Save as", .choice([
+                    .init("txt", "Report"),
+                    .init("css", "CSS variables"),
+                    .init("json", "JSON"),
+                    .init("none", "Nothing (copy from the result)"),
+                ])),
+                OptionField("swatch", "Also save a swatch image", .toggle),
+                OptionField("ignoreTransparent", "Leave out see-through pixels", .toggle, advanced: true),
+            ]
+        case "placeholder-maker":
+            let withText = OptionField.Condition("text", in: ["paragraphs", "sentences", "words"])
+            return [
+                OptionField("text", "Text", .choice([
+                    .init("paragraphs", "Paragraphs"),
+                    .init("sentences", "Sentences"),
+                    .init("words", "Words"),
+                    .init("none", "No text"),
+                ])),
+                OptionField("count", "How many", .integer(range: 1...1_000, unit: nil, optional: false), visibleWhen: withText),
+                OptionField("startWithLorem", "Start with “Lorem ipsum dolor sit amet”", .toggle, visibleWhen: withText),
+                OptionField("textFormat", "Text as", .choice([
+                    .init("txt", "Plain text"),
+                    .init("docx", "Word"),
+                    .init("rtf", "RTF"),
+                    .init("html", "Web page"),
+                ]), visibleWhen: withText),
+                OptionField("imageSizes", "Image sizes", .text(placeholder: "e.g. 1200x630, 300x250", optional: false),
+                            help: "A grey placeholder image for each size, labelled with it. Leave empty for text only."),
+                OptionField("imageFormat", "Images as", .choice([
+                    .init("png", "PNG"),
+                    .init("jpeg", "JPG"),
+                ])),
+                OptionField("background", "Image colour", .color),
+                OptionField("labelColour", "Label colour", .color),
+                OptionField("label", "Write the size on each image", .toggle),
+            ]
+        case "timestamp-converter":
+            return [
+                OptionField("timeZone", "Time zone", .text(placeholder: "This Mac's (or UTC, Europe/London, +05:30)", optional: false),
+                            help: "Dates are shown in this zone, and dates without a zone are read in it."),
+                OptionField("unit", "Numbers are", .choice([
+                    .init("auto", "Automatic (by digits)"),
+                    .init("seconds", "Seconds"),
+                    .init("milliseconds", "Milliseconds"),
+                    .init("microseconds", "Microseconds"),
+                    .init("nanoseconds", "Nanoseconds"),
+                ])),
+                OptionField("convertTo", "CSV: add a column of", .choice([
+                    .init("auto", "Dates, or timestamps for dates"),
+                    .init("iso", "ISO 8601"),
+                    .init("isoUTC", "ISO 8601 in UTC"),
+                    .init("readable", "Date and time in words"),
+                    .init("rfc2822", "RFC 2822"),
+                    .init("unixSeconds", "Unix seconds"),
+                    .init("unixMilliseconds", "Unix milliseconds"),
+                ])),
+                OptionField("column", "CSV column", .text(placeholder: "Found automatically, or a name or number", optional: false),
+                            advanced: true),
+            ]
         default:
             return []
         }
