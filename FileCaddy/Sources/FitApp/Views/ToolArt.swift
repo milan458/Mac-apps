@@ -119,6 +119,8 @@ enum ToolArtData {
         "phone": "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 18h4",
         "snip": "M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5", "clip": "M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5",
         "download": "M12 3v12M7 10l5 5 5-5M5 21h14",
+        "wave": "M3 11v2M7 8v8M11 4v16M15 7v10M19 10v4", "level": "M3 5h18M6 9v10M10 9v10M14 9v10M18 9v10",
+        "close": "M3 12h6M15 12h6M6 9l3 3-3 3M18 9l-3 3 3 3M12 5v14",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -134,6 +136,7 @@ enum ToolArtData {
         "add-page-numbers": "hash", "crop-pdf": "crop", "grayscale-pdf": "half", "web-to-pdf": "globe", "extract-pdf-images": "extract",
         "batch-rename": "rename", "file-checksums": "shield", "split-join-files": "split", "fix-file-dates": "cal",
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
+        "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

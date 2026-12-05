@@ -44,7 +44,7 @@ enum ToolCatalog {
     static func popularityRank(_ id: String) -> Int { popularity.firstIndex(of: id) ?? popularity.count + 1 }
 
     /// The newest tools first. Tools that shipped together keep their registry order.
-    static let newest = ["make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
+    static let newest = ["clean-up-audio", "normalise-loudness", "split-audio", "remove-silences", "make-clips", "download-video", "snip-screen", "web-clipper", "fix-file-dates", "compress-audio", "redact-pdf", "merge-csv", "organize-files", "split-join-files",
                          "file-checksums", "batch-rename", "fill-flatten-forms", "add-page-numbers", "crop-pdf", "grayscale-pdf",
                          "web-to-pdf", "extract-pdf-images"]
 
@@ -70,6 +70,10 @@ enum ToolCatalog {
         "transcribe": Entry(job: "Turn speech into text", formats: "TXT, SRT, 50+ languages", badge: .ai, jobs: [.subtitles, .ai]),
         "compress-audio": Entry(job: "Make a podcast file smaller", formats: "M4A, AAC", badge: .new, jobs: [.smaller, .fit]),
         "merge-audio": Entry(job: "Join recordings into one file", formats: "Gaps or crossfades", jobs: []),
+        "clean-up-audio": Entry(job: "Take the hiss and hum out of a recording", formats: "Audio and video, on this Mac", badge: .new, jobs: [.ai]),
+        "normalise-loudness": Entry(job: "Make every episode equally loud", formats: "Podcast, streaming, broadcast", badge: .new, jobs: [.fit]),
+        "split-audio": Entry(job: "Cut a long recording into parts", formats: "By length, size or pauses", badge: .new, jobs: [.cut, .fit]),
+        "remove-silences": Entry(job: "Cut the long pauses out", formats: "Audio and talking-head video", badge: .new, jobs: [.cut]),
         // Images
         "compress-images": Entry(job: "Make photos smaller to send", formats: "JPG, PNG, HEIC", jobs: [.smaller, .fit]),
         "convert-images": Entry(job: "Change images to another format", formats: "JPG, PNG, HEIC, WebP, TIFF", jobs: [.convert]),
