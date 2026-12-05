@@ -95,6 +95,10 @@ public enum ToolRegistry {
         // Next 50: week 7
         AnyTool(RemoveObjectTool()),
         AnyTool(BeautifyImagesTool()),
+        // Next 50: week 4
+        AnyTool(PassportPhotoTool()),
+        AnyTool(EnhancePhotosTool()),
+        AnyTool(SplitImageTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
@@ -122,6 +126,10 @@ public enum ToolRegistry {
         AnyTool(BatchPrintTool()),
         // Next 50: week 2
         AnyTool(EditPDFTool()),
+        // Next 50: week 4
+        AnyTool(PDFToExcelTool()),
+        AnyTool(PDFToPowerPointTool()),
+        AnyTool(PDFToEPUBTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),
@@ -156,6 +164,8 @@ public enum ToolRegistry {
         // Next 50: week 7
         AnyTool(ConvertFontsTool()),
         AnyTool(FindLargeFilesTool()),
+        // Next 50: week 4
+        AnyTool(JWTDecoderTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

@@ -148,6 +148,9 @@ enum ToolArtData {
         "compare": "M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M5 12h3M16 8h3M16 12h3",
         "appicon": "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM12 8l4 8H8z",
         "textcase": "M3 17L7 7l4 10M4.5 13.5h5M17 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 11v6",
+        // Next 50: week 4
+        "passport": "M5 3h14v18H5zM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 18a4 4 0 0 1 8 0",
+        "key": "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -184,6 +187,9 @@ enum ToolArtData {
         "icon-maker": "appicon", "compare-documents": "compare", "clean-up-text": "textcase",
         "remove-object": "sparkle", "convert-fonts": "convert", "add-subtitle-track": "cc", "watermark-video": "drop",
         "beautify-images": "crop", "side-by-side-video": "combine", "live-photo-to-video": "play", "find-large-files": "search",
+        // Next 50: week 4
+        "passport-photo": "passport", "enhance-photos": "sparkle", "split-image": "grid", "pdf-to-excel": "table",
+        "pdf-to-powerpoint": "slides", "pdf-to-epub": "book", "jwt-decoder": "key",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

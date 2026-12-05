@@ -49,6 +49,7 @@ struct ToolScreen: View {
                 if workspace.id == "placeholder-maker" { PlaceholderEntryField(workspace: workspace) }
                 if workspace.id == "timestamp-converter" { TimestampEntryField(workspace: workspace) }
                 if workspace.id == "find-large-files" { LargeFilesFolderField(workspace: workspace) }
+                if workspace.id == "jwt-decoder" { JWTEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -149,6 +150,7 @@ struct ToolScreen: View {
         case "add-subtitle-track": return "a video and its subtitles"
         case "live-photo-to-video": return "Live Photos (photo and movie)"
         case "find-large-files": return "a folder"
+        case "jwt-decoder": return "text files with tokens"
         case "compress-gif": return "GIFs"
         case "placeholder-maker": return "a list of image sizes"
         case "timestamp-converter": return "a text list or a CSV"
@@ -272,6 +274,7 @@ struct ToolScreen: View {
             if workspace.id == "colour-picker" { return "Add a picture or colour to start" }
             if workspace.id == "placeholder-maker" { return "Add placeholders to start" }
             if workspace.id == "timestamp-converter" { return "Add a timestamp to start" }
+            if workspace.id == "jwt-decoder" { return "Paste a token to start" }
             return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
         }
         return RunLabel.text(for: descriptor, files: workspace.files)
@@ -511,6 +514,13 @@ enum RunLabel {
             let movies = files.filter { FileKind.of($0) == .video }.count
             return movies == 0 ? "Add the Live Photo's Movie" : "Convert \(movies) Live Photo\(movies == 1 ? "" : "s")"
         case "find-large-files": return "Find Large Files"
+        case "passport-photo": return n == 1 ? "Make Passport Photo" : "Make \(n) Passport Photos"
+        case "enhance-photos": return "Enhance \(n) Photo\(n == 1 ? "" : "s")"
+        case "split-image": return "Split \(n) Image\(n == 1 ? "" : "s")"
+        case "pdf-to-excel": return "Convert \(n) PDF\(n == 1 ? "" : "s") to Excel"
+        case "pdf-to-powerpoint": return "Convert \(n) PDF\(n == 1 ? "" : "s") to PowerPoint"
+        case "pdf-to-epub": return "Convert \(n) PDF\(n == 1 ? "" : "s") to EPUB"
+        case "jwt-decoder": return n == 1 ? "Decode Token" : "Decode \(n) Tokens"
         case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
         case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
         case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"

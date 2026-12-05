@@ -2060,3 +2060,116 @@ LAUNCH += [
     ("images", "image-to-svg", image_to_svg), ("images", "edit-gif", edit_gif), ("images", "icon-maker", icon_maker),
     ("files", "compare-documents", compare_documents), ("files", "clean-up-text", clean_up_text),
 ]
+
+
+# Next 50: week 4
+
+def pdf_to_excel():
+    c = CAT["pdf"]["c"]
+    s = doc(18, 16, 86, 108, cat="pdf", lines=2)
+    s += table(28, 56, 66, 46, 4, 3, c)
+    s += badge(24, 108, "PDF", "pdf", small=True)
+    s += arrow(112, 70, 136, 70)
+    green = "#1D7A45"
+    s += table(146, 24, 94, 82, 5, 3, green)
+    s += '<rect x="143.5" y="21.5" width="99" height="87" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(150, 114, "XLSX", "files", green=True, small=True) + badge(180, 114, "CSV", "files", small=True)
+
+
+def passport_photo():
+    pid, face = "1507003211169-0a1dd7228f2d", (.455, .33, .27, .2)
+    s = portrait(18, 22, 70, 92, pid, face)
+    s += arrow(96, 68, 118, 68)
+    # A 4 × 6 print sheet: six photos on white, the head big and centred in each.
+    s += '<rect x="128" y="14" width="112" height="76" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    for r in range(2):
+        for k in range(3):
+            x, y = 133 + k * 35, 19 + r * 34
+            cid = uid("pp")
+            s += (f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="32" height="32"></rect></clipPath>'
+                  f'<rect x="{x}" y="{y}" width="32" height="32" fill="#F4F6F8"></rect>'
+                  f'<g clip-path="url(#{cid})"><image href="{photo_uri(pid)}" x="{x - 1.5}" y="{y + 1}" width="35" height="45" preserveAspectRatio="xMidYMid slice"></image></g>'
+                  f'<rect x="{x}" y="{y}" width="32" height="32" fill="none" stroke="#D5DADF" stroke-width=".6"></rect>')
+    s += '<rect x="125.5" y="11.5" width="117" height="81" rx="7.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(184, 100, "2 × 2 in", "green") + chip(184, 120, "US · UK · EU · India")
+
+
+def enhance_photos():
+    pid = next_photo()
+    fid, gid = uid("ed"), uid("eg")
+    s = (f'<filter id="{fid}"><feColorMatrix type="saturate" values=".35"></feColorMatrix>'
+         f'<feComponentTransfer><feFuncR type="linear" slope=".7" intercept=".12"></feFuncR><feFuncG type="linear" slope=".7" intercept=".12"></feFuncG>'
+         f'<feFuncB type="linear" slope=".7" intercept=".12"></feFuncB></feComponentTransfer></filter>'
+         f'<filter id="{gid}"><feColorMatrix type="saturate" values="0"></feColorMatrix></filter>')
+    s += '<rect x="16" y="30" width="80" height="62" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<g filter="url(#{fid})">{pic(19, 33, 74, 56, pid, rx=4) if pid else scene(19, 33, 74, 56)}</g>'
+    s += chip(56, 100, "Dull")
+    s += arrow(104, 62, 126, 60)
+    s += '<rect x="136" y="14" width="104" height="78" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(139, 17, 98, 72, pid, rx=4) if pid else scene(139, 17, 98, 72)
+    s += '<rect x="133.5" y="11.5" width="109" height="83" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += sparkle(232, 20, 7, "#FFFFFF")
+    s += '<rect x="136" y="100" width="40" height="30" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<g filter="url(#{gid})">{pic(138, 102, 36, 26, pid, rx=3) if pid else scene(138, 102, 36, 26)}</g>'
+    return s + chip(210, 108, "Auto", "green")
+
+
+def pdf_to_powerpoint():
+    s = doc(22, 16, 80, 104, cat="pdf", lines=6)
+    s += badge(28, 104, "PDF", "pdf", small=True)
+    s += arrow(110, 68, 132, 68)
+    s += slide(150, 30, 92, 58) + slide(142, 38, 92, 58, ring=True)
+    # A text cursor in the slide's title: the text can be edited.
+    s += '<rect x="189" y="44.5" width="1.4" height="7" fill="#1F7FE0"></rect>'
+    return s + badge(150, 108, "PPTX", "files", small=True) + chip(208, 108, "Editable", "green")
+
+
+def pdf_to_epub():
+    s = doc(16, 16, 80, 104, cat="pdf", lines=7)
+    s += badge(22, 104, "PDF", "pdf", small=True)
+    s += arrow(104, 68, 126, 68)
+    # An e-reader: text that reflows at a bigger size.
+    s += '<rect x="150" y="10" width="76" height="118" rx="10" fill="#2A2F35" filter="url(#f_sh)"></rect>'
+    s += '<rect x="156" y="17" width="64" height="98" rx="3" fill="#FAF8F3"></rect>'
+    s += f'<rect x="162" y="24" width="34" height="4" rx="1.5" fill="{INK}"></rect>'
+    pid = next_photo()
+    s += pic(162, 33, 52, 26, pid, rx=2) if pid else scene(162, 33, 52, 26)
+    s += ''.join(f'<rect x="162" y="{65 + i * 7}" width="{[52, 46, 50, 38, 48, 30][i]}" height="3" rx="1.5" fill="#BFC5CB"></rect>' for i in range(6))
+    s += '<rect x="147.5" y="7.5" width="81" height="123" rx="12.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(196, 118, "EPUB", "files", green=True, small=True)
+
+
+def split_image():
+    pid = next_photo()
+    s = '<rect x="14" y="34" width="84" height="62" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(17, 37, 78, 56, pid, rx=3) if pid else scene(17, 37, 78, 56)
+    s += arrow(104, 66, 126, 66)
+    # The same picture as nine square tiles with gaps, as on an Instagram profile.
+    x0, y0, t, g = 138, 14, 31, 3
+    full = 3 * t + 2 * g
+    for r in range(3):
+        for k in range(3):
+            x, y = x0 + k * (t + g), y0 + r * (t + g)
+            cid = uid("st")
+            s += (f'<rect x="{x}" y="{y}" width="{t}" height="{t}" fill="#fff" filter="url(#f_sh)"></rect>'
+                  f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{t}" height="{t}"></rect></clipPath>'
+                  f'<g clip-path="url(#{cid})">' + (real(x0, y0, full, full, pid) if pid else scene(x0, y0, full, full)) + '</g>')
+    s += f'<rect x="{x0 - 2.5}" y="{y0 - 2.5}" width="{full + 5}" height="{full + 5}" rx="4" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(56, 108, "1 photo") + chip(185, 118, "3 × 3 grid", "green")
+
+
+def jwt_decoder():
+    lines = [[("eyJhbGciOiJIUzI1", PUN)], [("NiJ9.eyJzdWIiOi", PUN)], [("JhZG1pbiIsImV4", PUN)], [("cCI6MTcw…", PUN)]]
+    s = code_card(12, 30, 100, 62, lines, "JWT")
+    s += arrow(118, 60, 138, 60)
+    decoded = [[("{", PUN)], [('  "sub": ', KEY), ('"user_8f2c"', STR)], [('  "role": ', KEY), ('"admin"', STR)],
+               [('  "exp": ', KEY), ("in 55 min", NUM)], [("}", PUN)]]
+    s += code_card(146, 14, 100, 76, decoded, "JSON", ring=True)
+    return s + chip(196, 102, "Signature OK", "green") + chip(62, 104, "Paste a token")
+
+
+LAUNCH += [
+    ("pdf", "pdf-to-excel", pdf_to_excel), ("images", "passport-photo", passport_photo), ("images", "enhance-photos", enhance_photos),
+    ("pdf", "pdf-to-powerpoint", pdf_to_powerpoint), ("pdf", "pdf-to-epub", pdf_to_epub), ("images", "split-image", split_image),
+    ("files", "jwt-decoder", jwt_decoder),
+]
