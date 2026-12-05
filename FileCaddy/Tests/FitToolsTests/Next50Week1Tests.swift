@@ -79,6 +79,21 @@ final class Next50Week1Tests: XCTestCase {
         XCTAssertTrue(read.contains { $0.contains("300") && $0.contains(":Units") && $0.contains(":Revenue") }, "\(read)")
         let direct = PDFWordLayout.layout(lines, pictures: [], textWidth: 468)
         XCTAssertEqual(direct.tables, 1, "\(read)\n\(direct.blocks)")
+        // The same, the way the tool reads it: the document kept open, pictures found too.
+        let doc = try PDFSupport.open(pdf)
+        try withExtendedLifetime(doc) {
+            let page = try XCTUnwrap(doc.page(at: 0))
+            let alive = PDFToWordTool.lines(on: page, index: 0)
+            let found = PictureFinder.pictures(on: page)
+            let pictures = found.enumerated().map { i, p in
+                PDFWordPicture(page: 0, top: Double(792 - p.rect.maxY), left: Double(p.rect.minX), width: Double(p.rect.width),
+                               height: Double(p.rect.height), index: i)
+            }
+            let dump = alive.map { "\($0.top)-\($0.bottom) " + $0.cells.map { "\($0.x):\($0.text)" }.joined(separator: " | ") }
+            XCTAssertEqual(PDFWordLayout.layout(alive, pictures: [], textWidth: 468).tables, 1, "open document: \(dump)")
+            let withPictures = PDFWordLayout.layout(alive, pictures: pictures, textWidth: 468)
+            XCTAssertEqual(withPictures.tables, 1, "with \(found.map(\.rect)): \(withPictures.blocks)")
+        }
         let r = try report(try await runTool("pdf-to-word", [pdf], into: outDir))
         let out = try XCTUnwrap(r.saved.first)
         XCTAssertEqual(out.lastPathComponent, "report.docx")
