@@ -89,9 +89,11 @@ final class RecordScreenTests: XCTestCase {
         XCTAssertEqual(AreaPicker.sourceRect(rect: CGRect(x: 10, y: 10, width: 2, height: 2), viewHeight: 100).width, 16)
     }
 
-    func testWeekThreeToolsHaveCardsIconsAndLeadNewest() {
+    func testWeekThreeToolsHaveCardsIconsAndAreAmongNewest() {
         let ids = ["remove-video-background", "record-screen", "image-to-svg", "edit-gif", "icon-maker", "compare-documents", "clean-up-text"]
-        XCTAssertEqual(Array(ToolCatalog.newest.prefix(ids.count)), ids)
+        // All seven weeks of new tools lead `newest` together, so check order and place, not the very front.
+        XCTAssertEqual(ToolCatalog.newest.filter(ids.contains), ids)
+        for id in ids { XCTAssertLessThan(ToolCatalog.newest.firstIndex(of: id) ?? .max, 60, id) }
         let cards = Set(ToolCardItem.all.map(\.id))
         for id in ids {
             XCTAssertTrue(cards.contains(id), id)
