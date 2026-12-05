@@ -122,6 +122,9 @@ enum ToolArtData {
         "play": "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M10 8.5v7l6-3.5z", "audiosync": "M3 9v6h3l4 4V5L6 9zM14 12h7M18 9l3 3-3 3",
         "ccout": "M3 3h18v11H3zM7 8.5h4M13 8.5h4M12 17v5M9 19l3 3 3-3",
         "translate": "M3 5h8M7 3v2M4.5 5c.5 3 2.5 5.5 6 7M9.5 5c-.5 3-2.5 5.5-6 7M13 21l4-10 4 10M14.5 17.5h5",
+        "tag": "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01", "bell": "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",
+        "speak": "M3 9v6h4l5 4V5L7 9zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+        "book": "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -139,6 +142,7 @@ enum ToolArtData {
         "organize-files": "tree", "merge-csv": "table", "make-clips": "phone", "snip-screen": "snip", "web-clipper": "clip",
         "burn-subtitles": "cc", "merge-videos": "merge", "change-speed": "speed", "replace-audio": "sound",
         "gif-to-video": "play", "fix-audio-sync": "audiosync", "loop-video": "loop", "extract-subtitles": "ccout", "translate-subtitles": "translate",
+        "edit-audio-tags": "tag", "ringtone-maker": "bell", "text-to-speech": "speak", "make-audiobook": "book",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }
