@@ -81,6 +81,14 @@ public struct MP4File {
     public var moov: MP4Box
     public var majorBrand: String?
     private var chapterSamples: Data?
+    /// Sample data of tracks added by `addSubtitleTracks` (track ID, samples in one chunk).
+    var addedTrackSamples: [(UInt32, Data)] = []
+
+    /// Bytes of the original file (sample data), nil when out of range.
+    func bytes(at offset: Int, count: Int) -> [UInt8]? {
+        guard offset >= 0, count >= 0, offset + count <= data.count else { return nil }
+        return [UInt8](data[(data.startIndex + offset)..<(data.startIndex + offset + count)])
+    }
 
     static let containers: Set<String> = ["moov", "trak", "mdia", "minf", "stbl", "udta", "edts", "dinf", "tref", "ilst", "meta"]
 
@@ -585,21 +593,31 @@ public struct MP4File {
     /// however much `moov` grew, and the chapter titles go in their own `mdat` right after it.
     public func write(to url: URL) throws {
         let moovBox = top[moovIndex]
-        let chapterMdat: Data? = chapterSamples.map { samples in
-            var d = MP4Bytes.be32(UInt32(samples.count + 8))
-            d.append(MP4Bytes.fourCC("mdat"))
-            d.append(samples)
-            return d
-        }
         var newMoov = moov
         let firstSize = newMoov.size
+        // Samples of tracks added here (chapter titles, subtitles) go in one new `mdat` after `moov`.
+        var added = Data()
+        var fixedOffsets: [UInt32: Int] = [:]
+        let addedStart = moovBox.offset + firstSize + 8
+        if let chapterSamples, let chapterID = Self.chapterTrackID(in: newMoov) {
+            fixedOffsets[chapterID] = addedStart + added.count
+            added.append(chapterSamples)
+        }
+        for (id, samples) in addedTrackSamples {
+            fixedOffsets[id] = addedStart + added.count
+            added.append(samples)
+        }
+        let chapterMdat: Data? = fixedOffsets.isEmpty ? nil : {
+            var d = MP4Bytes.be32(UInt32(added.count + 8))
+            d.append(MP4Bytes.fourCC("mdat"))
+            d.append(added)
+            return d
+        }()
         let delta = firstSize - moovBox.size + (chapterMdat?.count ?? 0)
         let moovEnd = moovBox.offset + moovBox.size
-        let chapterOffset = moovBox.offset + firstSize + 8
-        let chapterID = chapterSamples == nil ? nil : Self.chapterTrackID(in: newMoov)
         for i in newMoov.children.indices where newMoov.children[i].type == "trak" {
-            let isChapters = chapterID != nil && Self.trackID(newMoov.children[i]) == chapterID
-            try Self.shiftOffsets(&newMoov.children[i], after: moovEnd, by: delta, setTo: isChapters ? chapterOffset : nil)
+            let fixed = Self.trackID(newMoov.children[i]).flatMap { fixedOffsets[$0] }
+            try Self.shiftOffsets(&newMoov.children[i], after: moovEnd, by: delta, setTo: fixed)
         }
         let moovData = newMoov.encoded
         guard moovData.count == firstSize else { throw ToolFailure("Couldn't rebuild this file's index.") }
