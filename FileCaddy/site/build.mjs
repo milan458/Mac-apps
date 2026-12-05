@@ -119,6 +119,13 @@ const ACT_PATH = {
   speed: "M12 13l4-4M4 17a9 9 0 1 1 16 0", sound: "M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6",
   download: "M12 3v12M7 10l5 5 5-5M5 21h14", phone: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
   clip: "M6 3h12v18l-6-4-6 4z", snip: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  translate: "M4 5h8M8 3v2M5 11c2-1 4-4 5-6M7 8c1 2 3 3 5 3M13 21l4-10 4 10M14.5 17h5", tag: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01",
+  book: "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
+  scan: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16", print: "M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z",
+  face: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0", expand: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7",
+  qr: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z", user: "M12 8m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0",
+  braces: "M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1",
+  zip: "M5 3h14v18H5zM12 3v2M12 7v2M12 11v2M11 15h2v3h-2z", folder: "M3 6h6l2 2h10v12H3z", board: "M8 4h8v3H8zM6 5H5v16h14V5h-1",
 };
 // What each tool does, by tool name (planned tools too). Anything unlisted gets "plus".
 const ACTION = {
@@ -135,7 +142,16 @@ const ACTION = {
   "Organize Files into Folders": "tree", "Merge CSV Files": "table",
   "Make Clips": "phone", "Download Video": "download", "Web Clipper": "clip", "Snip Screen": "snip",
   "Burn in Subtitles": "cc", "Merge Videos": "merge", "Change Speed": "speed", "Replace Audio": "sound", "Fix Audio Sync": "clock",
-  "Loop Video": "loop", "GIF to Video": "convert",
+  "Loop Video": "loop", "GIF to Video": "convert", "Extract Subtitles": "extract", "Translate Subtitles": "translate",
+  "Edit Audio Tags": "tag", "Ringtone Maker": "phone", "Text to Speech": "sound", "Make Audiobook": "book", "Clean Up Audio": "wand",
+  "Normalise Loudness": "sound", "Split Audio": "split", "Remove Silences": "trim", "Scan Document": "scan", "Clean Up Scans": "wand",
+  "Combine Odd & Even Pages": "merge", "Change PDF Page Size": "crop", "PDF Booklet & N-up": "grid", "Batch Print": "print",
+  "Blur Faces": "face", "Redact Image": "redact", "Upscale Image": "expand", "Compress GIF": "compress", "QR Code Maker": "qr",
+  "Scan QR & Barcodes": "search", "Convert Documents": "convert", "Markdown to PDF": "convert", "Convert to Markdown": "text",
+  "Compress PowerPoint & Word": "compress", "Convert Pages, Numbers & Keynote": "convert", "EPUB to PDF": "book",
+  "Convert Spreadsheets": "table", "Split CSV": "split", "Clean Up CSV": "wand", "Convert Data Formats": "convert",
+  "Convert Contacts": "user", "JSON Formatter": "braces", "Open Large CSV": "table", "Zip & Unzip": "zip",
+  "Find Duplicate Files": "pages", "Watched Folders": "folder", "Optimise Copied Images": "board",
 };
 const ICON_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="fci-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -873,7 +889,7 @@ for (const t of tools) {
   <h1 class="page" style="max-width:20em;margin-inline:auto">${esc(t.h1)}${badges(t)}</h1>
   ${byline(root, t)}
   <p class="lead">${esc(t.intro)}</p>
-  <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
+  <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(({ PDF: "PDF", Images: "image", Files: "file" })[cat.name] || cat.name.toLowerCase())} tools</a></div>
   <p class="note">Part of the ${TOOL_COUNT}-tool pack: $${esc(PRICE())} once, ${esc(site.refund)}. Runs on your Mac; nothing is uploaded.</p>
   ${phonePanel(root)}
   ${askAi(`How do I use ${site.name}'s ${t.name} on a Mac, and how does it compare with doing it in the apps built into macOS?`, `${t.slug}/`, `Ask AI about ${t.name}`)}
@@ -1264,7 +1280,7 @@ addPage({ path: "security/", title: "Security", summary: "On-device processing, 
     ["Signed and notarized", "Each release is signed with an Apple Developer ID and notarized by Apple, which scans it for known malware before it can run."],
     ["Hardened runtime", "The app runs with macOS's hardened runtime, which blocks code injection and other tampering."],
     ["No account", "There's nothing to sign up for. A licence key unlocks the paid tools; it's stored in your Mac's Keychain."],
-    ["Originals untouched", "Results are new files saved next to the originals or in a folder you choose. Nothing is overwritten, and a result that isn't smaller is never saved. Only Batch Rename, Organize Files into Folders and Fix File & Photo Dates change files where they are: their names, folders or dates."],
+    ["Originals untouched", "Results are new files saved next to the originals or in a folder you choose. Nothing is overwritten, and a result that isn't smaller is never saved. Only Batch Rename, Organize Files into Folders, Fix File & Photo Dates and Find Duplicate Files change files where they are: their names, folders or dates, or moving extra copies to the Trash when you choose that."],
     ["Permissions, explained first", "FileCaddy asks for notifications when your first long job runs, and for speech recognition the first time you use Transcribe. It reads only the files you drop or choose."],
     ["Updates you can check", "Updates come through Sparkle with a signed feed, so the app only installs builds signed by us."],
     ["No surprises", "No default-app takeovers, no background agents, no settings you can't turn off."],
