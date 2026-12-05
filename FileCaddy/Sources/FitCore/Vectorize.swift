@@ -371,8 +371,15 @@ public enum Vectorize {
                 continue
             }
             // Tangents: none at a corner, Catmull–Rom elsewhere, a third of the way along.
-            let t1 = isCorner[i] ? Point(0, 0) : (p2 - p0) * (1.0 / 6.0)
-            let t2 = isCorner[(i + 1) % n] ? Point(0, 0) : (p3 - p1) * (1.0 / 6.0)
+            // Each handle is at most a third of this segment, so a short segment (a corner traced
+            // with a small bevel) can't swing out past the shape.
+            let limit = (p2 - p1).length / 3
+            func capped(_ t: Point) -> Point {
+                let l = t.length
+                return l > limit && l > 0 ? t * (limit / l) : t
+            }
+            let t1 = isCorner[i] ? Point(0, 0) : capped((p2 - p0) * (1.0 / 6.0))
+            let t2 = isCorner[(i + 1) % n] ? Point(0, 0) : capped((p3 - p1) * (1.0 / 6.0))
             let c1 = p1 + t1, c2 = p2 - t2
             d += "C\(f(c1.x)) \(f(c1.y)) \(f(c2.x)) \(f(c2.y)) \(f(p2.x)) \(f(p2.y))"
         }

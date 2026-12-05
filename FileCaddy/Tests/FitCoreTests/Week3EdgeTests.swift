@@ -21,6 +21,16 @@ final class Week3EdgeTests: XCTestCase {
         XCTAssertEqual(q.palette.count, 2, "\(q.palette)")
     }
 
+    func testBevelledCornersDontOvershoot() {
+        // A 100-pixel square traced with small 45° bevels at each corner, as contour tracing gives.
+        let pts: [Vectorize.Point] = [.init(52, 50), .init(148, 50), .init(150, 52), .init(150, 148), .init(148, 150),
+                                      .init(52, 150), .init(50, 148), .init(50, 52)]
+        let path = Vectorize.pathData(pts, smooth: true)
+        let numbers = path.split(whereSeparator: { !"0123456789.-".contains($0) }).compactMap { Double($0) }
+        XCTAssertGreaterThanOrEqual(numbers.min() ?? 0, 49, path)
+        XCTAssertLessThanOrEqual(numbers.max() ?? 999, 151, path)
+    }
+
     func testMaskSmoothingSteadiesButFollowsMovement() {
         var s = MaskSmoothing(weight: 0.5, movement: 90)
         XCTAssertEqual(s.next([0, 100, 200]), [0, 100, 200], "the first mask is taken as it is")
