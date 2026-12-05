@@ -177,6 +177,93 @@ public enum ToolForms {
                 ]), visibleWhen: .init("mode", in: ["frameRate"])),
             ]
 
+        // Video editing (week 2)
+        case "burn-subtitles":
+            return [
+                OptionField("subtitleFile", "Subtitles", .file(allowedExtensions: ["srt", "vtt"]),
+                            help: "Or add the .srt or .vtt with the video. Empty uses the one added, or the one with the video's name in its folder."),
+                OptionField("textSize", "Text size", .choice([
+                    .init("small", "Small"),
+                    .init("medium", "Medium"),
+                    .init("large", "Large"),
+                ])),
+                OptionField("position", "Position", .choice([
+                    .init("bottom", "Bottom"),
+                    .init("top", "Top"),
+                ]), help: "Top keeps clear of text already along the bottom of the picture."),
+            ]
+        case "merge-videos":
+            return [
+                OptionField("fit", "Different sizes", .choice([
+                    .init("fit", "Show the whole picture"),
+                    .init("fill", "Fill the frame"),
+                ]), help: "Videos join in the order you add them, in the first video's size. Matching videos are joined without re-encoding."),
+                OptionField("outputName", "File name", .text(placeholder: "Merged", optional: false)),
+            ]
+        case "change-speed":
+            return [
+                OptionField("speed", "Speed", .slider(range: 0.25...4, step: 0.25, lowLabel: "Slower", highLabel: "Faster"),
+                            help: "2 is twice as fast, 0.5 is half speed."),
+                OptionField("keepPitch", "Keep voices natural", .toggle,
+                            help: "Off: faster sounds higher and slower sounds lower, like a tape."),
+                OptionField("removeAudio", "Remove the sound (videos)", .toggle, advanced: true),
+            ]
+        case "replace-audio":
+            return [
+                OptionField("mode", "Sound", .choice([
+                    .init("replace", "Replace it"),
+                    .init("mix", "Add under it"),
+                    .init("remove", "Remove it"),
+                ]), help: "Add the video and the audio file together. The picture is copied as it is."),
+                OptionField("audioFile", "Audio file", .file(allowedExtensions: ["m4a", "mp3", "wav", "aif", "aiff", "aac", "caf", "flac", "mp4", "mov"]),
+                            help: "Or add it with the video.", visibleWhen: .init("mode", in: ["replace", "mix"])),
+                OptionField("musicVolume", "Added audio volume", .slider(range: 0.05...1, step: 0.05, lowLabel: "Quiet", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["mix"])),
+                OptionField("loop", "Repeat it if it's shorter than the video", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
+                OptionField("fadeOut", "Fade it out at the end", .toggle, visibleWhen: .init("mode", in: ["replace", "mix"])),
+            ]
+        // 1.1 video batch B
+        case "gif-to-video":
+            return [
+                OptionField("container", "File type", .choice(videoContainers)),
+                OptionField("loops", "Play it", .integer(range: 1...100, unit: "times", optional: false),
+                            help: "Repeats the animation inside the video, since most players don't loop."),
+                OptionField("background", "Behind see-through parts", .color,
+                            help: "Video can't be see-through, so this colour shows instead."),
+                OptionField("codec", "Format", .choice(videoCodecs), advanced: true),
+            ]
+        case "fix-audio-sync":
+            return [
+                OptionField("offset", "Move the sound by", .text(placeholder: "e.g. -0.2 s (sound is late) or +0.2 s (sound is early)", optional: false),
+                            help: "Minus plays the sound earlier, plus plays it later. Nothing is re-encoded."),
+            ]
+        case "loop-video":
+            return [
+                OptionField("mode", "Repeat", .choice([
+                    .init("times", "A number of times"),
+                    .init("length", "To a length"),
+                ]), help: "Nothing is re-encoded, so it takes seconds."),
+                OptionField("times", "Play it", .integer(range: 2...100, unit: "times", optional: false),
+                            visibleWhen: .init("mode", in: ["times"])),
+                OptionField("length", "Make it", .text(placeholder: "e.g. 0:30 or 10:00", optional: false),
+                            help: "The last copy is cut short to land on this length.",
+                            visibleWhen: .init("mode", in: ["length"])),
+            ]
+        case "extract-subtitles":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("srt", "SRT"),
+                    .init("vtt", "WebVTT"),
+                ]), help: "Each subtitle track becomes its own file, named with its language."),
+                OptionField("includeCaptions", "Include closed captions", .toggle),
+            ]
+        case "translate-subtitles":
+            return [
+                OptionField("target", "Translate into", .choice([.init("system", "This Mac's language")] + translationLanguages),
+                            help: "Apple's translation runs on this Mac. Each language is a one-time download."),
+                OptionField("source", "From", .choice([.init("auto", "Work it out")] + translationLanguages), advanced: true),
+            ]
+
         // Launch batch A
         case "screen-recording-to-mp4":
             return [
@@ -307,6 +394,118 @@ public enum ToolForms {
                 OptionField("vtt", "Save web subtitles (.vtt)", .toggle),
                 OptionField("language", "Language", .text(placeholder: "This Mac's language, or e.g. en-US, fr-FR", optional: false),
                             help: "Add speech languages in System Settings › Keyboard › Dictation.", advanced: true),
+            ]
+        case "edit-audio-tags":
+            return [
+                OptionField("title", "Title", .text(placeholder: "Keep", optional: false),
+                            help: "Leave a field empty to keep what each file has. Run with all fields empty to see the tags."),
+                OptionField("artist", "Artist", .text(placeholder: "Keep", optional: false)),
+                OptionField("album", "Album", .text(placeholder: "Keep", optional: false)),
+                OptionField("albumArtist", "Album artist", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("year", "Year", .text(placeholder: "Keep", optional: false)),
+                OptionField("track", "Track", .text(placeholder: "Keep, or e.g. 3 or 3/12", optional: false), advanced: true),
+                OptionField("genre", "Genre", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("comment", "Comment", .text(placeholder: "Keep", optional: false), advanced: true),
+                OptionField("artwork", "Cover art", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "tiff", "webp"])),
+                OptionField("removeArtwork", "Remove cover art", .toggle),
+                OptionField("coverFromFolder", "Use cover.jpg from each file's folder", .toggle, advanced: true),
+                OptionField("titleFromFileName", "Title from the file name", .toggle, help: "“03 - Song.mp3” becomes “Song”."),
+                OptionField("trackFromFileName", "Track number from the file name", .toggle),
+            ]
+        case "ringtone-maker":
+            return [
+                OptionField("seconds", "Length", .slider(range: 5...40, step: 1, lowLabel: "5 s", highLabel: "40 s"),
+                            help: "iPhone plays ringtones up to 40 seconds, text tones up to 30."),
+                OptionField("start", "Start at", .text(placeholder: "The liveliest part, or e.g. 1:05", optional: false)),
+                OptionField("fadeIn", "Fade in", .slider(range: 0...5, step: 0.5, lowLabel: "None", highLabel: "5 s")),
+                OptionField("fadeOut", "Fade out", .slider(range: 0...5, step: 0.5, lowLabel: "None", highLabel: "5 s")),
+            ]
+        case "text-to-speech":
+            return [
+                OptionField("voice", "Voice", .text(placeholder: "Best for the language, or e.g. Daniel", optional: false),
+                            help: "Add voices in System Settings › Accessibility › Spoken Content."),
+                OptionField("speed", "Speed", .slider(range: 0.5...2, step: 0.1, lowLabel: "Slower", highLabel: "Faster")),
+                OptionField("readHeadings", "Read the headings", .toggle),
+            ]
+        case "make-audiobook":
+            return [
+                OptionField("title", "Title", .text(placeholder: "From the files", optional: false)),
+                OptionField("author", "Author", .text(placeholder: "From the files", optional: false)),
+                OptionField("artwork", "Cover art", .file(allowedExtensions: ["jpg", "jpeg", "png", "heic", "tiff", "webp"])),
+                OptionField("voice", "Voice for documents", .text(placeholder: "Best for the language, or e.g. Daniel", optional: false),
+                            help: "Audio files are used as they are; documents are read aloud."),
+                OptionField("speed", "Reading speed", .slider(range: 0.5...2, step: 0.1, lowLabel: "Slower", highLabel: "Faster")),
+                OptionField("readHeadings", "Read chapter headings", .toggle, advanced: true),
+                OptionField("outputName", "File name", .text(placeholder: "The title", optional: false), advanced: true),
+            ]
+        // Audio batch A
+        case "clean-up-audio":
+            return [
+                OptionField("method", "Noise", .choice([
+                    .init("auto", "Automatic"),
+                    .init("voiceIsolation", "Isolate the voice (Apple)"),
+                    .init("noiseReduction", "Reduce steady noise"),
+                    .init("off", "Leave it"),
+                ]), help: "Automatic uses this Mac's voice isolation when it has it. Isolating the voice also removes music; "
+                    + "reducing steady noise suits fans, hiss and air conditioning."),
+                OptionField("strength", "Strength", .choice([
+                    .init("light", "Light"),
+                    .init("medium", "Medium"),
+                    .init("strong", "Strong"),
+                ]), visibleWhen: .init("method", in: ["auto", "voiceIsolation", "noiseReduction"])),
+                OptionField("hum", "Mains hum", .choice([
+                    .init("auto", "Find it"),
+                    .init("50", "50 Hz (UK, Europe)"),
+                    .init("60", "60 Hz (US)"),
+                    .init("off", "Leave it"),
+                ]), help: "The low buzz from mains power and cheap cables."),
+                OptionField("removeRumble", "Cut rumble under 80 Hz", .toggle,
+                            help: "Traffic, handling noise and wind. Voices are left alone.", advanced: true),
+            ]
+        case "normalise-loudness":
+            return [
+                OptionField("target", "Loudness", .choice([
+                    .init("podcast", "Podcast (−16 LUFS)"),
+                    .init("streaming", "Streaming (−14 LUFS)"),
+                    .init("broadcast", "Broadcast (−23 LUFS)"),
+                    .init("custom", "Custom"),
+                ]), help: "Measured the way streaming services and broadcasters do (ITU-R BS.1770)."),
+                OptionField("loudness", "Target", .integer(range: -40 ... -5, unit: "LUFS", optional: false),
+                            visibleWhen: .init("target", in: ["custom"])),
+                OptionField("peakLimit", "Peaks no higher than", .slider(range: -9...0, step: 0.5, lowLabel: "−9 dBTP", highLabel: "0 dBTP"),
+                            help: "−1 dBTP leaves room for MP3 and AAC encoders.", advanced: true),
+            ]
+        case "split-audio":
+            return [
+                OptionField("mode", "Split", .choice([
+                    .init("duration", "By length"),
+                    .init("count", "Into equal parts"),
+                    .init("size", "By size"),
+                    .init("silence", "At pauses"),
+                ]), help: "WAV, AIFF and FLAC are cut exactly; M4A is copied without re-encoding."),
+                OptionField("partLength", "Each part", .text(placeholder: "e.g. 10:00 or 90", optional: false),
+                            visibleWhen: .init("mode", in: ["duration"])),
+                OptionField("parts", "Number of parts", .integer(range: 2...100, unit: nil, optional: false),
+                            visibleWhen: .init("mode", in: ["count"])),
+                OptionField("maxPartSize", "Each part under", .sizeTarget([SizeTargets.mb25, SizeTargets.email, SizeTargets.discord,
+                                                                            SizeTargets.mb10, SizeTargets.mb5]),
+                            visibleWhen: .init("mode", in: ["size"])),
+                OptionField("minSilence", "Pauses of at least", .slider(range: 0.5...10, step: 0.5, lowLabel: "0.5 s", highLabel: "10 s"),
+                            visibleWhen: .init("mode", in: ["silence"])),
+                OptionField("threshold", "Quieter than", .integer(range: -80 ... -10, unit: "dB", optional: false),
+                            help: "Raise it (e.g. −35 dB) if the background is noisy.", advanced: true,
+                            visibleWhen: .init("mode", in: ["silence"])),
+                OptionField("minPartLength", "Shortest part", .integer(range: 1...3600, unit: "seconds", optional: false),
+                            advanced: true, visibleWhen: .init("mode", in: ["silence"])),
+            ]
+        case "remove-silences":
+            return [
+                OptionField("minSilence", "Cut pauses longer than", .slider(range: 0.3...10, step: 0.1, lowLabel: "0.3 s", highLabel: "10 s")),
+                OptionField("padding", "Keep either side", .slider(range: 0...2, step: 0.05, lowLabel: "None", highLabel: "2 s"),
+                            help: "A little of each pause stays so speech doesn't run together."),
+                OptionField("threshold", "Quieter than", .integer(range: -80 ... -10, unit: "dB", optional: false),
+                            help: "Raise it (e.g. −35 dB) if the background is noisy. Videos are re-encoded so every cut is exact.",
+                            advanced: true),
             ]
 
         // MARK: Images
@@ -505,6 +704,121 @@ public enum ToolForms {
                             advanced: true),
                 OptionField("outputName", "File name", .text(placeholder: "e.g. before-after (empty = first image's name)", optional: false),
                             advanced: true),
+            ]
+
+        // Images batch
+        case "blur-faces":
+            return [
+                OptionField("style", "Hide with", .choice(obscureStyles)),
+                OptionField("cover", "Cover", .choice([
+                    .init("head", "Whole head"),
+                    .init("face", "Face only"),
+                ]), help: "Whole head also hides hair and ears, which can give someone away."),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies),
+                            help: "For photos. Location can say where someone lives."),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC photos.", advanced: true),
+            ]
+        case "redact-image":
+            return [
+                OptionField("mode", "Redact", .choice([
+                    .init("text", "Words and details"),
+                    .init("area", "An area"),
+                ])),
+                OptionField("emails", "Email addresses", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("phoneNumbers", "Phone numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("cardNumbers", "Card numbers", .toggle, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("terms", "Words to hide", .text(placeholder: "e.g. Jane Smith, 4521 (commas between)", optional: false),
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("style", "Hide with", .choice(obscureStyles),
+                            help: "Black boxes are safest: pixelated or blurred text can sometimes be guessed back."),
+                OptionField("areaX", "From the left", .slider(range: 0...1, step: 0.01, lowLabel: "Left", highLabel: "Right"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaY", "From the top", .slider(range: 0...1, step: 0.01, lowLabel: "Top", highLabel: "Bottom"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaWidth", "Width", .slider(range: 0.01...1, step: 0.01, lowLabel: "Narrow", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("areaHeight", "Height", .slider(range: 0.01...1, step: 0.01, lowLabel: "Short", highLabel: "Full"),
+                            visibleWhen: .init("mode", in: ["area"])),
+                OptionField("matchCase", "Match upper and lower case", .toggle, advanced: true,
+                            visibleWhen: .init("mode", in: ["text"])),
+                OptionField("wholeWords", "Whole words only", .toggle, help: "So “Ann” doesn't also hide part of “Annual”.",
+                            advanced: true, visibleWhen: .init("mode", in: ["text"])),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "upscale-image":
+            return [
+                OptionField("scale", "Make it", .choice([
+                    .init("2", "2× larger"),
+                    .init("3", "3× larger"),
+                    .init("4", "4× larger"),
+                ])),
+                OptionField("sharpen", "Sharpen", .choice([
+                    .init("off", "Off"),
+                    .init("gentle", "Gentle"),
+                    .init("normal", "Normal"),
+                    .init("strong", "Strong"),
+                ]), help: "Strong suits screenshots, text and drawings; gentle suits faces."),
+                OptionField("reduceNoise", "Smooth out JPG noise first", .toggle,
+                            help: "For old or heavily compressed photos, so the blocks aren't enlarged too."),
+                OptionField("format", "Save as", .choice([
+                    .init("keep", "Same as original"),
+                    .init("png", "PNG"),
+                    .init("jpeg", "JPG"),
+                    .init("heic", "HEIC"),
+                ]), advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC.", advanced: true),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+            ]
+        case "compress-gif":
+            return [
+                OptionField("level", "Strength", .choice(qualityLevels),
+                            help: "Stronger uses fewer colours and leaves out tiny changes between frames."),
+                OptionField("fitUnder", "Fit under", .sizeTarget(SizeTargets.gifCompress),
+                            help: "Makes it smaller, then drops frames and colours, until it fits."),
+                OptionField("frames", "Frames", .choice([
+                    .init("all", "Keep all"),
+                    .init("half", "Every second"),
+                    .init("third", "Every third"),
+                ]), help: "Dropped frames' time goes to the ones kept, so the GIF plays at the same speed."),
+                OptionField("maxWidth", "Width at most", .integer(range: 0...4000, unit: "px (0 = keep)", optional: false)),
+                OptionField("colours", "Colours", .integer(range: 2...256, unit: nil, optional: true),
+                            help: "Empty lets the strength decide.", advanced: true),
+                OptionField("dither", "Smooth colour bands (dither)", .toggle,
+                            help: "Smoother gradients on photos, but a bigger file.", advanced: true),
+            ]
+        case "qr-code-maker":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("png", "PNG"),
+                    .init("svg", "SVG"),
+                    .init("both", "PNG and SVG"),
+                ]), help: "SVG stays sharp at any size, for print."),
+                OptionField("size", "Size", .integer(range: 64...4096, unit: "px", optional: false),
+                            visibleWhen: .init("format", in: ["png", "both"])),
+                OptionField("errorCorrection", "Error correction", .choice([
+                    .init("L", "Low"),
+                    .init("M", "Medium"),
+                    .init("Q", "High"),
+                    .init("H", "Highest"),
+                ]), help: "Higher still scans when part of the code is dirty or covered by a logo, but makes it denser."),
+                OptionField("foreground", "Code colour", .color),
+                OptionField("transparentBackground", "Transparent background", .toggle),
+                OptionField("background", "Background", .color, visibleWhen: .init("transparentBackground", in: ["false"])),
+                OptionField("margin", "Border", .integer(range: 0...16, unit: "squares", optional: false),
+                            help: "Most scanners need 4.", advanced: true),
+                OptionField("onePerLine", "One code per line of a text file", .toggle,
+                            help: "Off makes a single code of the whole file.", advanced: true),
+            ]
+        case "scan-codes":
+            return [
+                OptionField("saveAs", "Save as", .choice([
+                    .init("csv", "Spreadsheet (CSV)"),
+                    .init("txt", "Plain text"),
+                ])),
+                OptionField("pages", "PDF pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
+                OptionField("outputName", "File name", .text(placeholder: "Scanned Codes", optional: false), advanced: true),
             ]
 
         // Launch batch A
@@ -752,6 +1066,127 @@ public enum ToolForms {
                 OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false)),
                 OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
             ]
+        // MARK: PDF, scanning and printing
+        case "scan-document":
+            return [
+                OptionField("look", "Look", .choice([
+                    .init("colour", "Colour, white paper"),
+                    .init("grey", "Grey"),
+                    .init("bw", "Black and white"),
+                    .init("original", "As photographed"),
+                ]), help: "Add photos of paper, or use Import from iPhone to take them with your iPhone's camera."),
+                OptionField("squareUp", "Find the paper and square it up", .toggle,
+                            help: "A darker background behind the paper helps."),
+                OptionField("searchable", "Make the text searchable", .toggle, help: "Text is recognised on this Mac."),
+                OptionField("pageSize", "Page size", .choice([
+                    .init("auto", "Automatic"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("fit", "Shape of the paper"),
+                ])),
+                OptionField("separate", "A PDF for each photo", .toggle, advanced: true),
+                OptionField("quality", "Image quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true),
+                OptionField("languages", "Languages", .text(placeholder: "Automatic, or e.g. en-US, de-DE", optional: false),
+                            advanced: true, visibleWhen: .init("searchable", in: ["true"])),
+                OptionField("outputName", "File name", .text(placeholder: "Scan", optional: false), advanced: true),
+            ]
+        case "clean-up-scans":
+            return [
+                OptionField("look", "Look", .choice([
+                    .init("colour", "Colour"),
+                    .init("grey", "Grey"),
+                    .init("bw", "Black and white"),
+                ]), help: "Pages without colour are stored grey either way, which keeps them small."),
+                OptionField("straighten", "Straighten tilted pages", .toggle),
+                OptionField("whiten", "White background, no shadows", .toggle),
+                OptionField("removeSpecks", "Remove specks", .toggle),
+                OptionField("removeBlankPages", "Remove blank pages", .toggle),
+                OptionField("searchable", "Make the text searchable", .toggle,
+                            help: "Pages that already had text keep it either way.", advanced: true),
+                OptionField("quality", "Image quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "combine-odd-even":
+            return [
+                OptionField("reverseBacks", "Backs are last page first", .toggle,
+                            help: "Add the fronts PDF first, then the backs. Or one PDF with the fronts followed by the backs."),
+                OptionField("removeBlankBacks", "Leave out blank backs", .toggle),
+                OptionField("outputName", "File name", .text(placeholder: "Combined", optional: false), advanced: true),
+            ]
+        case "change-page-size":
+            return [
+                OptionField("size", "New size", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("a3", "A3"),
+                    .init("a5", "A5"),
+                    .init("legal", "Legal"),
+                    .init("tabloid", "Tabloid"),
+                    .init("custom", "Custom"),
+                ])),
+                OptionField("customSize", "Custom size", .text(placeholder: "e.g. 210 x 297 mm or 8.5 x 11 in", optional: false),
+                            visibleWhen: .init("size", in: ["custom"])),
+                OptionField("scaling", "Content", .choice([
+                    .init("fit", "Scale to fit"),
+                    .init("fill", "Scale to fill (cuts edges)"),
+                    .init("actual", "Keep its size"),
+                ])),
+                OptionField("orientation", "Orientation", .choice([
+                    .init("auto", "Same as each page"),
+                    .init("portrait", "Portrait"),
+                    .init("landscape", "Landscape"),
+                ]), advanced: true),
+                OptionField("margin", "Margin", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false), advanced: true),
+                OptionField("pages", "Pages", .text(placeholder: "all, or e.g. 1-3, 7", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "pdf-booklet":
+            return [
+                OptionField("layout", "Layout", .choice([
+                    .init("booklet", "Booklet"),
+                    .init("2", "2 per sheet"),
+                    .init("4", "4 per sheet"),
+                    .init("6", "6 per sheet"),
+                    .init("9", "9 per sheet"),
+                ]), help: "Print a booklet double-sided, flipping on the short edge, then fold the stack in half."),
+                OptionField("sheet", "Sheet", .choice([
+                    .init("same", "Same as the pages"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                    .init("a3", "A3"),
+                    .init("tabloid", "Tabloid"),
+                ])),
+                OptionField("order", "Order", .choice([
+                    .init("across", "Across, then down"),
+                    .init("down", "Down, then across"),
+                ]), visibleWhen: .init("layout", in: ["2", "4", "6", "9"])),
+                OptionField("binding", "Binding", .choice([
+                    .init("left", "On the left"),
+                    .init("right", "On the right (right-to-left languages)"),
+                ]), advanced: true, visibleWhen: .init("layout", in: ["booklet"])),
+                OptionField("borders", "Line round each page", .toggle),
+                OptionField("margin", "Sheet margin", .integer(range: 0...144, unit: "pt (72 = 1 inch)", optional: false), advanced: true),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "batch-print":
+            return [
+                OptionField("copies", "Copies", .integer(range: 1...99, unit: nil, optional: false),
+                            help: "The print dialog opens once when you press Print; its choices apply to every file."),
+                OptionField("twoSided", "Two-sided", .choice([
+                    .init("off", "Off"),
+                    .init("long", "Long edge (like a book)"),
+                    .init("short", "Short edge (like a notepad)"),
+                ])),
+                OptionField("fitToPaper", "Fit to the paper", .toggle),
+                OptionField("paper", "Paper", .choice([
+                    .init("auto", "The printer's paper"),
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), advanced: true),
+                OptionField("printer", "Printer", .text(placeholder: "Default printer", optional: false), advanced: true),
+            ]
         // MARK: Files (launch batch E)
         case "batch-rename":
             return [
@@ -862,6 +1297,255 @@ public enum ToolForms {
                     .init("tab", "Tabs"),
                 ]), advanced: true),
             ]
+        case "convert-documents":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("pdf", "PDF"),
+                    .init("docx", "Word (.docx)"),
+                    .init("rtf", "RTF"),
+                    .init("odt", "OpenDocument (.odt)"),
+                    .init("html", "Web page (.html)"),
+                    .init("txt", "Plain text"),
+                    .init("md", "Markdown"),
+                ]), help: "Takes Word, RTF, OpenDocument, HTML, text and Markdown files. Files already in this format are skipped."),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("format", in: ["pdf"])),
+            ]
+        case "markdown-to-pdf":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("pdf", "PDF"),
+                    .init("docx", "Word (.docx)"),
+                    .init("html", "Web page (.html)"),
+                ])),
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ]), visibleWhen: .init("format", in: ["pdf"])),
+                OptionField("style", "Style", .choice([
+                    .init("sans", "Clean"),
+                    .init("serif", "Book"),
+                ]), visibleWhen: .init("format", in: ["pdf", "html"])),
+                OptionField("pageNumbers", "Page numbers", .toggle, visibleWhen: .init("format", in: ["pdf"])),
+                OptionField("loadWebImages", "Load pictures from the web", .toggle,
+                            help: "Off: pictures stored online are left out and nothing goes online.", advanced: true),
+            ]
+        case "convert-to-markdown":
+            return [
+                OptionField("keepLinks", "Keep links", .toggle),
+                OptionField("keepImages", "Keep picture links", .toggle,
+                            help: "Web pages only. Markdown is text, so pictures in Word files and PDFs are left out."),
+            ]
+        case "compress-office":
+            return [
+                OptionField("maxSize", "Pictures at most", .integer(range: 0...8000, unit: "px on the longest side (0 = keep)", optional: false),
+                            help: "Slides fill a screen at 1920 px."),
+                OptionField("quality", "Quality", .slider(range: 0.3...0.95, step: 0.05, lowLabel: "Smaller", highLabel: "Better")),
+                OptionField("convertPNG", "Save screenshots as JPEG", .toggle,
+                            help: "Only pictures with no see-through parts, and only when it at least halves them.", advanced: true),
+            ]
+        case "convert-iwork":
+            return [
+                OptionField("format", "Save as", .choice([
+                    .init("office", "Word, Excel & PowerPoint"),
+                    .init("pdf", "PDF"),
+                ]), help: "Pages, Numbers or Keynote does the export, so it must be installed. macOS asks once for permission to control it."),
+            ]
+        case "epub-to-pdf":
+            return [
+                OptionField("pageSize", "Pages", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ])),
+                OptionField("textSize", "Text size", .choice([
+                    .init("small", "Small"),
+                    .init("medium", "Medium"),
+                    .init("large", "Large"),
+                ])),
+                OptionField("pageNumbers", "Page numbers", .toggle),
+            ]
+        // Batch: data
+        case "convert-spreadsheets":
+            return [
+                OptionField("format", "Convert to", .choice([
+                    .init("xlsx", "Excel (.xlsx)"),
+                    .init("csv", "CSV"),
+                    .init("tsv", "Tab separated (.tsv)"),
+                    .init("json", "JSON"),
+                ])),
+                OptionField("sheets", "From a workbook", .choice([
+                    .init("all", "Every sheet"),
+                    .init("first", "First sheet only"),
+                ]), help: "As CSV, each sheet becomes its own file."),
+                OptionField("excelFriendly", "Save so Excel shows accents correctly", .toggle,
+                            help: "Adds a UTF-8 marker at the start. Turn off for code that doesn't expect it.",
+                            visibleWhen: .init("format", in: ["csv", "tsv"])),
+                OptionField("delimiter", "Separate values with", .choice([
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                ]), help: "Semicolons suit Excel set up for European number formats.",
+                            visibleWhen: .init("format", in: ["csv"])),
+                OptionField("numbersAsNumbers", "Store numbers as numbers", .toggle,
+                            help: "So Excel can add them up. Codes with leading zeros, like 007, stay as text.",
+                            visibleWhen: .init("format", in: ["xlsx"])),
+                OptionField("headerRow", "First row is a header", .toggle,
+                            help: "Bold and frozen in Excel; the names of each field in JSON.", advanced: true),
+            ]
+        case "split-csv":
+            return [
+                OptionField("splitBy", "Split by", .choice([
+                    .init("rows", "Rows per file"),
+                    .init("files", "Number of files"),
+                    .init("size", "File size"),
+                    .init("column", "Values in a column"),
+                ])),
+                OptionField("rowsPerFile", "Rows per file", .integer(range: 1...10_000_000, unit: "rows", optional: false),
+                            visibleWhen: .init("splitBy", in: ["rows"])),
+                OptionField("fileCount", "Number of files", .integer(range: 2...1000, unit: "files", optional: false),
+                            visibleWhen: .init("splitBy", in: ["files"])),
+                OptionField("maxSizeMB", "Largest file", .integer(range: 1...10_000, unit: "MB", optional: false),
+                            visibleWhen: .init("splitBy", in: ["size"])),
+                OptionField("column", "Column", .text(placeholder: "Name from the first row, or 1, 2, 3…", optional: false),
+                            help: "Each different value gets its own file, such as one per country.",
+                            visibleWhen: .init("splitBy", in: ["column"])),
+                OptionField("keepHeader", "Repeat the header row in every file", .toggle),
+            ]
+        case "clean-up-csv":
+            return [
+                OptionField("trimSpaces", "Trim spaces around values", .toggle),
+                OptionField("removeEmptyRows", "Remove empty rows", .toggle),
+                OptionField("removeDuplicates", "Remove repeated rows", .toggle,
+                            help: "Keeps the first of rows that match exactly."),
+                OptionField("fixEncoding", "Fix garbled text", .toggle,
+                            help: "Repairs text like CafÃ© that was saved in the wrong encoding."),
+                OptionField("dates", "Dates", .choice([
+                    .init("keep", "Leave as they are"),
+                    .init("iso", "Year-month-day (2024-03-31)"),
+                ])),
+                OptionField("dateOrder", "Dates like 03/04/2024 are", .choice([
+                    .init("auto", "Work it out"),
+                    .init("dayFirst", "Day first (UK)"),
+                    .init("monthFirst", "Month first (US)"),
+                ]), visibleWhen: .init("dates", in: ["iso"])),
+                OptionField("removeEmptyColumns", "Remove empty columns", .toggle, advanced: true),
+                OptionField("headerRow", "First row is a header", .toggle, advanced: true),
+                OptionField("delimiter", "Separate values with", .choice([
+                    .init("keep", "Same as now"),
+                    .init("comma", "Commas"),
+                    .init("semicolon", "Semicolons"),
+                    .init("tab", "Tabs (.tsv)"),
+                ]), advanced: true),
+                OptionField("lineEndings", "Line endings", .choice([
+                    .init("crlf", "Windows and Excel (CRLF)"),
+                    .init("lf", "Mac and Linux (LF)"),
+                ]), advanced: true),
+                OptionField("encoding", "Save as", .choice([
+                    .init("utf8bom", "UTF-8 for Excel"),
+                    .init("utf8", "Plain UTF-8"),
+                ]), advanced: true),
+            ]
+        case "convert-data-formats":
+            return [
+                OptionField("format", "Convert to", .choice([
+                    .init("yaml", "YAML"),
+                    .init("json", "JSON"),
+                    .init("xml", "XML"),
+                    .init("plist", "Property list"),
+                    .init("csv", "CSV"),
+                ])),
+                OptionField("prettyPrint", "Indent so it's readable", .toggle,
+                            visibleWhen: .init("format", in: ["json"])),
+                OptionField("plistFormat", "Property list", .choice([
+                    .init("xml", "Readable (XML)"),
+                    .init("binary", "Binary (smaller)"),
+                ]), visibleWhen: .init("format", in: ["plist"])),
+                OptionField("rootName", "Outer element", .text(placeholder: "root", optional: false),
+                            help: "Used when the data doesn't have a single top-level key.",
+                            visibleWhen: .init("format", in: ["xml"])),
+                OptionField("sortKeys", "Sort keys A to Z", .toggle),
+                OptionField("detectTypes", "From CSV, turn 12 into a number and true into true", .toggle,
+                            help: "Off keeps every value as text.", advanced: true),
+            ]
+        case "convert-contacts":
+            return [
+                OptionField("action", "Do", .choice([
+                    .init("auto", "Convert (vCard ⇄ CSV)"),
+                    .init("toCSV", "Make a CSV"),
+                    .init("toVCard", "Make a vCard"),
+                    .init("split", "One card per file"),
+                    .init("merge", "Merge into one .vcf"),
+                ])),
+                OptionField("csvLayout", "CSV for", .choice([
+                    .init("google", "Google Contacts"),
+                    .init("outlook", "Outlook"),
+                ]), visibleWhen: .init("action", in: ["auto", "toCSV"])),
+                OptionField("vcardVersion", "vCard version", .choice([
+                    .init("3.0", "3.0 (works everywhere)"),
+                    .init("4.0", "4.0"),
+                ]), help: "For cards made from CSV. Cards from .vcf files are kept as they are.", advanced: true),
+                OptionField("removeDuplicates", "Leave out repeated contacts", .toggle,
+                            help: "Same name and first email or phone number."),
+            ]
+        case "json-formatter":
+            return [
+                OptionField("action", "Do", .choice([
+                    .init("pretty", "Pretty-print"),
+                    .init("minify", "Minify"),
+                    .init("check", "Check only"),
+                ])),
+                OptionField("indent", "Indent with", .choice([
+                    .init("2", "2 spaces"),
+                    .init("4", "4 spaces"),
+                    .init("tab", "Tabs"),
+                ]), visibleWhen: .init("action", in: ["pretty"])),
+                OptionField("sortKeys", "Sort keys A to Z", .toggle,
+                            visibleWhen: .init("action", in: ["pretty", "minify"])),
+            ]
+        case "zip-unzip":
+            let packing = OptionField.Condition("mode", in: ["auto", "zip"])
+            return [
+                OptionField("mode", "Action", .choice([
+                    .init("auto", "Automatic"),
+                    .init("zip", "Zip"),
+                    .init("unzip", "Unzip"),
+                ]), help: "Automatic unzips archives (ZIP, 7z, RAR, tar, gz) and zips everything else into one archive."),
+                OptionField("format", "Format", .choice([
+                    .init("zip", "ZIP"),
+                    .init("7z", "7z"),
+                ]), help: "ZIP opens on any computer. 7z is often smaller but needs an app such as The Unarchiver.",
+                            visibleWhen: packing),
+                OptionField("password", "Password", .secret(placeholder: "Optional"),
+                            help: "Locks a new ZIP, or opens a locked archive. Not saved. 7z files can't be locked here."),
+                OptionField("encryption", "Lock with", .choice([
+                    .init("aes256", "AES-256 (strong)"),
+                    .init("zipcrypto", "ZipCrypto (opens in Windows' own unzip; weaker)"),
+                ]), visibleWhen: .init("format", in: ["zip"])),
+                OptionField("splitSize", "Split into parts", .choice([
+                    .init("none", "No"),
+                    .init("25mb", "25 MB"),
+                    .init("100mb", "100 MB"),
+                    .init("1gb", "1 GB"),
+                    .init("custom", "Custom"),
+                ]), help: "Parts end .001, .002… Drop the .001 part here to unzip them all.", visibleWhen: packing),
+                OptionField("customSplitMB", "Part size", .integer(range: 1...100_000, unit: "MB", optional: false),
+                            visibleWhen: .init("splitSize", in: ["custom"])),
+                OptionField("archiveName", "Archive name", .text(placeholder: "Named after the files", optional: false),
+                            advanced: true, visibleWhen: packing),
+            ]
+        case "find-duplicate-files":
+            return [
+                OptionField("previewOnly", "List only (move nothing to the Trash)", .toggle,
+                            help: "Turn this off to move the extra copies to the Trash. One copy of each file always stays."),
+                OptionField("keep", "Keep", .choice([
+                    .init("oldest", "The oldest copy"),
+                    .init("newest", "The newest copy"),
+                    .init("shortestName", "The shortest name"),
+                ])),
+                OptionField("similarPhotos", "Also list photos that look alike", .toggle,
+                            help: "Resized or re-saved copies and bursts. These are only listed, never moved."),
+            ]
         default:
             return []
         }
@@ -875,10 +1559,19 @@ public enum ToolForms {
         .init("strong", "Strong"),
     ]
 
+    static let obscureStyles: [OptionField.Choice] = [
+        .init("blur", "Blur"),
+        .init("pixelate", "Pixelate"),
+        .init("black", "Black out"),
+    ]
+
     static let videoCodecs: [OptionField.Choice] = [
         .init("h264", "H.264 (plays everywhere)"),
         .init("hevc", "HEVC (smaller)"),
     ]
+
+    static let translationLanguages: [OptionField.Choice] =
+        SubtitleTranslation.languages.map { OptionField.Choice($0.id, $0.name) }
 
     static let videoContainers: [OptionField.Choice] = [
         .init("mp4", "MP4"),

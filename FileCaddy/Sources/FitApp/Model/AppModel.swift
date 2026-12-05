@@ -167,6 +167,14 @@ public final class AppModel {
     public let history: FileHistory
     /// Snip Screen: an action with no input files, so it lives here rather than in ToolRegistry.
     public let snips: SnipCenter
+    /// Open Large CSV: a viewer window, not a file tool, so it lives here too.
+    public let largeCSV: LargeCSVCenter
+    /// Watched Folders and Optimise Copied Images: set up in Settings › Automatic.
+    public let watches: WatchCenter
+    public let clipboard: ClipboardOptimiser
+    /// The Settings tab to show, and a count that goes up to ask the window to open it.
+    public var settingsTab: SettingsTab = .general
+    public var settingsRequests = 0
     public let system: SystemIntegration
     /// The entry selected on the Files screen.
     public var selectedEntry: HistoryEntry.ID?
@@ -178,11 +186,16 @@ public final class AppModel {
         let system = SystemIntegration()
         self.preferences = prefs
         self.system = system
-        self.license = license ?? LicenseManager()
+        let license = license ?? LicenseManager()
+        self.license = license
         let history = history ?? FileHistory()
         self.history = history
-        self.jobs = JobCenter(system: system, preferences: prefs, history: history)
+        let jobs = JobCenter(system: system, preferences: prefs, history: history)
+        self.jobs = jobs
         self.snips = SnipCenter(preferences: prefs)
+        self.largeCSV = LargeCSVCenter(preferences: prefs)
+        self.watches = WatchCenter(preferences: prefs, jobs: jobs, license: license)
+        self.clipboard = ClipboardOptimiser(preferences: prefs)
         #if DEBUG
         // Debug builds only: `-startScreen tools` opens on a screen, for screenshots.
         switch UserDefaults.standard.string(forKey: "startScreen") {
@@ -219,9 +232,8 @@ public final class AppModel {
             guard let t = ToolRegistry.all.first(where: { $0.id == s.toolID }) else { return nil }
             return ToolHit(id: s.id, name: s.name, toolID: s.toolID, presetName: s.presetName, descriptor: t.descriptor)
         }
-        let snip = ToolHit(id: SnipCenter.id, name: SnipCenter.descriptor.name, toolID: SnipCenter.id, presetName: nil,
-                           descriptor: SnipCenter.descriptor)
-        return tools + shortcuts + [snip]
+        let features = AppFeatures.descriptors.map { ToolHit(id: $0.id, name: $0.name, toolID: $0.id, presetName: nil, descriptor: $0) }
+        return tools + shortcuts + features
     }
 
     public func search(_ query: String) -> [ToolHit] {
@@ -244,6 +256,17 @@ public final class AppModel {
             snips.capture(.region)
             return
         }
+        // Open Large CSV opens its own window for each file (asking for one when none is given).
+        if id == LargeCSVCenter.id {
+            largeCSV.open(files)
+            return
+        }
+        // Watched Folders and Optimise Copied Images are set up in Settings.
+        if id == WatchCenter.id || id == ClipboardOptimiser.id {
+            preferences.noteUsed(id)
+            openSettings(.automatic)
+            return
+        }
         var toolID = id
         var presetName = preset
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) {
@@ -255,6 +278,12 @@ public final class AppModel {
         if !files.isEmpty { w.add(files) }
         toolFilterFiles = []
         route = .tool(toolID)
+    }
+
+    /// Asks the window to open Settings at a tab.
+    public func openSettings(_ tab: SettingsTab) {
+        settingsTab = tab
+        settingsRequests += 1
     }
 
     public func open(_ hit: ToolHit) {
@@ -325,6 +354,28 @@ public final class AppModel {
     }
 }
 
+/// The Settings window's tabs.
+public enum SettingsTab: String, Hashable, CaseIterable {
+    case general, themes, snip, automatic, files, licence, privacy, aiApps
+}
+
+/// Things with a card on the Tools screen that aren't file tools in `ToolRegistry`: Snip Screen,
+/// Watched Folders and Optimise Copied Images. They take no files, so nothing can be dropped on them.
+public enum AppFeatures {
+    public static var descriptors: [ToolDescriptor] {
+        [SnipCenter.descriptor, WatchCenter.descriptor, ClipboardOptimiser.descriptor, LargeCSVCenter.descriptor]
+    }
+
+    /// Whether the id is a feature that takes no dropped files. Open Large CSV takes them, so it's left out.
+    public static func contains(_ id: String) -> Bool {
+        id == SnipCenter.id || id == WatchCenter.id || id == ClipboardOptimiser.id
+    }
+
+    public static func descriptor(_ id: String) -> ToolDescriptor? {
+        descriptors.first { $0.id == id }
+    }
+}
+
 /// Turns dropped items into a flat list of files: folders are expanded (hidden files skipped),
 /// duplicates removed, order kept.
 public enum FileIntake {
@@ -339,10 +390,10 @@ public enum FileIntake {
         for url in urls {
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
-            if isDir.boolValue && url.pathExtension.lowercased() != "app" {
+            if isDir.boolValue && url.pathExtension.lowercased() != "app" && !IWorkExport.isDocumentPackage(url) {
                 let items = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles, .skipsPackageDescendants])?
                     .compactMap { $0 as? URL }
-                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true || IWorkExport.isDocumentPackage($0) }
                     .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending } ?? []
                 items.forEach(add)
             } else {

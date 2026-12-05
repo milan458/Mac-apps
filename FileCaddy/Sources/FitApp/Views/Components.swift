@@ -79,21 +79,45 @@ enum ToolIcon {
         case "compress-audio": return "waveform.path"
         case "merge-audio": return "waveform.path.badge.plus"
         case "transcribe": return "text.bubble"
+        case "edit-audio-tags": return "tag"
+        case "ringtone-maker": return "bell"
+        case "text-to-speech": return "speaker.wave.3"
+        case "make-audiobook": return "book"
+        case "clean-up-audio": return "waveform.badge.magnifyingglass"
+        case "normalise-loudness": return "speaker.wave.2"
+        case "split-audio": return "scissors"
+        case "remove-silences": return "waveform.path.badge.minus"
         case "convert-subtitles": return "captions.bubble"
         case "shift-subtitles": return "clock.arrow.2.circlepath"
         case "download-video": return "arrow.down.circle"
+        case "burn-subtitles": return "captions.bubble.fill"
+        case "merge-videos": return "plus.rectangle.on.rectangle"
+        case "change-speed": return "gauge.with.dots.needle.67percent"
+        case "replace-audio": return "music.note"
+        case "gif-to-video": return "play.rectangle"
+        case "fix-audio-sync": return "speaker.wave.2"
+        case "loop-video": return "repeat"
+        case "extract-subtitles": return "text.below.photo"
+        case "translate-subtitles": return "character.bubble"
         case "compress-images": return "photo"
         case "convert-images", "heic-to-jpg": return "photo.on.rectangle"
         case "resize-images": return "arrow.up.left.and.arrow.down.right"
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
         case "snip-screen": return "scissors"
+        case "optimise-copied-images": return "doc.on.clipboard"
         case "remove-metadata": return "location.slash"
         // Launch batch C
         case "watermark": return "c.circle"
         case "crop-images": return "crop"
         case "rotate-flip-images": return "rotate.right"
         case "combine-images": return "rectangle.split.2x2"
+        case "blur-faces": return "face.dashed"
+        case "redact-image": return "eye.slash.circle"
+        case "upscale-image": return "plus.magnifyingglass"
+        case "compress-gif": return "arrow.down.right.and.arrow.up.left"
+        case "qr-code-maker": return "qrcode"
+        case "scan-codes": return "qrcode.viewfinder"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
@@ -112,6 +136,12 @@ enum ToolIcon {
         case "web-to-pdf": return "globe"
         case "web-clipper": return "newspaper"
         case "extract-pdf-images": return "photo.artframe"
+        case "scan-document": return "doc.viewfinder"
+        case "clean-up-scans": return "wand.and.stars"
+        case "combine-odd-even": return "arrow.triangle.merge"
+        case "change-page-size": return "arrow.up.left.and.arrow.down.right"
+        case "pdf-booklet": return "book"
+        case "batch-print": return "printer"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"
@@ -119,6 +149,25 @@ enum ToolIcon {
         case "fix-file-dates": return "calendar.badge.clock"
         case "organize-files": return "folder.badge.gearshape"
         case "merge-csv": return "tablecells"
+        // Documents
+        case "convert-documents": return "doc.text"
+        case "markdown-to-pdf": return "doc.plaintext"
+        case "convert-to-markdown": return "text.alignleft"
+        case "compress-office": return "arrow.down.right.and.arrow.up.left"
+        case "convert-iwork": return "rectangle.on.rectangle"
+        case "epub-to-pdf": return "book"
+        // Batch: data
+        case "convert-spreadsheets": return "tablecells.badge.ellipsis"
+        case "split-csv": return "square.split.1x2"
+        case "clean-up-csv": return "sparkles"
+        case "convert-data-formats": return "chevron.left.forwardslash.chevron.right"
+        case "open-large-csv": return "text.magnifyingglass"
+        case "convert-contacts": return "person.crop.rectangle.stack"
+        case "json-formatter": return "curlybraces"
+        // Batch: files
+        case "zip-unzip": return "archivebox"
+        case "find-duplicate-files": return "square.on.square"
+        case "watched-folders": return "eye"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -243,7 +292,7 @@ enum FileSummary {
 /// Display name for a tool or shortcut id ("heic-to-jpg" → "HEIC to JPG").
 enum ToolNames {
     static func name(for id: String) -> String {
-        if id == SnipCenter.id { return SnipCenter.descriptor.name }
+        if let feature = AppFeatures.descriptor(id) { return feature.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

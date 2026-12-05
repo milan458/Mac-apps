@@ -24,6 +24,9 @@ struct ClipRenderSpec {
     var frameRate: Double
     var videoBitrate: Double
     var keepAudio: Bool
+    /// Caption size relative to Make Clips' big captions, and where they sit (Burn in Subtitles).
+    var captionScale: CGFloat = 1
+    var captionPosition: CaptionPainter.Position = .lowerThird
 }
 
 /// Renders one clip: reads the section upright (AVFoundation applies the rotation), re-frames each
@@ -151,7 +154,8 @@ final class FrameComposer: @unchecked Sendable {
         guard let made else { throw ToolFailure("Couldn't prepare \(Int(outputSize.width))×\(Int(outputSize.height)) frames on this Mac.") }
         pool = made
         captions = spec.captions.isEmpty ? nil
-            : CaptionPainter(chunks: spec.captions, frame: outputSize, highlight: spec.highlightWords, separator: spec.separator)
+            : CaptionPainter(chunks: spec.captions, frame: outputSize, highlight: spec.highlightWords, separator: spec.separator,
+                             scale: spec.captionScale, position: spec.captionPosition)
     }
 
     private func fail(_ message: String) -> CMSampleBuffer? {
@@ -236,21 +240,31 @@ final class CaptionPainter {
         let origin: CGPoint
     }
 
+    /// Where captions sit: Make Clips' lower third, clear of the platforms' buttons, or close to
+    /// the bottom or top edge like ordinary subtitles.
+    enum Position {
+        case lowerThird, bottom, top
+    }
+
     static let highlightColor = CGColor(red: 1, green: 0.83, blue: 0.1, alpha: 1)
 
     private let chunks: [CaptionChunk]
     private let frame: CGSize
     private let highlight: Bool
     private let separator: String
+    private let scale: CGFloat
+    private let position: Position
     private var index = 0
     private var cachedKey: (chunk: Int, word: Int?)?
     private var cached: Caption?
 
-    init(chunks: [CaptionChunk], frame: CGSize, highlight: Bool, separator: String) {
+    init(chunks: [CaptionChunk], frame: CGSize, highlight: Bool, separator: String, scale: CGFloat = 1, position: Position = .lowerThird) {
         self.chunks = chunks
         self.frame = frame
         self.highlight = highlight
         self.separator = separator
+        self.scale = max(0.2, min(scale, 3))
+        self.position = position
     }
 
     /// Font size in pixels for a frame: about 6.6% of its shorter side (71 px on a 1080-wide clip).
@@ -310,7 +324,7 @@ final class CaptionPainter {
         let lines = chunk.lines
         guard !lines.isEmpty else { return nil }
         let maxWidth = frame.width * 0.9
-        var size = Self.fontSize(for: frame)
+        var size = Self.fontSize(for: frame) * scale
         var font = self.font(size: size)
         func widths(_ font: CTFont) -> [CGFloat] {
             var first = 0
@@ -354,8 +368,13 @@ final class CaptionPainter {
             first += words.count
         }
         guard let image = ctx.makeImage() else { return nil }
-        let origin = CGPoint(x: ((frame.width - CGFloat(width)) / 2).rounded(),
-                             y: (frame.height * Self.bottomMargin(for: frame) - pad).rounded())
+        let y: CGFloat
+        switch position {
+        case .lowerThird: y = frame.height * Self.bottomMargin(for: frame) - pad
+        case .bottom: y = frame.height * 0.06 - pad
+        case .top: y = frame.height * 0.94 + pad - CGFloat(height)
+        }
+        let origin = CGPoint(x: ((frame.width - CGFloat(width)) / 2).rounded(), y: y.rounded())
         return Caption(image: image, origin: origin)
     }
 }

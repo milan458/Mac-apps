@@ -942,6 +942,76 @@ def make_clips():
     s += chip(204, 120, "2 clips", "green")
     return s + sparkle(246, 20, 4.5, c) + sparkle(152, 30, 3.2, c)
 
+def edit_audio_tags():
+    """A song with messy tags becomes one with title, artist, album and cover art filled in."""
+    c = CAT["audio"]["c"]
+    s = audio_card(16, 44, 86, 52, ext="MP3") + arrow(108, 70, 128, 70)
+    s += '<rect x="136" y="18" width="108" height="104" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="133.5" y="15.5" width="113" height="109" rx="11" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    s += pic(145, 27, 34, 34, pid, rx=4) if pid else f'<rect x="145" y="27" width="34" height="34" rx="4" fill="url(#g_audio)"></rect>'
+    s += f'<rect x="186" y="31" width="48" height="5" rx="2" fill="{INK}"></rect><rect x="186" y="42" width="36" height="3.5" rx="1.7" fill="{c}"></rect>'
+    s += f'<rect x="186" y="51" width="42" height="3" rx="1.5" fill="{LINE}"></rect>'
+    for i, (label, w) in enumerate([("TITLE", 52), ("ARTIST", 40), ("ALBUM", 46), ("TRACK", 14)]):
+        y = 72 + i * 11
+        s += f'<text x="145" y="{y + 3.5}" font-size="5.4" font-weight="800" fill="#9AA2AA" letter-spacing=".3">{label}</text>'
+        s += f'<rect x="176" y="{y - 1}" width="60" height="7" rx="2" fill="#F3F4F6"></rect><rect x="179" y="{y + 1.4}" width="{w}" height="2.4" rx="1.2" fill="#8B9096"></rect>'
+    return s + sparkle(240, 12, 4, c)
+
+
+def ringtone_maker():
+    """The liveliest 30 seconds of a song, faded in and out, become an iPhone ringtone."""
+    c = CAT["audio"]["c"]
+    s = '<rect x="14" y="40" width="130" height="60" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += wave(22, 52, 114, 36, "#D5D9DD", n=22, seed=3)
+    s += f'<rect x="62" y="46" width="44" height="48" rx="4" fill="{c}" fill-opacity=".14" stroke="{c}" stroke-width="1.6"></rect>'
+    s += wave(64, 52, 40, 36, c, n=8, seed=5)
+    s += chip(84, 106, "0:30") + arrow(150, 70, 170, 70)
+    s += ('<rect x="176" y="14" width="58" height="112" rx="11" fill="#1F2328" filter="url(#f_sh)"></rect>'
+          '<rect x="173.5" y="11.5" width="63" height="117" rx="13" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+          '<rect x="180" y="18" width="50" height="104" rx="8" fill="#FFF6E5"></rect>'
+          '<rect x="198" y="21" width="14" height="3" rx="1.5" fill="#1F2328"></rect>')
+    s += (f'<circle cx="205" cy="58" r="17" fill="url(#g_audio)"></circle>'
+          '<path d="M198 64 v-8 a7 7 0 0 1 14 0 v8 l2 2 h-18 z M203 69 h4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path>')
+    s += f'<rect x="188" y="84" width="34" height="4" rx="2" fill="{INK}"></rect><rect x="192" y="93" width="26" height="3" rx="1.5" fill="{LINE}"></rect>'
+    return s + badge(190, 104, "M4R", "audio", small=True) + sparkle(244, 24, 4, c)
+
+
+def text_to_speech():
+    """A document read aloud by the Mac's voice into an M4A."""
+    c = CAT["audio"]["c"]
+    s = doc(18, 20, 74, 100, "audio", lines=7, ext="DOCX")
+    s += arrow(98, 70, 118, 70)
+    s += (f'<circle cx="142" cy="70" r="20" fill="url(#g_audio)" filter="url(#f_sh)"></circle>'
+          '<path d="M131 66 v8 h5 l6 5 v-18 l-6 5 z" fill="#fff"></path>'
+          '<path d="M146 65 a6 6 0 0 1 0 10 M149.5 61.5 a11 11 0 0 1 0 17" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"></path>')
+    s += arrow(166, 70, 180, 70, lift=8)
+    s += audio_card(186, 44, 58, 52, ext="M4A", ring=True)
+    return s + sparkle(160, 38, 4, c) + sparkle(122, 104, 3, c)
+
+
+def make_audiobook():
+    """Chapters from a document and recordings, joined into one M4B audiobook."""
+    c = CAT["audio"]["c"]
+    s = doc(14, 14, 50, 66, "audio", lines=4, ext="EPUB", rot=-4)
+    s += audio_card(16, 86, 62, 36, ext="MP3")
+    s += ('<path d="M70 48 C96 48 100 68 122 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M84 104 C104 104 104 72 122 70" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3"></path>'
+          '<path d="M118 66 L123 70 L118 74" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round"></path>')
+    s += '<rect x="130" y="16" width="112" height="108" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="127.5" y="13.5" width="117" height="113" rx="11" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    s += pic(138, 24, 40, 40, pid, rx=4) if pid else '<rect x="138" y="24" width="40" height="40" rx="4" fill="url(#g_audio)"></rect>'
+    s += f'<rect x="185" y="30" width="48" height="5" rx="2" fill="{INK}"></rect><rect x="185" y="41" width="32" height="3.5" rx="1.7" fill="{c}"></rect>'
+    s += badge(185, 50, "M4B", "audio", small=True)
+    for i, w in enumerate([58, 46, 52, 40]):
+        y = 74 + i * 11
+        s += f'<circle cx="142" cy="{y + 1.5}" r="2.4" fill="{c if i == 1 else "#C9CED3"}"></circle>'
+        s += f'<rect x="149" y="{y}" width="{w}" height="3" rx="1.5" fill="{INK if i == 1 else "#C9CED3"}"></rect>'
+        s += f'<rect x="216" y="{y}" width="16" height="3" rx="1.5" fill="{LINE}"></rect>'
+    return s + sparkle(248, 12, 4, c)
+
+
 def snip_screen():
     c = CAT["images"]["c"]
     red = "#FF3B30"
@@ -971,15 +1041,784 @@ def snip_screen():
     return s + chip(208, 100, "Copied", "green")
 
 
+
+def caption_text(cx, y, text, fs=6.4):
+    """Burned-in subtitle: white letters with a dark outline."""
+    return (f'<text x="{cx}" y="{y}" text-anchor="middle" font-size="{fs}" font-weight="800" fill="#fff" '
+            f'stroke="#111" stroke-width="1.5" paint-order="stroke">{text}</text>')
+
+
+def burn_subtitles():
+    """An SRT file going into a video, coming out with the words drawn on the picture."""
+    s = sub_card(16, 24, 70, 92, "SRT")
+    s += arrow(94, 70, 118, 70)
+    s += video(126, 26, 118, 76, ring=True, label="MP4", prog=.55)
+    s += caption_text(185, 84, "See you all there!")
+    return s + chip(185, 112, "Burned in", "green") + sparkle(246, 18, 4.2, CAT["video"]["c"])
+
+
+def merge_videos():
+    """Three clips of different shapes joined into one video, the tall one with bars."""
+    c = CAT["video"]["c"]
+    a, b, d = next_photo(), next_photo(), next_photo()
+    if a:
+        PHOTO["i"] -= 3
+    s = video(14, 18, 64, 40, prog=1)
+    s += f'<text x="88" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#9AA2AA">+</text>'
+    s += video(98, 10, 32, 54, prog=1)
+    s += f'<text x="140" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#9AA2AA">+</text>'
+    s += video(150, 18, 64, 40, prog=1)
+    s += arrow(222, 40, 226, 76, lift=-10)
+    # The merged video: three parts in one frame, the tall clip with black bars.
+    x, y, w, h = 18, 78, 186, 46
+    seg = (w - 6) / 3
+    s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>'
+    for k, pid in enumerate((a, b, d)):
+        sx = x + 3 + k * seg
+        if k == 1:
+            inner = 18
+            if pid:
+                s += pic(sx + (seg - inner) / 2, y + 3, inner, h - 15, pid, rx=1)
+            else:
+                s += f'<rect x="{sx + (seg - inner) / 2:.1f}" y="{y + 3}" width="{inner}" height="{h - 15}" fill="url(#g_dusk)"></rect>'
+        elif pid:
+            s += pic(sx + .5, y + 3, seg - 1, h - 15, pid, rx=2)
+        else:
+            s += f'<rect x="{sx + .5:.1f}" y="{y + 3}" width="{seg - 1:.1f}" height="{h - 15}" rx="2" fill="url(#g_dusk)"></rect>'
+    for k in (1, 2):
+        lx = x + 3 + k * seg
+        s += f'<line x1="{lx:.1f}" y1="{y + 1}" x2="{lx:.1f}" y2="{y + h - 11}" stroke="{c}" stroke-width="1.6"></line>'
+    s += (f'<line x1="{x + 7}" y1="{y + h - 5.5}" x2="{x + w - 7}" y2="{y + h - 5.5}" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line>'
+          f'<line x1="{x + 7}" y1="{y + h - 5.5}" x2="{x + 7 + (w - 14) * .4:.1f}" y2="{y + h - 5.5}" stroke="{c}" stroke-width="2" stroke-linecap="round"></line>')
+    return s + chip(232, 112, "1 video", "green")
+
+
+def change_speed():
+    """The same ride, played twice as fast: shorter, with motion lines and a 2x badge."""
+    c = CAT["video"]["c"]
+    s = video(14, 32, 100, 64, prog=.3) + chip(64, 104, "1:00")
+    s += arrow(120, 64, 140, 64)
+    s += ''.join(f'<line x1="{150 + k * 3}" y1="{48 + k * 12}" x2="{160 + k * 3}" y2="{48 + k * 12}" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-opacity="{.9 - k * .25:.2f}"></line>' for k in range(3))
+    s += video(168, 36, 76, 52, ring=True, prog=.6)
+    s += ('<rect x="214" y="22" width="34" height="20" rx="10" fill="url(#g_video)" filter="url(#f_sh)"></rect>'
+          '<text x="231" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2×</text>')
+    return s + chip(206, 98, "0:30", "green") + sparkle(20, 24, 3.6, c)
+
+
+def replace_audio():
+    """A video and a song going in; the video comes out with the new sound under it."""
+    a = CAT["audio"]["c"]
+    s = video(14, 16, 92, 56, prog=.4)
+    s += ('<circle cx="98" cy="22" r="8" fill="#fff" filter="url(#f_sh)"></circle>'
+          f'<path d="M93 20 v4 h2.5 l3 2.5 v-9 l-3 2.5 z M100.5 19.5 l4 5 M104.5 19.5 l-4 5" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path>')
+    s += audio_card(14, 82, 92, 42)
+    s += arrow(112, 70, 136, 66)
+    s += video(144, 28, 98, 60, ring=True, label="MP4", prog=.55)
+    s += wave(150, 94, 86, 16, a, n=18, seed=3)
+    s += ('<circle cx="236" cy="30" r="9" fill="url(#g_audio)" filter="url(#f_sh)"></circle>'
+          '<path d="M233.5 34 v-7.5 l6 -1.5 v7.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>'
+          '<circle cx="232" cy="34" r="1.8" fill="#fff"></circle><circle cx="238" cy="32.5" r="1.8" fill="#fff"></circle>')
+    return s + chip(193, 118, "New sound", "green")
+
+
+def gif_to_video():
+    s = ('<rect x="22" y="32" width="80" height="62" rx="12" fill="url(#g_video)" filter="url(#f_sh)"></rect>'
+         '<text x="62" y="68" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" letter-spacing="1">GIF</text>'
+         '<path d="M42 80 A16 6 0 1 0 82 80" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"></path>'
+         '<path d="M79 77 L82 80 L78 82" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"></path>')
+    s += chip(62, 104, "8.4 MB") + arrow(110, 62, 136, 64)
+    s += video(146, 34, 92, 60, prog=.55, ring=True, label="MP4") + chip(192, 104, "640 KB", "green")
+    return s + sparkle(242, 26, 4.5, CAT["video"]["c"])
+
+
+def fix_audio_sync():
+    a = CAT["audio"]["c"]
+    s = video(12, 38, 86, 58, prog=.45)
+    cid = uid("fa")
+    s += ('<rect x="108" y="20" width="134" height="26" rx="5" fill="#1F2328" filter="url(#f_sh)"></rect>'
+          f'<clipPath id="{cid}"><rect x="111" y="23" width="128" height="20" rx="3"></rect></clipPath><g clip-path="url(#{cid})">')
+    for i in range(4):
+        s += f'<g>{scene(111 + i * 32, 23, 31, 20, dusk=i % 2 == 0)}</g>'
+    s += '</g>'
+    s += '<rect x="108" y="56" width="134" height="22" rx="5" fill="#fff" filter="url(#f_sh)"></rect>' + wave(134, 60, 104, 14, "#C9CED3", n=13)
+    s += ('<rect x="108" y="88" width="134" height="22" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+          '<rect x="105.5" y="85.5" width="139" height="27" rx="7.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' + wave(116, 92, 104, 14, a, n=13))
+    s += '<line x1="116" y1="16" x2="116" y2="114" stroke="#15803D" stroke-width="1.3" stroke-dasharray="3 3"></line>'
+    s += '<path d="M134 81 L120 85 M124 81.5 L120 85 L124 88" fill="none" stroke="#9AA2AA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>'
+    return s + chip(175, 120, "Sound 0.2 s earlier", "green")
+
+
+def loop_video():
+    s = video(14, 42, 72, 46, prog=1) + chip(50, 98, "0:10") + arrow(92, 64, 110, 64)
+    for i in range(3):
+        s += video(118 + i * 42, 46, 38, 36, prog=1)
+    s += '<rect x="114.5" y="42.5" width="129" height="43" rx="9" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += ('<path d="M138 38 C150 18 210 18 222 38" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"></path>'
+          '<path d="M216 35 L222 38 L224 31.5" fill="none" stroke="#9AA2AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>')
+    return s + chip(179, 98, "0:30 · 3 times", "green") + sparkle(28, 28, 3.5, CAT["video"]["c"])
+
+
+def extract_subtitles():
+    s = video(14, 32, 106, 70, prog=.4, label="CC")
+    s += ('<rect x="32" y="78" width="70" height="10" rx="2.5" fill="#000" fill-opacity=".62"></rect>'
+          '<text x="67" y="85.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">Where are we?</text>')
+    s += arrow(126, 66, 148, 66)
+    s += sub_card(156, 20, 76, 96, "SRT", ring=True)
+    return s + chip(194, 122, "English", "green")
+
+
+def translate_subtitles():
+    c = CAT["video"]["c"]
+
+    def card(x, y, lang, cues, ring=False):
+        out = doc(x, y, 86, 100, "video", lines=0, header=False, ring=ring)
+        for i, (t, words) in enumerate(cues):
+            yy = y + 20 + i * 36
+            out += (f'<text x="{x + 8}" y="{yy}" font-size="5.6" font-family="ui-monospace, Menlo, monospace" fill="{c}">{t} →</text>'
+                    f'<text x="{x + 8}" y="{yy + 13}" font-size="8.4" font-weight="700" fill="{INK}">{words}</text>')
+        return out + badge(x + 86 - len(lang) * 6.2 - 14, y + 100 - 17, lang, "video", green=ring)
+
+    s = card(16, 18, "EN", [("00:01:12,400", "Good morning!"), ("00:01:15,050", "Coffee?")])
+    s += card(158, 18, "FR", [("00:01:12,400", "Bonjour !"), ("00:01:15,050", "Un café ?")], ring=True)
+    s += ('<path d="M114 44 h32 a8 8 0 0 1 8 8 v12 a8 8 0 0 1 -8 8 h-20 l-8 7 v-7 h-4 a8 8 0 0 1 -8 -8 v-12 a8 8 0 0 1 8 -8 z" fill="url(#g_video)" filter="url(#f_sh)"></path>'
+          '<text x="130" y="61.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">A→Á</text>')
+    s += arrow(108, 94, 152, 94, lift=8)
+    return s + chip(130, 122, "On this Mac", "green")
+def scan_document():
+    # A photo of a sheet lying crooked on a desk, found and squared up into a clean PDF page.
+    c = CAT["pdf"]["c"]
+    s = '<rect x="16" y="16" width="118" height="108" rx="8" fill="#5A4636" filter="url(#f_sh)"></rect>'
+    s += '<rect x="16" y="16" width="118" height="108" rx="8" fill="#000" fill-opacity=".12"></rect>'
+    pts = [(38, 34), (112, 26), (118, 108), (30, 112)]
+    s += f'<path d="M{pts[0][0]} {pts[0][1]} L{pts[1][0]} {pts[1][1]} L{pts[2][0]} {pts[2][1]} L{pts[3][0]} {pts[3][1]} Z" fill="#F4F1EA"></path>'
+    for i in range(6):
+        y0 = 46 + i * 9
+        s += f'<path d="M{44 - i * .6:.1f} {y0 - 1 - i * .1:.1f} L{100 - i * .6 - (12 if i == 5 else 0):.1f} {y0 - 6 - i * .1:.1f}" stroke="#C6BFAF" stroke-width="2.4" stroke-linecap="round"></path>'
+    s += f'<path d="M{pts[0][0]} {pts[0][1]} L{pts[1][0]} {pts[1][1]} L{pts[2][0]} {pts[2][1]} L{pts[3][0]} {pts[3][1]} Z" fill="none" stroke="{c}" stroke-width="1.6" stroke-dasharray="4 3"></path>'
+    s += ''.join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="#fff" stroke="{c}" stroke-width="2"></circle>' for x, y in pts)
+    s += arrow(140, 66, 162, 68)
+    s += doc(170, 18, 72, 98, lines=7, ring=True, ext="PDF")
+    return s + chip(206, 122, "Squared up", "green")
+
+
+def clean_up_scans():
+    # A grey, tilted, speckled scan becomes a straight page on white paper.
+    s = '<g transform="rotate(-5 76 72)">'
+    s += '<rect x="34" y="16" width="84" height="112" fill="#DCD8CF" filter="url(#f_sh)"></rect>'
+    s += '<rect x="34" y="16" width="26" height="112" fill="#000" fill-opacity=".1"></rect>'
+    s += f'<rect x="46" y="30" width="40" height="5" rx="1.2" fill="{CAT["pdf"]["c"]}" fill-opacity=".7"></rect>'
+    s += ''.join(f'<rect x="46" y="{44 + i * 10}" width="{[60, 52, 58, 44, 56, 38, 50, 30][i]}" height="2.6" rx="1" fill="#8F8A80"></rect>' for i in range(8))
+    s += ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#5F5B54"></circle>' for x, y, r in
+                 [(52, 38, .9), (100, 26, 1.2), (108, 92, .8), (40, 70, 1), (96, 118, 1.1), (70, 120, .7), (112, 58, .9)])
+    s += '</g>'
+    s += arrow(134, 66, 156, 68)
+    s += '<rect x="164" y="18" width="76" height="102" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<rect x="174" y="30" width="36" height="5" rx="1.2" fill="{CAT["pdf"]["c"]}"></rect>'
+    s += ''.join(f'<rect x="174" y="{42 + i * 9}" width="{[54, 47, 52, 40, 50, 34, 45, 27][i]}" height="2.4" rx="1" fill="#3D4248"></rect>' for i in range(8))
+    s += '<rect x="161.5" y="15.5" width="81" height="107" rx="2" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + sparkle(244, 22, 5, CAT["pdf"]["c"]) + chip(202, 124, "Straight and white", "green")
+
+
+def combine_odd_even():
+    # Fronts and backs, scanned in two passes, merged back into page order.
+    c = CAT["pdf"]["c"]
+    s = ""
+    for i in range(3):
+        s += doc(14 + i * 4, 10 + i * 4, 40, 50, lines=3, header=False)
+    s += f'<text x="38" y="54" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">1 3 5</text>'
+    for i in range(3):
+        s += doc(14 + i * 4, 74 + i * 4, 40, 50, lines=3, header=False, scan=True)
+    s += '<text x="38" y="118" text-anchor="middle" font-size="8" font-weight="800" fill="#8F8A80">6 4 2</text>'
+    s += arrow(68, 70, 94, 70)
+    for i in range(6):
+        x = 102 + i * 23
+        s += doc(x, 34 + (i % 2) * 4, 32, 44, lines=3, header=False, scan=i % 2 == 1, ring=i == 5)
+        s += f'<text x="{x + 16}" y="{70 + (i % 2) * 4}" text-anchor="middle" font-size="8" font-weight="800" fill="{c if i % 2 == 0 else "#8F8A80"}">{i + 1}</text>'
+    return s + chip(172, 98, "Fronts and backs in order", "green")
+
+
+def change_page_size():
+    # A Letter page redrawn on A4, content scaled to fit.
+    c = CAT["pdf"]["c"]
+    s = doc(22, 26, 84, 98, lines=6)
+    s += chip(64, 8, "Letter")
+    s += arrow(114, 72, 138, 72)
+    s += doc(146, 14, 82, 116, lines=0, ring=True, header=False)
+    s += f'<rect x="150" y="24" width="70" height="82" fill="none" stroke="{c}" stroke-opacity=".35" stroke-dasharray="3 2"></rect>'
+    s += doc(151, 25, 68, 80, lines=6)
+    return s + chip(234, 66, "A4", "green")
+
+
+def pdf_booklet():
+    # Pages laid out two to a sheet in booklet order, and four to a sheet.
+    c = CAT["pdf"]["c"]
+    s = '<rect x="16" y="26" width="128" height="88" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += doc(22, 32, 56, 76, lines=5) + doc(82, 32, 56, 76, lines=5)
+    s += '<line x1="80" y1="28" x2="80" y2="112" stroke="#9AA2AA" stroke-width="1.2" stroke-dasharray="3 2"></line>'
+    s += f'<text x="50" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">8</text>'
+    s += f'<text x="110" y="104" text-anchor="middle" font-size="8" font-weight="800" fill="{c}">1</text>'
+    s += chip(80, 120, "Booklet", "green")
+    s += '<rect x="160" y="22" width="80" height="96" rx="4" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i in range(4):
+        s += doc(166 + (i % 2) * 36, 28 + (i // 2) * 44, 32, 40, lines=3, header=i % 2 == 0)
+    s += '<rect x="157.5" y="19.5" width="85" height="101" rx="6" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(200, 124, "4 per sheet")
+
+
+def batch_print():
+    # Several kinds of file, one dialog, everything out of the printer.
+    c = CAT["pdf"]["c"]
+    s = file_icon(10, 46, 34, 46, c, "PDF", photo=True)
+    s += file_icon(48, 40, 34, 46, CAT["images"]["c"], "JPG", photo=True)
+    s += file_icon(86, 46, 34, 46, "#2B6CB0", "DOCX")
+    s += arrow(124, 70, 142, 70)
+    s += '<rect x="158" y="24" width="76" height="28" rx="3" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="148" y="48" width="96" height="44" rx="10" fill="#3A3F45" filter="url(#f_sh)"></rect>'
+    s += '<rect x="158" y="78" width="76" height="6" rx="3" fill="#1F2328"></rect>'
+    s += '<circle cx="232" cy="60" r="3" fill="#34C46A"></circle>'
+    s += '<rect x="162" y="82" width="68" height="40" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += ''.join(f'<rect x="170" y="{92 + i * 7}" width="{[46, 38, 50, 30][i]}" height="2.4" rx="1" fill="{LINE}"></rect>' for i in range(4))
+    s += f'<rect x="170" y="86" width="26" height="3" rx="1" fill="{c}"></rect>'
+    return s + chip(65, 22, "One print dialog") + chip(196, 124, "3 files printed", "green")
+# ---------- images batch ----------
+def portrait(x, y, w, h, pid, face, blur=0):
+    """A portrait photo, drawn at its own aspect and centred in the box, whose face (cx, cy, rx, ry
+    as fractions of the photo) can be blurred."""
+    import os
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    iw, ih = Image.open(os.path.join(here, "photos", pid + ".jpg")).size
+    dw, dh = w, w * ih / iw
+    dx, dy = x, y + (h - dh) / 2
+    cid, fid, eid = uid("pt"), uid("pf"), uid("pe")
+    img = f'<image href="{photo_uri(pid)}" x="{dx:.1f}" y="{dy:.1f}" width="{dw:.1f}" height="{dh:.1f}"></image>'
+    s = (f'<rect x="{x - 3}" y="{y - 3}" width="{w + 6}" height="{h + 6}" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+         f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4"></rect></clipPath>'
+         f'<g clip-path="url(#{cid})">{img}')
+    if blur:
+        fx, fy, rx, ry = dx + face[0] * dw, dy + face[1] * dh, face[2] * dw, face[3] * dh
+        s += (f'<clipPath id="{eid}"><ellipse cx="{fx:.1f}" cy="{fy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}"></ellipse></clipPath>'
+              f'<filter id="{fid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{blur}"></feGaussianBlur></filter>'
+              f'<g clip-path="url(#{eid})"><g filter="url(#{fid})">{img}</g></g>')
+    return s + '</g>'
+
+
+def blur_faces():
+    pid, face = "1507003211169-0a1dd7228f2d", (.455, .33, .27, .2)
+    s = portrait(24, 24, 72, 92, pid, face)
+    s += arrow(104, 66, 128, 68)
+    s += portrait(140, 18, 82, 104, pid, face, blur=4.5)
+    s += '<rect x="134.5" y="12.5" width="94" height="116" rx="9" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(208, 118, "Faces blurred", "green")
+
+
+def redact_image():
+    # A chat screenshot: the email and phone number are blacked out.
+    s = window(28, 14, 126, 112)
+    bubbles = [(36, 30, 92, "Sure, here are my details", False), (62, 50, 84, "Email", True),
+               (62, 70, 84, "Phone", True), (36, 92, 46, "Thanks!", False)]
+    for bx, by, bw, text, mine in bubbles:
+        if mine:
+            s += (f'<rect x="{bx}" y="{by}" width="{bw}" height="15" rx="7.5" fill="url(#g_images)"></rect>'
+                  f'<text x="{bx + 7}" y="{by + 10}" font-size="6.2" font-weight="600" fill="#fff">{text}</text>'
+                  f'<rect x="{bx + 28}" y="{by + 4}" width="{bw - 35}" height="7" rx="1" fill="#15181B"></rect>')
+        else:
+            s += (f'<rect x="{bx}" y="{by}" width="{bw}" height="15" rx="7.5" fill="#EEF0F2"></rect>'
+                  f'<text x="{bx + 7}" y="{by + 10}" font-size="6.2" fill="{INK}">{text}</text>')
+    s += (f'<circle cx="198" cy="52" r="20" fill="#fff" fill-opacity=".85" stroke="url(#g_images)" stroke-width="5" filter="url(#f_sh)"></circle>'
+          f'<line x1="212" y1="66" x2="226" y2="80" stroke="url(#g_images)" stroke-width="7" stroke-linecap="round"></line>'
+          f'<text x="198" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="{CAT["images"]["c"]}">@</text>')
+    return s + chip(204, 106, "2 hidden", "green")
+
+
+def upscale_image():
+    pid = next_photo()
+    small = pic(24.5, 54.5, 41, 31, pid, rx=2) if pid else scene(24.5, 54.5, 41, 31)
+    big = pic(113, 19, 122, 88, pid, rx=4) if pid else scene(113, 19, 122, 88)
+    s = '<rect x="22" y="52" width="46" height="36" rx="4" fill="#fff" filter="url(#f_sh)"></rect>' + small
+    s += chip(45, 96, "320 px")
+    s += arrow(76, 68, 102, 66)
+    s += '<rect x="110" y="16" width="128" height="94" rx="6" fill="#fff" filter="url(#f_sh)"></rect>' + big
+    s += '<rect x="107.5" y="13.5" width="133" height="99" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(174, 120, "4× larger", "green")
+
+
+def compress_gif():
+    s = ""
+    for x, y, r in [(22, 34, -8), (30, 28, -2), (38, 22, 5)]:
+        s += photo(x, y, 72, 54, rot=r)
+    s += badge(46, 28, "GIF", "images")
+    s += chip(72, 104, "8.4 MB")
+    s += arrow(122, 62, 148, 64)
+    s += photo(160, 32, 64, 48, ring=True) + badge(165, 37, "GIF", "images", small=True)
+    return s + chip(192, 92, "240 KB", "green") + chip(192, 114, "Emoji size")
+
+
+def qr_modules(n=25, seed=7):
+    """A believable QR pattern: finder squares, timing lines and pseudo-random data."""
+    import random
+    rnd = random.Random(seed)
+    m = [[rnd.random() < .5 for _ in range(n)] for _ in range(n)]
+
+    def finder(ox, oy):
+        for j in range(-1, 8):
+            for i in range(-1, 8):
+                x, y = ox + i, oy + j
+                if 0 <= x < n and 0 <= y < n:
+                    ring = max(abs(i - 3), abs(j - 3))
+                    m[y][x] = ring in (0, 1, 3)
+    finder(0, 0)
+    finder(n - 7, 0)
+    finder(0, n - 7)
+    for k in range(8, n - 8):
+        m[6][k] = m[k][6] = k % 2 == 0
+    for j in range(-2, 3):
+        for i in range(-2, 3):
+            m[n - 7 + j][n - 7 + i] = max(abs(i), abs(j)) != 1
+    return m
+
+
+def qr(x, y, size, color=INK, seed=7):
+    m = qr_modules(seed=seed)
+    n = len(m)
+    q = size / n
+    d = "".join(f"M{x + i * q:.2f} {y + j * q:.2f}h{q:.2f}v{q:.2f}h-{q:.2f}z" for j in range(n) for i in range(n) if m[j][i])
+    return f'<path d="{d}" fill="{color}" shape-rendering="crispEdges"></path>'
+
+
+def qr_code_maker():
+    c = CAT["images"]["c"]
+    s = ""
+    rows = [("link", "example.com/menu"), ("wifi", "Café guest Wi-Fi"), ("card", "Ada Park")]
+    for i, (kind, text) in enumerate(rows):
+        y = 26 + i * 32
+        s += f'<rect x="16" y="{y}" width="100" height="22" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+        s += f'<circle cx="28" cy="{y + 11}" r="6.5" fill="{c}" fill-opacity=".14"></circle>'
+        if kind == "link":
+            s += f'<path d="M25.5 {y + 13.5} l5 -5 M24.6 {y + 11.4} l-1 1 a2.2 2.2 0 0 0 3 3 l1 -1 M31.4 {y + 10.6} l1 -1 a2.2 2.2 0 0 0 -3 -3 l-1 1" fill="none" stroke="{c}" stroke-width="1.2" stroke-linecap="round"></path>'
+        elif kind == "wifi":
+            s += f'<path d="M24.5 {y + 10} a5 5 0 0 1 7 0 M26 {y + 11.8} a2.6 2.6 0 0 1 4 0" fill="none" stroke="{c}" stroke-width="1.2" stroke-linecap="round"></path><circle cx="28" cy="{y + 14}" r=".9" fill="{c}"></circle>'
+        else:
+            s += f'<circle cx="28" cy="{y + 9.3}" r="1.8" fill="{c}"></circle><path d="M24.6 {y + 15} a3.4 3 0 0 1 6.8 0z" fill="{c}"></path>'
+        s += f'<text x="39" y="{y + 14}" font-size="7" font-weight="600" fill="{INK}">{text}</text>'
+    s += arrow(122, 70, 144, 70)
+    s += '<rect x="152" y="18" width="88" height="88" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += qr(162, 28, 68)
+    s += '<rect x="149.5" y="15.5" width="93" height="93" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(170, 116, "PNG", "images", small=True) + badge(200, 116, "SVG", "images", green=True, small=True)
+
+
+def scan_codes():
+    c = CAT["images"]["c"]
+    # A label with a QR code and a barcode, each found, then listed.
+    s = '<rect x="18" y="18" width="104" height="104" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    pid = next_photo()
+    s += pic(22, 22, 96, 44, pid, rx=4) if pid else scene(22, 22, 96, 44)
+    s += qr(29, 77, 32, seed=3)
+    bars = [2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 1, 1, 2, 2]
+    bx = 74
+    for k, w in enumerate(bars):
+        if k % 2 == 0:
+            s += f'<rect x="{bx:.1f}" y="79" width="{w * .8:.1f}" height="22" fill="{INK}"></rect>'
+        bx += w * .8 + .3
+    s += '<text x="93" y="108.5" text-anchor="middle" font-size="4.4" fill="#5B6167">5012345678900</text>'
+    for (x, y, w, h) in [(25, 73, 40, 40), (70, 75, 46, 38)]:
+        for (px, py, dx, dy) in [(x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)]:
+            s += f'<path d="M{px} {py + dy * 6} V{py} H{px + dx * 6}" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round"></path>'
+    s += arrow(128, 70, 150, 70)
+    s += table(158, 30, 82, 72, 4, 2, c)
+    s += '<rect x="155.5" y="27.5" width="87" height="77" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(166, 110, "CSV", "images", green=True)
+# ---------- documents (week 6) ----------
+def text_card(x, y, w, h, lines, ring=False):
+    """A plain text file shown as monospaced lines (Markdown source)."""
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    s = f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    for i, (text, color, weight) in enumerate(lines):
+        s += (f'<text x="{x + 8}" y="{y + 15 + i * 11}" font-size="7.4" font-weight="{weight}" fill="{color}" '
+              f'font-family="SF Mono, Menlo, monospace">{text}</text>')
+    return s
+
+
+def convert_documents():
+    s = doc(20, 22, 70, 96, cat="files", ext="DOCX", lines=6)
+    s += arrow(98, 68, 126, 68)
+    s += doc(134, 16, 66, 92, cat="pdf", ext="PDF", ring=True, lines=6)
+    return s + chip(226, 30, "RTF") + chip(226, 52, "ODT") + chip(226, 74, "TXT") + chip(226, 96, "MD")
+
+
+def markdown_to_pdf():
+    ink, mark, mute = INK, CAT["pdf"]["c"], "#8B9096"
+    s = text_card(16, 22, 104, 96, [
+        ("# Trip notes", ink, 800), ("", ink, 400), ("Pack **light**", ink, 600), ("- passport", mute, 500),
+        ("- charger", mute, 500), ("| day | km |", mark, 600), ("|  1  | 12 |", mute, 500),
+    ])
+    s += arrow(128, 68, 156, 68)
+    return s + doc(166, 16, 74, 102, cat="pdf", ext="PDF", ring=True, lines=7)
+
+
+def convert_to_markdown():
+    ink, mark, mute = INK, CAT["files"]["c"], "#8B9096"
+    s = doc(14, 30, 54, 74, cat="pdf", ext="PDF", lines=5, rot=-6)
+    s += doc(52, 22, 58, 80, cat="files", ext="DOCX", lines=5)
+    s += arrow(118, 64, 142, 64)
+    s += text_card(150, 18, 94, 98, [
+        ("# Report", ink, 800), ("", ink, 400), ("Sales were", ink, 500), ("**strong**.", ink, 700),
+        ("", ink, 400), ("- North", mute, 500), ("- South", mute, 500),
+    ], ring=True)
+    return s + badge(214, 100, "MD", "files", green=True)
+
+
+def slide(x, y, w, h, ring=False):
+    """A presentation slide: title bar, a photo and two lines."""
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="7.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    s = f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<rect x="{x + w * .08:.1f}" y="{y + h * .12:.1f}" width="{w * .5:.1f}" height="{max(2.5, h * .07):.1f}" rx="1.2" fill="{INK}"></rect>'
+    pid = next_photo()
+    px, py, pw, ph = x + w * .08, y + h * .3, w * .48, h * .58
+    s += pic(px, py, pw, ph, pid, rx=2) if pid else scene(px, py, pw, ph)
+    for i in range(3):
+        s += f'<rect x="{x + w * .62:.1f}" y="{y + h * (.36 + i * .14):.1f}" width="{w * (.3 - i * .05):.1f}" height="{max(1.6, h * .045):.1f}" rx="1" fill="{LINE}"></rect>'
+    return s
+
+
+def compress_office():
+    s = slide(26, 30, 108, 66) + slide(18, 38, 108, 66)
+    s += chip(72, 112, "84 MB")
+    s += arrow(140, 64, 166, 68)
+    s += slide(176, 48, 62, 38, ring=True)
+    s += chip(207, 96, "7.9 MB", "green")
+    return s + badge(186, 26, "PPTX", "files", small=True)
+
+
+def convert_iwork():
+    s = ""
+    pairs = [("PAGES", "#F29B38", "DOCX", "#2B6CB0"), ("NUMBERS", "#3DAA4D", "XLSX", "#2F855A"), ("KEY", "#3B82F6", "PPTX", "#DD6B20")]
+    for i, (src, sc, dst, dc) in enumerate(pairs):
+        y = 16 + i * 39
+        s += file_icon(52, y, 40, 35, sc, src)
+        s += arrow(104, y + 18, 154, y + 18, lift=6)
+        s += file_icon(166, y, 40, 35, dc, dst)
+    s += '<rect x="161.5" y="11.5" width="50" height="120" rx="7" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s
+
+
+def epub_to_pdf():
+    c = CAT["pdf"]["c"]
+    # An open book with a photo on the left page and lines on the right.
+    s = ('<path d="M14 34 Q46 26 72 36 Q98 26 130 34 V110 Q98 102 72 112 Q46 102 14 110 Z" fill="#fff" filter="url(#f_sh)"></path>'
+         '<path d="M72 36 V112" stroke="#E2E5E8" stroke-width="1.2"></path>')
+    pid = next_photo()
+    s += pic(22, 42, 42, 32, pid, rx=2) if pid else scene(22, 42, 42, 32)
+    s += ''.join(f'<rect x="22" y="{80 + i * 6}" width="{[42, 36, 40][i]}" height="2.2" rx="1.1" fill="{LINE}"></rect>' for i in range(3))
+    s += ''.join(f'<rect x="80" y="{42 + i * 7}" width="{[42, 38, 42, 30, 40, 36, 42, 26, 34][i]}" height="2.2" rx="1.1" fill="{LINE}"></rect>' for i in range(9))
+    s += badge(20, 18, "EPUB", "files", small=True)
+    s += arrow(138, 70, 160, 70)
+    s += doc(184, 25, 54, 74, cat="pdf", lines=6, header=False)
+    s += doc(174, 19, 54, 74, cat="pdf", lines=6, ring=True)
+    return s + f'<text x="201" y="89" text-anchor="middle" font-size="6" font-weight="700" fill="{c}">12</text>' + badge(186, 104, "PDF", "pdf", small=True)
+def plain_card(x, y, w, h, ring=False):
+    ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+    return f'{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+
+
+def clean_up_audio():
+    s = audio_card(18, 30, 112, 66)
+    hs = [.5, .9, .3, .7, 1, .4, .8, .6, .2, .95, .55, .35, .75, .45, .85, .25]
+    for i in range(38):  # hiss over the sound
+        hh = 4 + 9 * hs[i % len(hs)]
+        s += f'<rect x="{25 + i * 2.65:.1f}" y="{77.5 - hh / 2:.1f}" width="1.2" height="{hh:.1f}" rx=".6" fill="#8A929A" fill-opacity=".55"></rect>'
+    s += chip(74, 104, "Hiss and hum") + arrow(136, 62, 160, 66)
+    s += audio_card(168, 46, 70, 44, ext="M4A", ring=True) + chip(203, 100, "Clear voice", "green")
+    return s + sparkle(236, 36, 5, CAT["audio"]["c"]) + sparkle(160, 40, 3.5, CAT["audio"]["c"])
+
+
+def normalise_loudness():
+    c = CAT["audio"]["c"]
+    s = ""
+    for i, amp in enumerate((.35, 1, .6)):
+        y = 18 + i * 38
+        s += plain_card(18, y, 84, 30) + wave(26, y + 15 - 11 * amp, 68, 22 * amp, c, n=12, seed=i * 3)
+    s += arrow(110, 70, 136, 70)
+    s += plain_card(144, 22, 98, 96, ring=True)
+    for i in range(3):
+        y = 32 + i * 26
+        s += wave(152, y, 82, 16, c, n=14, seed=i * 5)
+    s += f'<line x1="148" y1="31" x2="238" y2="31" stroke="{CAT["audio"]["deep"]}" stroke-width="1.2" stroke-dasharray="3 2"></line>'
+    return s + chip(193, 122, "−16 LUFS", "green")
+
+
+def split_audio():
+    s = plain_card(20, 16, 220, 48) + wave(28, 24, 204, 32, CAT["audio"]["c"], n=40, seed=1)
+    s += ''.join(f'<line x1="{20 + 220 * k / 3:.1f}" y1="12" x2="{20 + 220 * k / 3:.1f}" y2="68" stroke="{CAT["audio"]["c"]}" stroke-width="2" stroke-dasharray="3 3"></line>' for k in (1, 2))
+    for i in range(3):
+        x = 22 + i * 76
+        s += audio_card(x, 80, 64, 34, ring=i == 1) + chip(x + 32, 120, f"Part {i + 1}", "green" if i == 1 else "plain")
+    return s
+
+
+def remove_silences():
+    c = CAT["audio"]["c"]
+    s = plain_card(18, 18, 224, 42)
+    talk = [(26, 64), (104, 160), (200, 234)]
+    for a, b in talk:
+        s += wave(a, 25, b - a, 28, c, n=max(4, round((b - a) / 5)), seed=a % 7)
+    for a, b in ((64, 104), (160, 200)):
+        s += (f'<rect x="{a + 2}" y="23" width="{b - a - 4}" height="32" rx="4" fill="#FF3B30" fill-opacity=".09"></rect>'
+              f'<line x1="{a + 4}" y1="39" x2="{b - 4}" y2="39" stroke="#B9C0C6" stroke-width="1.4"></line>'
+              f'<line x1="{(a + b) / 2}" y1="20" x2="{(a + b) / 2}" y2="58" stroke="#FF3B30" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 2"></line>')
+    s += plain_card(48, 76, 164, 36, ring=True) + wave(56, 82, 148, 24, c, n=26, seed=2)
+    return s + chip(70, 121, "12:40") + chip(190, 121, "9:05", "green") + arrow(96, 128, 166, 128, lift=0)
+def zip_unzip():
+    """Files and a folder go into a locked ZIP; 7z and RAR open too."""
+    c = CAT["files"]["c"]
+    s = f'<g transform="rotate(-8 44 54)">{file_icon(26, 24, 36, 48, CAT["images"]["c"], "JPG", photo=True)}</g>'
+    s += f'<g transform="rotate(6 66 56)">{file_icon(50, 30, 36, 48, CAT["pdf"]["c"], "PDF")}</g>'
+    s += folder(22, 84, 64, 30, "files", "Project")
+    s += arrow(94, 70, 116, 70)
+    # The archive: a box with a zip running down it and a lock.
+    s += ('<rect x="124" y="24" width="68" height="88" rx="9" fill="url(#g_files)" filter="url(#f_sh)"></rect>'
+          '<rect x="153" y="24" width="10" height="56" fill="#fff" fill-opacity=".25"></rect>')
+    s += ''.join(f'<rect x="{154 + (i % 2) * 4}" y="{27 + i * 6}" width="4" height="4" rx="1" fill="#fff"></rect>' for i in range(8))
+    s += '<rect x="149" y="76" width="18" height="12" rx="3" fill="#fff"></rect><rect x="155" y="80" width="6" height="6" rx="1.5" fill="url(#g_files)"></rect>'
+    s += '<text x="158" y="104" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">ZIP</text>'
+    s += lock(196, 30, .62)
+    s += chip(158, 118, "AES-256", "green")
+    s += badge(206, 60, "7Z", "files") + badge(206, 78, "RAR", "files")
+    return s + sparkle(238, 22, 4, c)
+
+
+def find_duplicates():
+    """Three identical photos: one kept, two extras on their way to the Trash."""
+    pid = next_photo()
+    s = ""
+    for x, y, r in [(22, 26, -4), (48, 36, 3), (74, 46, -2)]:
+        s += f'<g transform="rotate({r} {x + 28} {y + 21})"><rect x="{x}" y="{y}" width="56" height="42" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+        s += (pic(x + 2.5, y + 2.5, 51, 37, pid, rx=3) if pid else scene(x + 2.5, y + 2.5, 51, 37)) + '</g>'
+    s += chip(76, 112, "3 copies")
+    s += arrow(140, 66, 160, 66)
+    # The kept copy with a tick, and the Trash for the extras.
+    s += '<rect x="168" y="18" width="48" height="36" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(170.5, 20.5, 43, 31, pid, rx=3) if pid else scene(170.5, 20.5, 43, 31)
+    s += '<rect x="165.5" y="15.5" width="53" height="41" rx="7" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += ('<circle cx="218" cy="18" r="7" fill="url(#g_green)"></circle>'
+          '<path d="M214.5 18 l2.4 2.4 l4.6 -4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>')
+    s += ('<path d="M176 76 h40 l-4 40 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill="#fff" stroke="#AEB5BC" stroke-width="1.6" filter="url(#f_sh)"></path>'
+          '<rect x="172" y="70" width="48" height="6" rx="3" fill="#AEB5BC"></rect><rect x="189" y="66" width="14" height="5" rx="2" fill="#AEB5BC"></rect>'
+          + ''.join(f'<line x1="{186 + k * 10}" y1="84" x2="{186 + k * 10}" y2="112" stroke="#D3D8DD" stroke-width="2" stroke-linecap="round"></line>' for k in range(3)))
+    return s + chip(238, 92, "2 extras", "green")
+
+
+def watched_folders():
+    """Files dropped into a watched folder come out already done."""
+    c = CAT["files"]["c"]
+    s = ""
+    for x, y, r, cat, ext in [(30, 10, -10, "images", "PNG"), (62, 14, 8, "video", "MOV")]:
+        s += f'<g transform="rotate({r} {x + 12} {y + 16})">{file_icon(x, y, 24, 32, CAT[cat]["c"], ext, photo=cat == "images")}</g>'
+    s += '<path d="M60 48 v8 M56 53 l4 4 4 -4" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>'
+    s += folder(18, 62, 84, 54, "files", "Drop here")
+    # An eye on the folder.
+    s += ('<path d="M46 84 C52 76 68 76 74 84 C68 92 52 92 46 84 Z" fill="#fff"></path>'
+          '<circle cx="60" cy="84" r="4.2" fill="url(#g_files)"></circle><circle cx="60" cy="84" r="1.6" fill="#fff"></circle>')
+    s += arrow(110, 80, 134, 78)
+    s += '<rect x="142" y="26" width="96" height="78" rx="10" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<text x="152" y="42" font-size="7.5" font-weight="800" fill="{INK}">Compress Images</text>'
+    for i, (name, size) in enumerate([("IMG_2041.png", "610 KB"), ("Receipt.png", "88 KB")]):
+        y = 54 + i * 22
+        s += (f'<circle cx="156" cy="{y + 4}" r="5" fill="url(#g_green)"></circle>'
+              f'<path d="M153.6 {y + 4} l1.7 1.7 l3.2 -3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>'
+              f'<text x="166" y="{y + 3}" font-size="6.8" font-weight="700" fill="{INK}">{name}</text>'
+              f'<text x="166" y="{y + 11}" font-size="6" fill="#8B9096">{size}</text>')
+    return s + chip(190, 114, "Automatic", "green") + sparkle(242, 20, 4, c)
+
+
+def optimise_copied_images():
+    """A picture on the clipboard is swapped for a much smaller copy."""
+    c = CAT["images"]["c"]
+    pid = next_photo()
+    # The clipboard with a screenshot on it.
+    s = ('<rect x="22" y="22" width="88" height="96" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+         '<rect x="48" y="16" width="36" height="12" rx="4" fill="url(#g_images)"></rect>')
+    s += pic(30, 36, 72, 54, pid, rx=4) if pid else scene(30, 36, 72, 54)
+    s += '<text x="66" y="107" text-anchor="middle" font-size="8" font-weight="700" fill="#8B9096" text-decoration="line-through">4.8 MB</text>'
+    s += arrow(118, 70, 142, 70)
+    s += '<rect x="150" y="30" width="88" height="70" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(154, 34, 80, 62, pid, rx=5) if pid else scene(154, 34, 80, 62)
+    s += '<rect x="147.5" y="27.5" width="93" height="75" rx="10" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += badge(158, 82, "PNG", "images", small=True)
+    s += chip(194, 112, "720 KB", "green")
+    return s + sparkle(244, 22, 4.5, c) + sparkle(140, 34, 3, c)
+
+
 LAUNCH = [
+    ("video", "burn-subtitles", burn_subtitles), ("video", "merge-videos", merge_videos), ("video", "change-speed", change_speed),
+    ("video", "replace-audio", replace_audio),
+    ("video", "gif-to-video", gif_to_video), ("video", "fix-audio-sync", fix_audio_sync), ("video", "loop-video", loop_video),
+    ("video", "extract-subtitles", extract_subtitles), ("video", "translate-subtitles", translate_subtitles),
     ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
+    ("audio", "edit-audio-tags", edit_audio_tags), ("audio", "ringtone-maker", ringtone_maker),
+    ("audio", "text-to-speech", text_to_speech), ("audio", "make-audiobook", make_audiobook),
+    ("audio", "clean-up-audio", clean_up_audio), ("audio", "normalise-loudness", normalise_loudness),
+    ("audio", "split-audio", split_audio), ("audio", "remove-silences", remove_silences),
     ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles), ("video", "download-video", download_video),
     ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
     ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "web-clipper", web_clipper), ("pdf", "extract-pdf-images", extract_pdf_images),
+    ("pdf", "scan-document", scan_document), ("pdf", "clean-up-scans", clean_up_scans), ("pdf", "combine-odd-even", combine_odd_even),
+    ("pdf", "change-page-size", change_page_size), ("pdf", "pdf-booklet", pdf_booklet), ("pdf", "batch-print", batch_print),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
+    ("images", "blur-faces", blur_faces), ("images", "redact-image", redact_image), ("images", "upscale-image", upscale_image),
+    ("images", "compress-gif", compress_gif), ("images", "qr-code-maker", qr_code_maker), ("images", "scan-codes", scan_codes),
+    ("files", "convert-documents", convert_documents), ("pdf", "markdown-to-pdf", markdown_to_pdf),
+    ("files", "convert-to-markdown", convert_to_markdown), ("files", "compress-office", compress_office),
+    ("files", "convert-iwork", convert_iwork), ("pdf", "epub-to-pdf", epub_to_pdf),
+]
+
+
+# ---------- batch: data ----------
+MONO = 'font-family="ui-monospace, Menlo, monospace"'
+
+
+def code_card(x, y, w, h, lines, ext, cat="files", ring=False):
+    """A white card of monospace text. Each line is a list of (text, colour) runs."""
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    if ring:
+        s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    for i, runs in enumerate(lines):
+        tsp = "".join(f'<tspan fill="{c}">{t}</tspan>' for t, c in runs)
+        s += f'<text x="{x + 8}" y="{y + 16 + i * 10.5:.1f}" font-size="7.2" {MONO} xml:space="preserve">{tsp}</text>'
+    return s + badge(x + w - len(ext) * 5.6 - 14, y + h - 16, ext, cat, small=True)
+
+
+KEY, STR, NUM, PUN = "#0F766E", "#B45309", "#7C3AED", "#8B9096"
+
+
+def convert_spreadsheets():
+    c = CAT["files"]["c"]
+    s = code_card(16, 30, 84, 74, [[("Name;Price", PUN)], [("CafÃ©;12,5", "#E5484D")], [("TÃ¨;3", "#E5484D")], [("CrÃªpe;4", "#E5484D")]], "CSV")
+    s += arrow(106, 66, 130, 66)
+    s += table(140, 24, 102, 84, 5, 3, c)
+    for r, word in enumerate(["Café", "Tè", "Crêpe"]):
+        s += f'<rect x="143" y="{24 + (r + 1) * 16.8 + 2:.1f}" width="30" height="12" fill="#fff"></rect>'
+        s += f'<text x="145" y="{24 + (r + 1) * 16.8 + 11:.1f}" font-size="7.5" font-weight="700" fill="{INK}">{word}</text>'
+    s += '<rect x="137.5" y="21.5" width="107" height="89" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(212, 114, "XLSX", "files", green=True)
+
+
+def split_csv():
+    c = CAT["files"]["c"]
+    s = table(18, 14, 70, 108, 9, 3, c)
+    s += chip(53, 118, "80,000 rows")
+    s += arrow(96, 68, 120, 68)
+    for i in range(3):
+        x, y = 126 + i * 30, 20 + i * 15
+        s += table(x, y, 60, 52, 4, 3, c)
+    return s + chip(186, 112, "Header in each", "green")
+
+
+def clean_up_csv():
+    c = CAT["files"]["c"]
+    red = "#E5484D"
+    s = table(16, 22, 92, 92, 6, 3, c)
+    rh = 92 / 6
+    for r in (2, 4):
+        s += f'<rect x="17" y="{22 + r * rh + .5:.1f}" width="90" height="{rh - 1:.1f}" fill="{red}" fill-opacity=".12"></rect>'
+        s += f'<line x1="20" x2="104" y1="{22 + r * rh + rh / 2:.1f}" y2="{22 + r * rh + rh / 2:.1f}" stroke="{red}" stroke-width="1.4"></line>'
+    s += arrow(116, 68, 140, 68)
+    s += table(150, 30, 92, 62, 4, 3, c)
+    s += '<rect x="147.5" y="27.5" width="97" height="67" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += sparkle(240, 26, 7, "#F5B700") + sparkle(228, 18, 4, "#F5B700")
+    return s + chip(196, 110, "2 repeats removed", "green")
+
+
+def convert_data_formats():
+    json_lines = [[("{", PUN)], [('  "name": ', KEY), ('"App"', STR), (",", PUN)], [('  "port": ', KEY), ("8080", NUM), (",", PUN)],
+                  [('  "hosts": ', KEY), ('["a"]', STR)], [("}", PUN)]]
+    yaml_lines = [[("name: ", KEY), ("App", STR)], [("port: ", KEY), ("8080", NUM)], [("hosts:", KEY)], [("  - ", PUN), ("a", STR)]]
+    s = code_card(14, 22, 104, 92, json_lines, "JSON")
+    s += arrow(122, 68, 144, 68)
+    s += code_card(150, 28, 96, 80, yaml_lines, "YAML", ring=True)
+    return s + chip(186, 118, "XML · plist · CSV too")
+
+
+def open_large_csv():
+    c = CAT["files"]["c"]
+    s = window(16, 12, 228, 112)
+    # Search field.
+    s += '<rect x="60" y="15.5" width="110" height="7" rx="3.5" fill="#fff"></rect>'
+    s += '<circle cx="65" cy="19" r="2" fill="none" stroke="#8B9096" stroke-width="1"></circle><path d="M66.5 20.5 L68 22" stroke="#8B9096" stroke-width="1"></path>'
+    s += '<text x="71" y="21" font-size="5.5" fill="#5B6167">Leeds</text>'
+    rows = 7
+    rh = 98 / rows
+    for r in range(rows):
+        y = 26 + r * rh
+        if r == 0:
+            s += f'<rect x="16" y="{y:.1f}" width="228" height="{rh:.1f}" fill="{c}" fill-opacity=".14"></rect>'
+        if r == 4:
+            s += f'<rect x="16" y="{y:.1f}" width="228" height="{rh:.1f}" fill="{c}" fill-opacity=".28"></rect>'
+        if r < rows - 1:
+            s += f'<line x1="16" x2="244" y1="{y + rh:.1f}" y2="{y + rh:.1f}" stroke="#EEF0F2"></line>'
+        num = "#" if r == 0 else f"{1_204_317 + r:,}"
+        s += f'<text x="54" y="{y + rh * .68:.1f}" text-anchor="end" font-size="5.6" {MONO} fill="#8B9096">{num}</text>'
+        for k in range(4):
+            w = 20 + ((r * 3 + k * 5) % 4) * 5
+            s += f'<rect x="{64 + k * 44}" y="{y + rh / 2 - 1.3:.1f}" width="{w}" height="2.6" rx="1.3" fill="{c if r == 0 else "#C9CED3"}"></rect>'
+    s += '<line x1="58" x2="58" y1="26" y2="124" stroke="#EEF0F2"></line>'
+    return s + chip(186, 116, "3.2 million rows", "green")
+
+
+def contact_card(x, y, w, h, name, phone, ring=False):
+    s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+    if ring:
+        s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="11.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    pid = next_photo()
+    r = 11
+    cx, cy = x + 8 + r, y + h / 2
+    if pid:
+        clip = uid("cc")
+        s += f'<clipPath id="{clip}"><circle cx="{cx}" cy="{cy}" r="{r}"></circle></clipPath>'
+        s += f'<image href="{photo_uri(pid)}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{clip})"></image>'
+    else:
+        s += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#g_files)"></circle>'
+    s += f'<text x="{cx + r + 7}" y="{cy - 2}" font-size="8" font-weight="800" fill="{INK}">{name}</text>'
+    s += f'<text x="{cx + r + 7}" y="{cy + 8}" font-size="6.5" fill="#8B9096">{phone}</text>'
+    return s
+
+
+def convert_contacts():
+    c = CAT["files"]["c"]
+    s = contact_card(14, 16, 100, 34, "Ann Smith", "07700 900123")
+    s += contact_card(20, 54, 100, 34, "Bo Jones", "0113 496 0000")
+    s += contact_card(26, 92, 100, 34, "Cara Lee", "07700 900456")
+    s += badge(98, 20, "VCF", "files", small=True)
+    s += arrow(132, 70, 152, 70)
+    s += table(160, 30, 84, 76, 4, 3, c)
+    s += '<rect x="157.5" y="27.5" width="89" height="81" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(202, 116, "Google · Outlook", "green")
+
+
+def json_formatter():
+    s = '<rect x="14" y="30" width="96" height="56" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    blob = ['{"name":"App","port":', '8080,"hosts":["a","b"],', '"debug":false,"tags":', '{"x":1}}']
+    for i, t in enumerate(blob):
+        s += f'<text x="20" y="{44 + i * 10}" font-size="6.4" {MONO} fill="#8B9096">{t}</text>'
+    s += arrow(116, 58, 138, 58)
+    lines = [[("{", PUN)], [('  "name": ', KEY), ('"App"', STR), (",", PUN)], [('  "port": ', KEY), ("8080", NUM), (",", PUN)],
+             [('  "hosts": [', KEY)], [('    "a", "b"', STR)], [("  ]", KEY)], [("}", PUN)]]
+    s += code_card(144, 16, 102, 98, lines, "JSON", ring=True)
+    s += '<circle cx="243" cy="19" r="8" fill="url(#g_green)" filter="url(#f_sh)"></circle><path d="M239 19 l3 3 l5 -5.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>'
+    return s + chip(62, 100, "Valid", "green")
+
+
+LAUNCH += [
+    ("files", "convert-spreadsheets", convert_spreadsheets), ("files", "split-csv", split_csv), ("files", "clean-up-csv", clean_up_csv),
+    ("files", "convert-data-formats", convert_data_formats), ("files", "open-large-csv", open_large_csv),
+    ("files", "convert-contacts", convert_contacts), ("files", "json-formatter", json_formatter),
+    ("files", "zip-unzip", zip_unzip), ("files", "find-duplicate-files", find_duplicates),
+    ("files", "watched-folders", watched_folders), ("images", "optimise-copied-images", optimise_copied_images),
 ]

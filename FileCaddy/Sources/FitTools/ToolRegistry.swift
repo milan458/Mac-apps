@@ -26,6 +26,17 @@ public enum ToolRegistry {
         AnyTool(ConvertSubtitlesTool()),
         AnyTool(ShiftSubtitlesTool()),
         AnyTool(DownloadVideoTool()),
+        // Video editing (week 2)
+        AnyTool(BurnSubtitlesTool()),
+        AnyTool(MergeVideosTool()),
+        AnyTool(ChangeSpeedTool()),
+        AnyTool(ReplaceAudioTool()),
+        // 1.1 video batch B
+        AnyTool(GIFToVideoTool()),
+        AnyTool(FixAudioSyncTool()),
+        AnyTool(LoopVideoTool()),
+        AnyTool(ExtractSubtitlesTool()),
+        AnyTool(TranslateSubtitlesTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
@@ -33,6 +44,16 @@ public enum ToolRegistry {
         AnyTool(CompressAudioTool()),
         AnyTool(MergeAudioTool()),
         AnyTool(TranscribeTool()),
+        // Audio batch B
+        AnyTool(EditAudioTagsTool()),
+        AnyTool(RingtoneMakerTool()),
+        AnyTool(TextToSpeechTool()),
+        AnyTool(MakeAudiobookTool()),
+        // Audio batch A
+        AnyTool(CleanUpAudioTool()),
+        AnyTool(NormaliseLoudnessTool()),
+        AnyTool(SplitAudioTool()),
+        AnyTool(RemoveSilencesTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),
@@ -47,6 +68,13 @@ public enum ToolRegistry {
         AnyTool(CropImagesTool()),
         AnyTool(RotateFlipImagesTool()),
         AnyTool(CombineImagesTool()),
+        // Images batch
+        AnyTool(BlurFacesTool()),
+        AnyTool(RedactImageTool()),
+        AnyTool(UpscaleImageTool()),
+        AnyTool(CompressGIFTool()),
+        AnyTool(QRCodeMakerTool()),
+        AnyTool(ScanCodesTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
@@ -66,6 +94,12 @@ public enum ToolRegistry {
         AnyTool(WebToPDFTool()),
         AnyTool(WebClipperTool()),
         AnyTool(ExtractPDFImagesTool()),
+        AnyTool(ScanDocumentTool()),
+        AnyTool(CleanUpScansTool()),
+        AnyTool(CombineOddEvenTool()),
+        AnyTool(ChangePageSizeTool()),
+        AnyTool(BookletNUpTool()),
+        AnyTool(BatchPrintTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),
@@ -74,6 +108,23 @@ public enum ToolRegistry {
         AnyTool(FixFileDatesTool()),
         AnyTool(OrganizeFilesTool()),
         AnyTool(MergeCSVTool()),
+        // Documents (week 6)
+        AnyTool(ConvertDocumentsTool()),
+        AnyTool(MarkdownToPDFTool()),
+        AnyTool(ConvertToMarkdownTool()),
+        AnyTool(CompressOfficeTool()),
+        AnyTool(ConvertIWorkTool()),
+        AnyTool(EPUBToPDFTool()),
+        // Batch: data
+        AnyTool(ConvertSpreadsheetsTool()),
+        AnyTool(SplitCSVTool()),
+        AnyTool(CleanUpCSVTool()),
+        AnyTool(ConvertDataFormatsTool()),
+        AnyTool(ConvertContactsTool()),
+        AnyTool(JSONFormatterTool()),
+        // Batch: files
+        AnyTool(ZipUnzipTool()),
+        AnyTool(FindDuplicateFilesTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

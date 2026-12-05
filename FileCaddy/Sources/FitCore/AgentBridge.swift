@@ -126,10 +126,20 @@ public enum AgentBridge {
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else {
                 throw ToolFailure("No such file or folder: \(path).", suggestion: "Use an absolute path, e.g. /Users/you/Movies/clip.mov.")
             }
-            if isDir.boolValue {
-                let items = (fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])?
-                    .compactMap { $0 as? URL } ?? [])
-                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+            if isDir.boolValue && !IWorkExport.isDocumentPackage(url) {
+                // Pages, Numbers and Keynote packages count as one file each, not as folders to open.
+                var found: [URL] = []
+                if let walker = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]) {
+                    for case let item as URL in walker {
+                        if IWorkExport.isDocumentPackage(item) {
+                            walker.skipDescendants()
+                            found.append(item)
+                        } else if (try? item.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                            found.append(item)
+                        }
+                    }
+                }
+                let items = found
                     .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
                 out += items.filter { accepts?($0) ?? true }
             } else {
@@ -449,6 +459,7 @@ public struct FileCaddyMCPHost: MCPToolHost {
         switch license() {
         case .licensed: licence = ["state": "licensed"]
         case .unlicensed: licence = ["state": "unlicensed", "note": "FileCaddy isn't activated on this Mac, so its tools won't run. Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence."]
+        case .unreadable: licence = ["state": "unreadable", "note": "FileCaddy's licence couldn't be read from the Keychain without a password prompt, so its tools won't run. Open the FileCaddy app once, then try again."]
         }
         let usable = LicenseRules.canUse(Self.renameDescriptor, in: license())
         return [

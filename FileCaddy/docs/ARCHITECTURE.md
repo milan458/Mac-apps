@@ -56,6 +56,12 @@ lives in `FitTools`, which `Package.swift` only defines on macOS.
 
 ## Licences
 
+Zip & Unzip links macOS's own **libarchive** (`/usr/lib/libarchive.dylib`, BSD 2-clause) dynamically,
+through `libarchive.tbd` in the SDK. The SDK has no libarchive headers, so `Sources/CArchive`
+declares just the functions FileCaddy calls (written from libarchive 3.7's public API), plus a small
+helper that sets a UTF-8 locale on the working thread so non-ASCII names survive. Nothing from
+libarchive is bundled. The RAR samples in `FitToolsTests` come from libarchive's own test suite (BSD).
+
 Apple frameworks, plus Mozilla Readability (Apache-2.0) for Web Clipper, embedded unmodified with
 its licence header in `Sources/FitTools/Support/ReadabilityScript.swift`. Download Video uses **yt-dlp** (public domain,
 The Unlicense), which is **not bundled**: on first use FileCaddy downloads the official `yt-dlp_macos`
@@ -72,3 +78,20 @@ in the bundled `filecaddy` helper (`filecaddy _pdf-engine`, see `PDFEngineProces
 freeing a document written with PDFKit's "optimise images for screen" option can crash in
 CoreGraphics on some image-heavy PDFs, so the helper verifies the file and exits without freeing it.
 A crash in Apple's code then ends one job with a message instead of quitting the app.
+
+The document tools use no outside code. Markdown is read by our own parser (`MarkdownHTML` in
+FitCore) rather than swift-markdown, so FitCore stays dependency-free and builds on Linux; Word,
+PowerPoint, Excel, OpenDocument and EPUB packages are read and written by `PackageZip` in FitCore
+(DEFLATE through Apple's Compression framework, so on Linux only stored entries unpack). Zip &
+Unzip has its own archive engine; the two can be merged later. Convert Pages, Numbers & Keynote
+drives Apple's own apps through Apple Events (`osascript`), which needs the Automation permission.
+
+The spreadsheet and data tools use no third-party code: Excel files are read and written by our own
+ZIP, inflate and SpreadsheetML code (`Sources/FitCore/XLSXPackage.swift`), and JSON, YAML and vCard
+by our own parsers in FitCore. Apple's Compression framework does deflate on macOS; elsewhere (the
+Linux tests) a pure Swift inflate stands in.
+
+The audio tools (Clean Up Audio, Normalise Loudness, Split Audio, Remove Silences) add no third-party
+code: noise reduction is Apple's voice isolation audio unit where macOS has it, else our own spectral
+gate on Accelerate's FFT; the loudness meter, limiter, filters and silence detection are our own Swift
+in FitCore. RNNoise (BSD) was considered and not bundled.

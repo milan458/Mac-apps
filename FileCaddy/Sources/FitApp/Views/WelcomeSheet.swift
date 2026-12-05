@@ -48,7 +48,7 @@ struct WelcomeSheet: View {
     private var licenceLine: String {
         switch model.license.state {
         case .licensed: return "Thanks for buying FileCaddy."
-        case .unlicensed: return "FileCaddy is $19 once for this Mac, with a 7-day refund. Already bought it? Enter your key in Settings › Licence."
+        case .unlicensed, .unreadable: return "FileCaddy is $19 once for this Mac, with a 7-day refund. Already bought it? Enter your key in Settings › Licence."
         }
     }
 

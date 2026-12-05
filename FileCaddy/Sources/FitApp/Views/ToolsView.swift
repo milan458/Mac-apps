@@ -13,12 +13,17 @@ struct ToolCardItem: Identifiable, Hashable {
     /// Whether the tool can open all of these files. HEIC to JPG only takes iPhone photos.
     @MainActor func takes(_ files: [URL]) -> Bool {
         if id == "heic-to-jpg", !files.allSatisfy({ ["heic", "heif"].contains($0.pathExtension.lowercased()) }) { return false }
+        if id == LargeCSVCenter.id {
+            return !files.isEmpty && files.allSatisfy { LargeCSVCenter.extensions.contains($0.pathExtension.lowercased()) }
+        }
         guard let tool = ToolRegistry.tool(id: ToolNames.toolID(for: id)) else { return false }
         return files.allSatisfy { tool.descriptor.accepts($0) }
     }
 
-    /// Every tool in registry order, with HEIC to JPG right after Convert Images and Snip Screen
-    /// (an action, not a file tool: clicking it starts a snip) right after Extract Text.
+    /// Every tool in registry order, with HEIC to JPG right after Convert Images, Snip Screen
+    /// (an action, not a file tool: clicking it starts a snip) and Optimise Copied Images right
+    /// after Extract Text, Watched Folders after Zip & Unzip (the last two open Settings), and Open
+    /// Large CSV (a viewer window) right after Split CSV.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
         for tool in ToolRegistry.all {
@@ -29,13 +34,21 @@ struct ToolCardItem: Identifiable, Hashable {
                                           category: .images))
             }
             if d.id == "extract-text" {
-                let snip = SnipCenter.descriptor
-                items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
+                for feature in [SnipCenter.descriptor, ClipboardOptimiser.descriptor] {
+                    items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: .images))
+                }
+            }
+            if d.id == "zip-unzip" {
+                let watch = WatchCenter.descriptor
+                items.append(ToolCardItem(id: watch.id, name: watch.name, summary: watch.summary, category: .files))
+            }
+            if d.id == "split-csv" {
+                let viewer = LargeCSVCenter.descriptor
+                items.append(ToolCardItem(id: viewer.id, name: viewer.name, summary: viewer.summary, category: .files))
             }
         }
-        if !items.contains(where: { $0.id == SnipCenter.id }) {
-            let snip = SnipCenter.descriptor
-            items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
+        for feature in AppFeatures.descriptors where !items.contains(where: { $0.id == feature.id }) {
+            items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: feature.categories.first ?? .files))
         }
         return items
     }
@@ -625,7 +638,7 @@ struct ToolCard: View {
         .onHover { hovering = $0 }
         .help(item.summary)
         .dropDestination(for: URL.self) { urls, _ in
-            guard !urls.isEmpty, item.id != SnipCenter.id else { return false }
+            guard !urls.isEmpty, !AppFeatures.contains(item.id) else { return false }
             model.open(item.id, files: FileIntake.expand(urls))
             return true
         } isTargeted: { targeted = $0 }

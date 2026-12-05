@@ -170,11 +170,12 @@ final class WebPageRenderer: NSObject, WKNavigationDelegate {
         return try await renderer.pdf()
     }
 
-    /// Loads a web address or a local .html file and waits until it has finished loading.
-    func load(_ url: URL, timeout: TimeInterval) async throws {
+    /// Loads a web address or a local .html file and waits until it has finished loading. A local
+    /// file may read the files in its own folder, or in `readAccess` when given (an unpacked ebook).
+    func load(_ url: URL, timeout: TimeInterval, readAccess: URL? = nil) async throws {
         try await navigate(timeout: timeout) { webView in
             if url.isFileURL {
-                webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+                webView.loadFileURL(url, allowingReadAccessTo: readAccess ?? url.deletingLastPathComponent())
             } else {
                 webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout))
             }

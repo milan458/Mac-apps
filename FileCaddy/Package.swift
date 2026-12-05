@@ -29,7 +29,10 @@ products += [
 targets += [
     // A tiny Objective-C helper: turns exceptions raised by Apple frameworks into errors.
     .target(name: "FitObjC"),
-    .target(name: "FitTools", dependencies: ["FitCore", "FitObjC"], swiftSettings: swift5),
+    // libarchive (BSD) as macOS ships it in /usr/lib: the SDK has the library but no headers, so
+    // this target declares the few functions Zip & Unzip uses (see docs/ARCHITECTURE.md).
+    .target(name: "CArchive", linkerSettings: [.linkedLibrary("archive")]),
+    .target(name: "FitTools", dependencies: ["FitCore", "FitObjC", "CArchive"], swiftSettings: swift5),
     .executableTarget(name: "filecaddy", dependencies: ["FitCore", "FitTools"], swiftSettings: swift5),
     .testTarget(name: "FitToolsTests", dependencies: ["FitCore", "FitTools", "FitObjC"], swiftSettings: swift5),
     // The SwiftUI app: all screens and app services. The Xcode project (project.yml) wraps it

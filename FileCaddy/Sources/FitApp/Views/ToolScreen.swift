@@ -43,6 +43,8 @@ struct ToolScreen: View {
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
                 if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
+                if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
+                if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
                 lists
             }
         } side: {
@@ -134,6 +136,13 @@ struct ToolScreen: View {
 
     private var acceptedText: String {
         if descriptor.acceptsLinks { return descriptor.categories.contains(.video) ? "video links" : "links or web pages" }
+        if descriptor.id == "text-to-speech" { return "documents" }
+        if descriptor.id == "make-audiobook" { return "audio or documents" }
+        switch descriptor.id {
+        case "qr-code-maker": return "a list of links or text"
+        case "compress-gif": return "GIFs"
+        default: break
+        }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -227,7 +236,11 @@ struct ToolScreen: View {
                 } else if session?.isRunning == true {
                     Text("Changes apply to the next batch.").foregroundStyle(.quiet)
                 }
-                Button(runTitle) { model.run(workspace) }
+                Button(runTitle) {
+                    // Batch Print asks for the printer and its settings once, before the run.
+                    if descriptor.id == "batch-print", model.canRun(workspace), !PrintSetup.ask(workspace) { return }
+                    model.run(workspace)
+                }
                     .buttonStyle(PrimaryButtonStyle(large: true))
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(workspace.files.isEmpty)
@@ -239,7 +252,10 @@ struct ToolScreen: View {
 
     /// With no files there's nothing to run, so the button says what's missing.
     private var runTitle: String {
-        guard !workspace.files.isEmpty else { return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start" }
+        guard !workspace.files.isEmpty else {
+            if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
+        }
         return RunLabel.text(for: descriptor, files: workspace.files)
     }
 }
@@ -425,8 +441,41 @@ enum RunLabel {
         case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
         case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
+        case "clean-up-csv": return "Clean Up \(n) CSV File\(n == 1 ? "" : "s")"
+        case "split-csv": return "Split \(n) CSV File\(n == 1 ? "" : "s")"
+        case "json-formatter": return "Format \(n) JSON File\(n == 1 ? "" : "s")"
+        case "convert-contacts": return "Convert \(n) Contact File\(n == 1 ? "" : "s")"
         case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
         case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "burn-subtitles", "replace-audio":
+            let videos = files.filter { FileKind.of($0) == .video }.count
+            let action = tool.id == "burn-subtitles" ? "Add Subtitles to" : "Change the Sound of"
+            return videos == 0 ? "Add a Video" : "\(action) \(videos) Video\(videos == 1 ? "" : "s")"
+        case "change-speed": return "Change Speed of \(n) \(FileSummary.noun(files))"
+        case "edit-audio-tags": return "Tag \(n) \(FileSummary.noun(files))"
+        case "ringtone-maker": return "Make \(n == 1 ? "Ringtone" : "\(n) Ringtones")"
+        case "text-to-speech": return "Read \(n) Document\(n == 1 ? "" : "s") Aloud"
+        case "make-audiobook": return "Make Audiobook from \(n) File\(n == 1 ? "" : "s")"
+        case "scan-document": return "Scan \(n) \(FileSummary.noun(files))"
+        case "clean-up-scans": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "combine-odd-even": return "Combine Fronts and Backs"
+        case "change-page-size": return "Resize \(n) \(FileSummary.noun(files))"
+        case "pdf-booklet": return "Lay Out \(n) \(FileSummary.noun(files))"
+        case "batch-print": return "Print \(n) \(FileSummary.noun(files))"
+        case "blur-faces": return "Blur Faces in \(n) \(FileSummary.noun(files))"
+        case "redact-image": return "Redact \(n) Image\(n == 1 ? "" : "s")"
+        case "upscale-image": return "Upscale \(n) Image\(n == 1 ? "" : "s")"
+        case "compress-gif": return "Compress \(n) GIF\(n == 1 ? "" : "s")"
+        case "qr-code-maker":
+            // A dropped list can hold many codes; typed ones are one each.
+            guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
+            return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
+        case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
+        case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
+        case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
+        case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "normalise-loudness": return "Normalise \(n) \(FileSummary.noun(files))"
+        case "remove-silences": return "Remove Pauses from \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"
