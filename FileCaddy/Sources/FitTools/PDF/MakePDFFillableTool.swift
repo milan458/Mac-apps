@@ -225,7 +225,6 @@ public struct MakePDFFillableTool: FileTool {
         }
         // Named last: setting the field type gives the widget a default name ("text0").
         annotation.fieldName = name
-        annotation.setValue(name, forAnnotationKey: .widgetField)
         return annotation
     }
 }
