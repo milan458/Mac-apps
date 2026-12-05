@@ -144,6 +144,10 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        "fillable": "M5 3h14v18H5zM8 8h8M8 12h8M8 16h3M14 16l1.5 1.5L18 15",
+        "mail": "M3 6h18v12H3zM3 6l9 7 9-7",
+        "database": "M4 6C4 4.3 7.6 3 12 3C16.4 3 20 4.3 20 6C20 7.7 16.4 9 12 9C7.6 9 4 7.7 4 6zM4 6v12C4 19.7 7.6 21 12 21C16.4 21 20 19.7 20 18V6M4 12C4 13.7 7.6 15 12 15C16.4 15 20 13.7 20 12",
+        "blurbg": "M12 13a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 21a6 6 0 0 1 12 0M3 4h.01M3 9h.01M3 14h.01M21 4h.01M21 9h.01M21 14h.01",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -172,6 +176,9 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 6
+        "blur-background": "blurbg", "make-pdf-fillable": "fillable", "email-to-pdf": "mail", "translate-documents": "translate",
+        "merge-word-documents": "merge", "open-winmail-dat": "mail", "open-sqlite": "database",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

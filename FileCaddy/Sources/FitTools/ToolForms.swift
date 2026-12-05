@@ -1546,6 +1546,76 @@ public enum ToolForms {
                 OptionField("similarPhotos", "Also list photos that look alike", .toggle,
                             help: "Resized or re-saved copies and bursts. These are only listed, never moved."),
             ]
+        // Next 50: week 6
+        case "blur-background":
+            return [
+                OptionField("amount", "Blur", .choice([
+                    .init("soft", "Soft"),
+                    .init("medium", "Medium"),
+                    .init("strong", "Strong"),
+                ])),
+                OptionField("vignette", "Darken the corners a little", .toggle, help: "A soft vignette, as portrait photos often have."),
+                OptionField("metadata", "Metadata", .choice(metadataPolicies), advanced: true),
+                OptionField("quality", "Quality", .slider(range: 0.3...1, step: 0.05, lowLabel: "Smaller", highLabel: "Better"),
+                            help: "For JPG and HEIC photos.", advanced: true),
+            ]
+        case "make-pdf-fillable":
+            return [
+                OptionField("lines", "Lines and ____ become text fields", .toggle),
+                OptionField("boxes", "Boxes become text fields", .toggle),
+                OptionField("checkboxes", "Small squares and [ ] become checkboxes", .toggle),
+                OptionField("previewOnly", "List the blanks only (save nothing)", .toggle,
+                            help: "See which fields would be made and what they'd be called before saving."),
+                OptionField("password", "Password (if locked)", .secret(placeholder: "Only for protected PDFs"), advanced: true),
+            ]
+        case "email-to-pdf":
+            return [
+                OptionField("pageSize", "Page size", .choice([
+                    .init("a4", "A4"),
+                    .init("letter", "Letter"),
+                ])),
+                OptionField("saveAttachments", "Save the attachments too", .toggle,
+                            help: "In a folder next to each PDF. Either way they're listed at the top of the PDF."),
+                OptionField("pageNumbers", "Page numbers", .toggle, advanced: true),
+            ]
+        case "translate-documents":
+            return [
+                OptionField("target", "Translate into", .choice([.init("system", "This Mac's language")] + translationLanguages),
+                            help: "Apple's translation runs on this Mac (macOS 15 or later). Each language is a one-time download."),
+                OptionField("pdfOutput", "PDFs become", .choice([
+                    .init("docx", "Word document"),
+                    .init("txt", "Plain text"),
+                ]), help: "A PDF's text is translated; its page layout isn't kept."),
+                OptionField("source", "From", .choice([.init("auto", "Work it out")] + translationLanguages), advanced: true),
+            ]
+        case "merge-word-documents":
+            return [
+                OptionField("breakType", "Between documents", .choice([
+                    .init("section", "New page, own layout"),
+                    .init("page", "New page, same layout"),
+                    .init("none", "No break"),
+                ]), help: "Documents are joined in the order of the list. The first document's styles win when two share a name."),
+                OptionField("outputName", "File name", .text(placeholder: "Merged", optional: false)),
+            ]
+        case "open-winmail-dat":
+            return [
+                OptionField("includeBody", "Also save the message itself", .toggle,
+                            help: "As message.html or message.rtf, next to the attachments."),
+            ]
+        case "open-sqlite":
+            return [
+                OptionField("format", "Export to", .choice([
+                    .init("xlsx", "Excel (.xlsx)"),
+                    .init("csv", "CSV files"),
+                    .init("json", "JSON"),
+                    .init("schema", "Tables and columns only"),
+                ])),
+                OptionField("tables", "Tables", .text(placeholder: "All, or names separated by commas", optional: false),
+                            help: "The result lists every table, so you can pick some and run it again."),
+                OptionField("includeViews", "Include views", .toggle, help: "Saved queries, exported like tables."),
+                OptionField("schemaReport", "Save the list of tables and columns", .toggle,
+                            visibleWhen: .init("format", in: ["xlsx", "csv", "json"])),
+            ]
         default:
             return []
         }

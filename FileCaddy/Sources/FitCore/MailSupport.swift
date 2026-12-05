@@ -250,3 +250,22 @@ enum MailBytes {
         }
     }
 }
+
+/// File naming for saved attachments, for the mail tools.
+public enum MailFiles {
+    /// Names made unique within one folder: "a.pdf", "a 2.pdf".
+    public static func uniqueNames(_ names: [String]) -> [String] { MailBytes.uniqueNames(names) }
+
+    /// A file name safe to save: no folders, no control characters, not empty.
+    public static func safeFileName(_ name: String, fallback: String) -> String { MailBytes.safeFileName(name, fallback: fallback) }
+
+    /// A folder or file name from a message subject ("Re: Plans" → "Re- Plans"); `fallback` when empty.
+    public static func name(forSubject subject: String, fallback: String) -> String {
+        var s = subject.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        s = String(s.unicodeScalars.filter { $0.value >= 0x20 && $0.value != 0x7F }.map(Character.init))
+        s = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        while s.hasPrefix(".") { s.removeFirst() }
+        if s.count > 80 { s = String(s.prefix(80)).trimmingCharacters(in: .whitespaces) }
+        return s.isEmpty ? fallback : s
+    }
+}
