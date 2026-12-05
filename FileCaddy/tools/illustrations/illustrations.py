@@ -1822,3 +1822,137 @@ LAUNCH += [
     ("files", "zip-unzip", zip_unzip), ("files", "find-duplicate-files", find_duplicates),
     ("files", "watched-folders", watched_folders), ("images", "optimise-copied-images", optimise_copied_images),
 ]
+
+
+# ---------- Next 50: week 3 ----------
+def remove_video_background():
+    # A video: the original scene on the left, the same person on a green screen on the right.
+    cid, c1, c2 = uid("rv"), uid("rv"), uid("rv")
+    s = ('<rect x="34" y="16" width="192" height="104" rx="8" fill="#1F2328" filter="url(#f_sh2)"></rect>'
+         f'<clipPath id="{cid}"><rect x="38" y="20" width="184" height="88" rx="5"></rect></clipPath><g clip-path="url(#{cid})">'
+         f'<clipPath id="{c1}"><path d="M38 20 H140 L120 108 H38 Z"></path></clipPath>'
+         f'<clipPath id="{c2}"><path d="M140 20 H222 V108 H120 Z"></path></clipPath>'
+         f'<g clip-path="url(#{c1})">{scene(38, 20, 184, 88, dusk=True)}</g>'
+         f'<g clip-path="url(#{c2})"><rect x="38" y="20" width="184" height="88" fill="#00B140"></rect></g>'
+         + person_svg(130, 108, 2.5, "#F3C7A4", "url(#g_video)") +
+         '<line x1="140" y1="20" x2="120" y2="108" stroke="#fff" stroke-width="3"></line></g>'
+         '<line x1="42" y1="114.5" x2="218" y2="114.5" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line>'
+         f'<line x1="42" y1="114.5" x2="108" y2="114.5" stroke="{CAT["video"]["c"]}" stroke-width="2" stroke-linecap="round"></line>')
+    return s + chip(196, 124, "Green screen", "green") + sparkle(234, 22, 5, CAT["video"]["c"])
+
+
+def record_screen():
+    red = "#E5484D"
+    pid = next_photo()
+    s = window(16, 20, 132, 92)
+    s += pic(19, 35, 126, 74, pid, rx=4) if pid else scene(19, 35, 126, 74)
+    s += ('<rect x="40" y="46" width="84" height="54" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3"></rect>'
+          f'<circle cx="44" cy="50" r="4" fill="{red}"></circle>')
+    # The menu bar's stop button with the time.
+    s += (f'<rect x="92" y="6" width="54" height="15" rx="7.5" fill="#1F2328" filter="url(#f_sh)"></rect>'
+          f'<rect x="99" y="10.5" width="6" height="6" rx="1.2" fill="{red}"></rect>'
+          f'<text x="111" y="16.5" font-size="7.5" font-weight="800" fill="#fff" {MONO}>0:42</text>')
+    s += arrow(154, 66, 172, 68)
+    s += video(178, 46, 62, 40, ring=True, label="MP4") + chip(209, 96, "Email 25 MB", "green")
+    return s
+
+
+def image_to_svg():
+    c = CAT["images"]["c"]
+    # A small pixel logo: a circle and a triangle made of squares.
+    s = '<rect x="18" y="30" width="78" height="78" rx="7" fill="#fff" filter="url(#f_sh)"></rect>'
+    for gy in range(11):
+        for gx in range(11):
+            cx, cy = gx - 5, gy - 5
+            inside_circle = cx * cx + cy * cy <= 27
+            inside_tri = 3 <= gy <= 8 and abs(gx - 5) <= (gy - 3) * .6
+            if inside_tri:
+                s += f'<rect x="{24 + gx * 6}" y="{36 + gy * 6}" width="6" height="6" fill="#F59E0B"></rect>'
+            elif inside_circle:
+                s += f'<rect x="{24 + gx * 6}" y="{36 + gy * 6}" width="6" height="6" fill="{c}"></rect>'
+    s += badge(24, 94, "PNG", "images", small=True)
+    s += arrow(104, 68, 128, 68)
+    # The same logo as smooth shapes, with Bézier handles.
+    s += '<rect x="136" y="18" width="104" height="100" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += '<rect x="133.5" y="15.5" width="109" height="105" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += f'<circle cx="188" cy="66" r="31" fill="{c}"></circle>'
+    s += '<path d="M188 52 L208 88 H168 Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"></path>'
+    s += ('<path d="M157 66 V49 M157 66 V83 M188 35 H171 M188 35 H205" stroke="#2A2F35" stroke-width="1" stroke-dasharray="2 2"></path>'
+          '<rect x="154.5" y="63.5" width="5" height="5" fill="#fff" stroke="#2A2F35"></rect>'
+          '<rect x="185.5" y="32.5" width="5" height="5" fill="#fff" stroke="#2A2F35"></rect>'
+          '<circle cx="157" cy="49" r="2" fill="#2A2F35"></circle><circle cx="157" cy="83" r="2" fill="#2A2F35"></circle>'
+          '<circle cx="171" cy="35" r="2" fill="#2A2F35"></circle><circle cx="205" cy="35" r="2" fill="#2A2F35"></circle>')
+    s += badge(142, 102, "SVG", "images", small=True, green=True)
+    return s + sparkle(236, 128, 4.5, c)
+
+
+def edit_gif():
+    c = CAT["images"]["c"]
+    s = ""
+    for x, y, r in [(18, 40, -7), (26, 34, -2), (34, 28, 4)]:
+        s += photo(x, y, 70, 52, rot=r)
+    s += badge(42, 34, "GIF", "images")
+    s += arrow(114, 62, 138, 64)
+    s += photo(148, 30, 70, 56, ring=True)
+    for (x, y, dx, dy) in [(160, 36, 1, 1), (206, 36, -1, 1), (160, 80, 1, -1), (206, 80, -1, -1)]:
+        s += f'<path d="M{x} {y + dy * 8} V{y} H{x + dx * 8}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"></path>'
+    s += (f'<circle cx="230" cy="32" r="10" fill="url(#g_images)" filter="url(#f_sh)"></circle>'
+          f'<text x="230" y="35.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">2×</text>')
+    s += chip(70, 108, "Reverse") + chip(184, 102, "Cropped", "green")
+    return s + f'<path d="M226 50 a7 7 0 1 1 -6 10 M220 60 l-1 -5 M220 60 l5 -1" fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round"></path>'
+
+
+def icon_maker():
+    c = CAT["images"]["c"]
+    pid = next_photo()
+    s = '<rect x="18" y="32" width="72" height="72" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(22, 36, 64, 64, pid, rx=5) if pid else scene(22, 36, 64, 64)
+    s += badge(24, 90, "PNG", "images", small=True)
+    s += arrow(98, 68, 120, 68)
+    # App icons at a few sizes, and a browser tab with the favicon.
+    for x, y, size in [(128, 46, 46), (182, 54, 32), (222, 62, 20), (248, 66, 12)]:
+        cid = uid("ic")
+        r = size * .23
+        s += f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{r:.1f}" fill="#fff" filter="url(#f_sh)"></rect>'
+        if pid:
+            s += f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{r:.1f}"></rect></clipPath><g clip-path="url(#{cid})">{real(x, y, size, size, pid)}</g>'
+    s += ('<path d="M132 16 h76 a6 6 0 0 1 6 6 v12 h-88 v-12 a6 6 0 0 1 6 -6 z" fill="#fff" filter="url(#f_sh)"></path>'
+          f'<rect x="134" y="21" width="9" height="9" rx="2" fill="{c}"></rect>'
+          '<rect x="148" y="24" width="50" height="3" rx="1.5" fill="#C9CED3"></rect>')
+    return s + chip(140, 112, "ICO") + chip(178, 112, "ICNS") + chip(230, 112, "Favicon", "green")
+
+
+def compare_documents():
+    red, green = "#FDD3D0", "#C9F0CD"
+    s = doc(22, 18, 82, 104, cat="files", lines=0, header=True)
+    s += doc(150, 18, 82, 104, cat="files", lines=0, header=True, ring=True)
+    widths = [.9, .7, .95, .6, .85, .75]
+    for side, x in enumerate((35, 163)):
+        for i, w in enumerate(widths):
+            y = 42 + i * 11
+            fill = LINE
+            if i == 2:
+                fill = red if side == 0 else green
+            if i == 4 and side == 1:
+                fill = green
+            h = 6 if fill != LINE else 2.6
+            s += f'<rect x="{x}" y="{y - (h - 2.6) / 2:.1f}" width="{56 * w:.1f}" height="{h}" rx="1.5" fill="{fill}"></rect>'
+    s += ('<rect x="38" y="60" width="38" height="2" fill="#C0392B"></rect>')
+    s += arrow(112, 70, 142, 70)
+    return s + chip(78, 126, "Before") + chip(206, 126, "2 changes", "green")
+
+
+def clean_up_text():
+    sp = "&#160;"
+    s = text_card(16, 34, 102, 56, [(f"tHE{sp * 2}QUICK{sp * 3}brown", INK, 500), (f"fox{sp * 3}jumps", INK, 500),
+                                     ("over the", INK, 500), (f"lazy{sp * 2}dog", INK, 500)])
+    s += arrow(124, 62, 146, 62)
+    s += text_card(154, 34, 92, 50, [("The Quick Brown", INK, 700), ("Fox Jumps Over", INK, 700), ("the Lazy Dog", INK, 700)], ring=True)
+    return s + chip(200, 100, "Title Case", "green") + chip(66, 100, "Extra spaces")
+
+
+LAUNCH += [
+    ("video", "remove-video-background", remove_video_background), ("video", "record-screen", record_screen),
+    ("images", "image-to-svg", image_to_svg), ("images", "edit-gif", edit_gif), ("images", "icon-maker", icon_maker),
+    ("files", "compare-documents", compare_documents), ("files", "clean-up-text", clean_up_text),
+]
