@@ -92,7 +92,8 @@ final class AudioBatchATests: XCTestCase {
     }
 
     private func tone(_ f: Double, _ amplitude: Double, rate: Double) -> (Int) -> Float {
-        { i in Float(sin(2 * .pi * f * Double(i) / rate) * amplitude) }
+        let step: Double = 2 * Double.pi * f / rate
+        return { i in Float(sin(step * Double(i)) * amplitude) }
     }
 
     /// Repeatable white noise in −amplitude…amplitude.
@@ -102,7 +103,8 @@ final class AudioBatchATests: XCTestCase {
         init(_ amplitude: Float) { self.amplitude = amplitude }
         func next() -> Float {
             state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-            return (Float(state >> 40) / Float(1 << 24) * 2 - 1) * amplitude
+            let unit: Float = Float(state >> 40) / 16_777_216
+            return (unit * 2 - 1) * amplitude
         }
     }
 

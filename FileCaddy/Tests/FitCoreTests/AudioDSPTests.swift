@@ -7,7 +7,11 @@ import XCTest
 
 enum TestAudio {
     static func sine(_ frequency: Double, amplitude: Double, seconds: Double, rate: Double, phase: Double = 0) -> [Float] {
-        (0..<Int(seconds * rate)).map { Float(amplitude * sin(2 * Double.pi * frequency * Double($0) / rate + phase)) }
+        let step: Double = 2 * Double.pi * frequency / rate
+        return (0..<Int(seconds * rate)).map { i -> Float in
+            let angle: Double = step * Double(i) + phase
+            return Float(amplitude * sin(angle))
+        }
     }
 
     /// Repeatable white noise, uniform in ±amplitude.
@@ -15,7 +19,8 @@ enum TestAudio {
         var state = seed
         return (0..<Int(seconds * rate)).map { _ in
             state = state &* 1_664_525 &+ 1_013_904_223
-            return Float(amplitude * (Double(state >> 8) / Double(1 << 24) * 2 - 1))
+            let unit: Double = Double(state >> 8) / 16_777_216
+            return Float(amplitude * (unit * 2 - 1))
         }
     }
 
@@ -24,7 +29,8 @@ enum TestAudio {
         var y = x
         let n = min(samples, x.count / 2)
         for i in 0..<n {
-            let g = Float(0.5 - 0.5 * cos(Double.pi * Double(i) / Double(n)))
+            let angle: Double = Double.pi * Double(i) / Double(n)
+            let g = Float(0.5 - 0.5 * cos(angle))
             y[i] *= g
             y[x.count - 1 - i] *= g
         }
@@ -171,7 +177,9 @@ final class LoudnessTests: XCTestCase {
         let both = quiet + loud
         XCTAssertEqual(try XCTUnwrap(measure([both, both], rate: rate).integrated), -23, accuracy: 0.35)
         // Silence around the programme doesn't change its loudness.
-        let padded = TestAudio.silence(seconds: 2, rate: rate) + loud + TestAudio.silence(seconds: 2, rate: rate)
+        var padded: [Float] = TestAudio.silence(seconds: 2, rate: rate)
+        padded += loud
+        padded += TestAudio.silence(seconds: 2, rate: rate)
         XCTAssertEqual(try XCTUnwrap(measure([padded, padded], rate: rate).integrated), -23, accuracy: 0.1)
     }
 
@@ -258,7 +266,12 @@ final class SilenceTests: XCTestCase {
         let rate = 16_000.0
         let tone = TestAudio.sine(300, amplitude: 0.3, seconds: 1, rate: rate)
         let hiss = TestAudio.noise(amplitude: 0.001, seconds: 1.5, rate: rate)
-        let x = tone + hiss + tone + TestAudio.silence(seconds: 0.3, rate: rate) + tone + TestAudio.silence(seconds: 0.8, rate: rate)
+        var x: [Float] = tone
+        x += hiss
+        x += tone
+        x += TestAudio.silence(seconds: 0.3, rate: rate)
+        x += tone
+        x += TestAudio.silence(seconds: 0.8, rate: rate)
         var detector = SilenceDetector(sampleRate: rate, threshold: -40, minimumLength: 0.5)
         for block in TestAudio.blocks([x, x]) { detector.process(block) }
         let found = detector.finish()
