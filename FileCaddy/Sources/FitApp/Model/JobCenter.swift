@@ -17,6 +17,8 @@ public struct JobItemState: Identifiable, Sendable {
     public let id: Int
     public let inputs: [URL]
     public var status: Status
+    /// What a running item is doing, when its tool says ("Getting the downloader…").
+    public var statusText: String?
 
     /// "standup.mov", or "3 files" for a combine item.
     public var title: String {
@@ -115,8 +117,12 @@ public final class JobSession: Identifiable {
             guard items.indices.contains(i), case .running = items[i].status else { return }
             // A bad value from a framework (NaN, infinity) would crash the percentage text.
             items[i].status = .running(f.isFinite ? min(max(f, 0), 1) : 0)
+        case .status(let i, let text):
+            guard items.indices.contains(i), case .running = items[i].status else { return }
+            items[i].statusText = text
         case .finished(let i, let outcome):
             guard items.indices.contains(i) else { return }
+            items[i].statusText = nil
             switch outcome {
             case .done(let r): items[i].status = .done(r)
             case .skipped(let reason): items[i].status = .skipped(reason)
@@ -175,7 +181,7 @@ public final class JobCenter {
         if sessions.count > 20 { sessions.removeLast(sessions.count - 20) }
 
         let stream = JobRunner().run(tool: tool, inputs: inputs, options: options,
-                                     location: Self.location(for: inputs, preferred: preferences.outputLocation))
+                                     location: Self.location(for: inputs, tool: tool.descriptor, preferred: preferences.outputLocation))
         system.jobStarted()
         session.start(stream) { [weak self] finished in
             self?.finished(finished)
@@ -186,12 +192,9 @@ public final class JobCenter {
     }
 
     /// "Next to the original" makes no sense for a typed web address (its link file is in a
-    /// temporary folder), so those PDFs go to Downloads.
-    static func location(for inputs: [URL], preferred: OutputLocation) -> OutputLocation {
-        guard preferred == .nextToOriginal, inputs.contains(where: WebLinks.isTyped) else { return preferred }
-        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
-            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
-        return .folder(downloads)
+    /// temporary folder) or a downloaded video, so those results go to Downloads.
+    static func location(for inputs: [URL], tool: ToolDescriptor? = nil, preferred: OutputLocation) -> OutputLocation {
+        WebLinks.location(for: inputs, tool: tool, preferred: preferred)
     }
 
     public func clearFinished() {

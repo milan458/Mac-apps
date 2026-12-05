@@ -17,7 +17,8 @@ struct ToolCardItem: Identifiable, Hashable {
         return files.allSatisfy { tool.descriptor.accepts($0) }
     }
 
-    /// Every tool in registry order, with HEIC to JPG right after Convert Images.
+    /// Every tool in registry order, with HEIC to JPG right after Convert Images and Snip Screen
+    /// (an action, not a file tool: clicking it starts a snip) right after Extract Text.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
         for tool in ToolRegistry.all {
@@ -27,6 +28,14 @@ struct ToolCardItem: Identifiable, Hashable {
                 items.append(ToolCardItem(id: s.id, name: s.name, summary: "iPhone photos that open everywhere, with their dates kept.",
                                           category: .images))
             }
+            if d.id == "extract-text" {
+                let snip = SnipCenter.descriptor
+                items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
+            }
+        }
+        if !items.contains(where: { $0.id == SnipCenter.id }) {
+            let snip = SnipCenter.descriptor
+            items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
         }
         return items
     }
@@ -616,7 +625,7 @@ struct ToolCard: View {
         .onHover { hovering = $0 }
         .help(item.summary)
         .dropDestination(for: URL.self) { urls, _ in
-            guard !urls.isEmpty else { return false }
+            guard !urls.isEmpty, item.id != SnipCenter.id else { return false }
             model.open(item.id, files: FileIntake.expand(urls))
             return true
         } isTargeted: { targeted = $0 }

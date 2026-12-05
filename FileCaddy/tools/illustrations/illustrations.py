@@ -798,6 +798,33 @@ def web_to_pdf():
     return s
 
 
+def web_clipper():
+    # A busy news page (menu, ad column, banner) becomes a clean article saved as PDF or Markdown.
+    ad, adline = "#FFE2B8", "#F3C27E"
+    s = window(14, 20, 122, 100, url="example.com/story")
+    s += '<rect x="20" y="38" width="110" height="7" rx="2" fill="#EEF0F2"></rect>'
+    s += ''.join(f'<rect x="{24 + i * 17}" y="40.5" width="11" height="2" rx="1" fill="#B9C0C6"></rect>' for i in range(6))
+    s += f'<rect x="20" y="50" width="25" height="64" rx="3" fill="{ad}"></rect>' + badge(23, 53, "AD", "audio", small=True)
+    s += ''.join(f'<rect x="23" y="{68 + i * 7}" width="{[18, 14, 17, 12, 15, 10][i]}" height="2.4" rx="1.2" fill="{adline}"></rect>' for i in range(6))
+    s += f'<rect x="50" y="50" width="62" height="5" rx="2" fill="{INK}"></rect>' + photo(50, 59, 44, 28)
+    s += ''.join(f'<rect x="98" y="{61 + i * 7}" width="{[30, 26, 28, 22][i]}" height="2.4" rx="1.2" fill="{LINE}"></rect>' for i in range(4))
+    s += ''.join(f'<rect x="50" y="{92 + i * 6}" width="{[78, 70][i]}" height="2.4" rx="1.2" fill="{LINE}"></rect>' for i in range(2))
+    s += f'<rect x="50" y="105" width="80" height="9" rx="2" fill="{ad}"></rect><rect x="54" y="108.3" width="40" height="2.4" rx="1.2" fill="{adline}"></rect>'
+    s += arrow(142, 68, 164, 68)
+    s += doc(172, 16, 70, 100, ring=True, lines=7)
+    return s + badge(177, 101, "PDF", "pdf", small=True) + badge(201, 101, "MD", "files", small=True)
+
+
+def download_video():
+    s = window(16, 22, 128, 96, url="youtube.com/watch?v=…")
+    s += video(25, 38, 110, 66, prog=.62)
+    s += f'<rect x="25" y="108" width="74" height="3" rx="1.5" fill="{LINE}"></rect>'
+    s += arrow(150, 70, 172, 70)
+    s += folder(180, 18, 62, 42, "video", "Downloads")
+    s += video(182, 70, 58, 38, ring=True, label="MP4") + chip(211, 116, "1080p", "green")
+    return s
+
+
 def extract_pdf_images():
     s = doc(22, 16, 86, 112, ext="PDF", lines=0, header=False) + photo(32, 28, 66, 44)
     s += ''.join(f'<rect x="32" y="{80 + i * 8}" width="{[64, 50, 58][i]}" height="3" rx="1.5" fill="{LINE}"></rect>' for i in range(3))
@@ -862,14 +889,97 @@ def merge_csv():
     return s + badge(206, 116, "CSV", "files", green=True)
 
 
+def make_clips():
+    """A wide video with a 9:16 box on the speaker, turned into vertical clips with captions."""
+    c = CAT["video"]["c"]
+    pid = next_photo()
+    # The wide source video: the portrait photo set so the face sits in a landscape frame.
+    vid = uid("mv")
+    s = ('<rect x="12" y="34" width="120" height="74" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>'
+         f'<clipPath id="{vid}"><rect x="15" y="37" width="114" height="62" rx="4.5"></rect></clipPath><g clip-path="url(#{vid})">')
+    if pid:
+        s += ('<rect x="15" y="37" width="114" height="62" fill="#5A4A48"></rect>'
+              f'<image href="{photo_uri(pid)}" x="15" y="12" width="114" height="171" preserveAspectRatio="xMidYMid slice"></image>')
+    else:
+        s += scene(15, 37, 114, 62, dusk=True, person=(72, 1.3))
+    s += ('</g>'
+          '<rect x="15" y="37" width="43" height="62" fill="#000" fill-opacity=".45"></rect>'
+          '<rect x="93" y="37" width="36" height="62" fill="#000" fill-opacity=".45"></rect>'
+          f'<rect x="58" y="37" width="35" height="62" fill="none" stroke="{c}" stroke-width="2.2"></rect>'
+          '<line x1="19" y1="103" x2="125" y2="103" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line>'
+          f'<line x1="40" y1="103" x2="62" y2="103" stroke="{c}" stroke-width="2.6" stroke-linecap="round"></line>'
+          f'<line x1="84" y1="103" x2="104" y2="103" stroke="{c}" stroke-width="2.6" stroke-linecap="round"></line>')
+    s += chip(72, 114, "16:9 talk")
+    s += arrow(137, 70, 153, 70)
+
+    def phone(x, y, w, h, rot, words, hi, ring=False, label=None):
+        pc = uid("mp")
+        t = f' transform="rotate({rot} {x + w / 2} {y + h / 2})"' if rot else ""
+        ringe = f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="10" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>' if ring else ""
+        out = (f'<g{t}>{ringe}<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#1F2328" filter="url(#f_sh)"></rect>'
+               f'<clipPath id="{pc}"><rect x="{x + 2.5}" y="{y + 2.5}" width="{w - 5}" height="{h - 5}" rx="6"></rect></clipPath><g clip-path="url(#{pc})">')
+        if pid:
+            out += f'<image href="{photo_uri(pid)}" x="{x - 6}" y="{y - 4}" width="{w + 12}" height="{(w + 12) * 1.5:.1f}" preserveAspectRatio="xMidYMid slice"></image>'
+        else:
+            out += scene(x + 2.5, y + 2.5, w - 5, h - 5, dusk=True, person=(x + w / 2, 1.2))
+        out += '</g>'
+        # Caption: bold white words with a dark outline, the spoken one in yellow.
+        cy = y + h * .66
+        fs = 6.4
+        line = ""
+        for k, word in enumerate(words):
+            fill = "#FFD31A" if k == hi else "#fff"
+            line += f'<tspan fill="{fill}">{word}{" " if k < len(words) - 1 else ""}</tspan>'
+        out += (f'<text x="{x + w / 2}" y="{cy:.1f}" text-anchor="middle" font-size="{fs}" font-weight="900" '
+                f'stroke="#111" stroke-width="1.6" paint-order="stroke" letter-spacing=".2">{line}</text>')
+        out += (f'<rect x="{x + w / 2 - 7}" y="{y + 4.5}" width="14" height="3" rx="1.5" fill="#1F2328"></rect>')
+        if label:
+            out += badge(x + 5, y + h - 15, label, "video", small=True)
+        return out + "</g>"
+
+    s += phone(159, 24, 43, 80, -6, ["HEY", "THERE"], 0, label="0:32")
+    s += phone(205, 30, 43, 80, 5, ["THIS", "IS", "IT"], 1, ring=True, label="0:41")
+    s += chip(204, 120, "2 clips", "green")
+    return s + sparkle(246, 20, 4.5, c) + sparkle(152, 30, 3.2, c)
+
+def snip_screen():
+    c = CAT["images"]["c"]
+    red = "#FF3B30"
+    pid = next_photo()
+    # The screen: a window with a region being dragged out, the rest dimmed.
+    s = window(16, 18, 130, 98)
+    s += pic(19, 33, 124, 80, pid, rx=4) if pid else scene(19, 33, 124, 80)
+    sx, sy, sw, sh = 54, 48, 66, 44
+    s += (f'<path d="M19 33 h124 v80 h-124 z M{sx} {sy} v{sh} h{sw} v-{sh} z" fill="#000" fill-opacity=".38" fill-rule="evenodd"></path>'
+          f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 3"></rect>')
+    for (x, y, dx, dy) in [(sx, sy, 1, 1), (sx + sw, sy, -1, 1), (sx, sy + sh, 1, -1), (sx + sw, sy + sh, -1, -1)]:
+        s += f'<path d="M{x} {y + dy * 8} V{y} H{x + dx * 8}" fill="none" stroke="{c}" stroke-width="3" stroke-linecap="round"></path>'
+    cx, cy = sx + sw + 6, sy + sh + 6
+    s += (f'<path d="M{cx - 6} {cy} h12 M{cx} {cy - 6} v12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"></path>'
+          f'<path d="M{cx - 6} {cy} h12 M{cx} {cy - 6} v12" stroke="{INK}" stroke-width="1.4" stroke-linecap="round"></path>')
+    s += chip(81, 121, "Region")
+    s += arrow(150, 64, 166, 66)
+    # The snip, marked up: a box, an arrow, and pinned on top.
+    s += '<rect x="172" y="34" width="72" height="54" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(175, 37, 66, 48, pid, rx=4) if pid else scene(175, 37, 66, 48)
+    s += f'<rect x="204" y="44" width="30" height="20" rx="2" fill="none" stroke="{red}" stroke-width="2"></rect>'
+    s += (f'<path d="M184 78 L199 63" stroke="{red}" stroke-width="2.2" stroke-linecap="round"></path>'
+          f'<path d="M202 60 L193.5 62.5 L199.5 68.5 Z" fill="{red}"></path>')
+    s += '<rect x="169.5" y="31.5" width="77" height="59" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += (f'<circle cx="244" cy="32" r="8" fill="url(#g_images)" filter="url(#f_sh)"></circle>'
+          f'<path d="M241 29 l6 0 l-1 3 l2 2 l-8 0 l2 -2 z M244 34 v4" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"></path>')
+    return s + chip(208, 100, "Copied", "green")
+
+
 LAUNCH = [
+    ("video", "make-clips", make_clips),
     ("video", "screen-recording-to-mp4", screen_recording), ("video", "split-video", split_video), ("video", "rotate-flip-video", rotate_video),
     ("video", "extract-frames", extract_frames), ("video", "media-info", media_info), ("images", "images-to-gif", images_to_gif),
     ("audio", "compress-audio", compress_audio), ("audio", "merge-audio", merge_audio),
-    ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles),
-    ("images", "watermark", watermark), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
+    ("video", "convert-subtitles", convert_subtitles), ("video", "shift-subtitles", shift_subtitles), ("video", "download-video", download_video),
+    ("images", "watermark", watermark), ("images", "snip-screen", snip_screen), ("images", "crop-images", crop_images), ("images", "rotate-flip-images", rotate_images), ("images", "combine-images", combine_images),
     ("pdf", "redact-pdf", redact_pdf), ("pdf", "fill-flatten-forms", fill_forms), ("pdf", "add-page-numbers", page_numbers), ("pdf", "crop-pdf", crop_pdf),
-    ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "extract-pdf-images", extract_pdf_images),
+    ("pdf", "grayscale-pdf", grayscale_pdf), ("pdf", "web-to-pdf", web_to_pdf), ("pdf", "web-clipper", web_clipper), ("pdf", "extract-pdf-images", extract_pdf_images),
     ("files", "file-checksums", checksums), ("files", "split-join-files", split_join), ("files", "fix-file-dates", fix_dates),
     ("files", "organize-files", organize_files), ("files", "merge-csv", merge_csv),
 ]

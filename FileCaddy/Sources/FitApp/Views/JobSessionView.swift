@@ -60,9 +60,9 @@ struct JobStage: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(session.settingsLabel.map { "\(session.tool.name), \($0.plainText)" } ?? session.tool.name)
                         .font(.system(size: 17, weight: .semibold)).lineLimit(1)
-                    Text(session.items.count == 1
+                    Text(current?.statusText ?? (session.items.count == 1
                          ? (current?.title ?? "")
-                         : "\(session.finishedCount) of \(session.items.count) finished")
+                         : "\(session.finishedCount) of \(session.items.count) finished"))
                         .lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 12)
@@ -253,7 +253,7 @@ struct JobItemRow: View {
         case .queued:
             Text("Waiting").foregroundStyle(.quiet)
         case .running:
-            Text("Working").foregroundStyle(.quiet)
+            Text(item.statusText ?? "Working").foregroundStyle(.quiet).lineLimit(1)
         case .done(let report):
             let saved = report.saved.isEmpty ? nil : (report.saved.count == 1 ? "Saved as \(report.saved[0].lastPathComponent)" : "Saved \(report.saved.count) files")
             let text = ([saved, report.detail].compactMap { $0 } + report.notes).joined(separator: ". ").plainText

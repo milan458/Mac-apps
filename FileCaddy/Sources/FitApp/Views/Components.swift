@@ -64,6 +64,7 @@ enum ToolIcon {
         case "convert-video": return "arrow.left.arrow.right"
         case "trim": return "scissors"
         case "resize-crop-video": return "crop"
+        case "make-clips": return "rectangle.portrait.on.rectangle.portrait"
         case "video-to-gif": return "photo.stack"
         // Launch batch A
         case "screen-recording-to-mp4": return "record.circle"
@@ -80,11 +81,13 @@ enum ToolIcon {
         case "transcribe": return "text.bubble"
         case "convert-subtitles": return "captions.bubble"
         case "shift-subtitles": return "clock.arrow.2.circlepath"
+        case "download-video": return "arrow.down.circle"
         case "compress-images": return "photo"
         case "convert-images", "heic-to-jpg": return "photo.on.rectangle"
         case "resize-images": return "arrow.up.left.and.arrow.down.right"
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
+        case "snip-screen": return "scissors"
         case "remove-metadata": return "location.slash"
         // Launch batch C
         case "watermark": return "c.circle"
@@ -107,6 +110,7 @@ enum ToolIcon {
         case "crop-pdf": return "crop"
         case "grayscale-pdf": return "circle.lefthalf.filled"
         case "web-to-pdf": return "globe"
+        case "web-clipper": return "newspaper"
         case "extract-pdf-images": return "photo.artframe"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
@@ -239,6 +243,7 @@ enum FileSummary {
 /// Display name for a tool or shortcut id ("heic-to-jpg" → "HEIC to JPG").
 enum ToolNames {
     static func name(for id: String) -> String {
+        if id == SnipCenter.id { return SnipCenter.descriptor.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

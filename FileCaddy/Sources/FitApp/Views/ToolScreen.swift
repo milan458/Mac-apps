@@ -42,7 +42,7 @@ struct ToolScreen: View {
                 stage
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
-                if descriptor.id == "web-to-pdf" { WebAddressField(workspace: workspace) }
+                if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
                 lists
             }
         } side: {
@@ -51,7 +51,10 @@ struct ToolScreen: View {
         .navigationTitle(descriptor.name)
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
-            workspace.add(FileIntake.expand(urls))
+            // A link dragged from a browser arrives as a web address: make it a link file.
+            let links = descriptor.acceptsLinks
+                ? urls.filter { !$0.isFileURL }.compactMap { try? WebLinks.makeLinkFile(for: $0.absoluteString) } : []
+            workspace.add(FileIntake.expand(urls) + links)
             return true
         } isTargeted: { targeted = $0 }
     }
@@ -76,6 +79,10 @@ struct ToolScreen: View {
                 switch workspace.id {
                 case "trim", "video-to-gif":
                     TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
+                        .background(Color.black.opacity(0.34))
+                        .environment(\.colorScheme, .dark)
+                case "make-clips":
+                    ClipsEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
                         .background(Color.black.opacity(0.34))
                         .environment(\.colorScheme, .dark)
                 case "resize-crop-video":
@@ -126,7 +133,7 @@ struct ToolScreen: View {
     }
 
     private var acceptedText: String {
-        if descriptor.id == "web-to-pdf" { return "links or web pages" }
+        if descriptor.acceptsLinks { return descriptor.categories.contains(.video) ? "video links" : "links or web pages" }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -232,7 +239,8 @@ struct ToolScreen: View {
 
     /// With no files there's nothing to run, so the button says what's missing.
     private var runTitle: String {
-        workspace.files.isEmpty ? "Add files to start" : RunLabel.text(for: descriptor, files: workspace.files)
+        guard !workspace.files.isEmpty else { return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start" }
+        return RunLabel.text(for: descriptor, files: workspace.files)
     }
 }
 
@@ -292,10 +300,30 @@ private struct AddMoreStrip: View {
     }
 }
 
-/// Web Page to PDF: type or paste an address. It becomes a link file in a temporary folder and
-/// joins the list like a dropped .webloc; its PDF is saved to Downloads.
+/// Tools that take links (`ToolDescriptor.acceptsLinks`): type or paste an address. It becomes a
+/// link file in a temporary folder and joins the list like a dropped .webloc; results go to Downloads.
 private struct WebAddressField: View {
+    /// The words around the field, per kind of tool.
+    struct Copy {
+        let placeholder: String
+        let button: String
+        let caption: String
+
+        init(_ tool: ToolDescriptor) {
+            if tool.categories.contains(.video) {
+                placeholder = "Paste a video link, like https://www.youtube.com/watch?v=…"
+                button = "Add Video"
+                caption = "Or drop links from your browser. Videos are saved to Downloads. Only download videos you have the right to save."
+            } else {
+                placeholder = "Paste a web address, like https://example.com/page"
+                button = "Add Page"
+                caption = "Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads."
+            }
+        }
+    }
+
     let workspace: ToolWorkspace
+    let copy: Copy
     @State private var text = ""
     @State private var error: String?
     @FocusState private var focused: Bool
@@ -304,18 +332,18 @@ private struct WebAddressField: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "link").foregroundStyle(.quiet).accessibilityHidden(true)
-                TextField("Web address", text: $text, prompt: Text("Paste a web address, like https://example.com/page"))
+                TextField("Web address", text: $text, prompt: Text(copy.placeholder))
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
                     .onSubmit(add)
                     .onChange(of: text) { error = nil }
-                Button("Add Page", action: add)
+                Button(copy.button, action: add)
                     .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if let error {
                 Text(error).font(.caption).foregroundStyle(.red)
             } else {
-                Text("Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads.")
+                Text(copy.caption)
                     .font(.caption).foregroundStyle(.quiet)
             }
         }
@@ -397,6 +425,8 @@ enum RunLabel {
         case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
         case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
+        case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
+        case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

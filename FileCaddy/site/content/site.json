@@ -14,7 +14,7 @@
       "price": 19,
       "detail": "All tools on one Mac.",
       "id": "1-mac",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJW7hlqoQLnfBoGckU"
     },
     {
       "name": "3 Macs",
@@ -22,14 +22,14 @@
       "detail": "Your laptop, desktop and one more.",
       "featured": true,
       "id": "3-macs",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJW46s4JBb4J084Ys5"
     },
     {
       "name": "5 Macs",
       "price": 39,
       "detail": "The household or a small team.",
       "id": "5-macs",
-      "checkout": null
+      "checkout": "https://checkout.dodopayments.com/buy/pdt_0NtQJVzuEtMPOMMIZLNJf"
     }
   ],
   "turnstileSiteKey": "",
