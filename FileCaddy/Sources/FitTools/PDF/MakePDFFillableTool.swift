@@ -98,7 +98,7 @@ public struct MakePDFFillableTool: FileTool {
         let ticks = found.count - texts
         let pages = Set(found.map(\.page)).count
         var summary = "Found \(DocumentSupport.plural(texts, "text field"))"
-        if o.checkboxes { summary += " and \(DocumentSupport.plural(ticks, "checkbox"))" }
+        if o.checkboxes { summary += " and \(ticks) checkbox\(ticks == 1 ? "" : "es")" }
         summary += " on \(DocumentSupport.plural(pages, "page"))."
         var notes = [summary]
         if readPages > 0 { notes.append("\(DocumentSupport.plural(readPages, "page")) had no text, so labels were read with Live Text.") }
@@ -206,7 +206,6 @@ public struct MakePDFFillableTool: FileTool {
     static func widget(for field: FormFieldDetection.Field, name: String) -> PDFAnnotation {
         let rect = CGRect(x: field.box.x, y: field.box.y, width: field.box.width, height: field.box.height)
         let annotation = PDFAnnotation(bounds: rect, forType: .widget, withProperties: nil)
-        annotation.fieldName = name
         let border = PDFBorder()
         border.lineWidth = 0
         annotation.border = border
@@ -224,6 +223,9 @@ public struct MakePDFFillableTool: FileTool {
             annotation.fontColor = NSColor.black
             annotation.isMultiline = rect.height >= 30
         }
+        // Named last: setting the field type gives the widget a default name ("text0").
+        annotation.fieldName = name
+        annotation.setValue(name, forAnnotationKey: .widgetField)
         return annotation
     }
 }

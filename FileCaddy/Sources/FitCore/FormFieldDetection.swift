@@ -260,6 +260,11 @@ public enum FormFieldDetection {
             // A box holding other boxes is a frame or a table's outline, not a field.
             let inner = rects.filter { r in !rects.contains { o in o != r && r.contains(o, slack: 1) && o.area < r.area * 0.9 } }
             for r in inner where r.area < pageArea * 0.2 {
+                // Letters such as "o" or "D" close into little boxes: anything crossing a word is type.
+                if textWords.contains(where: { w in
+                    let overlap = w.box.overlapArea(r)
+                    return overlap > 0 && !r.contains(w.box, slack: 1) && (overlap > w.box.area * 0.15 || overlap > r.area * 0.15)
+                }) { continue }
                 let aspect = r.width / max(r.height, 0.1)
                 if r.width >= 5, r.width <= 24, r.height >= 5, r.height <= 24, aspect > 0.7, aspect < 1.4 {
                     if options.checkboxes, !textWords.contains(where: { r.contains($0.box, slack: 0.5) }) {

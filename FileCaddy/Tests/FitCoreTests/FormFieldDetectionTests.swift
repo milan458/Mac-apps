@@ -105,6 +105,10 @@ final class FormFieldDetectionTests: XCTestCase {
     func testEmptyPageHasNoFields() {
         var p = Page()
         p.text("Just a letter with no blanks at all.", x: 72, y: 700)
+        // Round letters in big type close into little boxes; they're type, not tick boxes.
+        p.text("Bold title", x: 72, y: 740)
+        p.frame(Box(x: 80, y: 742, width: 9, height: 9))
+        p.frame(Box(x: 125, y: 741, width: 14, height: 11))
         XCTAssertTrue(p.detect().isEmpty)
     }
 
