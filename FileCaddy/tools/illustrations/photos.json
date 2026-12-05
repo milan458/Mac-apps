@@ -199,6 +199,20 @@
     ],
     "make-clips": [
       "1494790108377-be9c29b29330"
+    ],
+    "compress-office": [
+      "1506905925346-21bda4d32df4",
+      "1501785888041-af3ef285b470",
+      "1469474968028-56623f02e42e"
+    ],
+    "epub-to-pdf": [
+      "1441974231531-c6227db76b6e"
+    ],
+    "convert-documents": [
+      "1498050108023-c5249f4df085"
+    ],
+    "markdown-to-pdf": [
+      "1476514525535-07fb3b4ae5f1"
     ]
   },
   "cutouts": {
@@ -214,6 +228,8 @@
     "make-searchable",
     "add-page-numbers",
     "crop-pdf",
-    "web-clipper"
+    "web-clipper",
+    "convert-documents",
+    "markdown-to-pdf"
   ]
 }

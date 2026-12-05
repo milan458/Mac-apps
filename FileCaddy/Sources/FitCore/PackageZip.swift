@@ -146,7 +146,9 @@ public struct PackageZipReader: Sendable {
 
     static func u16(_ d: Data, _ i: Int) -> UInt16 { UInt16(d[i]) | UInt16(d[i + 1]) << 8 }
     static func u32(_ d: Data, _ i: Int) -> UInt32 {
-        UInt32(d[i]) | UInt32(d[i + 1]) << 8 | UInt32(d[i + 2]) << 16 | UInt32(d[i + 3]) << 24
+        let b0 = UInt32(d[i]), b1 = UInt32(d[i + 1]) << 8
+        let b2 = UInt32(d[i + 2]) << 16, b3 = UInt32(d[i + 3]) << 24
+        return b0 | b1 | b2 | b3
     }
 }
 
@@ -260,9 +262,14 @@ public struct PackageZipWriter {
         cal.timeZone = TimeZone.current
         let c = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
         let year = min(max((c.year ?? 1980) - 1980, 0), 127)
-        let time = UInt16((c.hour ?? 0) << 11 | (c.minute ?? 0) << 5 | (c.second ?? 0) / 2)
-        let day = UInt16(year << 9 | (c.month ?? 1) << 5 | (c.day ?? 1))
-        return (time, day)
+        let hour: Int = c.hour ?? 0
+        let minute: Int = c.minute ?? 0
+        let second: Int = (c.second ?? 0) / 2
+        let month: Int = c.month ?? 1
+        let dayOfMonth: Int = c.day ?? 1
+        let time: Int = (hour << 11) | (minute << 5) | second
+        let day: Int = (year << 9) | (month << 5) | dayOfMonth
+        return (UInt16(time), UInt16(day))
     }
 }
 
