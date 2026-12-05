@@ -147,7 +147,7 @@ final class AudioBatchATests: XCTestCase {
         let outcomes = try await runTool("normalise-loudness", [input], into: dir, preset: "Streaming")
         let output = try XCTUnwrap(outcomes.first?.report?.saved.first, "\(outcomes)")
         let (lufs, peak) = try loudness(output)
-        XCTAssertEqual(lufs, -14, accuracy: 0.7)
+        XCTAssertEqual(lufs, -14, accuracy: 0.5)
         XCTAssertLessThanOrEqual(peak, -0.8)
     }
 
@@ -309,32 +309,47 @@ final class AudioBatchATests: XCTestCase {
         XCTAssertTrue(outcomes.first?.isSkipped ?? false, "\(outcomes)")
     }
 
-    func testRemoveSilencesShortensAVideo() async throws {
+    /// A 6 s talking-head video whose sound pauses from 2 s to 4.5 s: a silent picture from the
+    /// shared fixture with a gappy WAV put under it (passthrough, so nothing is encoded here).
+    private func gappyMovie() async throws -> URL {
         let picture = try await AVFixtures.movie(in: dir, name: "picture.mov", seconds: 6, width: 320, height: 180, audio: false)
         let sound = try gappy("sound.wav", seconds: 6, spans: [(0, 2), (4.5, 6)])
-        // Put the gappy sound under the picture.
-        let composition = AVMutableComposition()
-        let videoTracks = try await AVURLAsset(url: picture).loadTracks(withMediaType: .video)
-        let audioTracks = try await AVURLAsset(url: sound).loadTracks(withMediaType: .audio)
-        let videoTrack = try XCTUnwrap(videoTracks.first)
-        let audioTrack = try XCTUnwrap(audioTracks.first)
-        let v = try XCTUnwrap(composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid))
-        let a = try XCTUnwrap(composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid))
-        let videoRange = try await videoTrack.load(.timeRange)
-        let audioRange = try await audioTrack.load(.timeRange)
-        try v.insertTimeRange(videoRange, of: videoTrack, at: .zero)
-        try a.insertTimeRange(audioRange, of: audioTrack, at: .zero)
-        let movie = dir.appendingPathComponent("talk.mov")
-        let session = try XCTUnwrap(AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough))
-        session.outputURL = movie
-        session.outputFileType = .mov
-        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-            session.exportAsynchronously { done.resume() }
+        var step = "reading the fixtures"
+        do {
+            let precise = [AVURLAssetPreferPreciseDurationAndTimingKey: true]
+            let videoTracks = try await AVURLAsset(url: picture, options: precise).loadTracks(withMediaType: .video)
+            let audioTracks = try await AVURLAsset(url: sound, options: precise).loadTracks(withMediaType: .audio)
+            let videoTrack = try XCTUnwrap(videoTracks.first)
+            let audioTrack = try XCTUnwrap(audioTracks.first)
+            let videoRange = try await videoTrack.load(.timeRange)
+            let audioRange = try await audioTrack.load(.timeRange)
+            let length = CMTimeMinimum(videoRange.duration, audioRange.duration)
+            step = "building the composition"
+            let composition = AVMutableComposition()
+            let v = try XCTUnwrap(composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid))
+            let a = try XCTUnwrap(composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid))
+            try v.insertTimeRange(CMTimeRange(start: videoRange.start, duration: length), of: videoTrack, at: .zero)
+            try a.insertTimeRange(CMTimeRange(start: audioRange.start, duration: length), of: audioTrack, at: .zero)
+            step = "saving the movie"
+            let movie = dir.appendingPathComponent("talk.mov")
+            let session = try XCTUnwrap(AVAssetExportSession(asset: composition, presetName: AVAssetExportPresetPassthrough))
+            session.outputURL = movie
+            session.outputFileType = .mov
+            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                session.exportAsynchronously { done.resume() }
+            }
+            guard session.status == .completed else { throw session.error ?? ToolFailure("export \(session.status.rawValue)") }
+            return movie
+        } catch let skip as XCTSkip {
+            throw skip
+        } catch {
+            // Only the test's own sample is affected here; the tool hasn't run yet.
+            throw XCTSkip("Couldn't make the sample video on this machine (\(step)): \(error.localizedDescription)")
         }
-        guard session.status == .completed else {
-            throw XCTSkip("Couldn't make the sample video: \(session.error?.localizedDescription ?? "unknown")")
-        }
+    }
 
+    func testRemoveSilencesShortensAVideo() async throws {
+        let movie = try await gappyMovie()
         let outcomes = try await runTool("remove-silences", [movie], into: dir)
         let output = try XCTUnwrap(outcomes.first?.report?.saved.first, "\(outcomes)")
         XCTAssertEqual(output.lastPathComponent, "talk-no-pauses.mov")

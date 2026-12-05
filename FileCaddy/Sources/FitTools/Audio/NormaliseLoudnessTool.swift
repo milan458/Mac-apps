@@ -65,6 +65,10 @@ public struct NormaliseLoudnessTool: FileTool {
         maxParallel: 2
     )
 
+    /// Extra passes allowed to make up for limiting, and how close to the target they aim (LU).
+    static let makeUpTries = 4
+    static let aim = 0.25
+
     /// The limiter and output meter, shared by the closures that feed them.
     final class Pass {
         var limiter: PeakLimiter
@@ -118,7 +122,6 @@ public struct NormaliseLoudnessTool: FileTool {
         }
 
         var gainDB = target.gain(forMeasured: measured)
-        let capped = gainDB < target.lufs - measured - 0.01
         // A little under the ceiling, for the encoder's own overshoot.
         let ceiling = Decibels.toLinear(target.peak - 0.1)
         let output = job.output(for: input, suffix: "-normalised", ext: plan.ext)
@@ -131,19 +134,35 @@ public struct NormaliseLoudnessTool: FileTool {
                                        process: { pass.process($0) }, finish: { pass.finish() })
             return pass
         }
-        var pass = try await render(gainDB) { job.progress(0.4 + $0 * 0.6) }
-        // Heavy limiting pulls the loudness down; one more go with the difference made up.
-        if !capped, let reached = pass.meter.integrated, target.lufs - reached > 0.7, pass.limiter.maxReductionDB > 0.5 {
-            gainDB = min(LoudnessTarget.maxBoost, gainDB + min(6, target.lufs - reached))
+        var pass = try await render(gainDB) { job.progress(0.4 + $0 * 0.4) }
+        // Holding peaks down pulls the loudness down too: turn it up again until it lands on the target.
+        // Each try is measured; the step uses how much the last one actually gained, so it never overshoots.
+        var previous: (gain: Double, reached: Double)?
+        var tries = 0
+        while tries < Self.makeUpTries, let reached = pass.meter.integrated, target.lufs - reached > Self.aim,
+              pass.limiter.maxReductionDB > 0.1, gainDB < LoudnessTarget.maxBoost - 0.01 {
+            var slope = 1.0
+            if let p = previous, gainDB - p.gain > 0.05 {
+                slope = min(1, max(0.2, (reached - p.reached) / (gainDB - p.gain)))
+            }
+            previous = (gainDB, reached)
+            gainDB = min(LoudnessTarget.maxBoost, gainDB + (target.lufs - reached) / slope)
+            tries += 1
             job.status("Making up for the limited peaks…")
-            pass = try await render(gainDB) { job.progress(0.7 + $0 * 0.3) }
+            let from: Double = 0.8 + 0.05 * Double(tries - 1)
+            pass = try await render(gainDB) { job.progress(from + $0 * 0.05) }
         }
 
         let reached = pass.meter.integrated ?? measured + gainDB
         var notes = ["Now \(Decibels.format(reached)) LUFS (was \(Decibels.format(measured)) LUFS), true peak "
             + "\(Decibels.format(Decibels.fromLinear(pass.meter.truePeak))) dBTP."]
-        if capped {
-            notes.append("Turned up by the most allowed (\(Int(LoudnessTarget.maxBoost)) dB): any more would bring up the hiss too.")
+        let short = target.lufs - reached
+        if gainDB >= LoudnessTarget.maxBoost - 0.01 && short > LoudnessTarget.tolerance {
+            notes.append("Turned up by the most allowed (\(Int(LoudnessTarget.maxBoost)) dB), so it stops "
+                + "\(Decibels.format(short)) dB short of \(Decibels.format(target.lufs)) LUFS: any more would bring up the hiss too.")
+        } else if short > LoudnessTarget.tolerance {
+            notes.append("It stops \(Decibels.format(short)) dB short of \(Decibels.format(target.lufs)) LUFS: its peaks are so far "
+                + "above the rest that any louder would mean squashing them under \(Decibels.format(target.peak)) dBTP even harder.")
         }
         let reduction = pass.limiter.maxReductionDB
         if reduction > 3 {
