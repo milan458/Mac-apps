@@ -245,7 +245,7 @@ private struct FavouriteRow: View {
         .padding(.horizontal, -6)
         .onHover { hovering = $0 }
         .dropDestination(for: URL.self) { urls, _ in
-            guard !urls.isEmpty, item.id != SnipCenter.id else { return false }
+            guard !urls.isEmpty, !AppFeatures.contains(item.id) else { return false }
             model.open(item.id, files: FileIntake.expand(urls))
             return true
         } isTargeted: { targeted = $0 }

@@ -122,6 +122,9 @@ public enum ToolRegistry {
         AnyTool(ConvertDataFormatsTool()),
         AnyTool(ConvertContactsTool()),
         AnyTool(JSONFormatterTool()),
+        // Batch: files
+        AnyTool(ZipUnzipTool()),
+        AnyTool(FindDuplicateFilesTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.

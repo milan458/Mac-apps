@@ -174,14 +174,16 @@ public final class JobCenter {
     }
 
     @discardableResult
-    public func start(tool: AnyTool, inputs: [URL], options: Data, settingsLabel: String? = nil) -> JobSession {
+    public func start(tool: AnyTool, inputs: [URL], options: Data, settingsLabel: String? = nil,
+                      location: OutputLocation? = nil) -> JobSession {
         let session = JobSession(tool: tool.descriptor, items: JobRunner.items(for: tool.descriptor, inputs: inputs),
                                  settingsLabel: settingsLabel)
         sessions.insert(session, at: 0)
         if sessions.count > 20 { sessions.removeLast(sessions.count - 20) }
 
+        // Watched Folders choose their own place for results.
         let stream = JobRunner().run(tool: tool, inputs: inputs, options: options,
-                                     location: Self.location(for: inputs, tool: tool.descriptor, preferred: preferences.outputLocation))
+                                     location: location ?? Self.location(for: inputs, tool: tool.descriptor, preferred: preferences.outputLocation))
         system.jobStarted()
         session.start(stream) { [weak self] finished in
             self?.finished(finished)

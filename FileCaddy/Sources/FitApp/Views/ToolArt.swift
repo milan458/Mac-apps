@@ -140,6 +140,10 @@ enum ToolArtData {
         "person": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
         "wave": "M3 11v2M7 8v8M11 4v16M15 7v10M19 10v4", "level": "M3 5h18M6 9v10M10 9v10M14 9v10M18 9v10",
         "close": "M3 12h6M15 12h6M6 9l3 3-3 3M18 9l-3 3 3 3M12 5v14",
+        "archive": "M3 4h18v5H3zM5 9v11h14V9M10 13h4",
+        "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
+        "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+        "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -167,6 +171,7 @@ enum ToolArtData {
         "convert-spreadsheets": "convert", "split-csv": "split", "clean-up-csv": "tidy", "convert-data-formats": "code",
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
+        "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

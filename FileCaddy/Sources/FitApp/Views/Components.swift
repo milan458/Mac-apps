@@ -105,6 +105,7 @@ enum ToolIcon {
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
         case "snip-screen": return "scissors"
+        case "optimise-copied-images": return "doc.on.clipboard"
         case "remove-metadata": return "location.slash"
         // Launch batch C
         case "watermark": return "c.circle"
@@ -163,6 +164,10 @@ enum ToolIcon {
         case "open-large-csv": return "text.magnifyingglass"
         case "convert-contacts": return "person.crop.rectangle.stack"
         case "json-formatter": return "curlybraces"
+        // Batch: files
+        case "zip-unzip": return "archivebox"
+        case "find-duplicate-files": return "square.on.square"
+        case "watched-folders": return "eye"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -287,8 +292,7 @@ enum FileSummary {
 /// Display name for a tool or shortcut id ("heic-to-jpg" → "HEIC to JPG").
 enum ToolNames {
     static func name(for id: String) -> String {
-        if id == SnipCenter.id { return SnipCenter.descriptor.name }
-        if id == LargeCSVCenter.id { return LargeCSVCenter.descriptor.name }
+        if let feature = AppFeatures.descriptor(id) { return feature.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

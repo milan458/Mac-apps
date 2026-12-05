@@ -1570,6 +1570,85 @@ def remove_silences():
               f'<line x1="{(a + b) / 2}" y1="20" x2="{(a + b) / 2}" y2="58" stroke="#FF3B30" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="3 2"></line>')
     s += plain_card(48, 76, 164, 36, ring=True) + wave(56, 82, 148, 24, c, n=26, seed=2)
     return s + chip(70, 121, "12:40") + chip(190, 121, "9:05", "green") + arrow(96, 128, 166, 128, lift=0)
+def zip_unzip():
+    """Files and a folder go into a locked ZIP; 7z and RAR open too."""
+    c = CAT["files"]["c"]
+    s = f'<g transform="rotate(-8 44 54)">{file_icon(26, 24, 36, 48, CAT["images"]["c"], "JPG", photo=True)}</g>'
+    s += f'<g transform="rotate(6 66 56)">{file_icon(50, 30, 36, 48, CAT["pdf"]["c"], "PDF")}</g>'
+    s += folder(22, 84, 64, 30, "files", "Project")
+    s += arrow(94, 70, 116, 70)
+    # The archive: a box with a zip running down it and a lock.
+    s += ('<rect x="124" y="24" width="68" height="88" rx="9" fill="url(#g_files)" filter="url(#f_sh)"></rect>'
+          '<rect x="153" y="24" width="10" height="56" fill="#fff" fill-opacity=".25"></rect>')
+    s += ''.join(f'<rect x="{154 + (i % 2) * 4}" y="{27 + i * 6}" width="4" height="4" rx="1" fill="#fff"></rect>' for i in range(8))
+    s += '<rect x="149" y="76" width="18" height="12" rx="3" fill="#fff"></rect><rect x="155" y="80" width="6" height="6" rx="1.5" fill="url(#g_files)"></rect>'
+    s += '<text x="158" y="104" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">ZIP</text>'
+    s += lock(196, 30, .62)
+    s += chip(158, 118, "AES-256", "green")
+    s += badge(206, 60, "7Z", "files") + badge(206, 78, "RAR", "files")
+    return s + sparkle(238, 22, 4, c)
+
+
+def find_duplicates():
+    """Three identical photos: one kept, two extras on their way to the Trash."""
+    pid = next_photo()
+    s = ""
+    for x, y, r in [(22, 26, -4), (48, 36, 3), (74, 46, -2)]:
+        s += f'<g transform="rotate({r} {x + 28} {y + 21})"><rect x="{x}" y="{y}" width="56" height="42" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+        s += (pic(x + 2.5, y + 2.5, 51, 37, pid, rx=3) if pid else scene(x + 2.5, y + 2.5, 51, 37)) + '</g>'
+    s += chip(76, 112, "3 copies")
+    s += arrow(140, 66, 160, 66)
+    # The kept copy with a tick, and the Trash for the extras.
+    s += '<rect x="168" y="18" width="48" height="36" rx="5" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(170.5, 20.5, 43, 31, pid, rx=3) if pid else scene(170.5, 20.5, 43, 31)
+    s += '<rect x="165.5" y="15.5" width="53" height="41" rx="7" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += ('<circle cx="218" cy="18" r="7" fill="url(#g_green)"></circle>'
+          '<path d="M214.5 18 l2.4 2.4 l4.6 -4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>')
+    s += ('<path d="M176 76 h40 l-4 40 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z" fill="#fff" stroke="#AEB5BC" stroke-width="1.6" filter="url(#f_sh)"></path>'
+          '<rect x="172" y="70" width="48" height="6" rx="3" fill="#AEB5BC"></rect><rect x="189" y="66" width="14" height="5" rx="2" fill="#AEB5BC"></rect>'
+          + ''.join(f'<line x1="{186 + k * 10}" y1="84" x2="{186 + k * 10}" y2="112" stroke="#D3D8DD" stroke-width="2" stroke-linecap="round"></line>' for k in range(3)))
+    return s + chip(238, 92, "2 extras", "green")
+
+
+def watched_folders():
+    """Files dropped into a watched folder come out already done."""
+    c = CAT["files"]["c"]
+    s = ""
+    for x, y, r, cat, ext in [(30, 10, -10, "images", "PNG"), (62, 14, 8, "video", "MOV")]:
+        s += f'<g transform="rotate({r} {x + 12} {y + 16})">{file_icon(x, y, 24, 32, CAT[cat]["c"], ext, photo=cat == "images")}</g>'
+    s += '<path d="M60 48 v8 M56 53 l4 4 4 -4" fill="none" stroke="#9AA2AA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>'
+    s += folder(18, 62, 84, 54, "files", "Drop here")
+    # An eye on the folder.
+    s += ('<path d="M46 84 C52 76 68 76 74 84 C68 92 52 92 46 84 Z" fill="#fff"></path>'
+          '<circle cx="60" cy="84" r="4.2" fill="url(#g_files)"></circle><circle cx="60" cy="84" r="1.6" fill="#fff"></circle>')
+    s += arrow(110, 80, 134, 78)
+    s += '<rect x="142" y="26" width="96" height="78" rx="10" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += f'<text x="152" y="42" font-size="7.5" font-weight="800" fill="{INK}">Compress Images</text>'
+    for i, (name, size) in enumerate([("IMG_2041.png", "610 KB"), ("Receipt.png", "88 KB")]):
+        y = 54 + i * 22
+        s += (f'<circle cx="156" cy="{y + 4}" r="5" fill="url(#g_green)"></circle>'
+              f'<path d="M153.6 {y + 4} l1.7 1.7 l3.2 -3.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>'
+              f'<text x="166" y="{y + 3}" font-size="6.8" font-weight="700" fill="{INK}">{name}</text>'
+              f'<text x="166" y="{y + 11}" font-size="6" fill="#8B9096">{size}</text>')
+    return s + chip(190, 114, "Automatic", "green") + sparkle(242, 20, 4, c)
+
+
+def optimise_copied_images():
+    """A picture on the clipboard is swapped for a much smaller copy."""
+    c = CAT["images"]["c"]
+    pid = next_photo()
+    # The clipboard with a screenshot on it.
+    s = ('<rect x="22" y="22" width="88" height="96" rx="9" fill="#fff" filter="url(#f_sh)"></rect>'
+         '<rect x="48" y="16" width="36" height="12" rx="4" fill="url(#g_images)"></rect>')
+    s += pic(30, 36, 72, 54, pid, rx=4) if pid else scene(30, 36, 72, 54)
+    s += '<text x="66" y="107" text-anchor="middle" font-size="8" font-weight="700" fill="#8B9096" text-decoration="line-through">4.8 MB</text>'
+    s += arrow(118, 70, 142, 70)
+    s += '<rect x="150" y="30" width="88" height="70" rx="8" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(154, 34, 80, 62, pid, rx=5) if pid else scene(154, 34, 80, 62)
+    s += '<rect x="147.5" y="27.5" width="93" height="75" rx="10" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    s += badge(158, 82, "PNG", "images", small=True)
+    s += chip(194, 112, "720 KB", "green")
+    return s + sparkle(244, 22, 4.5, c) + sparkle(140, 34, 3, c)
 
 
 LAUNCH = [
@@ -1740,4 +1819,6 @@ LAUNCH += [
     ("files", "convert-spreadsheets", convert_spreadsheets), ("files", "split-csv", split_csv), ("files", "clean-up-csv", clean_up_csv),
     ("files", "convert-data-formats", convert_data_formats), ("files", "open-large-csv", open_large_csv),
     ("files", "convert-contacts", convert_contacts), ("files", "json-formatter", json_formatter),
+    ("files", "zip-unzip", zip_unzip), ("files", "find-duplicate-files", find_duplicates),
+    ("files", "watched-folders", watched_folders), ("images", "optimise-copied-images", optimise_copied_images),
 ]

@@ -42,8 +42,30 @@ public final class Preferences {
     public var snipFolder: URL? { didSet { defaults.set(snipFolder?.path, forKey: Keys.snipFolder) } }
     public var snipFormat: SnipFormat { didSet { defaults.set(snipFormat.rawValue, forKey: Keys.snipFormat) } }
 
+    // MARK: Automatic
+
+    /// Folders whose new files run through a tool (Settings › Automatic).
+    public var watchedFolders: [WatchedFolder] {
+        didSet {
+            if let data = try? JSONEncoder().encode(watchedFolders) { defaults.set(data, forKey: Keys.watchedFolders) }
+        }
+    }
+    /// Optimise Copied Images: off until turned on in Settings › Automatic.
+    public var optimiseCopiedImages: Bool { didSet { defaults.set(optimiseCopiedImages, forKey: Keys.optimiseCopied) } }
+    /// "light", "balanced" or "strong", as in Compress Images.
+    public var copiedImageStrength: String { didSet { defaults.set(copiedImageStrength, forKey: Keys.copiedStrength) } }
+    /// Longest side in pixels; 0 keeps the size.
+    public var copiedImageMaxSide: Int { didSet { defaults.set(copiedImageMaxSide, forKey: Keys.copiedMaxSide) } }
+
     /// Option keys never written to disk.
     static let secretKeys: Set<String> = ["password"]
+
+    /// Settings JSON with the secret keys taken out.
+    static func withoutSecrets(_ data: Data) -> Data {
+        guard var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+        for key in secretKeys { object.removeValue(forKey: key) }
+        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? data
+    }
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -61,6 +83,10 @@ public final class Preferences {
         snipShortcut = defaults.data(forKey: Keys.snipShortcut).flatMap { try? JSONDecoder().decode(SnipShortcut.self, from: $0) }
         snipFolder = defaults.string(forKey: Keys.snipFolder).map { URL(fileURLWithPath: $0, isDirectory: true) }
         snipFormat = defaults.string(forKey: Keys.snipFormat).flatMap(SnipFormat.init(rawValue:)) ?? .png
+        watchedFolders = defaults.data(forKey: Keys.watchedFolders).flatMap { try? JSONDecoder().decode([WatchedFolder].self, from: $0) } ?? []
+        optimiseCopiedImages = defaults.bool(forKey: Keys.optimiseCopied)
+        copiedImageStrength = defaults.string(forKey: Keys.copiedStrength) ?? "balanced"
+        copiedImageMaxSide = defaults.object(forKey: Keys.copiedMaxSide) as? Int ?? 0
     }
 
     /// The folder Save uses for snips.
@@ -112,6 +138,10 @@ public final class Preferences {
         static let snipShortcut = "snipShortcut"
         static let snipFolder = "snipFolder"
         static let snipFormat = "snipFormat"
+        static let watchedFolders = "watchedFolders"
+        static let optimiseCopied = "optimiseCopiedImages"
+        static let copiedStrength = "copiedImageStrength"
+        static let copiedMaxSide = "copiedImageMaxSide"
         static func options(_ id: String) -> String { "options.\(id)" }
     }
 }

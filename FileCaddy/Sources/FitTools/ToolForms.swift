@@ -1503,6 +1503,49 @@ public enum ToolForms {
                 OptionField("sortKeys", "Sort keys A to Z", .toggle,
                             visibleWhen: .init("action", in: ["pretty", "minify"])),
             ]
+        case "zip-unzip":
+            let packing = OptionField.Condition("mode", in: ["auto", "zip"])
+            return [
+                OptionField("mode", "Action", .choice([
+                    .init("auto", "Automatic"),
+                    .init("zip", "Zip"),
+                    .init("unzip", "Unzip"),
+                ]), help: "Automatic unzips archives (ZIP, 7z, RAR, tar, gz) and zips everything else into one archive."),
+                OptionField("format", "Format", .choice([
+                    .init("zip", "ZIP"),
+                    .init("7z", "7z"),
+                ]), help: "ZIP opens on any computer. 7z is often smaller but needs an app such as The Unarchiver.",
+                            visibleWhen: packing),
+                OptionField("password", "Password", .secret(placeholder: "Optional"),
+                            help: "Locks a new ZIP, or opens a locked archive. Not saved. 7z files can't be locked here."),
+                OptionField("encryption", "Lock with", .choice([
+                    .init("aes256", "AES-256 (strong)"),
+                    .init("zipcrypto", "ZipCrypto (opens in Windows' own unzip; weaker)"),
+                ]), visibleWhen: .init("format", in: ["zip"])),
+                OptionField("splitSize", "Split into parts", .choice([
+                    .init("none", "No"),
+                    .init("25mb", "25 MB"),
+                    .init("100mb", "100 MB"),
+                    .init("1gb", "1 GB"),
+                    .init("custom", "Custom"),
+                ]), help: "Parts end .001, .002… Drop the .001 part here to unzip them all.", visibleWhen: packing),
+                OptionField("customSplitMB", "Part size", .integer(range: 1...100_000, unit: "MB", optional: false),
+                            visibleWhen: .init("splitSize", in: ["custom"])),
+                OptionField("archiveName", "Archive name", .text(placeholder: "Named after the files", optional: false),
+                            advanced: true, visibleWhen: packing),
+            ]
+        case "find-duplicate-files":
+            return [
+                OptionField("previewOnly", "List only (move nothing to the Trash)", .toggle,
+                            help: "Turn this off to move the extra copies to the Trash. One copy of each file always stays."),
+                OptionField("keep", "Keep", .choice([
+                    .init("oldest", "The oldest copy"),
+                    .init("newest", "The newest copy"),
+                    .init("shortestName", "The shortest name"),
+                ])),
+                OptionField("similarPhotos", "Also list photos that look alike", .toggle,
+                            help: "Resized or re-saved copies and bursts. These are only listed, never moved."),
+            ]
         default:
             return []
         }

@@ -21,7 +21,8 @@ struct ToolCardItem: Identifiable, Hashable {
     }
 
     /// Every tool in registry order, with HEIC to JPG right after Convert Images, Snip Screen
-    /// (an action, not a file tool: clicking it starts a snip) right after Extract Text, and Open
+    /// (an action, not a file tool: clicking it starts a snip) and Optimise Copied Images right
+    /// after Extract Text, Watched Folders after Zip & Unzip (the last two open Settings), and Open
     /// Large CSV (a viewer window) right after Split CSV.
     @MainActor static var all: [ToolCardItem] {
         var items: [ToolCardItem] = []
@@ -33,21 +34,21 @@ struct ToolCardItem: Identifiable, Hashable {
                                           category: .images))
             }
             if d.id == "extract-text" {
-                let snip = SnipCenter.descriptor
-                items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
+                for feature in [SnipCenter.descriptor, ClipboardOptimiser.descriptor] {
+                    items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: .images))
+                }
+            }
+            if d.id == "zip-unzip" {
+                let watch = WatchCenter.descriptor
+                items.append(ToolCardItem(id: watch.id, name: watch.name, summary: watch.summary, category: .files))
             }
             if d.id == "split-csv" {
                 let viewer = LargeCSVCenter.descriptor
                 items.append(ToolCardItem(id: viewer.id, name: viewer.name, summary: viewer.summary, category: .files))
             }
         }
-        if !items.contains(where: { $0.id == SnipCenter.id }) {
-            let snip = SnipCenter.descriptor
-            items.append(ToolCardItem(id: snip.id, name: snip.name, summary: snip.summary, category: .images))
-        }
-        if !items.contains(where: { $0.id == LargeCSVCenter.id }) {
-            let viewer = LargeCSVCenter.descriptor
-            items.append(ToolCardItem(id: viewer.id, name: viewer.name, summary: viewer.summary, category: .files))
+        for feature in AppFeatures.descriptors where !items.contains(where: { $0.id == feature.id }) {
+            items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: feature.categories.first ?? .files))
         }
         return items
     }
@@ -637,7 +638,7 @@ struct ToolCard: View {
         .onHover { hovering = $0 }
         .help(item.summary)
         .dropDestination(for: URL.self) { urls, _ in
-            guard !urls.isEmpty, item.id != SnipCenter.id else { return false }
+            guard !urls.isEmpty, !AppFeatures.contains(item.id) else { return false }
             model.open(item.id, files: FileIntake.expand(urls))
             return true
         } isTargeted: { targeted = $0 }

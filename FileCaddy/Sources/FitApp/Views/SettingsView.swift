@@ -3,7 +3,7 @@ import CoreGraphics
 import FitCore
 import SwiftUI
 
-/// The Settings window (⌘,): General, Themes, Snip, Files, Licence, Privacy, AI apps.
+/// The Settings window (⌘,): General, Themes, Snip, Automatic, Files, Licence, Privacy, AI apps.
 public struct SettingsView: View {
     let model: AppModel
 
@@ -12,21 +12,32 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        TabView {
+        @Bindable var model = model
+        TabView(selection: $model.settingsTab) {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
             ThemeSettings()
                 .tabItem { Label("Themes", systemImage: "paintpalette") }
+                .tag(SettingsTab.themes)
             SnipSettings()
                 .tabItem { Label("Snip", systemImage: "scissors") }
+                .tag(SettingsTab.snip)
+            AutomaticSettings()
+                .tabItem { Label("Automatic", systemImage: "bolt") }
+                .tag(SettingsTab.automatic)
             FilesListSettings()
                 .tabItem { Label("Files", systemImage: "clock") }
+                .tag(SettingsTab.files)
             LicenseSettings()
                 .tabItem { Label("Licence", systemImage: "key") }
+                .tag(SettingsTab.licence)
             PrivacySettings()
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
+                .tag(SettingsTab.privacy)
             AIAppsSettings()
                 .tabItem { Label("AI apps", systemImage: "sparkles") }
+                .tag(SettingsTab.aiApps)
         }
         .environment(model)
         .tint(Theme.accent)
