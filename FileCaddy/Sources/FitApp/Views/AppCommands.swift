@@ -2,7 +2,8 @@ import FitCore
 import FitTools
 import SwiftUI
 
-/// Menu bar: File › Open… (⌘O), a Tools menu with ⌘1–⌘9 for the top tools, Go › Home, Tools, Files (⇧⌘H, ⇧⌘T, ⇧⌘F).
+/// Menu bar: File › Open… (⌘O), a Tools menu with ⌘1–⌘9 for the top tools and Snip Screen,
+/// Go › Home, Tools, Files (⇧⌘H, ⇧⌘T, ⇧⌘F).
 public struct AppCommands: Commands {
     let model: AppModel
 
@@ -32,6 +33,15 @@ public struct AppCommands: Commands {
             ForEach(Array(Self.topTools.enumerated()), id: \.element) { index, id in
                 Button(ToolNames.name(for: id)) { model.open(id) }
                     .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+            }
+            Divider()
+            ForEach(SnipMode.allCases, id: \.self) { mode in
+                Button(mode.title) { model.snips.capture(mode) }
+            }
+            Menu("Snip After a Delay") {
+                ForEach(SnipCenter.delays, id: \.self) { seconds in
+                    Button("\(seconds) Seconds") { model.snips.capture(.region, delay: seconds) }
+                }
             }
             Divider()
             ForEach(ToolCategory.allCases, id: \.self) { category in

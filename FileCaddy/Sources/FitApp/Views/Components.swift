@@ -86,6 +86,7 @@ enum ToolIcon {
         case "resize-images": return "arrow.up.left.and.arrow.down.right"
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
+        case "snip-screen": return "scissors"
         case "remove-metadata": return "location.slash"
         // Launch batch C
         case "watermark": return "c.circle"
@@ -241,6 +242,7 @@ enum FileSummary {
 /// Display name for a tool or shortcut id ("heic-to-jpg" → "HEIC to JPG").
 enum ToolNames {
     static func name(for id: String) -> String {
+        if id == SnipCenter.id { return SnipCenter.descriptor.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

@@ -37,6 +37,12 @@ Status as of 30 Nov 2026. **Written** = engine and tests in the repo, **not yet 
 | E5 | Merge CSV Files | `merge-csv` | `CSV` / `CSVMerge` in FitCore: quotes, line breaks in quotes, BOM, Windows Latin 1, `,` `;` tab detection; columns matched by (similar) header name, union with blanks, optional source-file column | Spreadsheet, With file names, Semicolons, Tab separated | Written |
 | W1 | Web Clipper | `web-clipper` | Same WebKit loader and inputs as Web Page to PDF (.webloc, .url, .html, typed addresses → Downloads). Mozilla Readability 0.6.0 (Apache-2.0, `Support/ReadabilityScript.swift`) runs in its own JS world on a copy of the loaded page; `WebClip.article(in:)` in FitCore decides article vs whole page. PDF/image render a clean reading page (`WebClip.readerHTML`, page scripts off); Markdown via `HTMLMarkdown` in FitCore with title, byline, source and dates on top. No article → the whole page, with a note | Clean PDF, Markdown, Article as image, Whole page as image, Text only PDF | Written |
 
+## App features that aren't file tools
+
+| Feature | id | How it works | Status |
+|---|---|---|---|
+| Snip Screen | `snip-screen` | `/usr/sbin/screencapture -i` (region, Space for a window), `-i -w` (window) or `-D n` (the screen under the pointer), with an optional 3, 5 or 10 s wait first. Opens a floating, non-activating editor: arrow, rectangle, highlight, text, pixelate, crop, undo; Copy, Save (PNG or JPG to Settings › Snip's folder, the Desktop by default, named "Snip yyyy-MM-dd at HH.mm.ss"), Save As, drag out, Copy Text (Vision, on-device) and Pin (keeps the window on top). Started from the Tools screen card, ⌃⌥Space search, the Tools menu, the Dock menu, or a global shortcut (Carbon `RegisterEventHotKey`, off until set in Settings › Snip; macOS's ⇧⌘3/4/5/6 are refused). Drawing, pixelating, naming and shortcut rules are in `Sources/FitApp/Snip/SnipModel.swift` and tested in `SnipTests`. Not in `ToolRegistry`, so not in the CLI or AI apps. Needs Screen Recording permission for other apps' windows | Written |
+
 Tools marked `changesOriginals` (Batch Rename, Fix File & Photo Dates, Organize Files) are the only ones that change the user's files in place, and only names, dates or folders, never contents. They run through the normal job runner and return their changes as result text instead of new files; the app shows "Changes the original files" next to Run, and AI apps see them as destructive.
 
 ## Engine checks still open (from the plan)
