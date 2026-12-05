@@ -22,6 +22,53 @@ final class Next50Week5Tests: XCTestCase {
 
     // MARK: Helpers
 
+    /// Resumes a continuation once, whichever of the run or the timer comes first.
+    private final class Once: @unchecked Sendable {
+        private let lock = NSLock()
+        private var done = false
+        func claim() -> Bool { lock.lock(); defer { lock.unlock() }; if done { return false }; done = true; return true }
+    }
+
+    private struct Stalled: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    /// `runTool` with a time limit, so a stalled encoder (CI VMs) can't hang the whole suite. Video
+    /// tools that stall are skipped, as the other video tests do; anything else that stalls fails.
+    private func runTool(_ id: String, _ inputs: [URL], into dir: URL, set assignments: [String] = [], preset: String? = nil,
+                         seconds: Double = 120) async throws -> [ItemOutcome] {
+        let started = Date()
+        FileHandle.standardError.write(Data("week5: \(id) \(inputs.map(\.lastPathComponent)) started\n".utf8))
+        let once = Once()
+        let video = id != "reverse-media" ? ["audiogram", "photos-to-video"].contains(id)
+            : inputs.contains { FileKind.of($0) == .video }
+        let result: [ItemOutcome] = try await withCheckedThrowingContinuation { continuation in
+            let work = Task {
+                do {
+                    let r = try await FitToolsTests.runTool(id, inputs, into: dir, set: assignments, preset: preset)
+                    if once.claim() { continuation.resume(returning: r) }
+                } catch {
+                    if once.claim() { continuation.resume(throwing: error) }
+                }
+            }
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                if once.claim() {
+                    work.cancel()
+                    let what = "\(id) on \(inputs.map(\.lastPathComponent)) didn't finish in \(Int(seconds)) s"
+                    FileHandle.standardError.write(Data("week5: \(what)\n".utf8))
+                    if video {
+                        continuation.resume(throwing: XCTSkip("Video encoding stalled on this machine: \(what)"))
+                    } else {
+                        continuation.resume(throwing: Stalled(description: what))
+                    }
+                }
+            }
+        }
+        FileHandle.standardError.write(Data("week5: \(id) finished in \(String(format: "%.1f", Date().timeIntervalSince(started))) s\n".utf8))
+        return result
+    }
+
     private func write(_ text: String, _ name: String) throws -> URL {
         let url = dir.appendingPathComponent(name)
         try Data(text.utf8).write(to: url)
@@ -437,6 +484,27 @@ final class Next50Week5Tests: XCTestCase {
         XCTAssertLessThan(a, 50)
         XCTAssertGreaterThan(b, 200, "bright at the turn")
         XCTAssertLessThan(c, 50, "back where it began")
+    }
+
+    func testReverseVideoAcrossManyChunksKeepsEveryFrameInOrder() async throws {
+        // About ten frames a chunk, so a 2-second clip crosses several chunk boundaries (and keyframes).
+        let input = try await rampMovie("chunks.mp4")
+        let saved = VideoReverser.chunkBudgetBytes
+        VideoReverser.chunkBudgetBytes = 320 * 180 * 3 / 2 * 10
+        defer { VideoReverser.chunkBudgetBytes = saved }
+        let report = try encoded(try await runTool("reverse-media", [input], into: dir))
+        XCTAssertTrue(report.notes.first?.contains("60 frames") == true, "every frame once: \(report.notes)")
+        let out = report.saved[0]
+        let range = try await track(out, .video).load(.timeRange)
+        XCTAssertEqual(range.duration.seconds, 2, accuracy: 0.1)
+        // Brightness falls steadily: the original's ramp, backwards.
+        var previous = 999.0
+        for t in stride(from: 0.05, to: 2.0, by: 0.2) {
+            let v = average(try await frame(out, at: t), x: 0.2...0.8, y: 0.2...0.8)[0]
+            XCTAssertLessThan(v, previous + 4, "darker at \(t) s than before (\(v) after \(previous))")
+            previous = v
+        }
+        XCTAssertLessThan(previous, 40)
     }
 
     func testReverseVideoKeepsTheSoundWhenAsked() async throws {

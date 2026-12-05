@@ -267,6 +267,8 @@ final class VideoReverser {
     }
 
     static let pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+    /// Decoded picture held on disk per chunk. Tests make it small to cross many chunk boundaries.
+    static var chunkBudgetBytes = ReversePlan.chunkBudgetBytes
 
     func run(boomerang: Bool, progress: @escaping ProgressSink) async throws {
         sessionEnd = boomerang ? length * 2 : length
@@ -335,7 +337,7 @@ final class VideoReverser {
     /// The picture backwards, a chunk at a time from the end, placed from `offset` seconds.
     private func backwards(offset: Double, progress: ProgressSink) async throws {
         let estimate = FrameLayoutEstimate.bytes(width: Int(video.naturalSize.width), height: Int(video.naturalSize.height))
-        let perChunk = ReversePlan.framesPerChunk(frameBytes: estimate)
+        let perChunk = ReversePlan.framesPerChunk(frameBytes: estimate, budget: Self.chunkBudgetBytes)
         let chunkSeconds = Double(perChunk) / max(1, video.frameRate)
         let chunks = ReversePlan.chunks(duration: length, chunkSeconds: chunkSeconds)
         var following = length

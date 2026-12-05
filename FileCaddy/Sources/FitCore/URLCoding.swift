@@ -42,7 +42,10 @@ public enum URLCoding {
     public static func run(_ action: Action, on text: String, eachLine: Bool = true, spaceAsPlus: Bool = false,
                            encodeNonASCII: Bool = false) -> Result {
         if action == .queryList { return queryList(text) }
-        let lines = eachLine ? text.components(separatedBy: "\n") : [text]
+        // Split on "\n" scalars: as Characters, "\r\n" is one and wouldn't split.
+        let lines = eachLine
+            ? text.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map { String(String.UnicodeScalarView($0)) }
+            : [text]
         var combined = Result(text: "")
         var out: [String] = []
         for rawLine in lines {
