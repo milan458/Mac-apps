@@ -12,6 +12,21 @@
           "badge": "Free in your browser too"
         },
         {
+          "slug": "make-clips-from-video-mac",
+          "job": "Turn a long video into Shorts",
+          "badge": "New"
+        },
+        {
+          "slug": "screenshot-tool-mac",
+          "job": "Snip, mark up and share",
+          "badge": "New"
+        },
+        {
+          "slug": "download-video-mac",
+          "job": "Save a video from a link",
+          "badge": "New"
+        },
+        {
           "slug": "compress-pdf-mac",
           "job": "Get a PDF under an upload limit"
         },
@@ -22,14 +37,6 @@
         {
           "slug": "video-to-gif-mac",
           "job": "Turn a clip into a GIF"
-        },
-        {
-          "slug": "screen-recording-to-mp4-mac",
-          "job": "Send a screen recording to Windows"
-        },
-        {
-          "slug": "trim-video-mac",
-          "job": "Cut the boring bits"
         }
       ]
     },
@@ -41,6 +48,11 @@
         {
           "slug": "merge-pdf-mac",
           "job": "Put every scan in one PDF"
+        },
+        {
+          "slug": "web-clipper-mac",
+          "job": "Keep an article, minus the ads",
+          "badge": "New"
         },
         {
           "slug": "sign-pdf-mac",
@@ -58,10 +70,6 @@
         {
           "slug": "jpg-to-pdf-mac",
           "job": "Turn phone photos into a PDF"
-        },
-        {
-          "slug": "pdf-password-mac",
-          "job": "Lock a PDF with a password"
         }
       ]
     },
@@ -167,8 +175,8 @@
     "video-to-gif-mac",
     "batch-rename-files-mac",
     "sign-pdf-mac",
-    "extract-audio-from-video-mac",
-    "resize-images-mac",
+    "make-clips-from-video-mac",
+    "screenshot-tool-mac",
     "redact-pdf-mac"
   ]
 }
