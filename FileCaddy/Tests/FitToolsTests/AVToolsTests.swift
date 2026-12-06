@@ -413,7 +413,8 @@ final class AVToolsTests: XCTestCase {
         let report = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
         XCTAssertTrue(report.saved[0].lastPathComponent.contains("-vertical"), report.saved[0].lastPathComponent)
         let asset = AVURLAsset(url: report.saved[0])
-        let track = try XCTUnwrap(try await asset.loadTracks(withMediaType: .video).first)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
         let size = try await track.load(.naturalSize)
         XCTAssertEqual(size.width, 720)
         XCTAssertEqual(size.height, 1280)
@@ -422,14 +423,16 @@ final class AVToolsTests: XCTestCase {
 
         // Cropped and black-bar versions still work.
         let cropped = try await runTool("resize-crop-video", [input], into: dir, preset: "Vertical 9:16, cropped")
-        let croppedTrack = try XCTUnwrap(try await AVURLAsset(url: try XCTUnwrap(cropped.first?.report).saved[0])
-            .loadTracks(withMediaType: .video).first)
+        let croppedURL = try XCTUnwrap(cropped.first?.report, "\(cropped)").saved[0]
+        let croppedTracks = try await AVURLAsset(url: croppedURL).loadTracks(withMediaType: .video)
+        let croppedTrack = try XCTUnwrap(croppedTracks.first)
         let croppedSize = try await croppedTrack.load(.naturalSize)
         XCTAssertEqual(croppedSize.height, 720)
         XCTAssertLessThan(croppedSize.width, 410)
         let bars = try await runTool("resize-crop-video", [input], into: dir, set: ["aspect=1:1", "fill=bars"])
-        let barsTrack = try XCTUnwrap(try await AVURLAsset(url: try XCTUnwrap(bars.first?.report, "\(bars)").saved[0])
-            .loadTracks(withMediaType: .video).first)
+        let barsURL = try XCTUnwrap(bars.first?.report, "\(bars)").saved[0]
+        let barsTracks = try await AVURLAsset(url: barsURL).loadTracks(withMediaType: .video)
+        let barsTrack = try XCTUnwrap(barsTracks.first)
         let barsSize = try await barsTrack.load(.naturalSize)
         XCTAssertEqual(barsSize.width, 720)
         XCTAssertEqual(barsSize.height, 720)
