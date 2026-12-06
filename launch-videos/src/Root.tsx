@@ -6,6 +6,7 @@ import {Post, PostProps} from './Post';
 import {LaunchFilm, FILM_FRAMES} from './film/LaunchFilm';
 import {ToolClip, CLIP_FRAMES, clips} from './clips/ToolClip';
 import {GameClip, GAME_FRAMES} from './clips/GameClip';
+import {Explainer, EXPLAINER_FRAMES} from './explainer/Explainer';
 
 const post: Omit<PostProps, 'layout'> = {
   kicker: 'New in 1.0.4',
@@ -16,6 +17,7 @@ const post: Omit<PostProps, 'layout'> = {
 export const Root: React.FC = () => (
   <>
     <Folder name="Videos">
+      <Composition id="Explainer" component={Explainer} durationInFrames={EXPLAINER_FRAMES} fps={30} width={1920} height={1080} defaultProps={{music: true}} />
       <Composition id="LaunchFilm" component={LaunchFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
       <Composition id="LaunchSample" component={LaunchSample} durationInFrames={LAUNCH_SAMPLE_FRAMES} fps={30} width={1920} height={1080} />
     </Folder>

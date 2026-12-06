@@ -21,6 +21,7 @@ In a cloud container without internet to remotion.media, pass the preinstalled b
 
 | Id | Size | What |
 |---|---|---|
+| `Explainer` | 1920x1080, 64 s | Light, muted-friendly walkthrough modelled on a r/buildinpublic product video: problem → meet → Video/Audio/Images/PDF/Files tab-bar walkthrough with one running example → privacy → 101 tools → tagline → end card. Scenes in `src/explainer/`, lengths in `Explainer.tsx`. Music only. |
 | `LaunchFilm` | 1920x1080, 77.5 s | The "Too big" launch film ([script](https://claude.ai/artifact/PAuBixBY2LDFrgRoRkvGrw)). Voice: ElevenLabs "Justin Case" (eleven_v4). Music: ElevenLabs Music (eleven_music_v2_5). |
 | `LaunchSample` | 1920x1080, 12 s | Sample teaser: title card → Home → Tools → Files → end card. Copy is placeholder. |
 | `PostSquare` | 1080x1080 | Instagram / LinkedIn post |
