@@ -52,7 +52,11 @@ struct CropEditor: View {
                 case .failed(let message):
                     placeholder(message)
                 case .ready(let image, let display):
-                    canvas(image: image, display: display)
+                    if decoded.keepsWholePicture {
+                        wholePicture(image: image, display: display)
+                    } else {
+                        canvas(image: image, display: display)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
@@ -61,7 +65,7 @@ struct CropEditor: View {
             HStack(spacing: 10) {
                 Text(caption).font(.system(size: 13)).foregroundStyle(.quiet)
                 Spacer()
-                if case .ready = load {
+                if case .ready = load, !decoded.keepsWholePicture {
                     Button("Centre") { centre() }
                         .controlSize(.small)
                 }
@@ -86,11 +90,49 @@ struct CropEditor: View {
         guard let crop = try? ResizeCropVideoTool.cropRect(display: display, options: o) else { return "" }
         let out = ResizeCropVideoTool.outputSize(display: display, options: o, crop: crop)
         var text = "\(Int(display.width))×\(Int(display.height)) to \(Int(out.width))×\(Int(out.height))"
+        if o.keepsWholePicture {
+            text += o.fill == .bars ? ", whole picture with black bars" : ", whole picture on a blurred background"
+            if workspace.files.count > 1 { text += ". Showing the first video; each one is done the same way." }
+            return text
+        }
         if workspace.files.count > 1 { text += ". Showing the first video; the same crop applies to each one." }
         return text
     }
 
     // MARK: Canvas
+
+    /// The result's frame when nothing is cropped: the whole picture fitted inside the new shape, on a
+    /// blurred copy of itself or black bars, as the export draws it.
+    private func wholePicture(image: CGImage, display: CGSize) -> some View {
+        let o = decoded
+        let out = ResizeCropVideoTool.outputSize(display: display, options: o, crop: CGRect(origin: .zero, size: display))
+        return GeometryReader { geo in
+            let frameScale = min(geo.size.width / max(1, out.width), (geo.size.height - 12) / max(1, out.height))
+            let frame = CGSize(width: out.width * frameScale, height: out.height * frameScale)
+            let fit = min(frame.width / display.width, frame.height / display.height)
+            ZStack {
+                if o.fill == .blur {
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: frame.width, height: frame.height)
+                        .blur(radius: 14, opaque: true)
+                        .brightness(-0.12)
+                        .clipped()
+                } else {
+                    Color.black
+                }
+                Image(decorative: image, scale: 1)
+                    .resizable()
+                    .frame(width: display.width * fit, height: display.height * fit)
+            }
+            .frame(width: frame.width, height: frame.height)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.white.opacity(0.8), lineWidth: 1))
+            .frame(width: geo.size.width, height: geo.size.height)
+            .accessibilityLabel("Preview of the result: the whole picture in the new shape")
+        }
+    }
 
     private func canvas(image: CGImage, display: CGSize) -> some View {
         GeometryReader { geo in
