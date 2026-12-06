@@ -9,20 +9,20 @@ import {Count, End, Files, Images, MakeClips, Meet, Pdf, Private, SendOne, TabBa
 type Scene = {id: string; dur: number; C: React.FC<{dur: number}>; tab?: number};
 
 export const explainerScenes: Scene[] = [
-  {id: 'send', dur: 120, C: SendOne},
-  {id: 'toobig', dur: 96, C: TooBig},
-  {id: 'time', dur: 150, C: TakesTime},
-  {id: 'meet', dur: 120, C: Meet},
+  {id: 'send', dur: 126, C: SendOne},
+  {id: 'toobig', dur: 145, C: TooBig},
+  {id: 'time', dur: 228, C: TakesTime},
+  {id: 'meet', dur: 165, C: Meet},
   {id: 'video', dur: 165, C: VideoFit, tab: 0},
   {id: 'clips', dur: 150, C: MakeClips, tab: 0},
   {id: 'audio', dur: 160, C: Transcribe, tab: 1},
   {id: 'images', dur: 140, C: Images, tab: 2},
   {id: 'pdf', dur: 175, C: Pdf, tab: 3},
   {id: 'files', dur: 140, C: Files, tab: 4},
-  {id: 'private', dur: 150, C: Private},
-  {id: 'count', dur: 110, C: Count},
-  {id: 'tagline', dur: 110, C: Tagline},
-  {id: 'end', dur: 130, C: End},
+  {id: 'private', dur: 156, C: Private},
+  {id: 'count', dur: 112, C: Count},
+  {id: 'tagline', dur: 114, C: Tagline},
+  {id: 'end', dur: 160, C: End},
 ];
 
 export const starts = explainerScenes.reduce<number[]>((acc, s, i) => [...acc, i === 0 ? 0 : acc[i - 1] + explainerScenes[i - 1].dur], []);
@@ -48,15 +48,24 @@ const Tabs: React.FC = () => {
   );
 };
 
-export const Explainer: React.FC<{music?: boolean}> = ({music = true}) => {
+// Each scene's line of narration (ElevenLabs, voice "Laurel", eleven_v4) starts this many frames into the scene.
+const VOICE_AT = 8;
+
+export const Explainer: React.FC<{music?: boolean; voice?: boolean}> = ({music = true, voice = true}) => {
   const frame = useCurrentFrame();
-  const vol = interpolate(frame, [0, 20, EXPLAINER_FRAMES - 45, EXPLAINER_FRAMES], [0, 0.75, 0.75, 0], clamp);
+  const bed = voice ? 0.22 : 0.75;
+  const vol = interpolate(frame, [0, 20, EXPLAINER_FRAMES - 45, EXPLAINER_FRAMES], [0, bed, bed, 0], clamp);
   return (
     <Page>
       {music && <Audio src={staticFile('audio/music.mp3')} volume={vol} />}
       {explainerScenes.map((s, i) => (
         <Sequence key={s.id} from={starts[i]} durationInFrames={s.dur} name={s.id}>
           <s.C dur={s.dur} />
+          {voice && (
+            <Sequence from={VOICE_AT} layout="none">
+              <Audio src={staticFile(`audio/explainer/vo-${s.id}.mp3`)} />
+            </Sequence>
+          )}
         </Sequence>
       ))}
       <AbsoluteFill>
