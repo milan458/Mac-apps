@@ -1,14 +1,29 @@
 import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {clamp, Page} from './kit';
+import {Thumbnail} from './Thumbnail';
 import {Count, End, Files, Images, MakeClips, Meet, Pdf, Private, SendOne, TabBar, Tagline, TakesTime, TooBig, Transcribe, VideoFit} from './scenes';
 
 // "Explainer": a light, muted-friendly product walkthrough in the style of the r/buildinpublic
 // reference Milan shared: problem → meet → tab-bar walkthrough with one running example → tagline → end card.
 
-type Scene = {id: string; dur: number; C: React.FC<{dur: number}>; tab?: number};
+type Scene = {id: string; dur: number; C: React.FC<{dur: number}>; tab?: number; silent?: boolean};
+
+// Opens on the thumbnail (1280x720, scaled up) so the first frame and any autoplay preview show it.
+const Cover: React.FC<{dur: number}> = ({dur}) => {
+  const frame = useCurrentFrame();
+  const out = interpolate(frame, [dur - 10, dur], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{opacity: out, filter: `blur(${(1 - out) * 12}px)`}}>
+      <div style={{width: 1280, height: 720, transform: 'scale(1.5)', transformOrigin: '0 0', position: 'relative'}}>
+        <Thumbnail variant="hook" />
+      </div>
+    </AbsoluteFill>
+  );
+};
 
 export const explainerScenes: Scene[] = [
+  {id: 'cover', dur: 45, C: Cover, silent: true},
   {id: 'send', dur: 126, C: SendOne},
   {id: 'toobig', dur: 145, C: TooBig},
   {id: 'time', dur: 231, C: TakesTime},
@@ -61,7 +76,7 @@ export const Explainer: React.FC<{music?: boolean; voice?: boolean}> = ({music =
       {explainerScenes.map((s, i) => (
         <Sequence key={s.id} from={starts[i]} durationInFrames={s.dur} name={s.id}>
           <s.C dur={s.dur} />
-          {voice && (
+          {voice && !s.silent && (
             <Sequence from={VOICE_AT} layout="none">
               <Audio src={staticFile(`audio/explainer/vo-${s.id}.mp3`)} />
             </Sequence>
