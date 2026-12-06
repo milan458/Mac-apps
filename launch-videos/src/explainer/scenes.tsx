@@ -249,9 +249,9 @@ const HEAD_TOP = 118;
 
 export const VideoFit: React.FC<S> = ({dur}) => {
   const frame = useCurrentFrame();
-  const t = lerp(frame, 44, 74);
+  const t = lerp(frame, 52, 86);
   const v = 412 + (21.4 - 412) * t;
-  const fits = useSp(76, 12);
+  const fits = useSp(100, 12);
   const presets = ['Email · 25 MB', 'Chat · 20 MB', 'Custom'];
   return (
     <SceneOut dur={dur}>
@@ -277,9 +277,9 @@ export const VideoFit: React.FC<S> = ({dur}) => {
                       borderRadius: 14,
                       fontSize: 22,
                       fontWeight: 700,
-                      border: `2px solid ${i === 0 && frame > 36 ? '#13a05a' : line}`,
-                      background: i === 0 && frame > 36 ? 'rgba(19,160,90,.08)' : '#fff',
-                      color: i === 0 && frame > 36 ? '#0f8a4c' : sub,
+                      border: `2px solid ${i === 0 && frame > 48 ? '#13a05a' : line}`,
+                      background: i === 0 && frame > 48 ? 'rgba(19,160,90,.08)' : '#fff',
+                      color: i === 0 && frame > 48 ? '#0f8a4c' : sub,
                     }}
                   >
                     {p}
@@ -436,7 +436,7 @@ const photoColors = [
 
 export const Images: React.FC<S> = ({dur}) => {
   const frame = useCurrentFrame();
-  const done = photoColors.filter((_, i) => frame >= 34 + i * 8).length;
+  const done = photoColors.filter((_, i) => frame >= 60 + i * 5).length;
   return (
     <SceneOut dur={dur}>
       <Headline parts={[{t: 'A whole folder of photos,'}, {t: 'in one go.', g: gradGreen}]} top={HEAD_TOP} />
@@ -455,7 +455,7 @@ export const Images: React.FC<S> = ({dur}) => {
             />
             <div style={{padding: 32, display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 22}}>
               {photoColors.map(([a, b], i) => {
-                const at = 34 + i * 8;
+                const at = 60 + i * 5;
                 const p = useSp(at, 12);
                 const isDone = frame >= at;
                 return (
@@ -485,11 +485,11 @@ export const Images: React.FC<S> = ({dur}) => {
 export const Pdf: React.FC<S> = ({dur}) => {
   const frame = useCurrentFrame();
   const pages = ['Proposal', 'Pricing', 'Contract'];
-  const merge = lerp(frame, 8, 38);
-  const sign = interpolate(frame, [44, 74], [0, 1], clamp);
-  const shrink = lerp(frame, 72, 110);
+  const merge = lerp(frame, 8, 40);
+  const sign = interpolate(frame, [54, 84], [0, 1], clamp);
+  const shrink = lerp(frame, 86, 130);
   const size = 14.2 + (1.6 - 14.2) * shrink;
-  const badge = useSp(112, 12);
+  const badge = useSp(132, 12);
   return (
     <SceneOut dur={dur}>
       <Headline parts={[{t: 'Merge, sign and shrink'}, {t: 'PDFs.', g: gradGreen}]} top={HEAD_TOP} />
@@ -671,9 +671,9 @@ export const Count: React.FC<S> = ({dur}) => {
 export const Tagline: React.FC<S> = ({dur}) => {
   const frame = useCurrentFrame();
   const rows: {t: string; g?: string; at: number}[] = [
-    {t: 'Your files.', at: 6},
-    {t: 'Fixed on your Mac.', g: gradGreen, at: 36},
-    {t: 'In seconds.', g: gradBlue, at: 52},
+    {t: 'Your files.', at: 12},
+    {t: 'Fixed on your Mac.', g: gradGreen, at: 48},
+    {t: 'In seconds.', g: gradBlue, at: 72},
   ];
   return (
     <SceneOut dur={dur}>
