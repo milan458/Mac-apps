@@ -8,7 +8,7 @@ Status as of 30 Nov 2026. **Written** = engine and tests in the repo, **not yet 
 | 1 | Compress Video (hero) | `compress-video` | AVAssetReader → AVAssetWriter, VideoToolbox H.264/HEVC, explicit bitrate; fit-under via bitrate search, auto-downscale | Discord 20 MB, Discord 50 MB (Nitro Basic), Email 25 MB, WhatsApp, iMessage, Light, Balanced, Strong, Screen recording | Written |
 | 2 | Convert Video | `convert-video` | Passthrough remux or re-encode | Fast (no re-encode), Make compatible (H.264 MP4), HEVC, MOV, Remove audio | Written; MKV/WebM/AVI need bundled ffmpeg |
 | 3 | Trim Video & Audio | `trim` | Passthrough export; frame-exact re-encode option; WAV/AIFF sample-exact | Lossless, Remove first 5 s, Remove last 5 s, Frame-exact | Written |
-| 4 | Resize & Crop Video | `resize-crop-video` | Shared transcoder (centre crop, scale) | 9:16, 1:1, 16:9, 4:5, 1080p, 720p, 480p | Written |
+| 4 | Resize & Crop Video | `resize-crop-video` | Shared transcoder (crop positioned by dragging, scale); or the whole picture fitted into the shape on a blurred copy or black bars (`fill`, Make Clips' `ClipRenderer`) | Vertical 9:16 (whole picture), Vertical 9:16 cropped, 1:1, 16:9, 4:5, 1080p, 720p, 480p | Written |
 | 5 | Video to GIF | `video-to-gif` | AVAssetImageGenerator → CGImageDestination GIF; frame cap | Small, Medium, Large, Choppy & tiny, Discord 20 MB | Written |
 | 6 | Extract Audio | `extract-audio` | Audio-only passthrough to M4A, else re-encode; WAV/AIFF | M4A, WAV, AIFF | Written |
 | 7 | Convert Audio | `convert-audio` | AVAudioFile + AVAudioConverter | M4A 256/128, WAV, AIFF, FLAC, Apple Lossless | Written; **MP3 needs bundled LAME** |

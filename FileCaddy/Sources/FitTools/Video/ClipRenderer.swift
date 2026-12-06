@@ -27,6 +27,9 @@ struct ClipRenderSpec {
     /// Caption size relative to Make Clips' big captions, and where they sit (Burn in Subtitles).
     var captionScale: CGFloat = 1
     var captionPosition: CaptionPainter.Position = .lowerThird
+    /// Resize & Crop Video keeps the user's format; Make Clips and Burn in Subtitles write H.264 MP4.
+    var codec: VideoCodec = .h264
+    var container: VideoContainer = .mp4
 }
 
 /// Renders one clip: reads the section upright (AVFoundation applies the rotation), re-frames each
@@ -46,7 +49,7 @@ enum ClipRenderer {
         switch spec.fill {
         case .crop:
             needed = max(Double(out.width / max(1, spec.cropSize.width)), Double(out.height / max(1, spec.cropSize.height)))
-        case .blur:
+        case .blur, .bars:
             needed = min(Double(out.width / max(1, display.width)), Double(out.height / max(1, display.height)))
         }
         let readScale = min(1, max(0.05, needed))
@@ -71,7 +74,7 @@ enum ClipRenderer {
         let writer: AVAssetWriter
         do {
             reader = try AVAssetReader(asset: source.asset)
-            writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+            writer = try AVAssetWriter(outputURL: url, fileType: spec.container.fileType)
         } catch {
             throw ToolFailure("Couldn't start processing “\(source.url.lastPathComponent)”: \(MediaPump.describe(error))")
         }
@@ -87,16 +90,18 @@ enum ClipRenderer {
         guard reader.canAdd(videoOut) else { throw ToolFailure("Couldn't read the video track of “\(source.url.lastPathComponent)”.") }
         reader.add(videoOut)
 
-        let settings = VideoEncodeSettings(codec: .h264, container: .mp4, videoBitrate: spec.videoBitrate, outputSize: out,
+        let settings = VideoEncodeSettings(codec: spec.codec, container: spec.container, videoBitrate: spec.videoBitrate, outputSize: out,
                                            frameRate: fps, audioBitrate: spec.keepAudio ? 192_000 : nil)
         let videoIn = AVAssetWriterInput(mediaType: .video, outputSettings: [
-            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoCodecKey: spec.codec.avCodec,
             AVVideoWidthKey: outW,
             AVVideoHeightKey: outH,
             AVVideoCompressionPropertiesKey: VideoTranscoder.compressionProperties(settings, fps: fps),
         ])
         videoIn.expectsMediaDataInRealTime = false
-        guard writer.canAdd(videoIn) else { throw ToolFailure("This Mac can't encode H.264 at \(outW)×\(outH).") }
+        guard writer.canAdd(videoIn) else {
+            throw ToolFailure("This Mac can't encode \(spec.codec == .hevc ? "HEVC" : "H.264") at \(outW)×\(outH).")
+        }
         writer.add(videoIn)
 
         var pairs: [(AVAssetReaderOutput, AVAssetWriterInput)] = [(videoOut, videoIn)]
@@ -204,6 +209,10 @@ final class FrameComposer: @unchecked Sendable {
             let move = CGAffineTransform(translationX: -x, y: -bottom)
                 .concatenating(CGAffineTransform(scaleX: outW / max(1, cw), y: outH / max(1, ch)))
             frame = image.clampedToExtent().transformed(by: move).cropped(to: outRect)
+        case .bars:
+            let fit = min(outW / W, outH / H)
+            frame = image.transformed(by: CGAffineTransform(scaleX: fit, y: fit)
+                .concatenating(CGAffineTransform(translationX: (outW - W * fit) / 2, y: (outH - H * fit) / 2)))
         case .blur:
             let fit = min(outW / W, outH / H)
             let cover = max(outW / W, outH / H)

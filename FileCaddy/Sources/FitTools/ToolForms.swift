@@ -67,6 +67,12 @@ public enum ToolForms {
                     .init("4:5", "Portrait 4:5"),
                     .init("free", "Free"),
                 ]), help: "Drag the box on the preview to choose what's kept. Free lets you draw any rectangle."),
+                OptionField("fill", "Frame", .choice([
+                    .init("crop", "Fill (crop the edges)"),
+                    .init("blur", "Whole picture, blurred background"),
+                    .init("bars", "Whole picture, black bars"),
+                ]), help: "Fill crops to the new shape. Whole picture keeps everything, so a landscape video becomes vertical without losing its sides.",
+                            visibleWhen: .init("aspect", in: ["9:16", "1:1", "16:9", "4:5"])),
                 OptionField("zoom", "Crop size", .slider(range: 0.2...1, step: 0.01, lowLabel: "Tighter", highLabel: "Largest"),
                             help: "Smaller keeps less of the picture, like zooming in.",
                             visibleWhen: .init("aspect", in: ["original", "9:16", "1:1", "16:9", "4:5"])),
@@ -95,6 +101,7 @@ public enum ToolForms {
                 OptionField("fill", "Frame", .choice([
                     .init("crop", "Fill (crop the sides)"),
                     .init("blur", "Whole picture, blurred background"),
+                    .init("bars", "Whole picture, black bars"),
                 ]), visibleWhen: .init("aspect", in: ["9:16", "1:1", "4:5"])),
                 OptionField("reframe", "Keep in view", .choice([
                     .init("faces", "Follow faces"),

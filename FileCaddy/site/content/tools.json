@@ -407,7 +407,7 @@
     "status": "ready",
     "h1": "Resize and crop video on Mac",
     "metaTitle": "Resize and Crop Video on Mac: 9:16, 1:1, 4:5 · FileCaddy",
-    "metaDescription": "Make videos vertical for Reels and Shorts, square for feeds, or smaller at 1080p or 720p. Batch, on your Mac, nothing uploaded.",
+    "metaDescription": "Make landscape videos vertical for Reels and Shorts without losing the sides, square for feeds, or smaller at 1080p. Batch, on your Mac.",
     "searchTerms": [
       "crop video mac",
       "resize video mac",
@@ -415,12 +415,16 @@
       "9:16 video mac",
       "square video mac"
     ],
-    "summary": "Make videos vertical, square or smaller: 9:16, 1:1, 16:9, 4:5, 1080p, 720p.",
-    "intro": "To make a horizontal video vertical on a Mac, crop it to 9:16: FileCaddy centre-crops each clip to the shape you pick, such as 9:16 for Reels and Shorts or 1:1 for feeds, and can bring 4K down to 1080p. It's for creators reformatting the same video for different platforms. FileCaddy is the Mac app we make.",
+    "summary": "Make videos vertical, square or smaller, keeping the whole picture or cropping: 9:16, 1:1, 16:9, 4:5, 1080p.",
+    "intro": "To make a horizontal video vertical on a Mac, put the whole picture in a 9:16 frame: FileCaddy fits each clip into the shape you pick, such as 9:16 for Reels and Shorts or 1:1 for feeds, and fills the space with a blurred copy of the video or black bars, or crops it to fill the frame if you prefer. It can also bring 4K down to 1080p. It's for creators reformatting the same video for different platforms. FileCaddy is the Mac app we make.",
     "presets": [
       {
         "name": "Vertical 9:16",
-        "detail": "Reels, TikTok, Shorts"
+        "detail": "Whole picture, blurred background"
+      },
+      {
+        "name": "Vertical 9:16, cropped",
+        "detail": "Fills the screen, cuts the sides"
       },
       {
         "name": "Square 1:1",
@@ -454,8 +458,8 @@
     ],
     "features": [
       {
-        "title": "Shapes named by platform",
-        "body": "Pick Vertical 9:16 or Portrait 4:5 instead of working out pixel sizes."
+        "title": "Vertical without losing the sides",
+        "body": "Keep the whole picture on a blurred copy of itself or black bars, or crop to fill the frame and drag the box to choose what's kept."
       },
       {
         "title": "Never upscaled",
@@ -469,19 +473,19 @@
     "builtIn": {
       "app": "QuickTime Player",
       "does": "Exports at a few fixed resolutions and can rotate or flip a clip.",
-      "fileCaddyAdds": "Aspect-ratio crops like 9:16 and 1:1, batches of files, and a choice of H.264 or HEVC."
+      "fileCaddyAdds": "Vertical and square versions that keep the whole picture or crop it, batches of files, and a choice of H.264 or HEVC."
     },
     "limits": [
-      "Crops are centred for now; choosing the crop area by dragging comes with the next app update."
+      "Keeping the whole picture re-encodes every frame, so it takes longer than a plain resize."
     ],
     "faq": [
       {
         "q": "How do I make a horizontal video vertical?",
-        "a": "Drop it on FileCaddy and choose Vertical 9:16. It crops the centre of the frame to a vertical shape."
+        "a": "Drop it on FileCaddy and choose Vertical 9:16. The whole picture goes across the middle of a vertical frame, with a blurred copy of the video above and below. Choose Vertical 9:16, cropped to fill the screen instead."
       },
       {
         "q": "Will it stretch my video?",
-        "a": "No. It crops to the new shape and scales evenly, so nothing is squashed."
+        "a": "No. It scales evenly, then either fits the picture inside the new shape or crops to it, so nothing is squashed."
       },
       {
         "q": "Can I make a 4K video 1080p?",
@@ -519,7 +523,7 @@
       "result": null
     },
     "published": "2026-12-01",
-    "updated": "2026-12-01",
+    "updated": "2026-12-06",
     "review": {
       "reviewed": true,
       "tested": true

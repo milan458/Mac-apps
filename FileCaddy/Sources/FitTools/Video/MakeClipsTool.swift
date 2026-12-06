@@ -40,6 +40,8 @@ public struct MakeClipsTool: FileTool {
             case crop
             /// The whole picture, on a blurred copy of itself.
             case blur
+            /// The whole picture, with black bars (Resize & Crop Video).
+            case bars
         }
 
         public enum Captions: String, Codable, Sendable, CaseIterable {
@@ -313,6 +315,7 @@ public struct MakeClipsTool: FileTool {
         var summary = "\(clips.count) clip\(clips.count == 1 ? "" : "s"), \(Int(outSize.width))×\(Int(outSize.height))"
         if follow { summary += ", following faces" }
         if o.fill == .blur && o.aspect != .original { summary += ", on a blurred background" }
+        if o.fill == .bars && o.aspect != .original { summary += ", with black bars" }
         if case .off = captionSource {} else { summary += ", with captions" }
         return ToolProduct(files: files, notes: [summary] + notes, detail: EncoderInfo.detail(.h264))
     }
