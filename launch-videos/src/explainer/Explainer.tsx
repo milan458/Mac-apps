@@ -22,7 +22,7 @@ export const explainerScenes: Scene[] = [
   {id: 'private', dur: 156, C: Private},
   {id: 'count', dur: 123, C: Count},
   {id: 'tagline', dur: 125, C: Tagline},
-  {id: 'end', dur: 168, C: End},
+  {id: 'end', dur: 185, C: End},
 ];
 
 export const starts = explainerScenes.reduce<number[]>((acc, s, i) => [...acc, i === 0 ? 0 : acc[i - 1] + explainerScenes[i - 1].dur], []);
@@ -48,7 +48,7 @@ const Tabs: React.FC = () => {
   );
 };
 
-// Each scene's line of narration (ElevenLabs, voice "Rachel M - Pro British Radio Presenter", eleven_v4, one generation per line) starts this many frames into the scene.
+// Each scene's line of narration (ElevenLabs, voice "Emma - Youthful, Upbeat Commercial" (American), eleven_v4, one generation per line) starts this many frames into the scene.
 const VOICE_AT = 8;
 
 export const Explainer: React.FC<{music?: boolean; voice?: boolean}> = ({music = true, voice = true}) => {
