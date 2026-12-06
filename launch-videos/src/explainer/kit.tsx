@@ -182,14 +182,14 @@ export const Chip: React.FC<{children: React.ReactNode; tone?: 'green' | 'red' |
 };
 
 // The small FileCaddy tool header that sits on top of each tool card.
-export const ToolHeader: React.FC<{tool: string; kind: Kind; right?: React.ReactNode}> = ({tool, kind, right}) => (
+export const ToolHeader: React.FC<{tool: string; kind: Kind; icon?: React.ReactNode; right?: React.ReactNode}> = ({tool, kind, icon, right}) => (
   <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '22px 30px', borderBottom: `1.5px solid ${line}`}}>
     <div style={{display: 'flex', gap: 8, marginRight: 10}}>
       {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
         <i key={c} style={{width: 14, height: 14, borderRadius: 7, background: c, display: 'block'}} />
       ))}
     </div>
-    <FileTile kind={kind} size={40} />
+    {icon ?? <FileTile kind={kind} size={40} />}
     <div style={{display: 'grid'}}>
       <span style={{fontSize: 17, color: sub, fontWeight: 600}}>FileCaddy</span>
       <b style={{fontSize: 26, letterSpacing: '-0.02em'}}>{tool}</b>

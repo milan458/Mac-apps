@@ -23,6 +23,7 @@ import {
   ToolHeader,
   useSp,
 } from './kit';
+import {ToolIcon, wall} from './icons';
 
 type S = {dur: number};
 
@@ -150,7 +151,7 @@ export const TakesTime: React.FC<S> = ({dur}) => {
           <circle cx="12" cy="12" r="9" />
           <path d={`M12 12 L${12 + 6 * Math.sin(frame / 6)} ${12 - 6 * Math.cos(frame / 6)}`} strokeLinecap="round" />
         </svg>
-        <span style={{fontSize: 92, fontWeight: 800, letterSpacing: '-0.04em'}}>{mins}</span>
+        <span style={{fontSize: 92, fontWeight: 800, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums', width: 110, textAlign: 'right'}}>{mins}</span>
         <span style={{fontSize: 26, color: sub, fontWeight: 600, lineHeight: 1.1}}>
           minutes,
           <br />
@@ -258,7 +259,7 @@ export const VideoFit: React.FC<S> = ({dur}) => {
       <Enter dur={dur + 20} at={4}>
         <Center top={150}>
           <div style={{...card, width: 1100, overflow: 'hidden'}}>
-            <ToolHeader tool="Compress Video" kind="video" right={<Chip tone="grey">On your Mac</Chip>} />
+            <ToolHeader tool="Compress Video" kind="video" icon={<ToolIcon cat="video" glyph="shrink" size={44} />} right={<Chip tone="grey">On your Mac</Chip>} />
             <div style={{padding: '34px 40px', display: 'grid', gap: 30}}>
               <div style={{display: 'flex', alignItems: 'center', gap: 20}}>
                 <FileTile kind="video" size={64} />
@@ -289,12 +290,12 @@ export const VideoFit: React.FC<S> = ({dur}) => {
                 <div style={{width: `${t * 100}%`, height: '100%', background: 'linear-gradient(90deg,#25b66c,#1bb39b)'}} />
               </div>
               <div style={{display: 'flex', alignItems: 'baseline', gap: 26}}>
-                <span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.04em', color: '#b3b9c1'}}>412 MB</span>
+                <span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.04em', color: '#b3b9c1', whiteSpace: 'nowrap'}}>412 MB</span>
                 <span style={{fontSize: 60, color: '#b3b9c1'}}>→</span>
-                <span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.04em', color: t >= 1 ? '#0f8a4c' : ink}}>{v >= 100 ? v.toFixed(0) : v.toFixed(1)} MB</span>
+                <span style={{fontSize: 80, fontWeight: 800, letterSpacing: '-0.04em', color: t >= 1 ? '#0f8a4c' : ink, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', width: 300, flexShrink: 0}}>{v >= 100 ? v.toFixed(0) : v.toFixed(1)} MB</span>
                 <div style={{flex: 1}} />
                 <div style={{opacity: Math.min(1, fits * 1.4), transform: `scale(${0.6 + fits * 0.4})`}}>
-                  <Chip tone="green" style={{fontSize: 28, padding: '12px 24px'}}>
+                  <Chip tone="green" style={{fontSize: 28, padding: '12px 24px', whiteSpace: 'nowrap'}}>
                     <CheckIcon size={26} /> Fits in an email
                   </Chip>
                 </div>
@@ -323,7 +324,7 @@ export const MakeClips: React.FC<S> = ({dur}) => {
       <Enter dur={dur + 20} at={4}>
         <Center top={150}>
           <div style={{...card, width: 1240, overflow: 'hidden'}}>
-            <ToolHeader tool="Make Clips" kind="video" right={<Chip tone="blue">9:16 for Reels &amp; Shorts</Chip>} />
+            <ToolHeader tool="Make Clips" kind="video" icon={<ToolIcon cat="video" glyph="scissors" size={44} />} right={<Chip tone="blue">9:16 for Reels &amp; Shorts</Chip>} />
             <div style={{padding: '30px 36px', display: 'grid', gap: 30}}>
               <div style={{position: 'relative', display: 'flex', gap: 4, height: 96}}>
                 {frameColors.map((c, i) => (
@@ -386,7 +387,7 @@ export const Transcribe: React.FC<S> = ({dur}) => {
       <Enter dur={dur + 20} at={4}>
         <Center top={150}>
           <div style={{...card, width: 1180, overflow: 'hidden'}}>
-            <ToolHeader tool="Transcribe" kind="audio" right={<Chip tone="green">On-device AI · offline</Chip>} />
+            <ToolHeader tool="Transcribe" kind="audio" icon={<ToolIcon cat="audio" glyph="transcript" size={44} />} right={<Chip tone="green">On-device AI · offline</Chip>} />
             <div style={{padding: '28px 36px', display: 'grid', gap: 24}}>
               <div style={{display: 'flex', alignItems: 'center', gap: 4, height: 80}}>
                 {Array.from({length: 84}).map((_, i) => {
@@ -444,7 +445,7 @@ export const Images: React.FC<S> = ({dur}) => {
           <div style={{...card, width: 1180, overflow: 'hidden'}}>
             <ToolHeader
               tool="HEIC to JPG"
-              kind="image"
+              kind="image" icon={<ToolIcon cat="images" glyph="photo" size={44} />}
               right={
                 <Chip tone={done === 8 ? 'green' : 'grey'}>
                   {done === 8 && <CheckIcon size={20} />}
@@ -543,7 +544,7 @@ export const Pdf: React.FC<S> = ({dur}) => {
             <div style={{position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)', zIndex: 6, display: 'flex', gap: 16, alignItems: 'center', opacity: merge}}>
               <div style={{...card, padding: '14px 26px', borderRadius: 999, display: 'flex', gap: 14, alignItems: 'center', fontSize: 26, fontWeight: 800, whiteSpace: 'nowrap'}}>
                 <FileTile kind="pdf" size={36} /> launch-deal.pdf
-                <span style={{color: shrink >= 1 ? '#0f8a4c' : sub}}>{size.toFixed(1)} MB</span>
+                <span style={{color: shrink >= 1 ? '#0f8a4c' : sub, fontVariantNumeric: 'tabular-nums', width: 110, textAlign: 'right'}}>{size.toFixed(1)} MB</span>
               </div>
               <div style={{opacity: Math.min(1, badge * 1.4), transform: `scale(${0.6 + badge * 0.4})`}}>
                 <Chip tone="green" style={{fontSize: 24, whiteSpace: 'nowrap'}}>
@@ -575,7 +576,7 @@ export const Files: React.FC<S> = ({dur}) => {
       <Enter dur={dur + 20} at={4}>
         <Center top={150}>
           <div style={{...card, width: 1180, overflow: 'hidden'}}>
-            <ToolHeader tool="Batch Rename" kind="zip" right={<Chip tone="grey">launch-{'{n}'} · dates from the photo</Chip>} />
+            <ToolHeader tool="Batch Rename" kind="zip" icon={<ToolIcon cat="files" glyph="tag" size={44} />} right={<Chip tone="grey">launch-{'{n}'} · dates from the photo</Chip>} />
             <div style={{padding: '10px 0'}}>
               {renames.map(([from, to, date], i) => {
                 const at = 30 + i * 12;
@@ -648,20 +649,18 @@ export const Private: React.FC<S> = ({dur}) => {
   );
 };
 
-const catColors = ['#e9583a', '#f0a020', '#2d8ae6', '#7a52e8', '#17a589'];
 
 export const Count: React.FC<S> = ({dur}) => {
   const frame = useCurrentFrame();
-  const n = Math.round(interpolate(frame, [10, 70], [0, 101], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 2)}));
   return (
     <SceneOut dur={dur}>
-      <Headline parts={[{t: `${n} tools.`}, {t: 'One app.', g: gradGreen}]} top={110} size={84} />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: 170}}>
-        <div style={{display: 'grid', gridTemplateColumns: 'repeat(17, 56px)', gap: 14}}>
+      <Headline parts={[{t: '101 tools.'}, {t: 'One app.', g: gradGreen}]} top={96} size={84} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: 150}}>
+        <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', width: 13 * 72 + 12 * 14, gap: 14}}>
           {Array.from({length: 101}).map((_, i) => {
-            const p = lerp(frame, 10 + i * 0.6, 22 + i * 0.6);
-            const c = catColors[(i * 7) % 5];
-            return <div key={i} style={{width: 56, height: 56, borderRadius: 15, background: `linear-gradient(180deg,${c}cc,${c})`, opacity: p, transform: `scale(${0.4 + p * 0.6})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.35)'}} />;
+            const p = lerp(frame, 8 + i * 0.55, 22 + i * 0.55);
+            const w = wall[i % wall.length];
+            return <ToolIcon key={i} cat={w.cat} glyph={w.glyph} size={72} style={{opacity: p, transform: `scale(${0.4 + p * 0.6})`}} />;
           })}
         </div>
       </AbsoluteFill>
