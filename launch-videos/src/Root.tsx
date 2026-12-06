@@ -6,6 +6,8 @@ import {Post, PostProps} from './Post';
 import {LaunchFilm, FILM_FRAMES} from './film/LaunchFilm';
 import {ToolClip, CLIP_FRAMES, clips} from './clips/ToolClip';
 import {GameClip, GAME_FRAMES} from './clips/GameClip';
+import {Explainer, EXPLAINER_FRAMES} from './explainer/Explainer';
+import {Thumbnail} from './explainer/Thumbnail';
 
 const post: Omit<PostProps, 'layout'> = {
   kicker: 'New in 1.0.4',
@@ -16,6 +18,9 @@ const post: Omit<PostProps, 'layout'> = {
 export const Root: React.FC = () => (
   <>
     <Folder name="Videos">
+      <Still id="ThumbHook" component={Thumbnail} width={1280} height={720} defaultProps={{variant: 'hook' as const}} />
+      <Still id="ThumbTools" component={Thumbnail} width={1280} height={720} defaultProps={{variant: 'tools' as const}} />
+      <Composition id="Explainer" component={Explainer} durationInFrames={EXPLAINER_FRAMES} fps={30} width={1920} height={1080} defaultProps={{music: true, voice: true}} />
       <Composition id="LaunchFilm" component={LaunchFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
       <Composition id="LaunchSample" component={LaunchSample} durationInFrames={LAUNCH_SAMPLE_FRAMES} fps={30} width={1920} height={1080} />
     </Folder>
