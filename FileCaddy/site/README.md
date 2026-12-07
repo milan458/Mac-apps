@@ -53,7 +53,7 @@ Cloudflare's build expects the Worker name `filecaddy` (the dashboard card is la
 Waitlist: Workers & Pages › KV › Create namespace `WAITLIST`, put its ID in the `[[kv_namespaces]]` block in
 `wrangler.toml`, push. Until then the form answers "The launch list isn't set up yet".
 
-Domain: the Worker › Settings › Domains & Routes › Add › Custom domain › `filecaddy.app` (and `www.filecaddy.app`).
+Domain: the Worker › Settings › Domains & Routes › Add › Custom domain › `filecaddy.app` (and `www.filecaddy.app`). Keep both: worker.js answers every www request with a 301 to the same path on `filecaddy.app`.
 
 ## Netlify (also supported)
 
