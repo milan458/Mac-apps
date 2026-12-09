@@ -219,7 +219,8 @@ final class AppModelTests: XCTestCase {
 
     func testLockedToolAsksToBuyInsteadOfRunning() throws {
         let clock = Clock()
-        let store = MemoryStore()
+        // The free trial started 8 days ago, so it has ended.
+        let store = MemoryStore([.trialStarted: String(clock.now.timeIntervalSince1970 - 8 * 86_400)])
         let m = AppModel(preferences: Preferences(defaults: defaults),
                          license: LicenseManager(service: FakeLicenseService(), store: store, now: { clock.now }))
         m.open("compress-video", files: [try file("clip.mov")])
