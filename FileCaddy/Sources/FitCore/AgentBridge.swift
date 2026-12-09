@@ -400,7 +400,7 @@ public struct FileCaddyMCPHost: MCPToolHost {
 
     public static let statusTool = MCPTool(
         name: "filecaddy_status", title: "FileCaddy status",
-        description: "FileCaddy's version, whether AI access is on, whether FileCaddy is activated (every tool needs a licence), which tools are turned off, and where results are saved. Call this when a tool reports something missing. Read-only.",
+        description: "FileCaddy's version, whether AI access is on, whether FileCaddy is activated (or in its free trial), which tools are turned off, and where results are saved. Call this when a tool reports something missing. Read-only.",
         inputSchema: ["type": "object", "properties": [:]],
         annotations: ["title": "FileCaddy status", "readOnlyHint": true, "openWorldHint": false])
 
@@ -458,6 +458,8 @@ public struct FileCaddyMCPHost: MCPToolHost {
         var licence: [String: JSONValue]
         switch license() {
         case .licensed: licence = ["state": "licensed"]
+        case .trial(let days): licence = ["state": "trial", "daysLeft": .int(days),
+                                         "note": .string("FileCaddy's free trial is running, so every tool works for \(days) more day\(days == 1 ? "" : "s"). A licence is $19 once at https://filecaddy.app/pricing/.")]
         case .unlicensed: licence = ["state": "unlicensed", "note": "FileCaddy isn't activated on this Mac, so its tools won't run. Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence."]
         case .unreadable: licence = ["state": "unreadable", "note": "FileCaddy's licence couldn't be read from the Keychain without a password prompt, so its tools won't run. Open the FileCaddy app once, then try again."]
         }

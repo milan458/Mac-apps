@@ -28,20 +28,38 @@ final class LicensingTests: XCTestCase {
         LicenseManager(service: service, store: store, now: { clock.now })
     }
 
-    func testEveryToolIsLockedUntilActivated() {
+    func testFreeTrialStartsOnFirstLaunchAndEndsAfterSevenDays() {
         let clock = Clock()
-        let m = make(clock: clock)
-        XCTAssertEqual(m.state, .unlicensed)
-        XCTAssertFalse(m.canUse(paid))
-        clock.advance(days: 30)
-        XCTAssertEqual(make(clock: clock).state, .unlicensed, "no trial starts or ends")
+        let store = MemoryStore()
+        let m = make(store: store, clock: clock)
+        XCTAssertEqual(m.state, .trial(daysLeft: 7))
+        XCTAssertTrue(m.canUse(paid))
+        XCTAssertFalse(m.isLicensed)
+        XCTAssertEqual(m.trialDaysLeft, 7)
+
+        clock.advance(days: 6.5)
+        XCTAssertEqual(make(store: store, clock: clock).state, .trial(daysLeft: 1), "later launches don't restart it")
+        clock.advance(days: 0.5)
+        let ended = make(store: store, clock: clock)
+        XCTAssertEqual(ended.state, .unlicensed)
+        XCTAssertFalse(ended.canUse(paid))
+        XCTAssertNil(ended.trialDaysLeft)
+    }
+
+    func testNoTrialForAMacThatWasActivatedBefore() {
+        let clock = Clock()
+        let store = MemoryStore([.licenseKey: "KEY-0001", .lastValidated: "0"])
+        clock.advance(days: 1)
+        let m = make(store: store, clock: clock)
+        XCTAssertNil(store.get(.trialStarted))
+        XCTAssertEqual(m.state, .unlicensed, "a lapsed licence doesn't turn into a trial")
     }
 
     func testActivateUnlocksAndMasksKey() async {
         let clock = Clock()
         let store = MemoryStore()
         let m = make(store: store, clock: clock)
-        XCTAssertEqual(m.state, .unlicensed)
+        XCTAssertEqual(m.state, .trial(daysLeft: 7))
         await m.activate(key: "  ABCD-EFGH-1234  ")
         XCTAssertEqual(m.state, .licensed(maskedKey: "••••1234"))
         XCTAssertEqual(store.get(.instanceID), "inst_1")

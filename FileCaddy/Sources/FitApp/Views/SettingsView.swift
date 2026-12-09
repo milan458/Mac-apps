@@ -170,9 +170,14 @@ private struct LicenseSettings: View {
                     Text("Frees this Mac's activation so you can use your key on another Mac.")
                         .font(.caption)
                         .foregroundStyle(.quiet)
+                case .trial(let days):
+                    LabeledContent("Status", value: "Free trial, \(days) day\(days == 1 ? "" : "s") left")
+                    Text("Every tool works during the trial. Buy a licence to keep using them; your settings and history stay as they are.")
+                        .font(.caption)
+                        .foregroundStyle(.quiet)
                 case .unlicensed, .unreadable:
                     LabeledContent("Status", value: "Not activated")
-                    Text("Every tool needs a licence. Enter the key from your receipt email below.")
+                    Text("The free trial has ended, so every tool needs a licence. Enter the key from your receipt email below.")
                         .font(.caption)
                         .foregroundStyle(.quiet)
                 }

@@ -594,11 +594,22 @@ struct LicenseBox: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
 
+    private var title: String {
+        guard let days = model.license.trialDaysLeft else { return "Free trial ended" }
+        return days == 1 ? "Free trial: last day" : "Free trial: \(days) days left"
+    }
+
+    private var detail: String {
+        model.license.trialDaysLeft == nil
+            ? "Keep every tool for $19 once, no subscription, 7-day refund. Already bought it? Enter your key."
+            : "Every tool works until then. Keep them for $19 once, no subscription. Already bought it? Enter your key."
+    }
+
     var body: some View {
         if !model.license.isLicensed {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Not activated").fontWeight(.semibold)
-                Text("Every tool needs a licence: $19 once, no subscription, 7-day refund. Already bought it? Enter your key.")
+                Text(title).fontWeight(.semibold)
+                Text(detail)
                     .foregroundStyle(.quiet).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 14) {
                     Button("Buy for $19") { openURL(Links.buy) }.buttonStyle(PrimaryButtonStyle())

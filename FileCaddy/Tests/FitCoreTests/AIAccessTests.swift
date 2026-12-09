@@ -348,6 +348,22 @@ final class LicenseRulesTests: XCTestCase {
                       "a licence the helper can't read says how to fix it, not that FileCaddy isn't activated")
         XCTAssertTrue(LicenseRules.lockedReason(tool, in: .unlicensed).message.contains("isn't activated"))
     }
+
+    func testFreeTrial() {
+        let tool = ToolDescriptor(id: "t", name: "T", summary: "", categories: [.images], accepts: [.image])
+        func state(started: Date?, key: String? = nil, trialDays: Int = 7) -> LicenseState {
+            LicenseRules.state(licenseKey: key, lastValidated: nil, trialStarted: started, now: now, trialDays: trialDays)
+        }
+        XCTAssertEqual(state(started: now), .trial(daysLeft: 7))
+        XCTAssertEqual(state(started: days(0.5)), .trial(daysLeft: 7))
+        XCTAssertEqual(state(started: days(6.9)), .trial(daysLeft: 1))
+        XCTAssertEqual(state(started: days(7)), .unlicensed)
+        XCTAssertEqual(state(started: nil), .unlicensed, "the CLI never starts a trial by itself")
+        XCTAssertEqual(state(started: now.addingTimeInterval(10 * 86_400)), .unlicensed, "a start date in the future doesn't count")
+        XCTAssertEqual(state(started: now, trialDays: 0), .unlicensed, "trialDays 0 turns the trial off")
+        XCTAssertEqual(state(started: now, key: "ABCD-1234"), .licensed(maskedKey: "••••1234"), "a licence wins over the trial")
+        XCTAssertTrue(LicenseRules.canUse(tool, in: .trial(daysLeft: 3)))
+    }
 }
 
 // MARK: - AI app catalog

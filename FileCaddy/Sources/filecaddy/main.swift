@@ -44,7 +44,7 @@ AI APPS
   filecaddy disconnect <app>             Remove it again
 
 Add --json to any command for machine-readable output (one JSON value on stdout).
-Exit codes: 0 done, 1 a file or the command failed, 2 usage error, 3 FileCaddy isn't activated (every tool needs a licence).
+Exit codes: 0 done, 1 a file or the command failed, 2 usage error, 3 FileCaddy isn't activated and its free trial has ended.
 Originals are never modified. Results that aren't smaller are not saved for compress tools.
 """
 

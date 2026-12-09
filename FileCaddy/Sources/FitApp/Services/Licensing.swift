@@ -6,14 +6,15 @@ import Security
 
 /// Licence state for the direct-download build (sold through Dodo Payments).
 ///
-/// Rules: no trial and no free tier, every tool needs a licence (a 7-day refund covers trying
-/// it); a key activates on 1–5 Macs depending on the plan; checks again about monthly and keeps
+/// Rules: a free 7-day trial of every tool from the first launch (no card), then every tool
+/// needs a licence (plus a 7-day refund); a key activates on 1–5 Macs depending on the plan; checks again about monthly and keeps
 /// working offline for 30 days; users can move a licence to a new Mac themselves.
 @MainActor
 @Observable
 public final class LicenseManager {
     public typealias State = LicenseState
 
+    public static let trialDays = LicenseRules.trialDays
     public static let offlineGraceDays = LicenseRules.offlineGraceDays
     public static let revalidateAfterDays = LicenseRules.revalidateAfterDays
 
@@ -39,13 +40,21 @@ public final class LicenseManager {
             for key in SecureKey.allCases { if let value = store.get(key) { store.set(key, value) } }
             UserDefaults.standard.set(build, forKey: "LicenseKeychainSharedBuild")
         }
+        // The free trial starts on the first launch. Never restarted: the date stays in the
+        // Keychain across reinstalls, and a Mac that has ever been activated doesn't get one.
+        if Self.trialDays > 0, store.get(.trialStarted) == nil, store.get(.licenseKey) == nil {
+            store.set(.trialStarted, String(now().timeIntervalSince1970))
+        }
         recompute()
     }
 
-    /// Every tool needs a licence.
+    /// Every tool works with a licence or during the free trial.
     public func canUse(_ tool: ToolDescriptor) -> Bool { LicenseRules.canUse(tool, in: state) }
 
     public var isLicensed: Bool { if case .licensed = state { return true }; return false }
+
+    /// Days left in the free trial, or nil when it isn't running.
+    public var trialDaysLeft: Int? { if case .trial(let days) = state { return days }; return nil }
 
     // MARK: Activation
 
@@ -108,8 +117,9 @@ public final class LicenseManager {
 
     /// Same rules as the CLI and MCP server (LicenseRules).
     func recompute() {
-        let last = store.get(.lastValidated).flatMap(Double.init).map(Date.init(timeIntervalSince1970:))
-        state = LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: last, now: now())
+        let date = { (key: SecureKey) in self.store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
+        state = LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: date(.lastValidated),
+                                   trialStarted: date(.trialStarted), now: now())
     }
 
     static func mask(_ key: String) -> String { LicenseRules.mask(key) }

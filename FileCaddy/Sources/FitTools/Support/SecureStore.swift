@@ -7,6 +7,9 @@ import Security
 
 public enum SecureKey: String, CaseIterable, Sendable {
     case licenseKey, instanceID, lastValidated
+    /// When the free trial started on this Mac (seconds since 1970). Kept in the Keychain so
+    /// reinstalling the app doesn't restart it.
+    case trialStarted
 }
 
 public protocol SecureStore: Sendable {
@@ -136,6 +139,7 @@ public enum LicenseReader {
     public static func state(store: SecureStore = KeychainStore(allowsPrompt: false), now: Date = Date()) -> LicenseState {
         if let keychain = store as? KeychainStore, keychain.lookup(.licenseKey) == .blocked { return .unreadable }
         let date = { (key: SecureKey) in store.get(key).flatMap(Double.init).map(Date.init(timeIntervalSince1970:)) }
-        return LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: date(.lastValidated), now: now)
+        return LicenseRules.state(licenseKey: store.get(.licenseKey), lastValidated: date(.lastValidated),
+                                  trialStarted: date(.trialStarted), now: now)
     }
 }
