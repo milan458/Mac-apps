@@ -612,3 +612,4 @@ dialog.search::backdrop{background:rgba(10,16,12,.3);-webkit-backdrop-filter:blu
 .webList a:hover{border-color:var(--green)}
 .webList b{display:block;margin-bottom:2px}
 .webList span{display:block;color:var(--soft);font-size:14px;line-height:1.45}
+.offerBar{background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;text-align:center;padding:8px max(4vw,16px)}.offerBar p{margin:0}.offerBar a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.offerBar .code{font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;font-weight:700;color:inherit;background:transparent;border:1px dashed currentColor;border-radius:6px;padding:1px 7px;cursor:pointer}.offerBar .code.done::after{content:" ✓"}
