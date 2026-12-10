@@ -166,8 +166,6 @@ Record Screen (`record-screen`) is an app feature, like Snip Screen: it has no i
 | 42 | Open Winmail.dat | `open-winmail-dat` | Our own TNEF reader (`TNEFReader` in FitCore): attachment title, data and MAPI long file name, the message's MAPI properties; compressed RTF unpacked with our LZFu decompressor (`CompressedRTF`, checked against the published example), HTML pulled out of RTF that wraps it. Saves a folder named after the subject with the attachments and the message as `message.html`/`.rtf`/`.txt` | Attachments and message, Attachments only | Written |
 | 44 | Open SQLite Database | `open-sqlite` | libsqlite3 from macOS (`import SQLite3`, FitTools only), opened with `mode=ro&immutable=1` so nothing is written; a database with a non-empty `-wal` file is read from a private copy. Tables (and views if asked) to one Excel workbook (`XLSXWorkbook`), one CSV per table (streamed, UTF-8 with BOM) or one JSON file (typed values, binary as base64); binary values in CSV/Excel as `X'…'` hex. The schema report (`DatabaseReport` in FitCore: columns, types, keys, foreign keys, indexes, row counts) is the result text and a .txt file. Files without the SQLite header are refused | Excel workbook, CSV files, JSON, Tables and columns only | Written; encrypted (SQLCipher) databases are refused as not SQLite |
 
-Illustrations for these seven tools aren't drawn yet (the screen shows the plain card until they are).
-
 ## Next 50: week 5
 
 | # | Tool | id | Engine | Presets | Status |

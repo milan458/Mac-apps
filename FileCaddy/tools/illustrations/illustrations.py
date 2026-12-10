@@ -2173,3 +2173,434 @@ LAUNCH += [
     ("pdf", "pdf-to-powerpoint", pdf_to_powerpoint), ("pdf", "pdf-to-epub", pdf_to_epub), ("images", "split-image", split_image),
     ("files", "jwt-decoder", jwt_decoder),
 ]
+
+
+# ---------- Next 50: weeks 1, 5, 6 and 7 ----------
+WORD = "#2B6CB0"
+
+
+def cursor(x, y, h=8, color="#1F7FE0"):
+    return f'<rect x="{x}" y="{y}" width="1.4" height="{h}" fill="{color}"></rect>'
+
+
+def pdf_to_word():
+    s = doc(18, 16, 80, 104, cat="pdf", lines=7)
+    s += badge(24, 104, "PDF", "pdf", small=True)
+    s += arrow(106, 68, 130, 68)
+    s += doc(146, 14, 82, 104, cat="files", lines=7, ring=True)
+    s += f'<rect x="146" y="14" width="72" height="9" fill="{WORD}" fill-opacity=".9"></rect>'
+    s += cursor(190, 47)
+    return s + badge(152, 102, "DOCX", "files", green=True, small=True) + chip(214, 120, "Editable", "green")
+
+
+def word_to_pdf():
+    s = doc(22, 18, 78, 102, cat="files", lines=7)
+    s += f'<rect x="22" y="18" width="68" height="9" fill="{WORD}" fill-opacity=".9"></rect>'
+    s += badge(28, 104, "DOCX", "files", small=True)
+    s += arrow(108, 68, 132, 68)
+    s += doc(146, 16, 80, 104, cat="pdf", lines=7, ring=True)
+    return s + badge(152, 104, "PDF", "pdf", green=True, small=True) + chip(204, 128 - 8, ".doc too")
+
+
+def bars(x, y, w, h, seed=3):
+    """A 1D barcode: black bars of varied widths."""
+    widths = [1, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1]
+    s, xx, i, black = "", x, seed, True
+    unit = w / 62
+    while xx < x + w - unit:
+        bw = widths[i % len(widths)] * unit
+        if black:
+            s += f'<rect x="{xx:.1f}" y="{y}" width="{bw:.1f}" height="{h}" fill="{INK}"></rect>'
+        xx += bw
+        i, black = i + 1, not black
+    return s
+
+
+def barcode_maker():
+    c = CAT["images"]["c"]
+    s = code_card(14, 40, 88, 52, [[("4006381333931", INK)], [("EAN-13", PUN)]], "TXT")
+    s += arrow(108, 66, 130, 66)
+    s += plain_card(138, 18, 104, 82, ring=True)
+    s += bars(150, 28, 80, 50)
+    s += f'<text x="190" y="90" text-anchor="middle" font-size="8.5" font-weight="700" {MONO} fill="{INK}" letter-spacing="1.4">4006381333931</text>'
+    return s + chip(170, 112, "PNG · SVG", "green") + chip(62, 104, "Code 128 · UPC") + sparkle(240, 14, 4.5, c)
+
+
+def word_counter():
+    c = CAT["files"]["c"]
+    s = doc(18, 18, 80, 104, cat="files", lines=8)
+    s += arrow(106, 66, 128, 66)
+    s += plain_card(138, 20, 104, 92, ring=True)
+    s += f'<text x="190" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="{INK}">1,284</text>'
+    s += f'<text x="190" y="61" text-anchor="middle" font-size="6.5" font-weight="800" fill="#9AA2AA" letter-spacing=".5">WORDS</text>'
+    s += '<line x1="150" x2="230" y1="70" y2="70" stroke="#EEF0F2"></line>'
+    for i, (k, v) in enumerate([("Characters", "7,912"), ("Sentences", "68"), ("Reading", "5 min")]):
+        y = 82 + i * 10
+        s += f'<text x="150" y="{y}" font-size="6.4" fill="#8B9096">{k}</text><text x="230" y="{y}" text-anchor="end" font-size="6.6" font-weight="700" fill="{c}">{v}</text>'
+    return s + badge(24, 104, "DOCX", "files", small=True)
+
+
+def base64_tool():
+    s = file_icon(26, 30, 56, 70, CAT["images"]["c"], "PNG", photo=True)
+    s += arrow(90, 64, 114, 64)
+    lines = [[("data:image/png;", KEY)], [("base64,iVBORw0K", PUN)], [("GgoAAAANSUhEUg", PUN)], [("AAAAEAAAABCAYA", PUN)], [("AAAfFcSJAAAAD…", PUN)]]
+    s += code_card(122, 18, 122, 84, lines, "B64", ring=True)
+    return s + chip(54, 110, "Any file") + chip(183, 112, "Encode · decode", "green")
+
+
+def powerpoint_to_pdf():
+    s = slide(26, 22, 96, 60) + slide(18, 30, 96, 60)
+    s += badge(24, 98, "PPTX", "files", small=True)
+    s += arrow(122, 66, 144, 66)
+    s += doc(156, 16, 78, 104, cat="pdf", lines=3, ring=True)
+    s += slide(166, 42, 58, 34)
+    return s + badge(162, 104, "PDF", "pdf", green=True, small=True) + chip(66, 118, "Uses Keynote")
+
+
+def excel_to_pdf():
+    green = "#1D7A45"
+    s = table(14, 26, 104, 76, 5, 4, green)
+    s += badge(20, 108, "XLSX", "files", small=True) + badge(56, 108, "CSV", "files", small=True)
+    s += arrow(124, 64, 146, 64)
+    s += doc(156, 14, 78, 106, cat="pdf", lines=0, ring=True)
+    s += table(164, 30, 62, 50, 5, 3, CAT["pdf"]["c"])
+    return s + badge(162, 104, "PDF", "pdf", green=True, small=True) + chip(205, 128 - 8, "Fits the page")
+
+
+def uuid_generator():
+    rows = ["3f2b8c1e-9d4a-4b7e", "a71c04d2-55e9-4f13", "0e9d6b7a-c2f8-4a61", "c4485e10-7b3d-4e2a", "91fa2c37-0d6e-48b9"]
+    lines = [[(r, NUM if i % 2 == 0 else KEY), ("…", PUN)] for i, r in enumerate(rows)]
+    s = code_card(16, 16, 128, 82, lines, "TXT", ring=True)
+    s += chip(204, 36, "v4 random") + chip(204, 58, "v7 sortable", "green") + chip(204, 80, "× 100")
+    return s + chip(80, 112, "One per line or CSV")
+
+
+def reverse_media():
+    s = video(18, 28, 96, 64)
+    s += chip(66, 102, "▶ 0:00 → 0:12")
+    s += arrow(120, 60, 142, 60)
+    s += video(150, 24, 92, 62, ring=True)
+    # Rewind mark over the reversed clip.
+    s += (f'<rect x="178" y="40" width="36" height="22" rx="11" fill="#fff" fill-opacity=".9"></rect>'
+          f'<path d="M195 44 L185 51 L195 58 Z M206 44 L196 51 L206 58 Z" fill="{CAT["video"]["c"]}"></path>')
+    return s + chip(196, 96, "Reversed", "green") + chip(196, 116, "Boomerang")
+
+
+def eq_sliders(x, y, h, levels, color):
+    s = ""
+    for i, lv in enumerate(levels):
+        xx = x + i * 12.5
+        s += f'<line x1="{xx}" x2="{xx}" y1="{y}" y2="{y + h}" stroke="#E2E5E8" stroke-width="3" stroke-linecap="round"></line>'
+        ky = y + h * (1 - lv)
+        s += f'<line x1="{xx}" x2="{xx}" y1="{ky:.1f}" y2="{y + h}" stroke="{color}" stroke-width="3" stroke-linecap="round"></line>'
+        s += f'<circle cx="{xx}" cy="{ky:.1f}" r="4" fill="#fff" stroke="{color}" stroke-width="1.6"></circle>'
+    return s
+
+
+def audio_eq():
+    c = CAT["audio"]["c"]
+    s = audio_card(14, 40, 92, 56, ext="MP3")
+    s += arrow(112, 68, 134, 68)
+    s += plain_card(142, 16, 100, 92, ring=True)
+    s += eq_sliders(155, 28, 56, [.9, .75, .5, .45, .5, .55, .6], c)
+    labels = [("BASS", 156), ("TREBLE", 226)]
+    s += ''.join(f'<text x="{x}" y="98" text-anchor="middle" font-size="5.6" font-weight="800" fill="#9AA2AA" letter-spacing=".3">{t}</text>' for t, x in labels)
+    return s + chip(192, 118, "Bass boost", "green")
+
+
+def url_encode():
+    s = code_card(10, 22, 120, 52, [[("search?q=caf", PUN), ("%C3%A9", "#E5484D")], [("%20", "#E5484D"), ("near", PUN), ("%26", "#E5484D"), ("me", PUN)]], "URL")
+    s += arrow(70, 82, 110, 98, lift=-10)
+    decoded = [[("search", KEY), ("?", PUN)], [("q = ", PUN), ("café near&me", STR)]]
+    s += code_card(118, 74, 128, 50, decoded, "TEXT", ring=True)
+    return s + chip(196, 34, "%20 → space", "green") + chip(196, 56, "HTML entities")
+
+
+def regex_tester():
+    c = CAT["files"]["c"]
+    s = code_card(14, 14, 232, 26, [[("/", PUN), ("[\\w.]+@[\\w.]+", NUM), ("/g", PUN)]], "REGEX")
+    s += plain_card(14, 50, 232, 62, ring=True)
+    lines = [("Write to ", "anna@mail.com", " or"), ("", "team@filecaddy.app", " for help."), ("Phone 555 0199 isn't a match.", "", "")]
+    for i, (a, m, b) in enumerate(lines):
+        y = 66 + i * 14
+        tx = 22
+        s += f'<text x="{tx}" y="{y}" font-size="7.4" {MONO} xml:space="preserve"><tspan fill="{INK}">{a}</tspan>'
+        if m:
+            s += f'<tspan fill="{c}" font-weight="800" text-decoration="underline">{m}</tspan>'
+        s += f'<tspan fill="{INK}">{b}</tspan></text>'
+    return s + chip(200, 120, "2 matches", "green") + chip(70, 120, "Groups · replace")
+
+
+def change_pitch():
+    c = CAT["audio"]["c"]
+    s = audio_card(14, 40, 92, 56, ext="M4A")
+    s += arrow(112, 68, 134, 68)
+    s += plain_card(142, 22, 100, 78, ring=True)
+    s += wave(152, 30, 80, 26, c, n=12, seed=4)
+    s += f'<text x="192" y="78" text-anchor="middle" font-size="16" font-weight="800" fill="{INK}">+2</text>'
+    s += f'<text x="192" y="90" text-anchor="middle" font-size="6.2" font-weight="800" fill="#9AA2AA" letter-spacing=".4">SEMITONES</text>'
+    return s + chip(192, 112, "Same length", "green") + chip(60, 108, "Key change")
+
+
+def audiogram():
+    c = CAT["audio"]["c"]
+    s = audio_card(12, 42, 88, 54, ext="MP3")
+    s += arrow(106, 68, 128, 66)
+    # A 9:16 social video: photo, title, live waveform and a caption.
+    s += '<rect x="150" y="8" width="70" height="124" rx="9" fill="#1F2328" filter="url(#f_sh)"></rect>'
+    pid = next_photo()
+    s += pic(156, 16, 58, 44, pid, rx=4) if pid else scene(156, 16, 58, 44)
+    s += f'<text x="185" y="72" text-anchor="middle" font-size="6.6" font-weight="800" fill="#fff">Episode 12</text>'
+    s += wave(158, 78, 54, 22, c, n=12, seed=2)
+    s += '<rect x="158" y="108" width="54" height="10" rx="3" fill="#fff" fill-opacity=".14"></rect><rect x="162" y="112" width="46" height="2.4" rx="1.2" fill="#fff"></rect>'
+    s += '<rect x="147.5" y="5.5" width="75" height="129" rx="11.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(56, 110, "9:16 · 1:1 · 16:9")
+
+
+def photos_to_video():
+    s = ""
+    for i in range(3):
+        s += photo(14 + i * 12, 22 + i * 12, 64, 48, rot=(-8 + i * 6))
+    s += arrow(108, 64, 130, 64)
+    s += video(140, 26, 104, 66, ring=True)
+    # Cross-fade marks on the timeline.
+    s += ''.join(f'<rect x="{150 + i * 20}" y="100" width="16" height="10" rx="2" fill="#fff" stroke="#E2E5E8"></rect>' for i in range(4))
+    return s + chip(192, 120, "Slideshow + music", "green") + chip(52, 116, "Photos")
+
+
+def make_pdf_fillable():
+    c = CAT["pdf"]["c"]
+    s = doc(16, 16, 80, 106, cat="pdf", lines=0)
+    for i in range(3):
+        y = 44 + i * 18
+        s += f'<rect x="26" y="{y}" width="22" height="2.5" rx="1.2" fill="#C9CED3"></rect><line x1="52" x2="86" y1="{y + 3}" y2="{y + 3}" stroke="{INK}" stroke-width=".8"></line>'
+    s += '<rect x="26" y="98" width="7" height="7" fill="none" stroke="#5B6167" stroke-width=".8"></rect><rect x="37" y="100" width="26" height="2.5" rx="1.2" fill="#C9CED3"></rect>'
+    s += arrow(104, 68, 128, 68)
+    s += doc(140, 14, 86, 110, cat="pdf", lines=0, ring=True)
+    for i, txt in enumerate(["Anna Lind", "12 May 1990", ""]):
+        y = 42 + i * 18
+        s += f'<rect x="150" y="{y + 2}" width="20" height="2.5" rx="1.2" fill="#C9CED3"></rect>'
+        s += f'<rect x="174" y="{y - 4}" width="44" height="11" rx="2" fill="{c}" fill-opacity=".1" stroke="{c}" stroke-width=".8"></rect>'
+        s += f'<text x="177" y="{y + 4}" font-size="6.2" font-weight="600" fill="{INK}">{txt}</text>'
+        if not txt:
+            s += cursor(177, y - 2, 7, c)
+    s += f'<rect x="150" y="96" width="9" height="9" rx="1.5" fill="{c}" fill-opacity=".1" stroke="{c}" stroke-width=".8"></rect><path d="M152 100.5 l2 2 l3.5 -4" fill="none" stroke="{c}" stroke-width="1.3"></path>'
+    return s + chip(184, 126 - 6, "Fillable", "green")
+
+
+def blur_background():
+    pid = "1517849845537-4d257902454a"
+    bg = "1469474968028-56623f02e42e"
+    fid = uid("bb")
+    cut = real
+    s = '<rect x="12" y="30" width="96" height="74" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(15, 33, 90, 68, bg, rx=4)
+    s += f'<g>{cut(26, 40, 68, 61, pid + "-cutout.png")}</g>'
+    s += arrow(114, 66, 136, 66)
+    s += f'<filter id="{fid}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.2"></feGaussianBlur></filter>'
+    s += '<rect x="144" y="16" width="100" height="96" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    cid = uid("bc")
+    s += f'<clipPath id="{cid}"><rect x="147" y="19" width="94" height="90" rx="4"></rect></clipPath>'
+    s += f'<g clip-path="url(#{cid})"><g filter="url(#{fid})">{real(140, 15, 110, 98, bg)}</g></g>'
+    s += real(152, 27, 84, 82, pid + "-cutout.png")
+    s += '<rect x="141.5" y="13.5" width="105" height="101" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(194, 122, "Portrait look", "green")
+
+
+def translate_documents():
+    c = CAT["files"]["c"]
+    s = text_card(14, 24, 96, 84, [("Welcome!", INK, 800), ("", INK, 400), ("Thank you for", INK, 500), ("your order.", INK, 500), ("", INK, 400), ("See you soon.", "#8B9096", 500)])
+    s += badge(87, 30, "EN", "files", small=True)
+    s += arrow(116, 64, 138, 64)
+    s += text_card(146, 18, 98, 90, [("¡Bienvenido!", INK, 800), ("", INK, 400), ("Gracias por", INK, 500), ("su pedido.", INK, 500), ("", INK, 400), ("Hasta pronto.", "#8B9096", 500)], ring=True)
+    s += badge(221, 24, "ES", "files", green=True, small=True)
+    return s + chip(195, 122, "On this Mac", "green") + sparkle(242, 12, 4.5, c)
+
+
+def merge_word_documents():
+    s = ""
+    for i in range(3):
+        x, y = 14 + i * 16, 18 + i * 10
+        s += doc(x, y, 58, 78, cat="files", lines=5)
+        s += f'<rect x="{x}" y="{y}" width="48" height="7" fill="{WORD}" fill-opacity=".9"></rect>'
+    s += badge(50, 110, "DOCX ×3", "files", small=True)
+    s += arrow(112, 64, 136, 64)
+    s += doc(150, 14, 80, 108, cat="files", lines=8, ring=True)
+    s += f'<rect x="150" y="14" width="70" height="9" fill="{WORD}" fill-opacity=".9"></rect>'
+    return s + badge(156, 106, "DOCX", "files", green=True, small=True) + chip(204, 128 - 8, "One file")
+
+
+def mail_window(x, y, w, h, ring=False):
+    s = window(x, y, w, h)
+    rows = [("From", "Maria Ortiz"), ("To", "you"), ("Subject", "Contract v2")]
+    for i, (k, v) in enumerate(rows):
+        yy = y + 24 + i * 10
+        s += f'<text x="{x + 8}" y="{yy}" font-size="6" fill="#8B9096">{k}</text><text x="{x + 34}" y="{yy}" font-size="6.2" font-weight="700" fill="{INK}">{v}</text>'
+    s += f'<line x1="{x + 8}" x2="{x + w - 8}" y1="{y + 50}" y2="{y + 50}" stroke="#EEF0F2"></line>'
+    s += ''.join(f'<rect x="{x + 8}" y="{y + 56 + i * 7}" width="{(w - 16) * [1, .9, .7][i]:.1f}" height="2.4" rx="1.2" fill="{LINE}"></rect>' for i in range(3))
+    if ring:
+        s += f'<rect x="{x - 2.5}" y="{y - 2.5}" width="{w + 5}" height="{h + 5}" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s
+
+
+def email_to_pdf():
+    s = mail_window(12, 20, 108, 84)
+    s += badge(18, 110, "EML", "files", small=True) + badge(44, 110, "MSG", "files", small=True)
+    s += arrow(126, 62, 148, 62)
+    s += doc(156, 14, 78, 106, cat="pdf", lines=6, ring=True)
+    s += f'<rect x="166" y="38" width="50" height="16" rx="2" fill="{CAT["pdf"]["c"]}" fill-opacity=".08"></rect>'
+    return s + badge(162, 104, "PDF", "pdf", green=True, small=True)
+
+
+def paperclip(cx, cy, s=1.0, color="#5B6167"):
+    return (f'<path d="M{cx + 4 * s:.1f} {cy - 8 * s:.1f} V{cy + 6 * s:.1f} a{4 * s:.1f} {4 * s:.1f} 0 0 1 -{8 * s:.1f} 0 V{cy - 10 * s:.1f} '
+            f'a{2.6 * s:.1f} {2.6 * s:.1f} 0 0 1 {5.2 * s:.1f} 0 V{cy + 4 * s:.1f}" fill="none" stroke="{color}" stroke-width="{1.6 * s:.1f}" stroke-linecap="round"></path>')
+
+
+def open_winmail_dat():
+    s = file_icon(24, 28, 62, 78, "#5B6167", "winmail.dat")
+    s += f'<text x="55" y="66" text-anchor="middle" font-size="16" fill="#C9CED3">?</text>'
+    s += arrow(94, 66, 118, 66)
+    s += folder(126, 18, 118, 96, "files", "")
+    s += file_icon(138, 34, 30, 40, CAT["pdf"]["c"], "PDF")
+    s += file_icon(174, 34, 30, 40, WORD, "DOCX")
+    s += file_icon(210, 34, 30, 40, CAT["images"]["c"], "JPG", photo=True)
+    s += paperclip(232, 20, .8, "#fff")
+    s += '<rect x="123.5" y="16.5" width="123" height="100" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(184, 124, "3 attachments", "green")
+
+
+def cylinder(cx, y, w, h, color):
+    rx, ry = w / 2, w * .16
+    return (f'<path d="M{cx - rx} {y} V{y + h} A{rx} {ry} 0 0 0 {cx + rx} {y + h} V{y}" fill="url(#g_files)" filter="url(#f_sh)"></path>'
+            f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{ry}" fill="#5FE0CC"></ellipse>'
+            + ''.join(f'<path d="M{cx - rx} {y + h * k / 3:.1f} A{rx} {ry} 0 0 0 {cx + rx} {y + h * k / 3:.1f}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"></path>' for k in (1, 2)))
+
+
+def open_sqlite():
+    s = cylinder(58, 34, 64, 62, CAT["files"]["c"])
+    s += badge(38, 112, "SQLITE", "files", small=True)
+    s += arrow(98, 64, 122, 64)
+    s += table(132, 20, 110, 80, 5, 3, "#1D7A45")
+    s += '<rect x="129.5" y="17.5" width="115" height="85" rx="8" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(138, 110, "XLSX", "files", green=True, small=True) + chip(204, 116, "CSV · JSON")
+
+
+def remove_object():
+    beach, dog = "1507525428034-b723cf961d3e", "1517849845537-4d257902454a-cutout.png"
+    s = '<rect x="10" y="26" width="112" height="78" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(13, 29, 106, 72, beach, rx=4)
+    cid = uid("ro")
+    s += f'<clipPath id="{cid}"><rect x="13" y="29" width="106" height="72" rx="4"></rect></clipPath><g clip-path="url(#{cid})">{real(70, 58, 44, 44, dog)}</g>'
+    # The marked area: a dashed box over the dog that wandered into the shot.
+    s += '<rect x="72" y="58" width="40" height="41" rx="3" fill="#1F7FE0" fill-opacity=".12" stroke="#1F7FE0" stroke-width="1.4" stroke-dasharray="3 2"></rect>'
+    s += arrow(126, 64, 146, 64)
+    s += '<rect x="148" y="20" width="102" height="72" rx="6" fill="#fff" filter="url(#f_sh)"></rect>'
+    s += pic(151, 23, 96, 66, beach, rx=4)
+    s += '<rect x="145.5" y="17.5" width="107" height="77" rx="8.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + sparkle(236, 34, 5, "#FFFFFF") + chip(66, 114, "Mark it") + chip(199, 104, "Gone", "green")
+
+
+def convert_fonts():
+    c = CAT["files"]["c"]
+    s = plain_card(16, 26, 84, 80)
+    s += f'<text x="58" y="78" text-anchor="middle" font-size="40" font-weight="700" fill="{INK}" font-family="Georgia, serif">Aa</text>'
+    s += badge(24, 88, "WOFF2", "files", small=True)
+    s += arrow(106, 64, 128, 64)
+    for i, ext in enumerate(["TTF", "OTF", "WOFF"]):
+        y = 16 + i * 38
+        s += plain_card(138, y, 104, 30, ring=(i == 0))
+        s += f'<text x="150" y="{y + 21}" font-size="15" font-weight="700" fill="{INK}" font-family="Georgia, serif">Aa</text>'
+        s += f'<rect x="176" y="{y + 10}" width="26" height="2.6" rx="1.3" fill="{LINE}"></rect><rect x="176" y="{y + 16}" width="18" height="2.6" rx="1.3" fill="{LINE}"></rect>'
+        s += badge(212, y + 10, ext, "files", small=True, green=(i == 0))
+    return s + sparkle(242, 12, 4, c)
+
+
+def add_subtitle_track():
+    s = video(14, 18, 132, 84)
+    # The player's subtitles menu: tracks to switch on and off.
+    s += plain_card(152, 20, 92, 86, ring=True)
+    s += f'<text x="160" y="34" font-size="6.4" font-weight="800" fill="#9AA2AA" letter-spacing=".4">SUBTITLES</text>'
+    for i, (lang, on) in enumerate([("Off", False), ("English", True), ("Français", False), ("Español", False)]):
+        y = 46 + i * 14
+        if on:
+            s += f'<path d="M160 {y - 3} l2.5 2.5 l4.5 -5" fill="none" stroke="{CAT["video"]["c"]}" stroke-width="1.5" stroke-linecap="round"></path>'
+        s += f'<text x="172" y="{y}" font-size="7.2" font-weight="{700 if on else 500}" fill="{INK}">{lang}</text>'
+    s += '<rect x="124" y="84" width="18" height="12" rx="2.5" fill="#fff" fill-opacity=".9"></rect><text x="133" y="92.5" text-anchor="middle" font-size="6.4" font-weight="800" fill="#1F2328">CC</text>'
+    return s + chip(80, 114, "No re-encode") + chip(198, 122 - 4, "SRT · VTT", "green")
+
+
+def watermark_video():
+    s = video(20, 16, 150, 96, ring=True)
+    s += f'<text x="158" y="88" text-anchor="end" font-size="9" font-weight="800" fill="#fff" fill-opacity=".85">@yourname</text>'
+    s += f'<rect x="30" y="24" width="18" height="18" rx="4" fill="#fff" fill-opacity=".8"></rect>{sparkle(39, 33, 5, CAT["video"]["c"])}'
+    return s + chip(212, 40, "Logo") + chip(212, 62, "Text") + chip(212, 84, "Tiled", "green")
+
+
+def beautify_images():
+    pid = "1498050108023-c5249f4df085"
+    s = '<rect x="14" y="40" width="82" height="54" rx="1" fill="#fff" filter="url(#f_sh)"></rect>' + pic(14, 40, 82, 54, pid, rx=0)
+    s += arrow(102, 66, 124, 66)
+    gid = uid("bg")
+    s += (f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"></stop><stop offset="1" stop-color="#1F7FE0"></stop></linearGradient>'
+          f'<rect x="132" y="14" width="112" height="100" rx="8" fill="url(#{gid})" filter="url(#f_sh)"></rect>')
+    s += '<rect x="146" y="32" width="84" height="62" rx="7" fill="#fff" filter="url(#f_sh2)"></rect>' + pic(146, 32, 84, 62, pid, rx=7)
+    s += '<rect x="129.5" y="11.5" width="117" height="105" rx="10.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(55, 104, "Screenshot") + chip(188, 124 - 2, "Rounded + shadow", "green")
+
+
+def side_by_side_video():
+    s = video(12, 34, 56, 38, prog=.3) + video(20, 80, 56, 38, prog=.6)
+    s += arrow(84, 72, 106, 70)
+    # One frame holding both clips side by side.
+    s += '<rect x="114" y="24" width="130" height="82" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>'
+    s += pic(117, 27, 61, 64, next_photo() or "1502680390469-be75c86b636f", rx=4)
+    s += pic(180, 27, 61, 64, next_photo() or "1558981806-ec527fa84c39", rx=4)
+    s += f'<line x1="121" y1="100.5" x2="237" y2="100.5" stroke="{CAT["video"]["c"]}" stroke-width="2" stroke-linecap="round"></line>'
+    s += '<rect x="111.5" y="21.5" width="135" height="87" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + chip(179, 120, "Side by side · grid · PiP", "green")
+
+
+def live_photo_to_video():
+    pid = "1543466835-00a7907e9de1"
+    s = '<rect x="16" y="22" width="80" height="92" rx="6" fill="#fff" filter="url(#f_sh)"></rect>' + pic(19, 25, 74, 86, pid, rx=4)
+    # The Live Photo mark: rings round a dot.
+    s += ('<g transform="translate(30 36)"><circle r="7" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="1.2 1.4"></circle>'
+          '<circle r="4.2" fill="none" stroke="#fff" stroke-width="1.1"></circle><circle r="1.6" fill="#fff"></circle></g>'
+          '<text x="41" y="39" font-size="6.8" font-weight="800" fill="#fff">LIVE</text>')
+    s += badge(22, 120 - 2, "HEIC + MOV", "images", small=True)
+    s += arrow(104, 66, 126, 66)
+    s += '<rect x="136" y="18" width="78" height="96" rx="7" fill="#1F2328" filter="url(#f_sh)"></rect>' + pic(139, 21, 72, 82, pid, rx=4)
+    s += f'<line x1="142" y1="108.5" x2="208" y2="108.5" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"></line><line x1="142" y1="108.5" x2="170" y2="108.5" stroke="{CAT["video"]["c"]}" stroke-width="2" stroke-linecap="round"></line>'
+    s += '<rect x="133.5" y="15.5" width="83" height="101" rx="9.5" fill="none" stroke="url(#g_green)" stroke-width="2"></rect>'
+    return s + badge(222, 34, "MP4", "video", green=True, small=True) + badge(222, 50, "GIF", "video", small=True)
+
+
+def find_large_files():
+    c = CAT["files"]["c"]
+    s = folder(16, 36, 80, 64, "files", "Home")
+    s += arrow(102, 66, 124, 66)
+    s += plain_card(132, 14, 112, 104, ring=True)
+    rows = [("iPhone backup", "48 GB", 1), ("Movies", "31 GB", .66), ("Installers", "12 GB", .3), ("DerivedData", "9 GB", .22), ("Downloads", "6 GB", .15)]
+    for i, (name, size, f) in enumerate(rows):
+        y = 28 + i * 18
+        s += f'<text x="140" y="{y}" font-size="6.6" font-weight="700" fill="{INK}">{name}</text><text x="236" y="{y}" text-anchor="end" font-size="6.4" font-weight="700" fill="{c}">{size}</text>'
+        s += f'<rect x="140" y="{y + 4}" width="96" height="3.4" rx="1.7" fill="#EEF0F2"></rect><rect x="140" y="{y + 4}" width="{96 * f:.1f}" height="3.4" rx="1.7" fill="url(#g_files)"></rect>'
+    return s + chip(56, 112, "Read-only report")
+
+
+LAUNCH += [
+    ("pdf", "pdf-to-word", pdf_to_word), ("files", "word-to-pdf", word_to_pdf), ("images", "barcode-maker", barcode_maker),
+    ("files", "word-counter", word_counter), ("files", "base64", base64_tool), ("pdf", "powerpoint-to-pdf", powerpoint_to_pdf),
+    ("pdf", "excel-to-pdf", excel_to_pdf), ("files", "uuid-generator", uuid_generator),
+    ("video", "reverse-media", reverse_media), ("audio", "audio-eq", audio_eq), ("files", "url-encode", url_encode),
+    ("files", "regex-tester", regex_tester), ("audio", "change-pitch", change_pitch), ("video", "audiogram", audiogram),
+    ("video", "photos-to-video", photos_to_video),
+    ("pdf", "make-pdf-fillable", make_pdf_fillable), ("images", "blur-background", blur_background),
+    ("files", "translate-documents", translate_documents), ("files", "merge-word-documents", merge_word_documents),
+    ("pdf", "email-to-pdf", email_to_pdf), ("files", "open-winmail-dat", open_winmail_dat), ("files", "open-sqlite", open_sqlite),
+    ("images", "remove-object", remove_object), ("files", "convert-fonts", convert_fonts), ("video", "add-subtitle-track", add_subtitle_track),
+    ("video", "watermark-video", watermark_video), ("images", "beautify-images", beautify_images),
+    ("video", "side-by-side-video", side_by_side_video), ("video", "live-photo-to-video", live_photo_to_video),
+    ("files", "find-large-files", find_large_files),
+]
