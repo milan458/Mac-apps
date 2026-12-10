@@ -3,8 +3,7 @@ import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame}
 import {Background, Browse, Compress, End, Gif, Heic, Hook, Karaoke, Merge, Offline, PdfDiet, Redact, Sent, Title, ToWord, Upscale} from './beats';
 import {Caption, clamp, Scene, Stage} from './ui';
 
-// "The internet's favourite file tools, on your Mac": an animated Discord-style story
-// (src/tools/mocks.tsx), then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
+// "The internet's favourite file tools, on your Mac": an animated Discord-style story (mocks.tsx) on a MacBook desktop, then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
 // Attitude" (one file per line, public/audio/tools/vo-NN.mp3). Music: vidIQ Lyria, instrumental.
 
 type Beat = {id: string; dur: number; C: React.FC<{dur: number}>; vo: number; voAt?: number; cap: string; sfx?: {src: string; at: number}[]};
@@ -37,7 +36,7 @@ export const ToolsFilm: React.FC<{captions?: boolean}> = ({captions = true}) => 
   const frame = useCurrentFrame();
   const bed = interpolate(frame, [0, 15, TOOLS_FILM_FRAMES - 40, TOOLS_FILM_FRAMES], [0, 0.2, 0.2, 0], clamp);
   return (
-    <Stage>
+    <Stage outroAt={starts[starts.length - 1]}>
       <Audio src={staticFile('audio/tools/music.mp3')} volume={bed} />
       {beats.map((b, i) => (
         <Sequence key={b.id} from={starts[i]} durationInFrames={b.dur} name={b.id}>

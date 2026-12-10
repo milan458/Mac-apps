@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {brand} from '../brand';
 
 // Shared pieces for the "favourite file tools" film: a dark, playful stage that suits
@@ -22,30 +22,122 @@ export const useSp = (at: number, damping = 14, mass = 0.7) => {
 export const ease = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 export const lerp = (frame: number, a: number, b: number) => ease((frame - a) / Math.max(1, b - a));
 
-export const Stage: React.FC<{children?: React.ReactNode}> = ({children}) => {
+// A macOS desktop on a MacBook. The lid opens and the camera pushes in at the start,
+// and pulls back out for the end card (from `outroAt`). Scene content keeps its
+// 1920x1080 coordinates: it is drawn on the laptop's screen.
+const SCREEN_W = 1920;
+const SCREEN_H = 1080;
+const ZOOM_IN = 0.9; // the screen nearly fills the frame, the bezel stays visible
+
+const Wallpaper: React.FC<{t: number}> = ({t}) => (
+  <AbsoluteFill style={{background: 'linear-gradient(160deg,#0a1f3d 0%,#0d2f4f 40%,#123a4a 70%,#1b2a3a 100%)'}}>
+    <svg width={SCREEN_W} height={SCREEN_H} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <linearGradient id="wpA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffb347" />
+          <stop offset=".5" stopColor="#ff7a45" />
+          <stop offset="1" stopColor="#e8475f" />
+        </linearGradient>
+        <linearGradient id="wpB" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#1fc8b0" />
+          <stop offset="1" stopColor="#3a8dff" />
+        </linearGradient>
+        <linearGradient id="wpC" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffd27a" />
+          <stop offset="1" stopColor="#ff9b5e" />
+        </linearGradient>
+        <filter id="wpBlur"><feGaussianBlur stdDeviation="28" /></filter>
+        <filter id="wpSoft"><feGaussianBlur stdDeviation="6" /></filter>
+      </defs>
+      <g filter="url(#wpBlur)" opacity=".9" transform={`translate(${Math.sin(t * 0.2) * 20} ${Math.cos(t * 0.17) * 14})`}>
+        <path d="M-100 760 C 300 560, 640 980, 1040 720 S 1700 420, 2050 640 L 2050 1200 L -100 1200 Z" fill="url(#wpB)" opacity=".75" />
+        <path d="M-100 860 C 380 700, 760 1060, 1180 860 S 1760 620, 2050 800 L 2050 1200 L -100 1200 Z" fill="url(#wpA)" />
+      </g>
+      <g filter="url(#wpSoft)" transform={`translate(${Math.cos(t * 0.15) * 16} 0)`}>
+        <path d="M-100 960 C 420 820, 820 1110, 1260 960 S 1800 800, 2050 920 L 2050 1200 L -100 1200 Z" fill="url(#wpC)" opacity=".9" />
+      </g>
+      <circle cx="1500" cy="260" r="260" fill="#ff8a4c" opacity=".16" filter="url(#wpBlur)" />
+    </svg>
+  </AbsoluteFill>
+);
+
+const MenuBar: React.FC = () => (
+  <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: 'rgba(10,20,35,.35)', backdropFilter: 'blur(20px)', display: 'flex', alignItems: 'center', gap: 26, padding: '0 20px', fontSize: 17, fontWeight: 600, color: 'rgba(255,255,255,.92)'}}>
+    <svg width={18} height={20} viewBox="0 0 18 20"><circle cx="9" cy="11" r="7.5" fill="rgba(255,255,255,.92)" /><ellipse cx="11" cy="3" rx="2.4" ry="3.2" transform="rotate(30 11 3)" fill="rgba(255,255,255,.92)" /></svg>
+    <b style={{fontWeight: 800}}>FileCaddy</b>
+    <span>File</span>
+    <span>Edit</span>
+    <span>View</span>
+    <span>Window</span>
+    <span>Help</span>
+    <div style={{flex: 1}} />
+    <svg width={22} height={16} viewBox="0 0 22 16" fill="none" stroke="rgba(255,255,255,.92)" strokeWidth={2} strokeLinecap="round"><path d="M2 6a13 13 0 0118 0M5 9.5a8.5 8.5 0 0112 0M8 13a4 4 0 016 0" /></svg>
+    <div style={{width: 30, height: 14, borderRadius: 4, border: '1.6px solid rgba(255,255,255,.8)', padding: 1.5}}><div style={{width: '78%', height: '100%', background: 'rgba(255,255,255,.9)', borderRadius: 2}} /></div>
+    <span style={{fontVariantNumeric: 'tabular-nums'}}>Thu 10 Dec&nbsp;&nbsp;9:41</span>
+  </div>
+);
+
+const Dock: React.FC<{show: number}> = ({show}) => {
+  const icons: string[][] = [
+    ['#4aa3ff', '#1f6fe0'],
+    ['#ffffff', '#e8e8ee'],
+    ['#ff6b5e', '#e8364c'],
+    ['#55d06b', '#22a843'],
+    ['#ffcf4a', '#f59e0b'],
+    ['#8b95a5', '#5b6470'],
+  ];
+  return (
+    <div style={{position: 'absolute', bottom: 12, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: `translateY(${(1 - show) * 130}px)`}}>
+      <div style={{display: 'flex', gap: 14, padding: 12, borderRadius: 28, background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.25)', backdropFilter: 'blur(24px)'}}>
+        {icons.map(([a, b], i) => (
+          <div key={i} style={{width: 72, height: 72, borderRadius: 17, background: `linear-gradient(180deg,${a},${b})`, boxShadow: '0 4px 10px rgba(0,0,0,.25)'}} />
+        ))}
+        <div style={{width: 1.5, background: 'rgba(255,255,255,.35)', margin: '6px 4px'}} />
+        <div style={{position: 'relative'}}>
+          <Img src={staticFile('brand/icon.svg')} style={{width: 72, height: 72, borderRadius: 17}} />
+          <i style={{position: 'absolute', bottom: -9, left: 33, width: 6, height: 6, borderRadius: 3, background: 'rgba(255,255,255,.85)', display: 'block'}} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const Stage: React.FC<{children?: React.ReactNode; outroAt?: number}> = ({children, outroAt = Infinity}) => {
   const frame = useCurrentFrame();
   const t = frame / 30;
-  const blob = (x: string, y: string, w: string, c: string, dx: number, dy: number) => (
-    <div
-      style={{
-        position: 'absolute',
-        left: x,
-        top: y,
-        width: w,
-        aspectRatio: '1',
-        borderRadius: '50%',
-        background: c,
-        filter: 'blur(150px)',
-        transform: `translate(${Math.sin(t * 0.35 + dx) * 60}px, ${Math.cos(t * 0.3 + dy) * 50}px)`,
-      }}
-    />
-  );
+  // Lid opens (0-28), screen wakes (10-30), camera pushes in (26-58); pulls back for the outro.
+  const lid = interpolate(frame, [0, 28], [84, 0], {...clamp, easing: Easing.out(Easing.cubic)});
+  const wake = interpolate(frame, [10, 30], [0, 1], clamp);
+  const pushIn = interpolate(frame, [26, 58], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const pullOut = interpolate(frame, [outroAt + 10, outroAt + 40], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const zoomed = pushIn * (1 - pullOut);
+  const scale = 0.56 + (ZOOM_IN - 0.56) * zoomed;
+  const lift = (1 - zoomed) * 70; // the laptop sits a little low when we see all of it
+  const dock = Math.max(1 - interpolate(frame, [40, 62], [0, 1], clamp), pullOut);
   return (
-    <AbsoluteFill style={{background: '#14101c', overflow: 'hidden', fontFamily: brand.font, color: '#fff'}}>
-      {blob('-12%', '-30%', '55%', 'rgba(140,70,200,.45)', 0, 1)}
-      {blob('60%', '-25%', '50%', 'rgba(40,180,120,.35)', 2, 0)}
-      {blob('30%', '55%', '55%', 'rgba(70,110,255,.3)', 4, 3)}
-      {children}
+    <AbsoluteFill style={{overflow: 'hidden', fontFamily: brand.font, color: '#fff', background: 'radial-gradient(120% 90% at 50% 30%,#f3ede4 0%,#e2d8ca 55%,#cbbfae 100%)'}}>
+      {/* desk */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: '68%', bottom: 0, background: 'linear-gradient(180deg,#b89b7a 0%,#9c7f60 100%)', opacity: 1 - zoomed * 0.4}} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', transform: `translateY(${lift}px) scale(${scale})`}}>
+        <div style={{position: 'relative', width: SCREEN_W + 72, perspective: 4000}}>
+          {/* lid */}
+          <div style={{transformOrigin: '50% 100%', transform: `rotateX(${lid}deg)`, background: '#0c0c0e', borderRadius: '44px 44px 10px 10px', padding: '40px 36px 46px', boxShadow: '0 0 0 3px #3a3b40, 0 40px 90px rgba(0,0,0,.35)'}}>
+            <div style={{position: 'absolute', top: 15, left: '50%', width: 12, height: 12, marginLeft: -6, borderRadius: 6, background: '#1c2230'}} />
+            <div style={{position: 'relative', width: SCREEN_W, height: SCREEN_H, borderRadius: 14, overflow: 'hidden', background: '#000'}}>
+              <AbsoluteFill style={{opacity: wake}}>
+                <Wallpaper t={t} />
+                <AbsoluteFill>{children}</AbsoluteFill>
+                <MenuBar />
+                <Dock show={dock} />
+              </AbsoluteFill>
+            </div>
+          </div>
+          {/* base */}
+          <div style={{position: 'relative', margin: '0 -150px', height: 46, background: 'linear-gradient(180deg,#d9dade 0%,#b9bbc1 60%,#8f9197 100%)', borderRadius: '6px 6px 40px 40px', boxShadow: '0 30px 60px rgba(0,0,0,.35)'}}>
+            <div style={{position: 'absolute', top: 0, left: '50%', width: 340, marginLeft: -170, height: 16, background: 'linear-gradient(180deg,#a7a9ae,#c6c8cd)', borderRadius: '0 0 18px 18px'}} />
+          </div>
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

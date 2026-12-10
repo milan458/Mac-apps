@@ -156,7 +156,7 @@ export const Sent: React.FC<P> = ({dur}) => {
   return (
     <AbsoluteFill>
       {frame < switchAt ? (
-        <Frame dur={switchAt} zoom={[1.02, 1.1]} origin="30% 85%" bg="#1b1522" enter={false}>
+        <Frame dur={switchAt} zoom={[1, 1.03]} origin="30% 85%" bg="#1b1522" enter={false}>
           <FcApp side={<CompressSettings picked={-100} />}>
             <ToolPane>
               <div style={{position: 'absolute', left: '50%', top: 80, transform: 'translateX(-50%)'}}>
