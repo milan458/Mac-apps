@@ -315,3 +315,11 @@ document.querySelectorAll("form.sendLink").forEach(function (form) {
 document.querySelectorAll("[data-until]").forEach(function (el) {
   if (Date.now() >= Date.parse(el.getAttribute("data-until"))) el.hidden = true;
 });
+
+// Sale bar: click the code to copy it.
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var t = b.getAttribute("data-copy");
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 2000); }, function () {});
+  });
+});

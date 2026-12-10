@@ -292,8 +292,13 @@ const icon = {
   theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
 };
 
+// Sale bar above every page while launchOffer.banner is on; site.js hides it after the end date
+// and wires the copy button.
+const offerBar = (root) => launchOffer && launchOffer.banner
+  ? `<div class="offerBar" data-until="${esc(launchOffer.until)}"><p><b>${esc(launchOffer.label || "Launch offer")}:</b> ${esc(launchOffer.percent)}% off FileCaddy with code <button type="button" class="code" data-copy="${esc(launchOffer.code)}" aria-label="Copy code ${esc(launchOffer.code)}">${esc(launchOffer.code)}</button> at checkout, until ${esc(fmtDate(launchOffer.ends))}. <a href="${root}pricing/">See prices</a></p></div>`
+  : "";
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
-<header class="siteHead">
+${offerBar(root)}<header class="siteHead">
  <nav aria-label="Main">
   <a class="mark" href="${root}">${appIcon(root, 32, "logo", true)}${esc(site.name)}</a>
   <div class="navLinks">
@@ -640,7 +645,7 @@ const launchOffer = (() => {
   return isNaN(until) || until <= new Date() ? null : { ...o, until: until.toISOString() };
 })();
 const offerLine = (p) => launchOffer
-  ? `<p class="pOffer" data-until="${esc(launchOffer.until)}">Launch offer: <b>$${(Math.round(p.price * (100 - launchOffer.percent)) / 100).toFixed(2)}</b> with code <b class="code">${esc(launchOffer.code)}</b> at checkout (${esc(launchOffer.percent)}% off), until ${esc(fmtDate(launchOffer.ends))}.</p>`
+  ? `<p class="pOffer" data-until="${esc(launchOffer.until)}">${esc(launchOffer.label || "Launch offer")}: <b>$${(Math.round(p.price * (100 - launchOffer.percent)) / 100).toFixed(2)}</b> with code <b class="code">${esc(launchOffer.code)}</b> at checkout (${esc(launchOffer.percent)}% off), until ${esc(fmtDate(launchOffer.ends))}.</p>`
   : "";
 const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
 const pricing = (root, withHeading = true) => {

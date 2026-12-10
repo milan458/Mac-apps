@@ -33,11 +33,13 @@
     }
   ],
   "launchOffer": {
-    "code": "LAUNCH",
-    "percent": 20,
-    "ends": "2026-12-31"
+    "label": "Christmas sale",
+    "code": "XMAS50",
+    "percent": 50,
+    "ends": "2027-01-01",
+    "banner": true
   },
-  "_launchOffer": "Shown on the pricing card until the end of `ends` (UTC); the Dodo discount must use the same code, percent and expiry. Set to null to remove.",
+  "_launchOffer": "Shown on the pricing card until the end of `ends` (UTC), with `label` as its name (default Launch offer); `banner: true` also shows a thin bar with the code above every page. The Dodo discount must use the same code, percent and expiry. Set to null to remove.",
   "turnstileSiteKey": "",
   "downloadUrl": "https://github.com/milan458/filecaddy-releases/releases/latest/download/FileCaddy.dmg",
   "releasesRepo": "milan458/filecaddy-releases",
