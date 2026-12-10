@@ -3,8 +3,8 @@ import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame}
 import {Background, Browse, Compress, End, Gif, Heic, Hook, Karaoke, Merge, Offline, PdfDiet, Redact, Sent, Title, ToWord, Upscale} from './beats';
 import {Caption, clamp, Scene, Stage} from './ui';
 
-// "The internet's favourite file tools, on your Mac": Milan's real recordings for the Discord
-// story, then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
+// "The internet's favourite file tools, on your Mac": an animated Discord-style story
+// (src/tools/mocks.tsx), then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
 // Attitude" (one file per line, public/audio/tools/vo-NN.mp3). Music: vidIQ Lyria, instrumental.
 
 type Beat = {id: string; dur: number; C: React.FC<{dur: number}>; vo: number; voAt?: number; cap: string; sfx?: {src: string; at: number}[]};

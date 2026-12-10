@@ -1,30 +1,154 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {Bar, clamp, Done, FileTile, gradGreen, ink, lerp, line, Recording, Sticker, sub, ToolCard, useSp} from './ui';
+import {AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {Bar, clamp, Done, FileTile, gradGreen, ink, lerp, line, Sticker, sub, ToolCard, useSp} from './ui';
+import {cats, chat, ChatApp, CompressSettings, Cursor, FcApp, FileChip, Frame, fcStyle, Msg, PhoneThumb, ProgressCard, ToolPane, ToolTile} from './mocks';
 
 type P = {dur: number};
 const center: React.CSSProperties = {position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
-// ---------- Milan's recordings ----------
+// ---------- The Discord story, animated (these replaced Milan's screen recordings) ----------
 
-// Discord refuses a 50 MB video. The source shows the error at 9 s; at 1.25x from 2 s it lands at frame 168.
-export const Hook: React.FC<P> = ({dur}) => (
-  <AbsoluteFill>
-    <Recording src="rec/discord-error.mp4" startFrom={60} rate={1.25} aspect={1920 / 1514} dur={dur} zoom={[1, 1.08]} origin="50% 70%" />
-    <Sticker at={172} x={1450} y={250} rot={-8} size={110} bg="#ff3b5c">NOPE.</Sticker>
-    <Sticker at={186} x={520} y={760} rot={5} size={44} bg="#2b2140">20 MB max, apparently</Sticker>
-  </AbsoluteFill>
-);
+// Friends ask for the clip, the 50.6 MB file is dragged in, the upload bar goes red at 160,
+// and the "too big" dialog lands at 166, just before the NOPE sticker at 172.
+export const Hook: React.FC<P> = ({dur}) => {
+  const frame = useCurrentFrame();
+  const chipIn = useSp(48, 13);
+  const t = interpolate(frame, [64, 112], [0, 1], clamp);
+  const sink = lerp(frame, 120, 132);
+  const cx = interpolate(t, [0, 1], [1260, 820]) + sink * -260;
+  const cy = interpolate(t, [0, 1], [640, 430]) + sink * 330;
+  const over = interpolate(frame, [96, 106, 122, 130], [0, 1, 1, 0], clamp);
+  const up = interpolate(frame, [132, 158], [0, 0.42], clamp);
+  const red = frame >= 158;
+  const modal = useSp(166, 11, 0.6);
+  const shake = frame >= 166 ? Math.sin((frame - 166) * 2.2) * 14 * Math.max(0, 1 - (frame - 166) / 16) : 0;
+  const dim = interpolate(frame, [164, 172], [0, 0.6], clamp);
+  return (
+    <AbsoluteFill>
+      <Frame dur={dur} zoom={[1, 1.08]} origin="50% 60%" bg={chat.main}>
+        <ChatApp
+          dim={dim}
+          composer={
+            frame >= 130 ? (
+              <div style={{display: 'flex', alignItems: 'center', gap: 18, margin: '16px 18px 0', padding: 14, borderRadius: 12, background: '#2b2d31', width: 520}}>
+                <PhoneThumb w={40} style={{borderRadius: 8}} />
+                <div style={{flex: 1, display: 'grid', gap: 8}}>
+                  <b style={{fontSize: 22}}>clutch-ace.mp4 <span style={{color: chat.mute, fontWeight: 600}}>· 50.6 MB</span></b>
+                  <div style={{height: 8, borderRadius: 4, background: 'rgba(255,255,255,.1)', overflow: 'hidden'}}>
+                    <div style={{width: `${(red ? 1 : up) * 100}%`, height: '100%', background: red ? chat.red : chat.accent}} />
+                  </div>
+                </div>
+              </div>
+            ) : null
+          }
+        >
+          <Msg at={6} who="alex" color="#43d483">
+            did anyone record that last round??
+          </Msg>
+          <Msg at={26} who="you" color="#ff7ac6">
+            I did. 1v4 clutch. sending it now
+          </Msg>
+          <Msg at={40} who="maya" color="#f7c24a">
+            SEND IT
+          </Msg>
+          <div style={{position: 'absolute', inset: 20, borderRadius: 18, border: `4px dashed ${chat.accent}`, background: 'rgba(88,101,242,.18)', opacity: over, display: 'grid', placeItems: 'end center', paddingBottom: 60, boxSizing: 'border-box', fontSize: 36, fontWeight: 800, color: '#fff'}}>
+            Drop to upload to #clip-of-the-year
+          </div>
+        </ChatApp>
+        {frame >= 48 && frame < 132 && <FileChip name="clutch-ace.mp4" size="50.6 MB" x={cx} y={cy} tilt={(1 - chipIn) * 10 + Math.sin(t * Math.PI) * -4} scale={chipIn * (1 - sink * 0.6)} />}
+        <Cursor
+          keys={[
+            [0, 1380, 820],
+            [56, 1300, 660],
+            [64, 1300, 660],
+            [112, 860, 450],
+            [140, 900, 470],
+            [200, 960, 560],
+          ]}
+          clicks={[62]}
+        />
+        {frame >= 164 && (
+          <div style={{position: 'absolute', left: 750 - 330, top: 200, width: 660, padding: '44px 40px 36px', borderRadius: 24, background: 'linear-gradient(160deg,#3a1f4a,#24222b 55%)', border: '1.5px solid rgba(255,255,255,.12)', boxShadow: '0 40px 100px rgba(0,0,0,.6)', textAlign: 'center', transform: `translateX(${shake}px) scale(${0.6 + modal * 0.4})`, opacity: Math.min(1, modal * 2)}}>
+            <div style={{fontSize: 92, lineHeight: 1}}>
+              <svg width={110} height={110} viewBox="0 0 24 24" fill="none" stroke="#ff5c7a" strokeWidth={2.2} strokeLinecap="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 7v6M12 16.5v.5" />
+              </svg>
+            </div>
+            <b style={{display: 'block', fontSize: 38, marginTop: 18, color: '#fff'}}>Uh oh, this file is too big.</b>
+            <div style={{fontSize: 24, color: '#c4c9d0', marginTop: 12, lineHeight: 1.4}}>Max file size is 20 MB. Yours is 50.6 MB.<br />Pay up for bigger uploads?</div>
+            <div style={{display: 'flex', gap: 16, marginTop: 30}}>
+              <div style={{flex: 1, padding: '16px 0', borderRadius: 10, background: 'rgba(255,255,255,.1)', fontSize: 22, fontWeight: 700, color: '#fff'}}>Maybe later</div>
+              <div style={{flex: 1, padding: '16px 0', borderRadius: 10, background: '#fff', fontSize: 22, fontWeight: 800, color: '#111', boxShadow: '0 0 30px rgba(255,122,198,.6)'}}>Upgrade</div>
+            </div>
+          </div>
+        )}
+      </Frame>
+      <Sticker at={172} x={1450} y={250} rot={-8} size={110} bg="#ff3b5c">NOPE.</Sticker>
+      <Sticker at={186} x={520} y={760} rot={5} size={44} bg="#2b2140">20 MB max, apparently</Sticker>
+    </AbsoluteFill>
+  );
+};
 
-// FileCaddy: Tools, search, Compress Video, pick Discord, progress. Played at 4.6x.
-export const Compress: React.FC<P> = ({dur}) => (
-  <AbsoluteFill>
-    <Recording src="rec/compress.mp4" startFrom={60} rate={4.6} aspect={1920 / 1572} dur={dur} />
-    <Sticker at={10} x={1600} y={150} rot={6} size={38} bg="#2b2140">4.6x speed · tea brewing</Sticker>
-  </AbsoluteFill>
-);
+// FileCaddy: the clip drops on Compress Video, Discord gets picked, the bar runs.
+export const Compress: React.FC<P> = ({dur}) => {
+  const frame = useCurrentFrame();
+  const drag = interpolate(frame, [8, 32], [0, 1], {...clamp, easing: (x) => 1 - Math.pow(1 - x, 3)});
+  const dropped = frame >= 34;
+  const prev = useSp(34, 13);
+  const prog = useSp(84, 15);
+  const pct = interpolate(frame, [88, 150], [0, 1], {...clamp, easing: (x) => x * (2 - x)});
+  return (
+    <AbsoluteFill>
+      <Frame dur={dur} zoom={[1, 1.04]} origin="40% 60%" bg="#1b1522">
+        <FcApp side={<CompressSettings picked={58} button={{label: 'Compress 1 video', at: 80}} />}>
+          <ToolPane>
+            {!dropped && (
+              <div style={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 14, textAlign: 'center'}}>
+                <div style={{width: 90, height: 90, borderRadius: 24, border: '3px dashed rgba(255,255,255,.4)', margin: '0 auto', transform: `scale(${1 + interpolate(frame, [20, 32], [0, 0.15], clamp)})`}} />
+                <b style={{fontSize: 40}}>Drop videos here</b>
+                <span style={{fontSize: 22, color: fcStyle.mute}}>Shrink videos, or fit them under Discord, email or WhatsApp limits.</span>
+              </div>
+            )}
+            {dropped && (
+              <>
+                <div style={{position: 'absolute', left: '50%', top: 80, transform: `translateX(-50%) scale(${prev})`}}>
+                  <PhoneThumb w={250} />
+                </div>
+                {frame < 86 && (
+                  <div style={{position: 'absolute', left: 24, right: 24, bottom: 24, padding: '20px 24px', borderRadius: 18, background: 'rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', gap: 18, opacity: prev}}>
+                    <PhoneThumb w={36} style={{borderRadius: 6}} />
+                    <b style={{fontSize: 24, flex: 1}}>clutch-ace.mp4</b>
+                    <span style={{fontSize: 22, color: fcStyle.mute}}>1 video, 50.6 MB</span>
+                  </div>
+                )}
+                {frame >= 84 && <ProgressCard pct={pct} style={{transform: `translateY(${(1 - prog) * 60}px)`, opacity: prog}} />}
+              </>
+            )}
+          </ToolPane>
+        </FcApp>
+        {!dropped && <FileChip name="clutch-ace.mp4" size="50.6 MB" x={interpolate(drag, [0, 1], [-120, 470])} y={interpolate(drag, [0, 1], [700, 450])} tilt={(1 - drag) * -8} />}
+        <Cursor
+          keys={[
+            [0, -60, 720],
+            [8, -60, 720],
+            [32, 500, 470],
+            [40, 520, 480],
+            [56, 1085, 290],
+            [62, 1085, 290],
+            [78, 1175, 795],
+            [96, 1240, 700],
+            [160, 1260, 680],
+          ]}
+          clicks={[58, 80]}
+        />
+      </Frame>
+      <Sticker at={14} x={985} y={620} rot={6} size={34} bg="#2b2140">No upload. No queue.</Sticker>
+    </AbsoluteFill>
+  );
+};
 
-// The done screen, then the smaller file going into Discord.
+// The done card, then the smaller file going into the chat and landing as a message.
 export const Sent: React.FC<P> = ({dur}) => {
   const frame = useCurrentFrame();
   const switchAt = 40;
@@ -32,11 +156,20 @@ export const Sent: React.FC<P> = ({dur}) => {
   return (
     <AbsoluteFill>
       {frame < switchAt ? (
-        <Recording src="rec/done.mp4" aspect={1920 / 1572} dur={switchAt} zoom={[1.02, 1.1]} origin="30% 75%" />
+        <Frame dur={switchAt} zoom={[1.02, 1.1]} origin="30% 85%" bg="#1b1522" enter={false}>
+          <FcApp side={<CompressSettings picked={-100} />}>
+            <ToolPane>
+              <div style={{position: 'absolute', left: '50%', top: 80, transform: 'translateX(-50%)'}}>
+                <PhoneThumb w={250} />
+              </div>
+              <ProgressCard pct={1} done={1} big={`${n.toFixed(1)} MB`} />
+            </ToolPane>
+          </FcApp>
+        </Frame>
       ) : (
-        <AbsoluteFill>
-          <Recording src="rec/discord-send.mp4" startFrom={228} rate={1.35} aspect={1920 / 1428} dur={dur - switchAt} zoom={[1, 1.05]} origin="20% 85%" />
-        </AbsoluteFill>
+        <Sequence from={switchAt} layout="none">
+          <SentChat dur={dur - switchAt} />
+        </Sequence>
       )}
       <Sticker at={8} x={1540} y={220} rot={-5} size={64} bg="#1fb56a">
         <span style={{fontVariantNumeric: 'tabular-nums'}}>{n.toFixed(1)} MB</span>
@@ -46,13 +179,115 @@ export const Sent: React.FC<P> = ({dur}) => {
   );
 };
 
+// Local frames: the chat part of Sent starts at its frame 40.
+const SentChat: React.FC<P> = ({dur}) => {
+  const frame = useCurrentFrame();
+  const drag = interpolate(frame, [4, 26], [0, 1], {...clamp, easing: (x) => 1 - Math.pow(1 - x, 3)});
+  const attached = frame >= 28 && frame < 48;
+  const att = useSp(28, 14);
+  return (
+    <Frame dur={dur} zoom={[1, 1.05]} origin="40% 80%" bg={chat.main}>
+      <ChatApp
+        composer={
+          attached ? (
+            <div style={{display: 'flex', alignItems: 'center', gap: 18, margin: '16px 18px 0', padding: 14, borderRadius: 12, background: '#2b2d31', width: 560, transform: `scale(${0.9 + att * 0.1})`, opacity: att}}>
+              <PhoneThumb w={40} style={{borderRadius: 8}} />
+              <b style={{fontSize: 22, flex: 1}}>clutch-ace-compressed.mp4</b>
+              <span style={{fontSize: 22, fontWeight: 800, color: '#43d483'}}>17.6 MB</span>
+            </div>
+          ) : null
+        }
+      >
+        <Msg at={-100} who="alex" color="#43d483">
+          did anyone record that last round??
+        </Msg>
+        <Msg at={-100} who="you" color="#ff7ac6">
+          I did. 1v4 clutch. sending it now
+        </Msg>
+        <Msg at={48} who="you" color="#ff7ac6">
+          <div style={{marginTop: 6, display: 'flex', alignItems: 'center', gap: 18, padding: 14, borderRadius: 14, background: '#2b2d31', width: 470}}>
+            <div style={{position: 'relative'}}>
+              <PhoneThumb w={70} style={{borderRadius: 10}} />
+              <div style={{position: 'absolute', inset: 0, display: 'grid', placeItems: 'center'}}>
+                <div style={{width: 40, height: 40, borderRadius: 20, background: 'rgba(0,0,0,.6)', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 18}}>▶</div>
+              </div>
+            </div>
+            <div style={{display: 'grid', gap: 6}}>
+              <b style={{fontSize: 22}}>clutch-ace-compressed.mp4</b>
+              <span style={{fontSize: 20, color: chat.mute}}>17.6 MB · plays right here</span>
+            </div>
+          </div>
+        </Msg>
+        <Msg at={74} who="alex" color="#43d483">
+          NO WAY. clip of the year
+        </Msg>
+      </ChatApp>
+      {frame < 28 && <FileChip name="clutch-ace-compressed.mp4" size="17.6 MB" tone="#43d483" x={interpolate(drag, [0, 1], [1320, 760])} y={interpolate(drag, [0, 1], [500, 760])} tilt={(1 - drag) * 8} scale={1 - drag * 0.2} />}
+      {frame >= 36 && frame < 52 && (
+        <div style={{position: 'absolute', left: 1260, top: 740, padding: '12px 22px', borderRadius: 12, background: '#fff', color: '#111', fontSize: 24, fontWeight: 800, boxShadow: '0 6px 0 #b5bac1', transform: `translateY(${interpolate(frame, [40, 43, 47], [0, 6, 0], clamp)}px)`}}>
+          return ↵
+        </div>
+      )}
+      <Cursor
+        keys={[
+          [0, 1340, 520],
+          [4, 1340, 520],
+          [26, 780, 770],
+          [60, 1000, 600],
+          [122, 1040, 580],
+        ]}
+        clicks={[4]}
+      />
+    </Frame>
+  );
+};
+
 // Speeding through the Tools library while a counter runs up to 152.
 export const Browse: React.FC<P> = ({dur}) => {
   const frame = useCurrentFrame();
   const n = Math.round(interpolate(frame, [60, 128], [9, 152], clamp));
+  const sectionH = 446;
+  const off = interpolate(frame, [14, 132], [0, sectionH * 4], {...clamp, easing: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2)});
+  const active = frame < 14 ? -1 : Math.min(4, Math.floor((off + 140) / sectionH));
+  const pills = [{name: 'All', n: 152}, ...cats];
   return (
     <AbsoluteFill>
-      <Recording src="rec/tools-browse.mp4" rate={2.6} aspect={1920 / 1574} dur={dur} zoom={[1, 1.06]} />
+      <Frame dur={dur} zoom={[1, 1.06]} bg="#1b1522">
+        <FcApp>
+          <div style={{display: 'grid', gap: 6}}>
+            <b style={{fontSize: 56, letterSpacing: '-0.03em'}}>Tools</b>
+            <span style={{fontSize: 22, color: fcStyle.mute}}>152 tools, every one runs on your Mac</span>
+          </div>
+          <div style={{display: 'flex', gap: 12, marginTop: 22}}>
+            {pills.map((p, i) => {
+              const on = i === active + 1;
+              return (
+                <div key={p.name} style={{padding: '12px 22px', borderRadius: 999, fontSize: 22, fontWeight: 700, background: on ? '#fff' : 'rgba(255,255,255,.08)', color: on ? '#111' : '#fff', border: `1.5px solid ${fcStyle.line}`, transform: `scale(${on ? 1.06 : 1})`}}>
+                  {p.name} <span style={{opacity: 0.6, marginLeft: 6}}>{p.n}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 200, bottom: 0, overflow: 'hidden', maskImage: 'linear-gradient(180deg, transparent 0, #000 30px, #000 calc(100% - 60px), transparent)'}}>
+            <div style={{transform: `translateY(${30 - off}px)`, filter: `blur(${Math.min(3, Math.abs(interpolate(frame, [13, 14, 15], [0, 0, 0], clamp)))}px)`}}>
+              {cats.map((c) => (
+                <div key={c.name} style={{height: sectionH}}>
+                  <div style={{display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 18}}>
+                    <i style={{width: 14, height: 14, borderRadius: 7, background: c.tint[1], display: 'block'}} />
+                    <b style={{fontSize: 32}}>{c.name}</b>
+                    <span style={{fontSize: 22, color: fcStyle.mute}}>{c.n} tools</span>
+                  </div>
+                  <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16}}>
+                    {c.tools.map(([t, d]) => (
+                      <ToolTile key={t} name={t} desc={d} tint={c.tint} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </FcApp>
+      </Frame>
       <Sticker at={10} x={1610} y={210} rot={7} size={80} bg="#7c5cf5">
         <span style={{fontVariantNumeric: 'tabular-nums', display: 'inline-block', minWidth: 150, textAlign: 'center'}}>{n}</span> tools
       </Sticker>
