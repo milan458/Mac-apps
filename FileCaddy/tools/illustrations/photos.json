@@ -303,6 +303,81 @@
     ],
     "optimise-copied-images": [
       "1507525428034-b723cf961d3e"
+    ],
+    "record-screen": [
+      "1498050108023-c5249f4df085"
+    ],
+    "edit-gif": [
+      "1501386761578-eac5c94b800a",
+      "1469474968028-56623f02e42e",
+      "1500530855697-b586d89ba3ee",
+      "1519681393784-d120267933ba"
+    ],
+    "icon-maker": [
+      "1490750967868-88aa4486c946"
+    ],
+    "enhance-photos": [
+      "1490750967868-88aa4486c946"
+    ],
+    "split-image": [
+      "1543466835-00a7907e9de1"
+    ],
+    "pdf-to-powerpoint": [
+      "1506905925346-21bda4d32df4"
+    ],
+    "pdf-to-epub": [
+      "1441974231531-c6227db76b6e"
+    ],
+    "passport-photo": [
+      "1507003211169-0a1dd7228f2d"
+    ],
+    "pdf-to-word": [
+      "1476514525535-07fb3b4ae5f1"
+    ],
+    "word-to-pdf": [
+      "1501785888041-af3ef285b470"
+    ],
+    "base64": [
+      "1490750967868-88aa4486c946"
+    ],
+    "powerpoint-to-pdf": [
+      "1506905925346-21bda4d32df4",
+      "1502602898657-3e91760cbb34",
+      "1469474968028-56623f02e42e"
+    ],
+    "reverse-media": [
+      "1502680390469-be75c86b636f"
+    ],
+    "audio-eq": [
+      "1505740420928-5e560c06d30e"
+    ],
+    "change-pitch": [
+      "1470229722913-7c0e2dbbafd3"
+    ],
+    "audiogram": [
+      "1500648767791-00dcc994a43e",
+      "1505740420928-5e560c06d30e"
+    ],
+    "photos-to-video": [
+      "1476514525535-07fb3b4ae5f1",
+      "1511632765486-a01980e01a18",
+      "1502602898657-3e91760cbb34",
+      "1501785888041-af3ef285b470"
+    ],
+    "open-winmail-dat": [
+      "1495474472287-4d71bcdd2085"
+    ],
+    "add-subtitle-track": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "watermark-video": [
+      "1520045892732-304bc3ac5d8e"
+    ],
+    "side-by-side-video": [
+      "1502680390469-be75c86b636f",
+      "1558981806-ec527fa84c39",
+      "1502680390469-be75c86b636f",
+      "1558981806-ec527fa84c39"
     ]
   },
   "cutouts": {
@@ -322,6 +397,8 @@
     "pdf-booklet",
     "change-page-size",
     "convert-documents",
-    "markdown-to-pdf"
+    "markdown-to-pdf",
+    "pdf-to-word",
+    "word-to-pdf"
   ]
 }

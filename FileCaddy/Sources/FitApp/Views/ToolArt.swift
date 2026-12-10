@@ -144,6 +144,29 @@ enum ToolArtData {
         "dupes": "M8 8h12v12H8zM4 16V4h12M11 14l2 2 4-4",
         "eye": "M2 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 22 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2 12zM12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
         "clipboard": "M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l3 3 3-3M12 9v7",
+        "vector": "M4 18c4-10 12-2 16-12M4 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M20 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+        "compare": "M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M5 12h3M16 8h3M16 12h3",
+        "appicon": "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM12 8l4 8H8z",
+        "textcase": "M3 17L7 7l4 10M4.5 13.5h5M17 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 11v6",
+        // Next 50: week 4
+        "passport": "M5 3h14v18H5zM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 18a4 4 0 0 1 8 0",
+        "key": "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
+        "fillable": "M5 3h14v18H5zM8 8h8M8 12h8M8 16h3M14 16l1.5 1.5L18 15",
+        "mail": "M3 6h18v12H3zM3 6l9 7 9-7",
+        "database": "M4 6C4 4.3 7.6 3 12 3C16.4 3 20 4.3 20 6C20 7.7 16.4 9 12 9C7.6 9 4 7.7 4 6zM4 6v12C4 19.7 7.6 21 12 21C16.4 21 20 19.7 20 18V6M4 12C4 13.7 7.6 15 12 15C16.4 15 20 13.7 20 12",
+        "blurbg": "M12 13a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 21a6 6 0 0 1 12 0M3 4h.01M3 9h.01M3 14h.01M21 4h.01M21 9h.01M21 14h.01",
+        // Next 50: week 5
+        "rewind": "M11 6L4 12l7 6zM20 6l-7 6 7 6z", "eq": "M6 4v16M12 4v16M18 4v16M3.5 8h5M9.5 15h5M15.5 10h5",
+        "note": "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+        "percent": "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+        "regex": "M5 18h.01M15 4v9M11 6l8 5M19 6l-8 5", "audiogram": "M3 4h18v16H3zM7 10v4M10 8v8M13 9v6M16 11v2",
+        "slideshow": "M3 7h14v12H3zM7 4h14v12M6 16l3.5-4 2.5 3 1.5-2 2.5 3",
+        // Next 50: week 1
+        "barcode": "M4 5v14M7 5v14M9.5 5v14M13 5v14M15 5v14M18 5v14M20 5v14",
+        "toword": "M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.5 6 2.5-4.5 2.5 4.5 1.5-6",
+        "count": "M4 7h4M6 5v14M4 19h4M11 9h3a2 2 0 0 1 0 4h-2a2 2 0 0 0 0 4h3M18 9h2v10M17 19h4",
+        "base64": "M7 8l-4 4 4 4M17 8l4 4-4 4M10 17h4M12 7v10",
+        "uuid": "M4 9h16M4 15h16M10 3L8 21M16 3l-2 18M2 3h3M19 21h3",
     ]
 
     /// What each tool does, by tool id (the site keys this by tool name). Anything unlisted gets "plus".
@@ -172,6 +195,26 @@ enum ToolArtData {
         "open-large-csv": "search", "convert-contacts": "person", "json-formatter": "braces",
         "clean-up-audio": "wave", "normalise-loudness": "level", "split-audio": "split", "remove-silences": "close",
         "zip-unzip": "archive", "find-duplicate-files": "dupes", "watched-folders": "eye", "optimise-copied-images": "clipboard",
+        // Next 50: week 2
+        "edit-pdf": "rename", "vocal-remover": "speak", "bpm-key-finder": "speed", "signature-maker": "sign", "colour-picker": "drop",
+        "placeholder-maker": "text", "timestamp-converter": "clock",
+        // Next 50: week 3
+        "remove-video-background": "person", "record-screen": "record", "image-to-svg": "vector", "edit-gif": "loop",
+        "icon-maker": "appicon", "compare-documents": "compare", "clean-up-text": "textcase",
+        "remove-object": "sparkle", "convert-fonts": "convert", "add-subtitle-track": "cc", "watermark-video": "drop",
+        "beautify-images": "crop", "side-by-side-video": "combine", "live-photo-to-video": "play", "find-large-files": "search",
+        // Next 50: week 4
+        "passport-photo": "passport", "enhance-photos": "sparkle", "split-image": "grid", "pdf-to-excel": "table",
+        "pdf-to-powerpoint": "slides", "pdf-to-epub": "book", "jwt-decoder": "key",
+        // Next 50: week 6
+        "blur-background": "blurbg", "make-pdf-fillable": "fillable", "email-to-pdf": "mail", "translate-documents": "translate",
+        "merge-word-documents": "merge", "open-winmail-dat": "mail", "open-sqlite": "database",
+        // Next 50: week 5
+        "reverse-media": "rewind", "audiogram": "audiogram", "photos-to-video": "slideshow", "audio-eq": "eq", "change-pitch": "note",
+        "url-encode": "percent", "regex-tester": "regex",
+        // Next 50: week 1
+        "pdf-to-word": "toword", "word-to-pdf": "convert", "barcode-maker": "barcode", "word-counter": "count",
+        "powerpoint-to-pdf": "slides", "excel-to-pdf": "table", "base64": "base64", "uuid-generator": "uuid",
     ]
 
     static func action(for toolID: String) -> String { actions[toolID] ?? "plus" }

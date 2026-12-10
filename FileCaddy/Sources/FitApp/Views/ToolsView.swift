@@ -13,6 +13,7 @@ struct ToolCardItem: Identifiable, Hashable {
     /// Whether the tool can open all of these files. HEIC to JPG only takes iPhone photos.
     @MainActor func takes(_ files: [URL]) -> Bool {
         if id == "heic-to-jpg", !files.allSatisfy({ ["heic", "heif"].contains($0.pathExtension.lowercased()) }) { return false }
+        if id == "word-to-pdf", !files.allSatisfy({ ["docx", "doc", "docm", "dotx"].contains($0.pathExtension.lowercased()) }) { return false }
         if id == LargeCSVCenter.id {
             return !files.isEmpty && files.allSatisfy { LargeCSVCenter.extensions.contains($0.pathExtension.lowercased()) }
         }
@@ -33,10 +34,18 @@ struct ToolCardItem: Identifiable, Hashable {
                 items.append(ToolCardItem(id: s.id, name: s.name, summary: "iPhone photos that open everywhere, with their dates kept.",
                                           category: .images))
             }
+            if d.id == "convert-documents", let s = ToolRegistry.shortcuts.first(where: { $0.id == "word-to-pdf" }) {
+                items.append(ToolCardItem(id: s.id, name: s.name, summary: "Word files (.docx and old .doc) as PDFs that look the same everywhere.",
+                                          category: .pdf))
+            }
             if d.id == "extract-text" {
                 for feature in [SnipCenter.descriptor, ClipboardOptimiser.descriptor] {
                     items.append(ToolCardItem(id: feature.id, name: feature.name, summary: feature.summary, category: .images))
                 }
+            }
+            if d.id == "screen-recording-to-mp4" {
+                let record = RecordCenter.descriptor
+                items.append(ToolCardItem(id: record.id, name: record.name, summary: record.summary, category: .video))
             }
             if d.id == "zip-unzip" {
                 let watch = WatchCenter.descriptor

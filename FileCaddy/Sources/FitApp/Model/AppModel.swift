@@ -169,6 +169,8 @@ public final class AppModel {
     public let snips: SnipCenter
     /// Open Large CSV: a viewer window, not a file tool, so it lives here too.
     public let largeCSV: LargeCSVCenter
+    /// Record Screen: no input files either, so it lives here like Snip Screen.
+    public let recorder: RecordCenter
     /// Watched Folders and Optimise Copied Images: set up in Settings › Automatic.
     public let watches: WatchCenter
     public let clipboard: ClipboardOptimiser
@@ -194,8 +196,11 @@ public final class AppModel {
         self.jobs = jobs
         self.snips = SnipCenter(preferences: prefs)
         self.largeCSV = LargeCSVCenter(preferences: prefs)
+        self.recorder = RecordCenter(preferences: prefs, jobs: jobs)
         self.watches = WatchCenter(preferences: prefs, jobs: jobs, license: license)
         self.clipboard = ClipboardOptimiser(preferences: prefs)
+        // Record Screen's MP4 is made by Screen Recording to MP4: show its progress there.
+        recorder.onProcessing = { [weak self] _ in self?.route = .tool(RecordCenter.finishingToolID) }
         #if DEBUG
         // Debug builds only: `-startScreen tools` opens on a screen, for screenshots.
         switch UserDefaults.standard.string(forKey: "startScreen") {
@@ -254,6 +259,11 @@ public final class AppModel {
         // Snip Screen has no screen of its own: opening it starts a snip.
         if id == SnipCenter.id {
             snips.capture(.region)
+            return
+        }
+        // Record Screen opens its setup window (or stops a recording that's running).
+        if id == RecordCenter.id {
+            recorder.start()
             return
         }
         // Open Large CSV opens its own window for each file (asking for one when none is given).
@@ -363,12 +373,12 @@ public enum SettingsTab: String, Hashable, CaseIterable {
 /// Watched Folders and Optimise Copied Images. They take no files, so nothing can be dropped on them.
 public enum AppFeatures {
     public static var descriptors: [ToolDescriptor] {
-        [SnipCenter.descriptor, WatchCenter.descriptor, ClipboardOptimiser.descriptor, LargeCSVCenter.descriptor]
+        [SnipCenter.descriptor, WatchCenter.descriptor, ClipboardOptimiser.descriptor, LargeCSVCenter.descriptor, RecordCenter.descriptor]
     }
 
     /// Whether the id is a feature that takes no dropped files. Open Large CSV takes them, so it's left out.
     public static func contains(_ id: String) -> Bool {
-        id == SnipCenter.id || id == WatchCenter.id || id == ClipboardOptimiser.id
+        id == SnipCenter.id || id == WatchCenter.id || id == ClipboardOptimiser.id || id == RecordCenter.id
     }
 
     public static func descriptor(_ id: String) -> ToolDescriptor? {

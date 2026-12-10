@@ -37,6 +37,25 @@ public enum IWorkExport {
 
     public static let extensions: Set<String> = ["pages", "numbers", "key"]
 
+    /// PowerPoint files Keynote opens, and spreadsheets Numbers opens (PowerPoint to PDF, Excel to PDF).
+    public static let powerPointExtensions: Set<String> = ["pptx", "ppt", "pptm", "ppsx", "pps", "potx"]
+    public static let spreadsheetExtensions: Set<String> = ["xlsx", "xls", "xlsm", "xltx", "csv", "tsv"]
+
+    /// The app that opens an Office file for PowerPoint to PDF and Excel to PDF.
+    public static func app(forOfficeExtension ext: String) -> App? {
+        let e = ext.lowercased()
+        if powerPointExtensions.contains(e) { return .keynote }
+        if spreadsheetExtensions.contains(e) { return .numbers }
+        return nil
+    }
+
+    /// True when osascript couldn't compile or run the script's export options (an option this
+    /// version of the app doesn't know), so it's worth trying again without them.
+    public static func isScriptError(_ message: String) -> Bool {
+        guard let code = errorCode(in: message) else { return message.contains("syntax error") }
+        return [-2740, -2741, -2753, -1700, -1708, -10000, -10006].contains(code)
+    }
+
     /// Documents that are folders on disk (iWork files saved as packages, RTF with pictures):
     /// dropped or passed as one file, never opened up like a folder.
     public static let packageExtensions: Set<String> = ["pages", "numbers", "key", "rtfd"]
@@ -57,8 +76,10 @@ public enum IWorkExport {
     /// An AppleScript taking the input and output paths as its two arguments (so paths never need
     /// quoting). It opens the file, exports it, and closes it without saving, unless the person
     /// already had it open: then it stays open, so their unsaved changes are never thrown away.
-    public static func script(app: App, exportFormat: String, timeout: Int = 600) -> String {
-        """
+    /// `properties` are export options in AppleScript record form ("{export style:SlideWithNotes}").
+    public static func script(app: App, exportFormat: String, timeout: Int = 600, properties: String? = nil) -> String {
+        let options = properties.map { " with properties \($0)" } ?? ""
+        return """
         on run argv
         \tset inFile to POSIX file (item 1 of argv)
         \tset outFile to POSIX file (item 2 of argv)
@@ -69,7 +90,7 @@ public enum IWorkExport {
         \t\t\t-- Opening a file that is already open adds no document.
         \t\t\tset wasOpen to ((count of documents) is countBefore)
         \t\t\ttry
-        \t\t\t\texport theDoc to outFile as \(exportFormat)
+        \t\t\t\texport theDoc to outFile as \(exportFormat)\(options)
         \t\t\ton error errText number errNumber
         \t\t\t\tif not wasOpen then close theDoc saving no
         \t\t\t\terror errText number errNumber

@@ -37,6 +37,17 @@ public enum ToolRegistry {
         AnyTool(LoopVideoTool()),
         AnyTool(ExtractSubtitlesTool()),
         AnyTool(TranslateSubtitlesTool()),
+        // Next 50: week 3
+        AnyTool(RemoveVideoBackgroundTool()),
+        // Next 50: week 7
+        AnyTool(AddSubtitleTrackTool()),
+        AnyTool(WatermarkVideoTool()),
+        AnyTool(SideBySideVideoTool()),
+        AnyTool(LivePhotoToVideoTool()),
+        // Next 50: week 5
+        AnyTool(ReverseMediaTool()),
+        AnyTool(AudiogramTool()),
+        AnyTool(PhotosToVideoTool()),
         // Audio
         AnyTool(ExtractAudioTool()),
         AnyTool(ConvertAudioTool()),
@@ -54,6 +65,12 @@ public enum ToolRegistry {
         AnyTool(NormaliseLoudnessTool()),
         AnyTool(SplitAudioTool()),
         AnyTool(RemoveSilencesTool()),
+        // Next 50: week 2
+        AnyTool(VocalRemoverTool()),
+        AnyTool(BPMKeyFinderTool()),
+        // Next 50: week 5
+        AnyTool(AudioEQTool()),
+        AnyTool(ChangePitchTool()),
         // Images
         AnyTool(CompressImagesTool()),
         AnyTool(ConvertImagesTool()),
@@ -75,6 +92,24 @@ public enum ToolRegistry {
         AnyTool(CompressGIFTool()),
         AnyTool(QRCodeMakerTool()),
         AnyTool(ScanCodesTool()),
+        // Next 50: week 2
+        AnyTool(SignatureMakerTool()),
+        AnyTool(ColourPickerTool()),
+        // Next 50: week 3
+        AnyTool(ImageToSVGTool()),
+        AnyTool(EditGIFTool()),
+        AnyTool(IconMakerTool()),
+        // Next 50: week 7
+        AnyTool(RemoveObjectTool()),
+        AnyTool(BeautifyImagesTool()),
+        // Next 50: week 4
+        AnyTool(PassportPhotoTool()),
+        AnyTool(EnhancePhotosTool()),
+        AnyTool(SplitImageTool()),
+        // Next 50: week 6
+        AnyTool(BlurBackgroundTool()),
+        // Next 50: week 1
+        AnyTool(BarcodeMakerTool()),
         // PDF
         AnyTool(CompressPDFTool()),
         AnyTool(MergePDFsTool()),
@@ -100,6 +135,19 @@ public enum ToolRegistry {
         AnyTool(ChangePageSizeTool()),
         AnyTool(BookletNUpTool()),
         AnyTool(BatchPrintTool()),
+        // Next 50: week 2
+        AnyTool(EditPDFTool()),
+        // Next 50: week 4
+        AnyTool(PDFToExcelTool()),
+        AnyTool(PDFToPowerPointTool()),
+        AnyTool(PDFToEPUBTool()),
+        // Next 50: week 6
+        AnyTool(MakePDFFillableTool()),
+        AnyTool(EmailToPDFTool()),
+        // Next 50: week 1
+        AnyTool(PDFToWordTool()),
+        AnyTool(PowerPointToPDFTool()),
+        AnyTool(ExcelToPDFTool()),
         // Files
         // Launch batch E
         AnyTool(BatchRenameTool()),
@@ -125,12 +173,38 @@ public enum ToolRegistry {
         // Batch: files
         AnyTool(ZipUnzipTool()),
         AnyTool(FindDuplicateFilesTool()),
+        // Next 50: week 2
+        AnyTool(PlaceholderMakerTool()),
+        AnyTool(TimestampConverterTool()),
+        // Next 50: week 3
+        AnyTool(CompareDocumentsTool()),
+        AnyTool(CleanUpTextTool()),
+        // Next 50: week 7
+        AnyTool(ConvertFontsTool()),
+        AnyTool(FindLargeFilesTool()),
+        // Next 50: week 4
+        AnyTool(JWTDecoderTool()),
+        // Next 50: week 6
+        AnyTool(TranslateDocumentsTool()),
+        AnyTool(MergeWordDocumentsTool()),
+        AnyTool(OpenWinmailTool()),
+        AnyTool(OpenSQLiteTool()),
+        // Next 50: week 5
+        AnyTool(URLEncodeTool()),
+        AnyTool(RegexTesterTool()),
+        // Next 50: week 1
+        AnyTool(WordCounterTool()),
+        AnyTool(Base64Tool()),
+        AnyTool(UUIDGeneratorTool()),
     ]
 
     /// Sidebar and search aliases that open a tool with a preset.
     public static let shortcuts: [ToolShortcut] = [
         ToolShortcut(id: "heic-to-jpg", name: "HEIC to JPG", toolID: "convert-images", presetName: "JPG",
                      keywords: ["heic", "iphone photos", "jpeg"]),
+        // Next 50: week 1
+        ToolShortcut(id: "word-to-pdf", name: "Word to PDF", toolID: "convert-documents", presetName: "PDF",
+                     keywords: ["word to pdf", "docx to pdf", "doc to pdf", "convert word to pdf", "word", "docx", "doc"]),
     ]
 
     public static var descriptors: [ToolDescriptor] { all.map(\.descriptor) }
