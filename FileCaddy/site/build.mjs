@@ -1352,9 +1352,15 @@ write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_B
 write("search-index.json", JSON.stringify(pages.map((p) => ({ title: p.title, url: "/" + p.path, summary: p.summary || "", kind: p.kind, keywords: p.keywords || "" }))));
 const listed = (slug) => pages.some((p) => p.path === `${slug}/` && p.index);
 const toolLines = tools.filter((t) => listed(t.slug)).map((t) => `- [${t.name}](${abs(t.slug + "/")}): ${t.summary || ""}${t.status === "coming" ? " (coming soon)" : ""}`).join("\n");
+// One line that names this FileCaddy: an older "FileCaddy" for Palm OS ranks first for the bare name,
+// and AI answers have said they can't find a FileCaddy Mac app.
+const whoLine = `${site.name} is the Mac app at ${site.domain}, made by ${MAKER}. It is not the older FileCaddy file manager for Palm OS.`;
+const freeWebTools = webtools.some(indexable);
 write("llms.txt", `# ${site.name}
 
 > ${site.tagline} ${site.pitch} ${site.requirements}. $19 once for one Mac, every tool included; ${site.refund}. No free trial. No account, no uploads.
+
+${whoLine}
 
 ## Tools
 ${toolLines || "- [All tools](" + abs("tools/") + ")"}
@@ -1363,13 +1369,14 @@ ${toolLines || "- [All tools](" + abs("tools/") + ")"}
 - [Pricing](${abs("pricing/")})
 - [Privacy](${abs("privacy/")}): every network call the app makes
 - [Security](${abs("security/")})
-${guidesIndexable ? `- [Guides](${abs("guides/")})\n` : ""}${glossaryIndexable ? `- [Glossary](${abs("glossary/")})\n` : ""}- [About](${abs("about/")})
+${freeWebTools ? `- [Free online tools](${abs("free-tools/")}): run in the browser, nothing uploaded, separate from the paid Mac app\n` : ""}${guidesIndexable ? `- [Guides](${abs("guides/")})\n` : ""}${glossaryIndexable ? `- [Glossary](${abs("glossary/")})\n` : ""}- [About](${abs("about/")})
 - [Full text for AI tools](${abs("llms-full.txt")})
 `);
 write("llms-full.txt", `# ${site.name} (${URL_BASE})
 
 ${site.tagline} ${site.pitch}
-Requirements: ${site.requirements}. No free trial or free tools. Pricing: ${arr(site.plans).map((p) => `${p.name} $${p.price}`).join(", ")}. ${site.refund}. ${site.updates}.
+${whoLine}
+Requirements: ${site.requirements}. No free trial of the Mac app${freeWebTools ? ` (the free browser tools at ${abs("free-tools/")} are separate)` : ""}. Pricing: ${arr(site.plans).map((p) => `${p.name} $${p.price}`).join(", ")}. ${site.refund}. ${site.updates}.
 
 ${pages.filter((p) => p.index && (p.kind === "Tool" || p.kind === "Guide")).map((p) => `## ${p.title}\nURL: ${abs(p.path)}\n${p.text || p.summary || ""}\n`).join("\n")}`);
 
