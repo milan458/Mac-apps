@@ -1,18 +1,18 @@
 import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {Background, Browse, Compress, End, Gif, Heic, Hook, Karaoke, Merge, Offline, PdfDiet, Redact, Sent, Title, ToWord, Upscale} from './beats';
+import {Background, End, Gif, Heic, Karaoke, Merge, Offline, PdfDiet, Redact, Title, ToWord, Upscale} from './beats';
+import {BrowseAnim, CompressAnim, HookAnim, SentAnim} from './animated';
 import {Caption, clamp, Scene, Stage} from './ui';
 
-// "The internet's favourite file tools, on your Mac": Milan's real recordings for the Discord
-// story, then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
+// "The internet's favourite file tools, on your Mac": an animated Discord story, then animated beats for nine popular tools. Voice: vidIQ "Laura - Enthusiast, Quirky
 // Attitude" (one file per line, public/audio/tools/vo-NN.mp3). Music: vidIQ Lyria, instrumental.
 
 type Beat = {id: string; dur: number; C: React.FC<{dur: number}>; vo: number; voAt?: number; cap: string; sfx?: {src: string; at: number}[]};
 
 export const beats: Beat[] = [
-  {id: 'hook', dur: 222, C: Hook, vo: 1, voAt: 16, cap: 'Clip of the year → Discord says no', sfx: [{src: 'buzz', at: 172}]},
-  {id: 'compress', dur: 162, C: Compress, vo: 2, cap: 'Drop it on FileCaddy. Pick “Discord”.', sfx: [{src: 'whoosh', at: 0}]},
-  {id: 'sent', dur: 162, C: Sent, vo: 3, cap: '50.6 MB → 17.6 MB. Sent.', sfx: [{src: 'ding', at: 34}, {src: 'pop', at: 93}]},
+  {id: 'hook', dur: 222, C: HookAnim, vo: 1, voAt: 16, cap: 'Clip of the year → Discord says no', sfx: [{src: 'buzz', at: 172}]},
+  {id: 'compress', dur: 162, C: CompressAnim, vo: 2, cap: 'Drop it on FileCaddy. Pick “Discord”.', sfx: [{src: 'whoosh', at: 0}]},
+  {id: 'sent', dur: 162, C: SentAnim, vo: 3, cap: '50.6 MB → 17.6 MB. Sent.', sfx: [{src: 'ding', at: 34}, {src: 'pop', at: 93}]},
   {id: 'title', dur: 186, C: Title, vo: 4, voAt: 6, cap: '', sfx: [{src: 'whoosh', at: 132}]},
   {id: 'pdf', dur: 84, C: PdfDiet, vo: 5, cap: 'PDFs, on a diet', sfx: [{src: 'whoosh', at: 0}, {src: 'pop', at: 60}]},
   {id: 'word', dur: 138, C: ToWord, vo: 6, cap: 'PDF to Word. No retyping. No tears.', sfx: [{src: 'whoosh', at: 0}, {src: 'pop', at: 52}]},
@@ -23,7 +23,7 @@ export const beats: Beat[] = [
   {id: 'upscale', dur: 90, C: Upscale, vo: 11, cap: 'Tiny photo? Big glow-up.', sfx: [{src: 'whoosh', at: 0}, {src: 'pop', at: 50}]},
   {id: 'gif', dur: 93, C: Gif, vo: 12, cap: 'Your video, but make it a meme', sfx: [{src: 'whoosh', at: 0}, {src: 'pop', at: 30}]},
   {id: 'redact', dur: 102, C: Redact, vo: 13, cap: 'Black out the bits your landlord shouldn’t see', sfx: [{src: 'whoosh', at: 0}]},
-  {id: 'browse', dur: 144, C: Browse, vo: 14, cap: '', sfx: [{src: 'whoosh', at: 0}, {src: 'ding', at: 128}]},
+  {id: 'browse', dur: 144, C: BrowseAnim, vo: 14, cap: '', sfx: [{src: 'whoosh', at: 0}, {src: 'ding', at: 128}]},
   {id: 'offline', dur: 132, C: Offline, vo: 15, cap: '', sfx: [{src: 'whoosh', at: 0}, {src: 'buzz', at: 16}]},
   {id: 'end', dur: 150, C: End, vo: 16, voAt: 8, cap: '', sfx: [{src: 'ding', at: 6}]},
 ];
@@ -37,7 +37,7 @@ export const ToolsFilm: React.FC<{captions?: boolean}> = ({captions = true}) => 
   const frame = useCurrentFrame();
   const bed = interpolate(frame, [0, 15, TOOLS_FILM_FRAMES - 40, TOOLS_FILM_FRAMES], [0, 0.2, 0.2, 0], clamp);
   return (
-    <Stage>
+    <Stage outroAt={starts[starts.length - 1]}>
       <Audio src={staticFile('audio/tools/music.mp3')} volume={bed} />
       {beats.map((b, i) => (
         <Sequence key={b.id} from={starts[i]} durationInFrames={b.dur} name={b.id}>
