@@ -1,0 +1,26 @@
+import React from 'react';
+import {Composition, Folder, Still} from 'remotion';
+import './brand';
+import {LaunchSample, LAUNCH_SAMPLE_FRAMES} from './LaunchSample';
+import {Post, PostProps} from './Post';
+import {LaunchFilm, FILM_FRAMES} from './film/LaunchFilm';
+
+const post: Omit<PostProps, 'layout'> = {
+  kicker: 'New in 1.0.4',
+  headline: 'Every file tool your Mac needs. Pay once.',
+  screen: 'home',
+};
+
+export const Root: React.FC = () => (
+  <>
+    <Folder name="Videos">
+      <Composition id="LaunchFilm" component={LaunchFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
+      <Composition id="LaunchSample" component={LaunchSample} durationInFrames={LAUNCH_SAMPLE_FRAMES} fps={30} width={1920} height={1080} />
+    </Folder>
+    <Folder name="Posts">
+      <Still id="PostSquare" component={Post} width={1080} height={1080} defaultProps={{...post, layout: 'square' as const}} />
+      <Still id="PostPortrait" component={Post} width={1080} height={1350} defaultProps={{...post, layout: 'portrait' as const}} />
+      <Still id="PostWide" component={Post} width={1600} height={900} defaultProps={{...post, layout: 'wide' as const}} />
+    </Folder>
+  </>
+);

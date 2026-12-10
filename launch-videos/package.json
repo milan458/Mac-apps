@@ -1,0 +1,25 @@
+{
+  "name": "filecaddy-launch-videos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Remotion project for FileCaddy launch videos and social posts",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:sample": "remotion render LaunchSample out/launch-sample.mp4",
+    "still:sample": "remotion still PostSquare out/post-square.png",
+    "render:all": "npm run render:sample && npm run still:sample && remotion still PostPortrait out/post-portrait.png && remotion still PostWide out/post-wide.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
