@@ -24,8 +24,8 @@ Opening `public/index.html` directly also works for a quick look (links to folde
 
 ## Publishing rules built into the generator
 
-- Tool, guide and glossary pages are `noindex` and left out of `sitemap.xml` and `llms*.txt` until their
-  `review.reviewed` and `review.tested` are both `true` in `content/`.
+- Every content page is indexable and in `sitemap.xml` and `llms*.txt`; only `/thanks/`, `/404.html` and the
+  share-image page are `noindex`. `review.reviewed` and `review.tested` only change a page's "How it was made" line.
 - Every download button goes to `/go/download?ct=<token>`; `_redirects` sends it to `/download/` (the waitlist
   before launch), which stores the token with the sign-up. `/go/` is disallowed in `robots.txt`.
 - Set `downloadUrl` in `content/site.json` at launch and the buttons switch from "Get it" to "Download".

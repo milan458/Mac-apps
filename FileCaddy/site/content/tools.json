@@ -10734,11 +10734,12 @@
     "metaDescription": "Change Word, RTF, OpenDocument, HTML, text and Markdown files into each other or into PDF on your Mac, many at once. Nothing is uploaded.",
     "searchTerms": [
       "convert word to pdf mac",
+      "word to pdf mac",
       "docx to pdf mac",
+      "doc to pdf mac",
       "convert docx to rtf",
       "odt to docx mac",
-      "batch convert word documents mac",
-      "rtf to word mac"
+      "batch convert word documents mac"
     ],
     "summary": "Turn Word, RTF, OpenDocument, HTML, text and Markdown files into each other or into PDF.",
     "intro": "To convert Word documents on a Mac, drop them on Convert Documents in FileCaddy and pick what to save them as: PDF, Word (.docx), RTF, OpenDocument, a web page, plain text or Markdown. It reads .docx, .doc, .rtf, .odt, .html, .txt and .md files, many at once, with the document engine built into macOS that TextEdit uses. It's for anyone who gets files in one format and needs them in another. FileCaddy is the Mac app we make.",
@@ -10770,6 +10771,10 @@
       {
         "name": "Markdown",
         "detail": ""
+      },
+      {
+        "name": ".doc (Word 97–2004)",
+        "detail": "For older Word and office systems (next update)"
       }
     ],
     "steps": [
@@ -10822,6 +10827,10 @@
       {
         "q": "Is anything uploaded?",
         "a": "No. Conversion runs on your Mac."
+      },
+      {
+        "q": "Can I save a document as an old .doc file?",
+        "a": "Yes, from the next update: the .doc (Word 97–2004) preset saves files for older versions of Word. The same update adds a Word to PDF card, which opens Convert Documents set to PDF."
       }
     ],
     "related": [
@@ -10856,7 +10865,7 @@
       "result": null
     },
     "published": "2026-12-05",
-    "updated": "2026-12-05",
+    "updated": "2026-12-10",
     "review": {
       "reviewed": true,
       "tested": true

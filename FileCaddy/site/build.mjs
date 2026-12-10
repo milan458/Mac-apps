@@ -60,6 +60,10 @@ const planned = arr(roadmap.planned);
 const latest = roadmap.latest && arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean).length
   ? { ...roadmap.latest, list: arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean) } : null;
 const PLANNED_COUNT = planned.reduce((n, w) => n + arr(w.tools).length, 0);
+// What's next: the first planned week, or else the tools with a page marked "coming" (built, not released yet).
+const NEXT = () => (planned.length ? arr(planned[0].tools) : tools.filter((t) => t.status === "coming"));
+const NEXT_LABEL = () => (planned.length ? planned[0].label || "Next" : "Coming soon");
+const NEXT_COUNT = () => (planned.length ? PLANNED_COUNT : NEXT().length);
 const CADENCE = roadmap.cadence || "new tools every week";
 
 // ---------- helpers ----------
@@ -99,6 +103,9 @@ const ICON_OBJ = {
 const ICON_COLORS = { video: ["#FFA074", "#E8452A", "#FF7A59", "#8E2410"], audio: ["#FFD666", "#F08A00", "#FFAE3D", "#8A4500"],
   images: ["#7CD0FF", "#1F7FE0", "#4DA8FF", "#0B3F86"], pdf: ["#CDB0FF", "#7C3AED", "#A378FF", "#3D158C"], files: ["#6FEAD6", "#0F9488", "#3BCBB6", "#0A4E47"] };
 const ACT_PATH = {
+  barcode: "M4 5v14M7 5v14M11 5v14M13 5v14M17 5v14M20 5v14", mail: "M3 6h18v12H3zM3 6l9 7 9-7",
+  database: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  key: "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
   compress: "M4 4l5 5M9 4v5H4M20 20l-5-5M15 20v-5h5", convert: "M4 8h14l-3-3M20 16H6l3 3",
   trim: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.5 7.5L20 18M8.5 16.5L20 6",
   crop: "M6 2v16h16M2 6h16v16", loop: "M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4",
@@ -152,6 +159,21 @@ const ACTION = {
   "Convert Spreadsheets": "table", "Split CSV": "split", "Clean Up CSV": "wand", "Convert Data Formats": "convert",
   "Convert Contacts": "user", "JSON Formatter": "braces", "Open Large CSV": "table", "Zip & Unzip": "zip",
   "Find Duplicate Files": "pages", "Watched Folders": "folder", "Optimise Copied Images": "board",
+  "PDF to Word": "convert", "Barcode Maker": "barcode", "Word & Character Counter": "hash",
+  "Base64 Encode & Decode": "braces", "PowerPoint to PDF": "convert", "Excel to PDF": "table",
+  "UUID Generator": "hash", "Edit PDF": "rename", "Vocal Remover": "sound", "BPM & Key Finder": "speed",
+  "Signature Maker": "sign", "Colour Picker & Palette": "drop", "Lorem Ipsum & Placeholders": "text",
+  "Timestamp Converter": "clock", "Remove Video Background": "wand", "Record Screen": "record",
+  "Image to SVG": "expand", "Compare Documents": "pages", "Edit GIF": "loop", "Icon & Favicon Maker": "grid",
+  "Clean Up Text": "wand", "PDF to Excel": "table", "Passport Photo": "face", "Enhance Photos": "wand",
+  "PDF to PowerPoint": "convert", "PDF to EPUB": "book", "Split Image": "grid", "JWT Decoder": "key",
+  "Reverse Video & Audio": "loop", "Bass Boost & EQ": "sound", "URL Encode & Decode": "globe",
+  "Regex Tester": "search", "Change Pitch": "sound", "Audiogram": "sound", "Photos to Video": "combine",
+  "Make PDF Fillable": "check", "Blur Background": "face", "Translate Documents": "translate",
+  "Merge Word Documents": "merge", "Email to PDF": "mail", "Open Winmail.dat": "mail",
+  "Open SQLite Database": "database", "Remove Object": "wand", "Convert Fonts": "letter", "Add Subtitle Track": "cc",
+  "Watermark Video": "drop", "Frame & Beautify Images": "crop", "Side by Side Video": "combine",
+  "Live Photo to Video": "convert", "Find Large Files": "search",
 };
 const ICON_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="fci-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -172,7 +194,10 @@ const badges = (t) => (t.status === "coming" ? '<span class="badge soon">Coming 
 
 // Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
 const MAKER = "Inertia Projects";
-const indexable = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+// Every content page is indexable and listed in sitemap.xml and llms*.txt. Whether a page has been
+// reviewed and tested by hand only changes its "How it was made" line (`reviewed`).
+const reviewed = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+const indexable = (item) => !!item;
 // Free browser tools are grouped for the hub page, footer and "more tools" lists.
 const webGroup = (w) => w.group || (ENGINES[w.engine] ? "dev" : "video");
 const WEB_GROUPS = [["dev", "Developer tools", "Decode, convert and compare, all in your browser."], ["video", "Video", "Shrink and convert video without uploading it."]];
@@ -235,7 +260,7 @@ const testBox = (item) => item.test && item.test.result
   ? `<section class="band tight" aria-labelledby="test-h"><div class="wrap narrow"><div class="tested glass"><h2 id="test-h">We tested it</h2><p>${esc(item.test.result)}</p></div></div></section>` : "";
 const sourcesHtml = (item) => arr(item.sources).length
   ? `<section class="band tight" aria-labelledby="src-h"><div class="wrap narrow"><h2 id="src-h" class="small2">Sources</h2><ol class="sources">${arr(item.sources).map((x) => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.title || x.url)}</a></li>`).join("")}</ol></div></section>` : "";
-const madeLine = (item) => `<div class="wrap narrow band tight"><p class="made">${indexable(item) ? `Drafted with AI help, tested and checked by ${MAKER}.` : `Drafted with AI help. Testing and review by ${MAKER} in progress.`}</p></div>`;
+const madeLine = (item) => `<div class="wrap narrow band tight"><p class="made">${reviewed(item) ? `Drafted with AI help, tested and checked by ${MAKER}.` : `Drafted with AI help. Testing and review by ${MAKER} in progress.`}</p></div>`;
 const authorLd = () => ({ "@type": "Organization", name: MAKER, url: abs("about/") });
 const pageLd = (item, path, name) => ({
   "@context": "https://schema.org", "@type": "WebPage", name, url: abs(path), author: authorLd(),
@@ -592,7 +617,7 @@ const toolStage = (t) => {
 /** "Part of the pack" box used on tool pages. */
 const packBox = (root) => `<section class="band tight" aria-labelledby="pack-h"><div class="wrap"><div class="packBox glass">
  <div><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
- <p>One download, one price, and every tool we add is included. Next up: ${esc(arr(planned[0] && planned[0].tools).slice(0, 3).map((x) => x.name).join(", "))}${arr(planned[0] && planned[0].tools).length > 3 ? " and more" : ""}.</p></div>
+ <p>One download, one price, and every tool we add is included. ${NEXT().length ? `Next up: ${esc(NEXT().slice(0, 3).map((x) => x.name).join(", "))}${NEXT().length > 3 ? " and more" : ""}.` : ""}</p></div>
  <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a>${buyButton(root, "btn main small", "Get it now")}</div>
 </div></div></section>`;
 
@@ -694,7 +719,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
   const fitRows = [...heroRows.slice(0, 2).map((r) => ["video", r.name, r.after ? `${r.before} → ${r.after}` : r.note]),
     ...arr(toolBySlug["compress-pdf-mac"]?.window?.rows).slice(0, 1).map((r) => ["pdf", r.name, r.after ? `${r.before} → ${r.after}` : r.note])];
-  const next = arr(planned[0] && planned[0].tools);
+  const next = NEXT();
   // Hero and picture cards follow setapp.com; the rest follows mactoolbox.app (showcase, feature cards, tool rows, comparison cards).
   const job = (i) => ({ ...i, t: toolBySlug[i.slug] });
   const shelves = arr(home.shelves).map((s) => ({ ...s, items: arr(s.items).map(job).filter((i) => i.t) })).filter((s) => s.items.length);
@@ -729,7 +754,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
 <section class="hSky" aria-labelledby="hero-h">
  <svg class="hClouds" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><ellipse cx="220" cy="120" rx="170" ry="34"/><ellipse cx="330" cy="150" rx="110" ry="24"/><ellipse cx="1180" cy="90" rx="200" ry="40"/><ellipse cx="1060" cy="140" rx="120" ry="26"/></svg>
  <div class="wrap center">
-  ${latest ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(latest.label)}: ${esc(latest.list.slice(0, 2).map((t) => t.name).join(", "))}${latest.list.length > 2 ? ` and ${latest.list.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(planned[0].label || "Next")}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
+  ${latest ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(latest.label)}: ${esc(latest.list.slice(0, 2).map((t) => t.name).join(", "))}${latest.list.length > 2 ? ` and ${latest.list.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(NEXT_LABEL())}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
   <h1 id="hero-h">Every file tool<br>your Mac needs</h1>
   <p class="lead">${TOOL_COUNT} tools for video, audio, images and PDFs in one app. Drop a file, say where it's going, done. Runs on your Mac. Pay once.</p>
   <div class="ctas">${buyButton(root, "btn main", `Get it for $${esc(PRICE())}`)}<a class="btn ghost" href="#shelves">Explore the tools</a></div>
@@ -784,7 +809,7 @@ ${startHere.length ? `<section class="band tight" aria-labelledby="start-h">
  <div class="wrap">
   <h2 id="kinds-h">Browse by kind of file</h2>
   <ul class="hKinds">${CAT_ORDER.map((id) => { const list = toolsIn(id).filter((t) => t.status !== "coming"); return `<li class="${id}"><a href="${root}${esc(catById[id].slug)}/"><span class="kIcons">${list.slice(0, 3).map((t) => toolIcon(t, 40)).join("")}</span><b>${esc(catById[id].label)}</b><span class="n">${plural(list.length, "tool")}</span><span class="ex">${esc(list.slice(0, 3).map((t) => t.name).join(" · "))}</span></a></li>`; }).join("")}
-   ${next.length ? `<li class="wk"><a href="${root}new/"><span class="kIcons">${next.slice(0, 3).map((x) => toolIcon(x, 40)).join("")}</span><b>Coming next</b><span class="n">${plural(PLANNED_COUNT, "tool")} planned</span><span class="ex">${esc(next.slice(0, 3).map((x) => x.name).join(" · "))}</span></a></li>` : ""}
+   ${next.length ? `<li class="wk"><a href="${root}new/"><span class="kIcons">${next.slice(0, 3).map((x) => toolIcon(x, 40)).join("")}</span><b>Coming next</b><span class="n">${plural(NEXT_COUNT(), "tool")} ${planned.length ? "planned" : "on the way"}</span><span class="ex">${esc(next.slice(0, 3).map((x) => x.name).join(" · "))}</span></a></li>` : ""}
   </ul>
  </div>
 </section>

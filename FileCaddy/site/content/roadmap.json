@@ -58,22 +58,5 @@
     "label": "Launch",
     "date": "15 December 2026"
   },
-  "planned": [
-    {
-      "label": "Coming next",
-      "date": "Week of 5 January 2027",
-      "tools": [
-        {
-          "name": "Base64 Encode & Decode",
-          "category": "files",
-          "summary": "Encode and decode files and text."
-        },
-        {
-          "name": "UUID Generator",
-          "category": "files",
-          "summary": "Generate UUIDs in bulk."
-        }
-      ]
-    }
-  ]
+  "planned": []
 }
