@@ -92,7 +92,7 @@ Name presets by destination. Sentence case. No emoji.
 4. **Body:** H2s written as the reader's questions or steps. Tables only for real comparisons; numbered steps for how-tos.
    Guides: whatever answers it, usually 1,200–2,000 words, no padding. Tool pages can be shorter.
 5. **One thing only we can add, on every page:** a test run on a Mac (macOS version and date), a real app screenshot,
-   our own number, or a small free tool. Until it exists the page carries a `test.plan` and stays noindex.
+   our own number, or a small free tool. Until it exists the page carries a `test.plan`.
 6. **Sources:** 2–5 primary sources, linked (Apple Support for built-in macOS features; the service's own help page for
    upload limits). Every number links to its source or comes out. No price ranges without a dated source.
 7. **Our own app:** named where it fits, with a plain line that it's ours. No "best" claims without a test.
@@ -106,9 +106,9 @@ Name presets by destination. Sentence case. No emoji.
 12. **How it was made:** one line at the end. Before review: "Drafted with AI help. Testing and review by Inertia Projects in
     progress." After: "Drafted with AI help, tested and checked by Inertia Projects."
 13. **Review before publishing:** Inertia Projects reads each page in its PR, checks facts against sources, runs the test.
-14. **Not in bulk:** at launch only home, tools index, category hubs, pricing, download, privacy, security and about are
-    indexable. Each tool, guide and glossary page becomes indexable only when `review.reviewed` and `review.tested` are
-    true, about 2 a week. Noindexed pages are left out of sitemap.xml and llms*.txt.
+14. **Indexing:** every content page (tools, guides, glossary, free tools) is indexable and listed in sitemap.xml and
+    llms*.txt. Only `/thanks/`, `/404.html` and the share-image page carry `noindex`. `review.reviewed` and `review.tested`
+    only change the "How it was made" line (rule 12).
 
 ### Extra content fields (tools, guides, glossary)
 ```json
