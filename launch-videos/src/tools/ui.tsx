@@ -29,7 +29,7 @@ const SCREEN_W = 1920;
 const SCREEN_H = 1080;
 const ZOOM_IN = 0.9; // the screen nearly fills the frame, the bezel stays visible
 
-const Wallpaper: React.FC<{t: number}> = ({t}) => (
+export const Wallpaper: React.FC<{t: number}> = ({t}) => (
   <AbsoluteFill style={{background: 'linear-gradient(160deg,#0a1f3d 0%,#0d2f4f 40%,#123a4a 70%,#1b2a3a 100%)'}}>
     <svg width={SCREEN_W} height={SCREEN_H} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
       <defs>
@@ -61,7 +61,7 @@ const Wallpaper: React.FC<{t: number}> = ({t}) => (
   </AbsoluteFill>
 );
 
-const MenuBar: React.FC = () => (
+export const MenuBar: React.FC = () => (
   <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: 'rgba(10,20,35,.35)', backdropFilter: 'blur(20px)', display: 'flex', alignItems: 'center', gap: 26, padding: '0 20px', fontSize: 17, fontWeight: 600, color: 'rgba(255,255,255,.92)'}}>
     <svg width={18} height={20} viewBox="0 0 18 20"><circle cx="9" cy="11" r="7.5" fill="rgba(255,255,255,.92)" /><ellipse cx="11" cy="3" rx="2.4" ry="3.2" transform="rotate(30 11 3)" fill="rgba(255,255,255,.92)" /></svg>
     <b style={{fontWeight: 800}}>FileCaddy</b>

@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition, Folder, Still} from 'remotion';
+import {OneGesture, ONE_GESTURE_FRAMES} from './tools/OneGesture';
 import './brand';
 import {LaunchSample, LAUNCH_SAMPLE_FRAMES} from './LaunchSample';
 import {Post, PostProps} from './Post';
@@ -19,6 +20,7 @@ const post: Omit<PostProps, 'layout'> = {
 export const Root: React.FC = () => (
   <>
     <Folder name="Videos">
+      <Composition id="OneGesture" component={OneGesture} durationInFrames={ONE_GESTURE_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="ToolsFilm" component={ToolsFilm} durationInFrames={TOOLS_FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
       <Still id="ThumbHook" component={Thumbnail} width={1280} height={720} defaultProps={{variant: 'hook' as const}} />
       <Still id="ThumbTools" component={Thumbnail} width={1280} height={720} defaultProps={{variant: 'tools' as const}} />
