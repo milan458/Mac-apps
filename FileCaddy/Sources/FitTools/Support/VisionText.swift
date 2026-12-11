@@ -15,9 +15,19 @@ public enum VisionText {
     /// Recognises text lines in reading order. `languages` are BCP-47 codes ("en-US", "de-DE");
     /// empty means detect automatically.
     public static func recognize(_ image: CGImage, languages: [String] = [], fast: Bool = false) throws -> [Line] {
+        try observations(image, languages: languages, fast: fast).compactMap { obs in
+            guard let top = obs.topCandidates(1).first else { return nil }
+            return Line(text: top.string, box: obs.boundingBox, confidence: top.confidence)
+        }
+    }
+
+    /// Vision's own results, for callers that need where part of a line is (Redact Image).
+    /// `languageCorrection` nil = on unless `fast`.
+    static func observations(_ image: CGImage, languages: [String] = [], fast: Bool = false,
+                             languageCorrection: Bool? = nil) throws -> [VNRecognizedTextObservation] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = fast ? .fast : .accurate
-        request.usesLanguageCorrection = !fast
+        request.usesLanguageCorrection = languageCorrection ?? !fast
         if languages.isEmpty {
             request.automaticallyDetectsLanguage = true
         } else {
@@ -29,11 +39,7 @@ public enum VisionText {
         } catch {
             throw ToolFailure("Text recognition failed: \(error.localizedDescription)")
         }
-        let observations = request.results ?? []
-        return observations.compactMap { obs in
-            guard let top = obs.topCandidates(1).first else { return nil }
-            return Line(text: top.string, box: obs.boundingBox, confidence: top.confidence)
-        }
+        return request.results ?? []
     }
 
     /// Text recognition reads transparent pixels as black, so dark text on a transparent background

@@ -406,6 +406,53 @@ final class AVToolsTests: XCTestCase {
         XCTAssertEqual(size.height, 720)
     }
 
+    func testResizeToVerticalKeepsWholePicture() async throws {
+        // A 1280×720 landscape clip becomes 720×1280: the whole picture across the middle, blurred copy above and below.
+        let input = try await movie(audio: false)
+        let outcomes = try await runTool("resize-crop-video", [input], into: dir, preset: "Vertical 9:16")
+        let report = try XCTUnwrap(outcomes.first?.report, "\(outcomes)")
+        XCTAssertTrue(report.saved[0].lastPathComponent.contains("-vertical"), report.saved[0].lastPathComponent)
+        let asset = AVURLAsset(url: report.saved[0])
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
+        let size = try await track.load(.naturalSize)
+        XCTAssertEqual(size.width, 720)
+        XCTAssertEqual(size.height, 1280)
+        let duration = try await asset.load(.duration).seconds
+        XCTAssertEqual(duration, 3, accuracy: 0.2)
+
+        // Cropped and black-bar versions still work.
+        let cropped = try await runTool("resize-crop-video", [input], into: dir, preset: "Vertical 9:16, cropped")
+        let croppedURL = try XCTUnwrap(cropped.first?.report, "\(cropped)").saved[0]
+        let croppedTracks = try await AVURLAsset(url: croppedURL).loadTracks(withMediaType: .video)
+        let croppedTrack = try XCTUnwrap(croppedTracks.first)
+        let croppedSize = try await croppedTrack.load(.naturalSize)
+        XCTAssertEqual(croppedSize.height, 720)
+        XCTAssertLessThan(croppedSize.width, 410)
+        let bars = try await runTool("resize-crop-video", [input], into: dir, set: ["aspect=1:1", "fill=bars"])
+        let barsURL = try XCTUnwrap(bars.first?.report, "\(bars)").saved[0]
+        let barsTracks = try await AVURLAsset(url: barsURL).loadTracks(withMediaType: .video)
+        let barsTrack = try XCTUnwrap(barsTracks.first)
+        let barsSize = try await barsTrack.load(.naturalSize)
+        XCTAssertEqual(barsSize.width, 720)
+        XCTAssertEqual(barsSize.height, 720)
+    }
+
+    func testWholePictureFrameSize() throws {
+        var o = ResizeCropVideoTool.Options()
+        o.aspect = .vertical; o.fill = .blur
+        let display = CGSize(width: 1920, height: 1080)
+        let crop = try ResizeCropVideoTool.cropRect(display: display, options: o)
+        XCTAssertEqual(crop, CGRect(origin: .zero, size: display), "nothing is cut off")
+        XCTAssertEqual(ResizeCropVideoTool.outputSize(display: display, options: o, crop: crop), CGSize(width: 1080, height: 1920))
+        o.maxShortSide = 720
+        XCTAssertEqual(ResizeCropVideoTool.outputSize(display: display, options: o, crop: crop), CGSize(width: 720, height: 1280))
+        o.aspect = .widescreen; o.maxShortSide = nil
+        let tall = CGSize(width: 1080, height: 1920)
+        XCTAssertEqual(ResizeCropVideoTool.outputSize(display: tall, options: o, crop: CGRect(origin: .zero, size: tall)),
+                       CGSize(width: 1920, height: 1080))
+    }
+
     func testCropFollowsShapePositionAndZoom() throws {
         let display = CGSize(width: 1920, height: 1080)
         var o = ResizeCropVideoTool.Options()

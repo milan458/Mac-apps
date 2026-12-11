@@ -30,11 +30,14 @@ public final class LicenseManager {
         self.service = service
         self.store = store
         self.now = now
-        // Items saved before the helper shared access: save them again once, so AI apps can read
-        // the licence through `filecaddy` without a keychain prompt.
-        if store is KeychainStore, !UserDefaults.standard.bool(forKey: "LicenseKeychainShared") {
+        // Save the items again whenever this build changes, so their access list names this app and
+        // its `filecaddy` helper and AI apps can read the licence without a keychain prompt. Once
+        // isn't enough: another build (a test build, say) may have saved them since, with its own
+        // signature on the list.
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        if store is KeychainStore, UserDefaults.standard.string(forKey: "LicenseKeychainSharedBuild") != build {
             for key in SecureKey.allCases { if let value = store.get(key) { store.set(key, value) } }
-            UserDefaults.standard.set(true, forKey: "LicenseKeychainShared")
+            UserDefaults.standard.set(build, forKey: "LicenseKeychainSharedBuild")
         }
         recompute()
     }

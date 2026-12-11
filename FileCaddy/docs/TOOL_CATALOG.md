@@ -81,6 +81,7 @@ Effort: **S** is about a day with Apple frameworks and existing engines. **M** i
 | 6 | Rotate & Flip Video | Fixes sideways or mirrored videos in batch, without re-encoding when possible. | AVFoundation (track transform), VideoToolbox fallback | S | Toolbox has Crop & Rotate Video; QuickTime rotates one file at a time | Launch |
 | 7 | Extract Frames | Saves stills from a video or GIF every N seconds, at chosen times, or as a contact sheet. | AVAssetImageGenerator, ImageIO | S | Toolbox has it | Launch |
 | 8 | Media Info | Shows codec, resolution, frame rate, bitrate, HDR, audio and EXIF details for any media file. | AVFoundation, ImageIO | S | Toolbox has it | Launch |
+| 8a | Download Video | Saves the video behind a YouTube, X, TikTok, Instagram, Vimeo or similar link to Downloads, at Best, 1080p, 720p or audio only, optionally just a section. | yt-dlp, fetched and checksum-checked on first use (not bundled); AVFoundation joins picture and sound | M | Toolbox has it. Was left out (scrapers break, platform terms, network); added with a self-updating downloader, plain error messages and an "only download videos you have the right to save" note | Added after launch |
 | 9 | Replace Audio | Swaps or removes a video's soundtrack, or lays music under it. | AVMutableComposition, AVAudioMix | S | Toolbox has it | Later (wk 2) |
 | 10 | Fix Audio Sync | Shifts the audio earlier or later when it drifts from the picture. | AVMutableComposition (passthrough) | S | Guess: common with screen and game recordings | Later (wk 2) |
 | 11 | Loop Video | Repeats a clip a set number of times, with a back-and-forth option once Reverse Video ships. | AVMutableComposition | S | Guess: short social clips | Later (wk 2) |
@@ -169,9 +170,9 @@ Folded in: Split PDF by Size (an option in Split / Extract Pages, and worth addi
 | # | Tool | What it does | Built with | Effort | Demand signal | Status |
 |---|---|---|---|---|---|---|
 | 70 | Convert Documents | Converts between Word, RTF, OpenDocument, HTML and plain text. | AppKit (NSAttributedString document types) | S | Research: general converters draw 23 to 32M visits a month | Later (wk 6) |
-| 71 | Markdown to PDF | Turns Markdown files into clean PDFs or Word files. | swift-markdown (Apache 2.0, bundled), WebKit | M | Toolbox has it | Later (wk 6) |
+| 71 | Markdown to PDF | Turns Markdown files into clean PDFs or Word files. | Our own Markdown reader in FitCore (built instead of bundling swift-markdown), WebKit | M | Toolbox has it | Later (wk 6) |
 | 72 | Convert to Markdown | Turns Word files, PDFs and web pages into Markdown for notes or AI chats. | PDFKit, NSAttributedString, our own Markdown writer | M | Research: people shrink PDFs to fit AI uploads; Markdown is a smaller route | Later (wk 6) |
-| 73 | Compress PowerPoint & Word | Shrinks big PPTX, DOCX and XLSX files by recompressing the images inside. | ZIP code shared with Zip & Unzip, ImageIO | M | Fits "fit under any limit": decks too big to email | Later (wk 6) |
+| 73 | Compress PowerPoint & Word | Shrinks big PPTX, DOCX and XLSX files by recompressing the images inside. | Own ZIP code in FitCore (`PackageZip`, separate from Zip & Unzip for now), ImageIO | M | Fits "fit under any limit": decks too big to email | Later (wk 6) |
 | 74 | Convert Pages, Numbers & Keynote | Exports iWork files in batch to Word, Excel, PowerPoint or PDF. | Apple Events to Pages, Numbers and Keynote (must be installed; asks for Automation permission) | M | Guess: iWork files sent to Windows users | Later (wk 6) |
 | 75 | EPUB to PDF | Turns an EPUB ebook into a PDF for printing or annotating. | ZIP reader, WebKit paged PDF | M | Guess | Later (wk 6) |
 | 76 | Email to PDF | Saves .eml email files as PDFs, with attachments listed. | Our own MIME parser, WebKit; Outlook .msg would need more work | M | Guess: records and legal | Later (wk 9) |
@@ -319,7 +320,6 @@ Why this order: weeks 2 and 3 finish the research's v1.1 list. Week 6 follows Zi
 
 These came up in the research or on competitor lists and are not in the catalog.
 
-- **Download Video**: relies on scrapers that break often, raises platform terms issues, and needs the network.
 - **Clipboard History, Keep Awake**: Research cut them as Mac utilities "Raycast and Toolbox already own". Keeping the Mac awake is already part of the job pipeline.
 - **Uninstall App**: free AppCleaner exists, it needs Full Disk Access, and deleting the wrong support files invites one-star reviews.
 - **Fix "App Is Damaged"** (clearing quarantine): teaches people to bypass Gatekeeper. Check App Signature covers the safe half.

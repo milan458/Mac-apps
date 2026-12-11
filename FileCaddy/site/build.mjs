@@ -2,9 +2,11 @@
 //   node build.mjs                      uses ./content
 //   CONTENT_DIR=/path node build.mjs    uses another content folder (testing)
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { lightDarkFallback } from "./css-fallback.mjs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ENGINES, devToolHtml } from "./devtools.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const contentDir = process.env.CONTENT_DIR || join(here, "content");
@@ -32,9 +34,10 @@ const webtools = readJson("webtools.json", []);
 const aiPage = readJson("ai.json", null);
 const home = readJson("home.json", {});
 // Asset URLs carry a content hash (?v=…), so /assets/* can be cached for a year without visitors getting stale files.
-const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) h.update(readFileSync(join(here, "src", "assets", f))); return h.digest("hex").slice(0, 10); };
+const assetV = (...files) => { const h = createHash("sha256"); for (const f of files) { h.update(readFileSync(join(here, "src", "assets", f))); if (f.endsWith(".css")) h.update(readFileSync(join(here, "css-fallback.mjs"))); } return h.digest("hex").slice(0, 10); };
 // A module that imports others is versioned by all of them (the import itself is stamped after the copy below).
-const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"] };
+const ASSET_DEPS = { "video-tool.js": ["video-tool.js", "fit-video.js"],
+  ...Object.fromEntries(Object.values(ENGINES).map((e) => [e.js, [e.js, "devtool.js"]])) };
 const asset = (root, file) => `${root}assets/${file}?v=${assetV(...(ASSET_DEPS[file] || [file]))}`;
 
 const URL_BASE = (site.url || "https://filecaddy.app").replace(/\/$/, "");
@@ -53,7 +56,14 @@ const toolsIn = (id) => tools.filter((t) => t.category === id);
 const readyTools = tools.filter((t) => t.status !== "coming");
 const TOOL_COUNT = readyTools.length;
 const planned = arr(roadmap.planned);
+// The latest release's new tools (roadmap.latest): the home banner and the top of What's new show them.
+const latest = roadmap.latest && arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean).length
+  ? { ...roadmap.latest, list: arr(roadmap.latest.tools).map((slug) => toolBySlug[slug]).filter(Boolean) } : null;
 const PLANNED_COUNT = planned.reduce((n, w) => n + arr(w.tools).length, 0);
+// What's next: the first planned week, or else the tools with a page marked "coming" (built, not released yet).
+const NEXT = () => (planned.length ? arr(planned[0].tools) : tools.filter((t) => t.status === "coming"));
+const NEXT_LABEL = () => (planned.length ? planned[0].label || "Next" : "Coming soon");
+const NEXT_COUNT = () => (planned.length ? PLANNED_COUNT : NEXT().length);
 const CADENCE = roadmap.cadence || "new tools every week";
 
 // ---------- helpers ----------
@@ -93,6 +103,9 @@ const ICON_OBJ = {
 const ICON_COLORS = { video: ["#FFA074", "#E8452A", "#FF7A59", "#8E2410"], audio: ["#FFD666", "#F08A00", "#FFAE3D", "#8A4500"],
   images: ["#7CD0FF", "#1F7FE0", "#4DA8FF", "#0B3F86"], pdf: ["#CDB0FF", "#7C3AED", "#A378FF", "#3D158C"], files: ["#6FEAD6", "#0F9488", "#3BCBB6", "#0A4E47"] };
 const ACT_PATH = {
+  barcode: "M4 5v14M7 5v14M11 5v14M13 5v14M17 5v14M20 5v14", mail: "M3 6h18v12H3zM3 6l9 7 9-7",
+  database: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  key: "M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 11h10M18 11v3M15 11v2",
   compress: "M4 4l5 5M9 4v5H4M20 20l-5-5M15 20v-5h5", convert: "M4 8h14l-3-3M20 16H6l3 3",
   trim: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.5 7.5L20 18M8.5 16.5L20 6",
   crop: "M6 2v16h16M2 6h16v16", loop: "M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4",
@@ -111,6 +124,15 @@ const ACT_PATH = {
   cal: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", tree: "M4 4h6v5H4zM14 15h6v5h-6zM14 4h6v5h-6zM7 9v8.5h7M10 6.5h4",
   table: "M3 4h18v16H3zM3 10h18M3 15h18M10 4v16", pages: "M8 3h12v14H8zM4 7v14h12", plus: "M12 5v14M5 12h14",
   speed: "M12 13l4-4M4 17a9 9 0 1 1 16 0", sound: "M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6",
+  download: "M12 3v12M7 10l5 5 5-5M5 21h14", phone: "M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  clip: "M6 3h12v18l-6-4-6 4z", snip: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  translate: "M4 5h8M8 3v2M5 11c2-1 4-4 5-6M7 8c1 2 3 3 5 3M13 21l4-10 4 10M14.5 17h5", tag: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01",
+  book: "M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z",
+  scan: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16", print: "M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z",
+  face: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0", expand: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7",
+  qr: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z", user: "M12 8m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0",
+  braces: "M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1",
+  zip: "M5 3h14v18H5zM12 3v2M12 7v2M12 11v2M11 15h2v3h-2z", folder: "M3 6h6l2 2h10v12H3z", board: "M8 4h8v3H8zM6 5H5v16h14V5h-1",
 };
 // What each tool does, by tool name (planned tools too). Anything unlisted gets "plus".
 const ACTION = {
@@ -125,8 +147,33 @@ const ACTION = {
   "Add Page Numbers": "hash", "Crop PDF": "crop", "Grayscale PDF": "half", "Web Page to PDF": "globe", "Extract Images from PDF": "extract",
   "Batch Rename": "rename", "File Checksums": "shield", "Split & Join Files": "split", "Fix File & Photo Dates": "cal",
   "Organize Files into Folders": "tree", "Merge CSV Files": "table",
+  "Make Clips": "phone", "Download Video": "download", "Web Clipper": "clip", "Snip Screen": "snip",
   "Burn in Subtitles": "cc", "Merge Videos": "merge", "Change Speed": "speed", "Replace Audio": "sound", "Fix Audio Sync": "clock",
-  "Loop Video": "loop", "GIF to Video": "convert",
+  "Loop Video": "loop", "GIF to Video": "convert", "Extract Subtitles": "extract", "Translate Subtitles": "translate",
+  "Edit Audio Tags": "tag", "Ringtone Maker": "phone", "Text to Speech": "sound", "Make Audiobook": "book", "Clean Up Audio": "wand",
+  "Normalise Loudness": "sound", "Split Audio": "split", "Remove Silences": "trim", "Scan Document": "scan", "Clean Up Scans": "wand",
+  "Combine Odd & Even Pages": "merge", "Change PDF Page Size": "crop", "PDF Booklet & N-up": "grid", "Batch Print": "print",
+  "Blur Faces": "face", "Redact Image": "redact", "Upscale Image": "expand", "Compress GIF": "compress", "QR Code Maker": "qr",
+  "Scan QR & Barcodes": "search", "Convert Documents": "convert", "Markdown to PDF": "convert", "Convert to Markdown": "text",
+  "Compress PowerPoint & Word": "compress", "Convert Pages, Numbers & Keynote": "convert", "EPUB to PDF": "book",
+  "Convert Spreadsheets": "table", "Split CSV": "split", "Clean Up CSV": "wand", "Convert Data Formats": "convert",
+  "Convert Contacts": "user", "JSON Formatter": "braces", "Open Large CSV": "table", "Zip & Unzip": "zip",
+  "Find Duplicate Files": "pages", "Watched Folders": "folder", "Optimise Copied Images": "board",
+  "PDF to Word": "convert", "Barcode Maker": "barcode", "Word & Character Counter": "hash",
+  "Base64 Encode & Decode": "braces", "PowerPoint to PDF": "convert", "Excel to PDF": "table",
+  "UUID Generator": "hash", "Edit PDF": "rename", "Vocal Remover": "sound", "BPM & Key Finder": "speed",
+  "Signature Maker": "sign", "Colour Picker & Palette": "drop", "Lorem Ipsum & Placeholders": "text",
+  "Timestamp Converter": "clock", "Remove Video Background": "wand", "Record Screen": "record",
+  "Image to SVG": "expand", "Compare Documents": "pages", "Edit GIF": "loop", "Icon & Favicon Maker": "grid",
+  "Clean Up Text": "wand", "PDF to Excel": "table", "Passport Photo": "face", "Enhance Photos": "wand",
+  "PDF to PowerPoint": "convert", "PDF to EPUB": "book", "Split Image": "grid", "JWT Decoder": "key",
+  "Reverse Video & Audio": "loop", "Bass Boost & EQ": "sound", "URL Encode & Decode": "globe",
+  "Regex Tester": "search", "Change Pitch": "sound", "Audiogram": "sound", "Photos to Video": "combine",
+  "Make PDF Fillable": "check", "Blur Background": "face", "Translate Documents": "translate",
+  "Merge Word Documents": "merge", "Email to PDF": "mail", "Open Winmail.dat": "mail",
+  "Open SQLite Database": "database", "Remove Object": "wand", "Convert Fonts": "letter", "Add Subtitle Track": "cc",
+  "Watermark Video": "drop", "Frame & Beautify Images": "crop", "Side by Side Video": "combine",
+  "Live Photo to Video": "convert", "Find Large Files": "search",
 };
 const ICON_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="fci-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -147,7 +194,14 @@ const badges = (t) => (t.status === "coming" ? '<span class="badge soon">Coming 
 
 // Page spec: review gate, byline/dates, sources, "how it was made", tracked download links.
 const MAKER = "Inertia Projects";
-const indexable = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+// Every content page is indexable and listed in sitemap.xml and llms*.txt. Whether a page has been
+// reviewed and tested by hand only changes its "How it was made" line (`reviewed`).
+const reviewed = (item) => !!(item && item.review && item.review.reviewed && item.review.tested);
+const indexable = (item) => !!item;
+// Free browser tools are grouped for the hub page, footer and "more tools" lists.
+const webGroup = (w) => w.group || (ENGINES[w.engine] ? "dev" : "video");
+const WEB_GROUPS = [["dev", "Developer tools", "Decode, convert and compare, all in your browser."], ["video", "Video", "Shrink and convert video without uploading it."]];
+const webList = (root, list) => `<ul class="webList">${list.map((o) => `<li><a href="${root}${esc(o.slug)}/"><b>${esc(o.name)}</b><span>${esc(o.blurb || o.intro)}</span></a></li>`).join("")}</ul>`;
 const fmtDate = (d) => {
   if (!d) return "";
   const t = new Date(`${d}T00:00:00Z`);
@@ -206,7 +260,7 @@ const testBox = (item) => item.test && item.test.result
   ? `<section class="band tight" aria-labelledby="test-h"><div class="wrap narrow"><div class="tested glass"><h2 id="test-h">We tested it</h2><p>${esc(item.test.result)}</p></div></div></section>` : "";
 const sourcesHtml = (item) => arr(item.sources).length
   ? `<section class="band tight" aria-labelledby="src-h"><div class="wrap narrow"><h2 id="src-h" class="small2">Sources</h2><ol class="sources">${arr(item.sources).map((x) => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.title || x.url)}</a></li>`).join("")}</ol></div></section>` : "";
-const madeLine = (item) => `<div class="wrap narrow band tight"><p class="made">${indexable(item) ? `Drafted with AI help, tested and checked by ${MAKER}.` : `Drafted with AI help. Testing and review by ${MAKER} in progress.`}</p></div>`;
+const madeLine = (item) => `<div class="wrap narrow band tight"><p class="made">${reviewed(item) ? `Drafted with AI help, tested and checked by ${MAKER}.` : `Drafted with AI help. Testing and review by ${MAKER} in progress.`}</p></div>`;
 const authorLd = () => ({ "@type": "Organization", name: MAKER, url: abs("about/") });
 const pageLd = (item, path, name) => ({
   "@context": "https://schema.org", "@type": "WebPage", name, url: abs(path), author: authorLd(),
@@ -238,8 +292,13 @@ const icon = {
   theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
 };
 
+// Sale bar above every page while launchOffer.banner is on; site.js hides it after the end date
+// and wires the copy button.
+const offerBar = (root) => launchOffer && launchOffer.banner
+  ? `<div class="offerBar" data-until="${esc(launchOffer.until)}"><p><b>${esc(launchOffer.label || "Launch offer")}:</b> ${esc(launchOffer.percent)}% off FileCaddy with code <button type="button" class="code" data-copy="${esc(launchOffer.code)}" aria-label="Copy code ${esc(launchOffer.code)}">${esc(launchOffer.code)}</button> at checkout, until ${esc(fmtDate(launchOffer.ends))}. <a href="${root}pricing/">See prices</a></p></div>`
+  : "";
 const header = (root, current) => `<a class="skip" href="#main">Skip to content</a>
-<header class="siteHead">
+${offerBar(root)}<header class="siteHead">
  <nav aria-label="Main">
   <a class="mark" href="${root}">${appIcon(root, 32, "logo", true)}${esc(site.name)}</a>
   <div class="navLinks">
@@ -270,8 +329,9 @@ const footer = (root) => {
    <div><h2>Learn</h2><ul>
     <li><a href="${root}guides/">Guides</a></li>${guides.slice(0, 6).map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}
     <li><a href="${root}glossary/">Glossary</a></li>
-    <li><a href="${root}mcp/">Use with AI apps (MCP)</a></li>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.name)} (free, online)</a></li>`).join("")}
+    <li><a href="${root}mcp/">Use with AI apps (MCP)</a></li>
    </ul></div>
+   ${webtools.length ? `<div><h2><a href="${root}free-tools/">Free online tools</a></h2><ul>${webtools.map((w) => `<li><a href="${root}${esc(w.slug)}/">${esc(w.short || w.name)}</a></li>`).join("")}</ul></div>` : ""}
    <div><h2>${esc(site.name)}</h2><ul>
     <li><a href="${root}tools/">All tools</a></li>
     <li><a href="${root}new/">What's new</a></li>
@@ -562,7 +622,7 @@ const toolStage = (t) => {
 /** "Part of the pack" box used on tool pages. */
 const packBox = (root) => `<section class="band tight" aria-labelledby="pack-h"><div class="wrap"><div class="packBox glass">
  <div><h2 id="pack-h">${TOOL_COUNT} Mac tools in one app, ${esc(CADENCE)}</h2>
- <p>One download, one price, and every tool we add is included. Next up: ${esc(arr(planned[0] && planned[0].tools).slice(0, 3).map((x) => x.name).join(", "))}${arr(planned[0] && planned[0].tools).length > 3 ? " and more" : ""}.</p></div>
+ <p>One download, one price, and every tool we add is included. ${NEXT().length ? `Next up: ${esc(NEXT().slice(0, 3).map((x) => x.name).join(", "))}${NEXT().length > 3 ? " and more" : ""}.` : ""}</p></div>
  <div class="ctas"><a class="btn ghost small" href="${root}tools/">See all ${TOOL_COUNT} tools</a>${buyButton(root, "btn main small", "Get it now")}</div>
 </div></div></section>`;
 
@@ -575,6 +635,18 @@ const toolCard = (root, t) => `<div class="tile">${packTile(root, t).replace(/^<
 
 // One pricing card, as on mactoolbox.app: pick the number of Macs, see one price and one button.
 // Radios + :has() switch the plan, so it works without JavaScript.
+// Launch offer (content/site.json > launchOffer): a line on each plan with its price after the Dodo
+// discount code. Left out of builds after the end date, and site.js hides it once that day is over (UTC).
+const launchOffer = (() => {
+  const o = site.launchOffer;
+  if (!o || !o.code || !(o.percent > 0) || !o.ends) return null;
+  const until = new Date(`${o.ends}T00:00:00Z`);
+  until.setUTCDate(until.getUTCDate() + 1);
+  return isNaN(until) || until <= new Date() ? null : { ...o, until: until.toISOString() };
+})();
+const offerLine = (p) => launchOffer
+  ? `<p class="pOffer" data-until="${esc(launchOffer.until)}">${esc(launchOffer.label || "Launch offer")}: <b>$${(Math.round(p.price * (100 - launchOffer.percent)) / 100).toFixed(2)}</b> with code <b class="code">${esc(launchOffer.code)}</b> at checkout (${esc(launchOffer.percent)}% off), until ${esc(fmtDate(launchOffer.ends))}.</p>`
+  : "";
 const lockIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg>';
 const pricing = (root, withHeading = true) => {
   const plans = paidPlans(), first = plans.find((p) => p.featured) || plans[0];
@@ -588,7 +660,7 @@ const pricing = (root, withHeading = true) => {
    <div class="pTop">
     <div class="pHead">${appIcon(root, 52, "appIcon")}<div><b>${esc(site.name)}</b><span>All ${TOOL_COUNT} tools and every 1.x update, on your Macs.</span></div></div>
     <fieldset class="pSeg"><legend class="sr">How many Macs</legend>${plans.map((p) => `<input class="sr" type="radio" name="plan" id="pp-${esc(p.id)}"${p === first ? " checked" : ""}><label for="pp-${esc(p.id)}">${esc(p.name)}</label>`).join("")}</fieldset>
-    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p><a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
+    ${plans.map((p) => `<div class="pPlan" data-plan="${esc(p.id)}"><div class="amt">$${esc(p.price)}<small>one-time</small></div><p class="pDetail">${esc(p.detail)}</p>${offerLine(p)}<a class="btn main" href="${buyHref(root, p)}">Buy for ${esc(p.name)}</a></div>`).join("")}
     <p class="pFine">${esc(site.requirements)} · <b>Notarized by Apple</b> · ${esc(site.refund)}</p>
     <p class="pFine pPay">${lockIcon}<span>Checkout by Dodo Payments, our merchant of record. One-time payment in US dollars; tax is added at checkout where it applies.</span></p>
    </div>
@@ -652,7 +724,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
   const description = `${TOOL_COUNT} Mac tools in one app, ${CADENCE}. ${site.pitch}`;
   const fitRows = [...heroRows.slice(0, 2).map((r) => ["video", r.name, r.after ? `${r.before} → ${r.after}` : r.note]),
     ...arr(toolBySlug["compress-pdf-mac"]?.window?.rows).slice(0, 1).map((r) => ["pdf", r.name, r.after ? `${r.before} → ${r.after}` : r.note])];
-  const next = arr(planned[0] && planned[0].tools);
+  const next = NEXT();
   // Hero and picture cards follow setapp.com; the rest follows mactoolbox.app (showcase, feature cards, tool rows, comparison cards).
   const job = (i) => ({ ...i, t: toolBySlug[i.slug] });
   const shelves = arr(home.shelves).map((s) => ({ ...s, items: arr(s.items).map(job).filter((i) => i.t) })).filter((s) => s.items.length);
@@ -687,7 +759,7 @@ const addPage = (meta, html) => { pages.push({ index: true, ...meta }); write(me
 <section class="hSky" aria-labelledby="hero-h">
  <svg class="hClouds" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><ellipse cx="220" cy="120" rx="170" ry="34"/><ellipse cx="330" cy="150" rx="110" ry="24"/><ellipse cx="1180" cy="90" rx="200" ry="40"/><ellipse cx="1060" cy="140" rx="120" ry="26"/></svg>
  <div class="wrap center">
-  ${next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(planned[0].label || "Next")}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
+  ${latest ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(latest.label)}: ${esc(latest.list.slice(0, 2).map((t) => t.name).join(", "))}${latest.list.length > 2 ? ` and ${latest.list.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : next.length ? `<a class="hNew" href="${root}new/"><span>New</span>${esc(NEXT_LABEL())}: ${esc(next.slice(0, 2).map((x) => x.name).join(", "))}${next.length > 2 ? ` and ${next.length - 2} more` : ""} <span aria-hidden="true">→</span></a>` : ""}
   <h1 id="hero-h">Every file tool<br>your Mac needs</h1>
   <p class="lead">${TOOL_COUNT} tools for video, audio, images and PDFs in one app. Drop a file, say where it's going, done. Runs on your Mac. Pay once.</p>
   <div class="ctas">${buyButton(root, "btn main", `Get it for $${esc(PRICE())}`)}<a class="btn ghost" href="#shelves">Explore the tools</a></div>
@@ -742,7 +814,7 @@ ${startHere.length ? `<section class="band tight" aria-labelledby="start-h">
  <div class="wrap">
   <h2 id="kinds-h">Browse by kind of file</h2>
   <ul class="hKinds">${CAT_ORDER.map((id) => { const list = toolsIn(id).filter((t) => t.status !== "coming"); return `<li class="${id}"><a href="${root}${esc(catById[id].slug)}/"><span class="kIcons">${list.slice(0, 3).map((t) => toolIcon(t, 40)).join("")}</span><b>${esc(catById[id].label)}</b><span class="n">${plural(list.length, "tool")}</span><span class="ex">${esc(list.slice(0, 3).map((t) => t.name).join(" · "))}</span></a></li>`; }).join("")}
-   ${next.length ? `<li class="wk"><a href="${root}new/"><span class="kIcons">${next.slice(0, 3).map((x) => toolIcon(x, 40)).join("")}</span><b>Coming next</b><span class="n">${plural(PLANNED_COUNT, "tool")} planned</span><span class="ex">${esc(next.slice(0, 3).map((x) => x.name).join(" · "))}</span></a></li>` : ""}
+   ${next.length ? `<li class="wk"><a href="${root}new/"><span class="kIcons">${next.slice(0, 3).map((x) => toolIcon(x, 40)).join("")}</span><b>Coming next</b><span class="n">${plural(NEXT_COUNT(), "tool")} ${planned.length ? "planned" : "on the way"}</span><span class="ex">${esc(next.slice(0, 3).map((x) => x.name).join(" · "))}</span></a></li>` : ""}
   </ul>
  </div>
 </section>
@@ -813,7 +885,12 @@ addPage({ path: "new/", title: "What's new", summary: `${TOOL_COUNT} tools at la
   <p class="lead">${esc(site.name)} has ${TOOL_COUNT} tools today and adds new ones every week through the app's normal update. Every tool added in 1.x is included in the one-time price.</p>
   <div class="ctas">${buyButton(root)}<a class="btn ghost" href="mailto:${esc(site.supportEmail)}?subject=Tool%20request">Request a tool</a></div>
  </div></section>
-<section class="band tight" aria-labelledby="launch-h"><div class="wrap">
+${latest ? `<section class="band tight" aria-labelledby="latest-h"><div class="wrap">
+  <h2 id="latest-h">${esc(latest.label)}</h2>
+  <p class="lead" style="font-size:17px">${esc(latest.note || "")}</p>
+  <ul class="packGrid">${latest.list.map((t) => packTile(root, t)).join("")}</ul>
+</div></section>
+` : ""}<section class="band tight" aria-labelledby="launch-h"><div class="wrap">
   <h2 id="launch-h">In the app now</h2>
   <p class="lead" style="font-size:17px">${TOOL_COUNT} tools across video, audio, images, PDF and files.</p>
   <ul class="packGrid">${readyTools.map((t) => packTile(root, t)).join("")}${tools.filter((t) => t.status === "coming").map((t) => packTile(root, t, "Coming soon")).join("")}</ul>
@@ -842,7 +919,7 @@ for (const t of tools) {
   <h1 class="page" style="max-width:20em;margin-inline:auto">${esc(t.h1)}${badges(t)}</h1>
   ${byline(root, t)}
   <p class="lead">${esc(t.intro)}</p>
-  <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(cat.name === "PDF" ? "PDF" : cat.name.toLowerCase())} tools</a></div>
+  <div class="ctas">${buyButton(root, "btn main", "Get it now")}<a class="btn ghost" href="${root}${esc(cat.slug)}/">More ${esc(({ PDF: "PDF", Images: "image", Files: "file" })[cat.name] || cat.name.toLowerCase())} tools</a></div>
   <p class="note">Part of the ${TOOL_COUNT}-tool pack: $${esc(PRICE())} once, ${esc(site.refund)}. Runs on your Mac; nothing is uploaded.</p>
   ${phonePanel(root)}
   ${askAi(`How do I use ${site.name}'s ${t.name} on a Mac, and how does it compare with doing it in the apps built into macOS?`, `${t.slug}/`, `Ask AI about ${t.name}`)}
@@ -937,7 +1014,9 @@ for (const w of webtools) {
   const targets = arr(w.targets);
   const def = targets.find((t) => t.default) || targets[0];
   const text = [w.h1, w.intro, ...arr(w.steps).flat(), ...arr(w.faq).flatMap((f) => [f.q, f.a])].filter(Boolean).join("\n");
-  const tool = (root) => `<section id="tool" class="webtool glass" data-state="idle" data-suffix="${esc(w.suffix || "small")}" aria-label="${esc(w.name)}">
+  const dev = ENGINES[w.engine];
+  const siblings = webtools.filter((o) => o !== w && webGroup(o) === webGroup(w));
+  const tool = (root) => dev ? devToolHtml(w) : `<section id="tool" class="webtool glass" data-state="idle" data-suffix="${esc(w.suffix || "small")}" aria-label="${esc(w.name)}">
   <input id="file" type="file" accept="video/*,.mkv,.mov,.webm" hidden>
   <div data-show="idle"><div id="drop" class="drop" role="button" tabindex="0" aria-describedby="drop-sub">
    <svg class="dropIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -959,24 +1038,41 @@ for (const w of webtools) {
     layout({ path, current: "tools", noindex: !indexable(w), ct, title: w.metaTitle || `${w.h1} · ${site.name}`, description: w.metaDescription || w.intro || "",
       head: (root) => `\n<link rel="stylesheet" href="${asset(root, "tool.css")}">`,
       jsonld: [crumbsLd([["All tools", "tools/"], [w.h1, path]]),
-        { "@context": "https://schema.org", "@type": "WebApplication", name: `${w.name} by ${site.name}`, url: abs(path), applicationCategory: "MultimediaApplication",
-          operatingSystem: "Any (runs in the browser)", browserRequirements: "A browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
+        { "@context": "https://schema.org", "@type": "WebApplication", name: `${w.name} by ${site.name}`, url: abs(path), applicationCategory: dev ? "DeveloperApplication" : "MultimediaApplication",
+          operatingSystem: "Any (runs in the browser)", browserRequirements: dev ? "Any modern browser with JavaScript" : "A browser with WebCodecs: recent Chrome, Edge, Safari or Firefox",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: authorLd(), publisher: authorLd(),
           ...(w.published ? { datePublished: w.published } : {}), ...(w.updated || w.published ? { dateModified: w.updated || w.published } : {}) },
         ...(arr(w.faq).length ? [faqLd(w.faq)] : [])],
       body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["All tools", "tools/"], [w.h1]])}
   <h1 class="page">${esc(w.h1)}</h1>${byline(root, w)}<p class="lead">${esc(w.intro)}</p>
   ${arr(w.badges).length ? `<p class="toolBadges">${arr(w.badges).map((b) => `<span>${esc(b)}</span>`).join("")}</p>` : ""}
-  ${tool(root)}
+  ${dev ? `</div><div class="wrap devWide">${tool(root)}</div><div class="wrap narrow">` : tool(root)}
   <div class="prose">
    <h2>How to use it</h2><ol class="guideSteps">${arr(w.steps).map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join("")}</ol>
    ${w.table ? `<h2>${esc(w.table.h2)}</h2><div class="tableScroll"><table class="dataTable"><thead><tr>${arr(w.table.head).map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${arr(w.table.rows).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${w.table.note ? `<p class="note">${esc(w.table.note)}</p>` : ""}` : ""}
   </div>
   ${arr(w.faq).length ? `<h2>Questions</h2>${arr(w.faq).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : ""}
   ${relGuides.length ? `<h2 style="margin-top:36px;font-size:26px">Guides</h2><ul>${relGuides.map((g) => `<li><a href="${root}guides/${esc(g.slug)}/">${esc(g.h1)}</a></li>`).join("")}</ul>` : ""}
-  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2>${toolGrid(root, relTools)}` : ""}</div></section>
+  ${relTools.length ? `<h2 style="margin-top:36px;font-size:26px">In the Mac app</h2>${toolGrid(root, relTools)}` : ""}
+  ${siblings.length ? `<h2 style="margin-top:36px;font-size:26px">More free ${webGroup(w) === "dev" ? "developer " : ""}tools</h2>${webList(root, siblings)}` : ""}</div></section>
 ${testBox(w)}${sourcesHtml(w)}${ctaBand(root, ct, `Every file tool your Mac needs`, tryText())}${madeLine(w)}
-<script type="module" src="${asset(root, "video-tool.js")}"></script>` }));
+<script type="module" src="${asset(root, dev ? dev.js : "video-tool.js")}"></script>` }));
+}
+
+// Hub for the free browser tools: /free-tools/
+if (webtools.length) {
+  const path = "free-tools/", ct = "web_free_tools", live = webtools.filter(indexable);
+  const title = "Free online tools: developer tools and a video compressor";
+  const desc = "Free tools that run in your browser: text compare, Unix timestamp converter, JWT decoder, UUID generator, hex to RGB, YAML and CSV converters, cron and more. Nothing is uploaded.";
+  addPage({ path, title: "Free online tools", summary: desc, kind: "Page", text: webtools.map((w) => `${w.name}: ${w.intro}`).join("\n"), index: live.length > 0 },
+    layout({ path, current: "tools", noindex: !live.length, ct, title: `Free Online Tools, No Upload · ${site.name}`, description: desc.slice(0, 158),
+      jsonld: [crumbsLd([["Free online tools", path]]), { "@context": "https://schema.org", "@type": "ItemList", name: title,
+        itemListElement: webtools.map((w, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`${w.slug}/`), name: w.name })) }],
+      body: (root) => `<section class="band"><div class="wrap narrow">${crumbsHtml(root, [["Free online tools"]])}
+  <h1 class="page">Free online tools</h1><p class="lead">Small tools that run entirely in your browser. No sign-up, no limits, and nothing you paste or drop is uploaded.</p>
+  ${WEB_GROUPS.map(([g, name, lead]) => { const list = webtools.filter((w) => webGroup(w) === g); return list.length ? `<h2 style="margin-top:32px">${esc(name)}</h2><p>${esc(lead)}</p>${webList(root, list)}` : ""; }).join("")}
+  <h2 style="margin-top:40px">Need it on your Mac?</h2><p>${esc(site.name)} is ${TOOL_COUNT} file tools in one Mac app: video, audio, images and PDFs, all on-device, for one price. <a href="${root}tools/">See every tool</a>.</p>
+ </div></section>${ctaBand(root, ct, "Every file tool your Mac needs", tryText())}` }));
 }
 
 // AI apps (MCP server and CLI): /mcp/. The app's Settings › AI apps links here.
@@ -1019,7 +1115,7 @@ const pricingFaq = [
 addPage({ path: "pricing/", title: "Pricing", summary: "Pay once: $19 for 1 Mac, $29 for 3, $39 for 5.", kind: "Page" },
   layout({ path: "pricing/", current: "pricing", ct: "web_pricing", title: `Pricing · ${site.name}`, description: "FileCaddy is a one-time purchase: $19 for one Mac, $29 for three, $39 for five. Every tool included, 7-day refund.",
     jsonld: [crumbsLd([["Pricing", "pricing/"]]), faqLd(pricingFaq), appLd()],
-    body: (root) => `<section class="band" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
+    body: (root) => `<section class="band pricingPage" style="padding-bottom:0"><div class="wrap">${crumbsHtml(root, [["Pricing"]])}<div class="titled">${appIcon(root, 72, "appIcon", true)}<h1 class="page">Pay once. Keep it.</h1></div><p class="lead">Every tool, every 1.x update, one payment.</p></div></section>
 ${pricing(root, false)}
 <section class="band tight"><div class="wrap split"><div><h2>Questions</h2>${askAi(`What is ${site.name} for Mac, what does it cost, and how is it different from the apps built into macOS?`, "pricing/")}</div>${faqHtml([["", pricingFaq]])}</div></section>${ctaBand(root, "web_pricing", `Every tool for $${PRICE()}`, tryText())}` }));
 
@@ -1214,7 +1310,7 @@ addPage({ path: "security/", title: "Security", summary: "On-device processing, 
     ["Signed and notarized", "Each release is signed with an Apple Developer ID and notarized by Apple, which scans it for known malware before it can run."],
     ["Hardened runtime", "The app runs with macOS's hardened runtime, which blocks code injection and other tampering."],
     ["No account", "There's nothing to sign up for. A licence key unlocks the paid tools; it's stored in your Mac's Keychain."],
-    ["Originals untouched", "Results are new files saved next to the originals or in a folder you choose. Nothing is overwritten, and a result that isn't smaller is never saved. Only Batch Rename, Organize Files into Folders and Fix File & Photo Dates change files where they are: their names, folders or dates."],
+    ["Originals untouched", "Results are new files saved next to the originals or in a folder you choose. Nothing is overwritten, and a result that isn't smaller is never saved. Only Batch Rename, Organize Files into Folders, Fix File & Photo Dates and Find Duplicate Files change files where they are: their names, folders or dates, or moving extra copies to the Trash when you choose that."],
     ["Permissions, explained first", "FileCaddy asks for notifications when your first long job runs, and for speech recognition the first time you use Transcribe. It reads only the files you drop or choose."],
     ["Updates you can check", "Updates come through Sparkle with a signed feed, so the app only installs builds signed by us."],
     ["No surprises", "No default-app takeovers, no background agents, no settings you can't turn off."],
@@ -1246,9 +1342,18 @@ write("404.html", layout({ path: "404.html", noindex: true, title: `Page not fou
 
 // ---------- static assets, SEO files ----------
 cpSync(join(here, "src"), out, { recursive: true });
-{ // stamp the engine import so a new fit-video.js is never served from a year-long cache
-  const f = join(out, "assets", "video-tool.js");
-  if (existsSync(f)) writeFileSync(f, readFileSync(f, "utf8").replace("from './fit-video.js'", `from './fit-video.js?v=${assetV("fit-video.js")}'`));
+// Older Safari (iOS/iPadOS before 17.5) drops every light-dark() colour: add plain fallbacks it can read.
+for (const f of ["site.css", "tool.css"]) {
+  const p = join(out, "assets", f);
+  if (existsSync(p)) writeFileSync(p, lightDarkFallback(readFileSync(p, "utf8")));
+}
+// Stamp each module's imports (fit-video.js, devtool.js) so a changed helper is never served from a year-long cache.
+for (const [file, deps] of Object.entries(ASSET_DEPS)) {
+  const f = join(out, "assets", file);
+  if (!existsSync(f)) continue;
+  let src = readFileSync(f, "utf8");
+  for (const d of deps.slice(1)) src = src.split(`from './${d}'`).join(`from './${d}?v=${assetV(d)}'`);
+  writeFileSync(f, src);
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -1262,12 +1367,13 @@ write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /go/\n\nSitemap: ${URL_B
 // Tracked download links: /go/download?ct=<token> → the download page (pre-launch: the waitlist). Netlify keeps the query string.
 {
   const lines = [`/go/download  ${site.downloadUrl || "/download/"}  302`];
-  const featured = paidPlans().find((p) => p.featured) || paidPlans()[0];
+  // Plain /buy/ is what the app's "Buy for $19" buttons open, so it goes to the 1-Mac plan (the first).
+  const single = paidPlans()[0];
   for (const p of paidPlans()) {
     const to = p.checkout ? checkoutUrl(p) : "/pricing/";
     lines.push(`/buy/${p.id}/  ${to}  302`, `/buy/${p.id}  ${to}  302`);
   }
-  const buyAll = featured && featured.checkout ? checkoutUrl(featured) : "/pricing/";
+  const buyAll = single && single.checkout ? checkoutUrl(single) : "/pricing/";
   lines.push(`/buy/  ${buyAll}  302`, `/buy  ${buyAll}  302`);
   // Sparkle's update feed lives in the public releases repo, next to the DMGs.
   if (site.releasesRepo) lines.push(`/appcast.xml  https://github.com/${site.releasesRepo}/releases/latest/download/appcast.xml  302`);

@@ -23,7 +23,7 @@
 - After launch, 6 to 7 tools join every week (`content/roadmap.json`); each gets a page here when it ships.
 - Category hubs `/<slug>/`: video-tools-mac, audio-tools-mac, image-tools-mac, pdf-tools-mac, file-tools-mac
 - `/glossary/` and `/glossary/<slug>/` · `/guides/` and `/guides/<slug>/`
-- Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`
+- Free browser tools `/<slug>/` from `content/webtools.json` (no `-mac` suffix: they run in any browser), e.g. `/discord-video-compressor/`, and their hub `/free-tools/`
 - `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/search-index.json`, `/_headers`
 
 ## content/tools.json — array of
@@ -65,6 +65,13 @@ as tools and guides; `test.automated` records the automated browser run, `test.r
    "steps": [["Choose your video.", "…"]], "table": { "h2": "…", "head": [], "rows": [[]], "note": "…" }, "faq": [{ "q": "…", "a": "…" }],
    "tools": ["compress-video-mac"], "guides": ["send-large-video-discord"] }`
 Download token: `web_w_<slug>`.
+Optional for every tool: `"group"` (`"dev"` or `"video"`, for the hub and footer), `"short"` (footer label) and `"blurb"`
+(one line for the hub and "More free tools" lists).
+
+Engines: `fit-video` (above, `src/assets/video-tool.js`) and the developer tools, whose markup is in `devtools.mjs` and
+script in `src/assets/dev-<name>.js` (shared helpers in `devtool.js`): `diff` (text compare), `timestamp`, `jwt`, `uuid`,
+`color`, `yaml` (uses `src/vendor/js-yaml-4.1.0`, MIT), `csv` and `cron`. Developer tools need no `targets` or `suffix`;
+`table.rows` cells may contain `\n` for line breaks.
 
 ## content/compare.json — homepage "what macOS already does"
 `{ "builtIns": [{ "job": "Compress a video to a size limit", "macos": "Not available (QuickTime exports fixed resolutions)", "fileCaddy": "Any size: Discord 10 MB, email 25 MB…", "slug": "compress-video-mac" }],
@@ -85,7 +92,7 @@ Name presets by destination. Sentence case. No emoji.
 4. **Body:** H2s written as the reader's questions or steps. Tables only for real comparisons; numbered steps for how-tos.
    Guides: whatever answers it, usually 1,200–2,000 words, no padding. Tool pages can be shorter.
 5. **One thing only we can add, on every page:** a test run on a Mac (macOS version and date), a real app screenshot,
-   our own number, or a small free tool. Until it exists the page carries a `test.plan` and stays noindex.
+   our own number, or a small free tool. Until it exists the page carries a `test.plan`.
 6. **Sources:** 2–5 primary sources, linked (Apple Support for built-in macOS features; the service's own help page for
    upload limits). Every number links to its source or comes out. No price ranges without a dated source.
 7. **Our own app:** named where it fits, with a plain line that it's ours. No "best" claims without a test.
@@ -99,9 +106,9 @@ Name presets by destination. Sentence case. No emoji.
 12. **How it was made:** one line at the end. Before review: "Drafted with AI help. Testing and review by Inertia Projects in
     progress." After: "Drafted with AI help, tested and checked by Inertia Projects."
 13. **Review before publishing:** Inertia Projects reads each page in its PR, checks facts against sources, runs the test.
-14. **Not in bulk:** at launch only home, tools index, category hubs, pricing, download, privacy, security and about are
-    indexable. Each tool, guide and glossary page becomes indexable only when `review.reviewed` and `review.tested` are
-    true, about 2 a week. Noindexed pages are left out of sitemap.xml and llms*.txt.
+14. **Indexing:** every content page (tools, guides, glossary, free tools) is indexable and listed in sitemap.xml and
+    llms*.txt. Only `/thanks/`, `/404.html` and the share-image page carry `noindex`. `review.reviewed` and `review.tested`
+    only change the "How it was made" line (rule 12).
 
 ### Extra content fields (tools, guides, glossary)
 ```json

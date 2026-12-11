@@ -343,6 +343,10 @@ final class LicenseRulesTests: XCTestCase {
         let tool = ToolDescriptor(id: "t", name: "T", summary: "", categories: [.images], accepts: [.image])
         XCTAssertFalse(LicenseRules.canUse(tool, in: .unlicensed))
         XCTAssertTrue(LicenseRules.canUse(tool, in: .licensed(maskedKey: "••••1234")))
+        XCTAssertFalse(LicenseRules.canUse(tool, in: .unreadable))
+        XCTAssertTrue(LicenseRules.lockedReason(tool, in: .unreadable).suggestion?.contains("Open the FileCaddy app") == true,
+                      "a licence the helper can't read says how to fix it, not that FileCaddy isn't activated")
+        XCTAssertTrue(LicenseRules.lockedReason(tool, in: .unlicensed).message.contains("isn't activated"))
     }
 }
 

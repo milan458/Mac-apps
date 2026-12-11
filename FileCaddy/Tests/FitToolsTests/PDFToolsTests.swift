@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import FitCore
-import FitTools
+@testable import FitTools
 import PDFKit
 import XCTest
 
@@ -125,6 +125,41 @@ final class PDFToolsTests: XCTestCase {
         XCTAssertTrue(sizes.allSatisfy { $0.bytes > 0 })
     }
 
+    /// Compress PDF runs in the `filecaddy` helper inside the app. Exercise that path with the
+    /// helper `swift test` just built, including an error coming back from it.
+    func testCompressPDFThroughHelperProcess() async throws {
+        let helper = Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("filecaddy")
+        guard FileManager.default.isExecutableFile(atPath: helper.path) else {
+            throw XCTSkip("filecaddy isn't built next to the tests")
+        }
+        setenv(PDFEngineProcess.overrideVariable, helper.path, 1)
+        defer { unsetenv(PDFEngineProcess.overrideVariable) }
+        XCTAssertEqual(PDFEngineProcess.helperURL?.path, helper.path)
+
+        let pdf = try Fixtures.pdf(in: dir, name: "photos.pdf", pages: 2, withPhotos: true)
+        let progress = ProgressLog()
+        let medium = dir.appendingPathComponent("medium.pdf")
+        try await PDFCompressionEngine.compress(pdf, level: .medium, password: nil, to: medium, progress: { progress.add($0) })
+        XCTAssertEqual(PDFDocument(url: medium)?.pageCount, 2)
+        XCTAssertLessThan(ByteSize.of(medium), ByteSize.of(pdf))
+        XCTAssertEqual(progress.last, 1)
+
+        let pages = dir.appendingPathComponent("rasterized.pdf")
+        try await PDFCompressionEngine.rasterizeAll(pdf, password: nil, dpi: 50, quality: 0.4, to: pages)
+        XCTAssertEqual(PDFDocument(url: pages)?.pageCount, 2)
+
+        let out = try await runTool("compress-pdf", [pdf], into: dir, set: ["level=strong"])
+        XCTAssertNotNil(out[0].report, "\(out[0])")
+
+        do {
+            try await PDFCompressionEngine.compress(dir.appendingPathComponent("missing.pdf"), level: .light, password: nil,
+                                                    to: dir.appendingPathComponent("x.pdf"))
+            XCTFail("expected a failure")
+        } catch let f as ToolFailure {
+            XCTAssertTrue(f.message.contains("missing.pdf"), f.message)
+        }
+    }
+
     func testPasswordRoundTrip() async throws {
         let pdf = try Fixtures.pdf(in: dir, name: "doc.pdf", pages: 3)
         let added = try await runTool("pdf-password", [pdf], into: dir, set: ["action=add", "password=secret123"])
@@ -185,4 +220,11 @@ final class PDFToolsTests: XCTestCase {
             XCTAssertTrue(out[0].isFailed, "\(id): \(out[0])")
         }
     }
+}
+
+private final class ProgressLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [Double] = []
+    func add(_ v: Double) { lock.lock(); values.append(v); lock.unlock() }
+    var last: Double? { lock.lock(); defer { lock.unlock() }; return values.last }
 }

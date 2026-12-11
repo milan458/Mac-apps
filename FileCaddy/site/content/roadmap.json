@@ -1,46 +1,66 @@
 {
   "cadence": "new tools every week",
   "note": "Planned, not promised: the order changes with what people ask for. Every tool added in 1.x is included in the one-time price.",
-  "launch": { "label": "Launch", "date": "15 December 2026" },
-  "planned": [
-    {
-      "label": "Week 2",
-      "date": "Week of 22 December 2026",
-      "tools": [
-        { "name": "Burn in Subtitles", "category": "video", "summary": "Bake an SRT or VTT file into the picture so captions show in every player." },
-        { "name": "Merge Videos", "category": "video", "summary": "Join clips into one video, even when their sizes and frame rates differ." },
-        { "name": "Change Speed", "category": "video", "summary": "Speed up or slow down a video or audio file, keeping voices natural." },
-        { "name": "Replace Audio", "category": "video", "summary": "Swap or remove a video's soundtrack, or lay music under it." },
-        { "name": "Fix Audio Sync", "category": "video", "summary": "Shift the audio earlier or later when it drifts from the picture." },
-        { "name": "Loop Video", "category": "video", "summary": "Repeat a clip a set number of times." },
-        { "name": "GIF to Video", "category": "video", "summary": "Turn GIFs into MP4s that are a fraction of the size." }
-      ]
-    },
-    {
-      "label": "Week 3",
-      "date": "Week of 29 December 2026",
-      "tools": [
-        { "name": "Zip & Unzip", "category": "files", "summary": "Zip with a password, split archives into parts, and open 7z and RAR files." },
-        { "name": "Watched Folders", "category": "files", "summary": "Drop files in a folder and a chosen tool runs on them automatically." },
-        { "name": "Optimise Copied Images", "category": "images", "summary": "Images you copy get smaller on the clipboard, if you turn it on." },
-        { "name": "Blur Faces", "category": "images", "summary": "Find and blur faces in photos before you share them." },
-        { "name": "Clean Up Audio", "category": "audio", "summary": "Reduce background noise and hum in voice recordings and videos." },
-        { "name": "Upscale Image", "category": "images", "summary": "Enlarge small images on-device with less blur." },
-        { "name": "Redact Image", "category": "images", "summary": "Black out or pixelate areas, or every email and phone number it can read." }
-      ]
-    },
-    {
-      "label": "Week 4",
-      "date": "Week of 5 January 2027",
-      "tools": [
-        { "name": "Translate Subtitles", "category": "video", "summary": "Translate SRT and VTT subtitle files on your Mac, keeping the timings." },
-        { "name": "Extract Subtitles", "category": "video", "summary": "Save the subtitle tracks inside MP4 and MOV files as SRT." },
-        { "name": "QR Code Maker", "category": "files", "summary": "Make QR codes for links, Wi-Fi and contacts." },
-        { "name": "Scan QR & Barcodes", "category": "files", "summary": "Read QR codes and barcodes from images and PDFs." },
-        { "name": "JSON Formatter", "category": "files", "summary": "Format, minify and check JSON files." },
-        { "name": "Base64 Encode & Decode", "category": "files", "summary": "Encode and decode files and text." },
-        { "name": "UUID Generator", "category": "files", "summary": "Generate UUIDs in bulk." }
-      ]
-    }
-  ]
+  "latest": {
+    "label": "50 new tools in 1.3",
+    "date": "December 2026",
+    "note": "50 new tools in FileCaddy 1.3, free for everyone who has the app.",
+    "tools": [
+      "pdf-to-word-mac",
+      "barcode-generator-mac",
+      "word-counter-mac",
+      "base64-encode-decode-mac",
+      "powerpoint-to-pdf-mac",
+      "excel-to-pdf-mac",
+      "uuid-generator-mac",
+      "edit-pdf-mac",
+      "vocal-remover-mac",
+      "bpm-key-finder-mac",
+      "signature-maker-mac",
+      "color-picker-from-image-mac",
+      "lorem-ipsum-generator-mac",
+      "unix-timestamp-converter-mac",
+      "remove-background-from-video-mac",
+      "screen-recorder-mac",
+      "png-to-svg-mac",
+      "compare-documents-mac",
+      "edit-gif-mac",
+      "favicon-icon-maker-mac",
+      "clean-up-text-mac",
+      "pdf-to-excel-mac",
+      "passport-photo-maker-mac",
+      "photo-enhancer-mac",
+      "pdf-to-powerpoint-mac",
+      "pdf-to-epub-mac",
+      "split-image-grid-mac",
+      "jwt-decoder-mac",
+      "reverse-video-mac",
+      "bass-booster-mac",
+      "url-encode-decode-mac",
+      "regex-tester-mac",
+      "pitch-changer-mac",
+      "audiogram-maker-mac",
+      "slideshow-maker-mac",
+      "make-pdf-fillable-mac",
+      "blur-photo-background-mac",
+      "translate-documents-mac",
+      "merge-word-documents-mac",
+      "email-to-pdf-mac",
+      "open-winmail-dat-mac",
+      "sqlite-viewer-mac",
+      "remove-object-from-photo-mac",
+      "convert-fonts-mac",
+      "add-subtitle-track-mac",
+      "watermark-video-mac",
+      "add-border-to-image-mac",
+      "side-by-side-video-mac",
+      "live-photo-to-video-mac",
+      "find-large-files-mac"
+    ]
+  },
+  "launch": {
+    "label": "Launch",
+    "date": "15 December 2026"
+  },
+  "planned": []
 }

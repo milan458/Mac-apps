@@ -36,19 +36,24 @@ public struct AgentTool: Sendable {
     public var inputSchema: JSONValue {
         let d = tool.descriptor
         return ToolSchema.inputSchema(fields: fields, defaults: defaults, presets: tool.presets,
-                                      accepts: Array(d.accepts), combines: d.mode == .combine)
+                                      accepts: Array(d.accepts), combines: d.mode == .combine, links: d.acceptsLinks)
     }
 
     /// The description an AI model reads before choosing the tool.
     public var aiDescription: String {
         let d = tool.descriptor
         var parts = [summary]
-        parts.append("Accepts \(d.accepts.map { $0.title.lowercased() }.sorted().joined(separator: ", ")) files"
-            + (d.mode == .combine ? " and combines them into one result." : "; each file gets its own result."))
-        if d.changesOriginals {
-            parts.append("Runs on this Mac; nothing is uploaded. Changes the original files in place (their names, dates or folders, never their contents): every change is checked before any is made, nothing is overwritten, and the result text lists each change. Set previewOnly to true to see the changes without making them.")
+        if d.acceptsLinks {
+            parts.append("Takes web addresses (https://…) in “files”, as well as .webloc and .url link files; each gets its own result.")
+            parts.append("Goes online only to fetch the address given; nothing on this Mac is uploaded. Results are saved in outputFolder, or where FileCaddy's settings say, else in Downloads.")
         } else {
-            parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved under a new name in outputFolder, or where FileCaddy's settings say (filecaddy_status shows where).")
+            parts.append("Accepts \(d.accepts.map { $0.title.lowercased() }.sorted().joined(separator: ", ")) files"
+                + (d.mode == .combine ? " and combines them into one result." : "; each file gets its own result."))
+            if d.changesOriginals {
+                parts.append("Runs on this Mac; nothing is uploaded. Changes the original files in place (their names, dates or folders, never their contents): every change is checked before any is made, nothing is overwritten, and the result text lists each change. Set previewOnly to true to see the changes without making them.")
+            } else {
+                parts.append("Runs on this Mac; nothing is uploaded. Originals are never changed: results are saved under a new name in outputFolder, or where FileCaddy's settings say (filecaddy_status shows where).")
+            }
         }
         if d.outputMustBeSmaller { parts.append("A result that isn't smaller than its original is not saved (reported as skipped).") }
         if let preset { parts.append("Uses the “\(preset)” preset of \(d.name).") }
@@ -88,7 +93,7 @@ public enum AgentBridge {
         MCPTool(name: t.mcpName, title: t.title, description: t.aiDescription, inputSchema: t.inputSchema,
                 outputSchema: ToolSchema.runResultSchema,
                 annotations: ["title": .string(t.title), "readOnlyHint": false, "destructiveHint": .bool(t.tool.descriptor.changesOriginals),
-                              "idempotentHint": false, "openWorldHint": false])
+                              "idempotentHint": false, "openWorldHint": .bool(t.tool.descriptor.acceptsLinks)])
     }
 
     // MARK: Arguments
@@ -103,19 +108,38 @@ public enum AgentBridge {
     }
 
     /// Expands folders (recursively, skipping hidden files) and keeps the given order for files.
-    public static func expand(_ paths: [String], accepting accepts: ((URL) -> Bool)? = nil) throws -> [URL] {
+    /// With `links`, web addresses (https://…) become link files (`WebLinks`) for tools that take them.
+    public static func expand(_ paths: [String], accepting accepts: ((URL) -> Bool)? = nil, links: Bool = false) throws -> [URL] {
         let fm = FileManager.default
         var out: [URL] = []
         for path in paths {
+            if WebLinks.looksLikeAddress(path) {
+                guard links else {
+                    throw ToolFailure("“\(path)” is a web address, and this tool works on files.",
+                                      suggestion: "Pass the absolute path of a file on this Mac.")
+                }
+                out.append(try WebLinks.makeLinkFile(for: path))
+                continue
+            }
             let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else {
                 throw ToolFailure("No such file or folder: \(path).", suggestion: "Use an absolute path, e.g. /Users/you/Movies/clip.mov.")
             }
-            if isDir.boolValue {
-                let items = (fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])?
-                    .compactMap { $0 as? URL } ?? [])
-                    .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+            if isDir.boolValue && !IWorkExport.isDocumentPackage(url) {
+                // Pages, Numbers and Keynote packages count as one file each, not as folders to open.
+                var found: [URL] = []
+                if let walker = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles]) {
+                    for case let item as URL in walker {
+                        if IWorkExport.isDocumentPackage(item) {
+                            walker.skipDescendants()
+                            found.append(item)
+                        } else if (try? item.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                            found.append(item)
+                        }
+                    }
+                }
+                let items = found
                     .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
                 out += items.filter { accepts?($0) ?? true }
             } else {
@@ -166,8 +190,10 @@ public enum AgentBridge {
         let location: OutputLocation
         do {
             let given = paths(arguments["files"])
-            guard !given.isEmpty else { throw ToolFailure("No files given.", suggestion: "Pass absolute paths in “files”.") }
-            inputs = try expand(given, accepting: d.accepts)
+            guard !given.isEmpty else {
+                throw ToolFailure("No files given.", suggestion: d.acceptsLinks ? "Pass web addresses (https://…) in “files”." : "Pass absolute paths in “files”.")
+            }
+            inputs = try expand(given, accepting: d.accepts, links: d.acceptsLinks)
             guard !inputs.isEmpty else {
                 throw ToolFailure("No \(d.accepts.map { $0.title.lowercased() }.sorted().joined(separator: "/")) files in \(given.joined(separator: ", ")).")
             }
@@ -180,7 +206,7 @@ public enum AgentBridge {
                 try FileManager.default.createDirectory(at: defaultFolder, withIntermediateDirectories: true)
                 location = .folder(defaultFolder)
             } else {
-                location = .nextToOriginal
+                location = WebLinks.location(for: inputs, tool: d, preferred: .nextToOriginal)
             }
         } catch {
             return .failure(ToolFailure.from(error).description)
@@ -192,10 +218,12 @@ public enum AgentBridge {
     }
 
     /// Runs prepared inputs and options through the job runner and reports in the run-result shape.
-    /// `onFinished` sees each item as it ends (the CLI prints lines from it).
+    /// `onStatus` sees what an item is doing ("Getting the downloader…"); `onFinished` sees each item
+    /// as it ends (the CLI prints lines from both).
     public static func execute(_ tool: AnyTool, name: String, inputs: [URL], options: Data, location: OutputLocation,
                                maxParallel: Int? = nil,
                                progress: @escaping @Sendable (Double, String?) async -> Void = { _, _ in },
+                               onStatus: (Int, String) -> Void = { _, _ in },
                                onFinished: (Int, [URL], ItemOutcome) -> Void = { _, _, _ in }) async -> (JSONValue, JobSummary) {
         let items = JobRunner.items(for: tool.descriptor, inputs: inputs)
         var fractions = [Double](repeating: 0, count: items.count)
@@ -205,6 +233,10 @@ public enum AgentBridge {
             switch event {
             case .progress(let i, let f):
                 fractions[i] = f
+            case .status(let i, let text):
+                onStatus(i, text)
+                await progress(fractions.reduce(0, +) / Double(max(items.count, 1)), text)
+                continue
             case .finished(let i, let outcome):
                 fractions[i] = 1
                 outcomes[i] = outcome
@@ -427,6 +459,7 @@ public struct FileCaddyMCPHost: MCPToolHost {
         switch license() {
         case .licensed: licence = ["state": "licensed"]
         case .unlicensed: licence = ["state": "unlicensed", "note": "FileCaddy isn't activated on this Mac, so its tools won't run. Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence."]
+        case .unreadable: licence = ["state": "unreadable", "note": "FileCaddy's licence couldn't be read from the Keychain without a password prompt, so its tools won't run. Open the FileCaddy app once, then try again."]
         }
         let usable = LicenseRules.canUse(Self.renameDescriptor, in: license())
         return [
@@ -440,7 +473,8 @@ public struct FileCaddyMCPHost: MCPToolHost {
     public static let instructions = """
     FileCaddy's tools work on files on this Mac: compress video, PDFs and images under a size limit \
     (fitUnder: "discord", "email", "8 MB"…), convert, trim, merge and split PDFs, OCR, remove backgrounds, \
-    batch rename. Pass absolute paths. Originals are never changed, except by the tools marked destructive \
+    batch rename. Pass absolute paths; download_video and web_to_pdf also take web addresses (https://…). \
+    Originals are never changed, except by the tools marked destructive \
     (batch rename, fix file dates, organize files), which change names, dates or folders in place and \
     take previewOnly to show the changes first; each result's path is returned. \
     Call suggest_tools when unsure which tool fits, and filecaddy_status when something is missing.

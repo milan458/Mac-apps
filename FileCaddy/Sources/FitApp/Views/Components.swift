@@ -64,6 +64,7 @@ enum ToolIcon {
         case "convert-video": return "arrow.left.arrow.right"
         case "trim": return "scissors"
         case "resize-crop-video": return "crop"
+        case "make-clips": return "rectangle.portrait.on.rectangle.portrait"
         case "video-to-gif": return "photo.stack"
         // Launch batch A
         case "screen-recording-to-mp4": return "record.circle"
@@ -78,19 +79,61 @@ enum ToolIcon {
         case "compress-audio": return "waveform.path"
         case "merge-audio": return "waveform.path.badge.plus"
         case "transcribe": return "text.bubble"
+        case "edit-audio-tags": return "tag"
+        case "ringtone-maker": return "bell"
+        case "text-to-speech": return "speaker.wave.3"
+        case "make-audiobook": return "book"
+        case "clean-up-audio": return "waveform.badge.magnifyingglass"
+        case "normalise-loudness": return "speaker.wave.2"
+        case "split-audio": return "scissors"
+        case "remove-silences": return "waveform.path.badge.minus"
         case "convert-subtitles": return "captions.bubble"
         case "shift-subtitles": return "clock.arrow.2.circlepath"
+        case "download-video": return "arrow.down.circle"
+        case "burn-subtitles": return "captions.bubble.fill"
+        case "merge-videos": return "plus.rectangle.on.rectangle"
+        case "change-speed": return "gauge.with.dots.needle.67percent"
+        case "replace-audio": return "music.note"
+        case "gif-to-video": return "play.rectangle"
+        case "fix-audio-sync": return "speaker.wave.2"
+        case "loop-video": return "repeat"
+        case "extract-subtitles": return "text.below.photo"
+        case "translate-subtitles": return "character.bubble"
+        // Next 50: week 5
+        case "reverse-media": return "backward"
+        case "audiogram": return "waveform.circle"
+        case "photos-to-video": return "rectangle.stack.badge.play"
+        case "audio-eq": return "slider.vertical.3"
+        case "change-pitch": return "tuningfork"
+        case "url-encode": return "link"
+        case "regex-tester": return "asterisk.circle"
         case "compress-images": return "photo"
         case "convert-images", "heic-to-jpg": return "photo.on.rectangle"
         case "resize-images": return "arrow.up.left.and.arrow.down.right"
         case "remove-background": return "person.crop.rectangle"
         case "extract-text": return "text.viewfinder"
+        case "snip-screen": return "scissors"
+        case "optimise-copied-images": return "doc.on.clipboard"
         case "remove-metadata": return "location.slash"
         // Launch batch C
         case "watermark": return "c.circle"
         case "crop-images": return "crop"
         case "rotate-flip-images": return "rotate.right"
         case "combine-images": return "rectangle.split.2x2"
+        case "blur-faces": return "face.dashed"
+        case "redact-image": return "eye.slash.circle"
+        case "upscale-image": return "plus.magnifyingglass"
+        case "compress-gif": return "arrow.down.right.and.arrow.up.left"
+        case "qr-code-maker": return "qrcode"
+        case "scan-codes": return "qrcode.viewfinder"
+        // Next 50: week 4
+        case "passport-photo": return "person.crop.square"
+        case "enhance-photos": return "wand.and.stars"
+        case "split-image": return "square.grid.3x3"
+        // Next 50: week 6
+        case "blur-background": return "camera.aperture"
+        // Next 50: week 1
+        case "barcode-maker": return "barcode"
         case "compress-pdf": return "doc.zipper"
         case "merge-pdfs": return "doc.on.doc"
         case "split-pdf": return "rectangle.split.2x1"
@@ -107,7 +150,26 @@ enum ToolIcon {
         case "crop-pdf": return "crop"
         case "grayscale-pdf": return "circle.lefthalf.filled"
         case "web-to-pdf": return "globe"
+        case "web-clipper": return "newspaper"
         case "extract-pdf-images": return "photo.artframe"
+        case "scan-document": return "doc.viewfinder"
+        case "clean-up-scans": return "wand.and.stars"
+        case "combine-odd-even": return "arrow.triangle.merge"
+        case "change-page-size": return "arrow.up.left.and.arrow.down.right"
+        case "pdf-booklet": return "book"
+        case "batch-print": return "printer"
+        // Next 50: week 4
+        case "pdf-to-excel": return "tablecells"
+        case "pdf-to-powerpoint": return "rectangle.stack"
+        case "pdf-to-epub": return "book"
+        // Next 50: week 6
+        case "make-pdf-fillable": return "rectangle.and.pencil.and.ellipsis"
+        case "email-to-pdf": return "envelope"
+        // Next 50: week 1
+        case "pdf-to-word": return "doc.richtext.fill"
+        case "word-to-pdf": return "doc.badge.arrow.up"
+        case "powerpoint-to-pdf": return "rectangle.on.rectangle.angled"
+        case "excel-to-pdf": return "tablecells.fill"
         // Launch batch E
         case "batch-rename": return "character.cursor.ibeam"
         case "file-checksums": return "number.square"
@@ -115,6 +177,61 @@ enum ToolIcon {
         case "fix-file-dates": return "calendar.badge.clock"
         case "organize-files": return "folder.badge.gearshape"
         case "merge-csv": return "tablecells"
+        // Documents
+        case "convert-documents": return "doc.text"
+        case "markdown-to-pdf": return "doc.plaintext"
+        case "convert-to-markdown": return "text.alignleft"
+        case "compress-office": return "arrow.down.right.and.arrow.up.left"
+        case "convert-iwork": return "rectangle.on.rectangle"
+        case "epub-to-pdf": return "book"
+        // Batch: data
+        case "convert-spreadsheets": return "tablecells.badge.ellipsis"
+        case "split-csv": return "square.split.1x2"
+        case "clean-up-csv": return "sparkles"
+        case "convert-data-formats": return "chevron.left.forwardslash.chevron.right"
+        case "open-large-csv": return "text.magnifyingglass"
+        case "convert-contacts": return "person.crop.rectangle.stack"
+        case "json-formatter": return "curlybraces"
+        // Batch: files
+        case "zip-unzip": return "archivebox"
+        case "find-duplicate-files": return "square.on.square"
+        // Next 50: week 7
+        case "remove-object": return "eraser"
+        case "convert-fonts": return "textformat"
+        case "add-subtitle-track": return "captions.bubble"
+        case "watermark-video": return "signature"
+        case "beautify-images": return "photo.artframe"
+        case "side-by-side-video": return "rectangle.split.2x1"
+        case "live-photo-to-video": return "livephoto"
+        case "find-large-files": return "externaldrive.badge.exclamationmark"
+        // Next 50: week 4
+        case "jwt-decoder": return "key"
+        // Next 50: week 1
+        case "word-counter": return "textformat.123"
+        case "base64": return "chevron.left.slash.chevron.right"
+        case "uuid-generator": return "number"
+        case "watched-folders": return "eye"
+        // Next 50: week 2
+        case "edit-pdf": return "square.and.pencil"
+        case "vocal-remover": return "music.mic"
+        case "bpm-key-finder": return "metronome"
+        case "signature-maker": return "scribble.variable"
+        case "colour-picker": return "eyedropper"
+        case "placeholder-maker": return "text.justify"
+        case "timestamp-converter": return "clock"
+        // Next 50: week 3
+        case "remove-video-background": return "person.and.background.dotted"
+        case "record-screen": return "rectangle.dashed.badge.record"
+        case "image-to-svg": return "scribble.variable"
+        case "edit-gif": return "play.square.stack"
+        case "icon-maker": return "app.dashed"
+        case "compare-documents": return "plus.forwardslash.minus"
+        case "clean-up-text": return "textformat.abc"
+        // Next 50: week 6
+        case "translate-documents": return "character.book.closed"
+        case "merge-word-documents": return "text.append"
+        case "open-winmail-dat": return "paperclip"
+        case "open-sqlite": return "cylinder.split.1x2"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -239,6 +356,7 @@ enum FileSummary {
 /// Display name for a tool or shortcut id ("heic-to-jpg" → "HEIC to JPG").
 enum ToolNames {
     static func name(for id: String) -> String {
+        if let feature = AppFeatures.descriptor(id) { return feature.name }
         if let s = ToolRegistry.shortcuts.first(where: { $0.id == id }) { return s.name }
         return ToolRegistry.tool(id: id)?.descriptor.name ?? id
     }

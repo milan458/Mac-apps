@@ -12,9 +12,12 @@ workers_dev = true
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "404-page"
-# worker.js runs first for the form endpoints (otherwise the asset layer answers /api/* itself with
-# 405/404 and the Worker never sees them) and for Search Console verification files (no .html redirect).
-run_worker_first = ["/api/*", "/google*.html"]
+# worker.js runs first for every page, so it can send www.filecaddy.app to filecaddy.app (one address
+# for Google; the pages' canonicals and the sitemap already use filecaddy.app), for the form endpoints
+# (otherwise the asset layer answers /api/* itself with 405/404) and for Search Console verification
+# files (no .html redirect). Hashed assets, vendor files and icons skip the Worker, so a page view
+# costs one Worker request, not one per file.
+run_worker_first = ["/*", "!/assets/*", "!/vendor/*", "!/icons/*"]
 
 # Launch-list sign-ups: the WAITLIST KV namespace (one key per email: date and page token).
 [[kv_namespaces]]

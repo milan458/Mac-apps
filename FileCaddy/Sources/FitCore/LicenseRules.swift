@@ -6,6 +6,10 @@ import Foundation
 public enum LicenseState: Equatable, Sendable {
     case unlicensed
     case licensed(maskedKey: String)
+    /// Only the CLI / MCP server: the licence is in the Keychain, but this copy of the helper
+    /// isn't allowed to read it without a password prompt (the app hasn't shared it since the
+    /// licence was last saved, e.g. by a different build). Opening the app fixes it.
+    case unreadable
 }
 
 public enum LicenseRules {
@@ -35,8 +39,12 @@ public enum LicenseRules {
 
     /// Why a tool is locked, in words an AI assistant can pass on to the person.
     public static func lockedReason(_ tool: ToolDescriptor, in state: LicenseState) -> ToolFailure {
-        ToolFailure("\(tool.name) needs a FileCaddy licence, and FileCaddy isn't activated on this Mac.",
-                    suggestion: "Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence.")
+        if state == .unreadable {
+            return ToolFailure("\(tool.name) didn't run: FileCaddy couldn't read its licence from the Keychain without asking for your password.",
+                               suggestion: "Open the FileCaddy app once (it lets AI apps read the licence), then try again.")
+        }
+        return ToolFailure("\(tool.name) needs a FileCaddy licence, and FileCaddy isn't activated on this Mac.",
+                           suggestion: "Buy a licence at https://filecaddy.app/pricing/ and enter the key in FileCaddy › Settings › Licence.")
     }
 
     public static func mask(_ key: String) -> String {

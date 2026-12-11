@@ -99,6 +99,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // ⌃⌥Space quick launcher, following the Settings switch.
         launcher = LauncherController(model: model) { [weak self] in self?.showMainWindow() }
         followLauncherSetting()
+        // Snip Screen's own shortcut, off until it's set in Settings › Snip.
+        followSnipShortcut()
+        // Watched Folders and Optimise Copied Images, following Settings › Automatic.
+        followAutomatic()
+    }
+
+    private func followAutomatic() {
+        withObservationTracking {
+            model.watches.sync()
+            model.clipboard.sync()
+            _ = model.preferences.watchedFolders
+            _ = model.preferences.optimiseCopiedImages
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followAutomatic() }
+        }
+    }
+
+    private func followSnipShortcut() {
+        withObservationTracking {
+            model.snips.syncHotKey()
+            _ = model.preferences.snipShortcut
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followSnipShortcut() }
+        }
     }
 
     private func followLauncherSetting() {
@@ -140,6 +164,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
+        let snip = NSMenuItem(title: SnipCenter.descriptor.name, action: #selector(snipFromMenu(_:)), keyEquivalent: "")
+        snip.target = self
+        menu.addItem(snip)
+        let record = NSMenuItem(title: model.recorder.isRecording ? "Stop Recording" : RecordCenter.descriptor.name,
+                                action: #selector(recordFromMenu(_:)), keyEquivalent: "")
+        record.target = self
+        menu.addItem(record)
+        menu.addItem(.separator())
         for id in dockTools {
             guard let tool = ToolRegistry.tool(id: id) else { continue }
             let item = NSMenuItem(title: tool.descriptor.name, action: #selector(openToolFromMenu(_:)), keyEquivalent: "")
@@ -148,6 +180,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(item)
         }
         return menu
+    }
+
+    @objc private func snipFromMenu(_ sender: NSMenuItem) {
+        model.snips.capture(.region)
+    }
+
+    @objc private func recordFromMenu(_ sender: NSMenuItem) {
+        model.recorder.start()
     }
 
     @objc private func openToolFromMenu(_ sender: NSMenuItem) {
