@@ -68,7 +68,10 @@ public struct RedactPDFTool: FileTool {
         guard (100...600).contains(opts.dpi) else {
             throw ToolFailure("\(opts.dpi) DPI is out of range.", suggestion: "Use 150 to 300.")
         }
-        let matcher: Matcher? = try mode == "text" ? Matcher(opts) : nil
+        let matcher: Matcher? = try mode == "text"
+            ? Matcher(terms: opts.terms, matchCase: opts.matchCase, wholeWords: opts.wholeWords,
+                      emails: opts.emails, phoneNumbers: opts.phoneNumbers, cardNumbers: opts.cardNumbers)
+            : nil
 
         let doc = try PDFSupport.open(job.input, password: opts.password.isEmpty ? nil : opts.password)
         let count = doc.pageCount
@@ -169,81 +172,7 @@ public struct RedactPDFTool: FileTool {
 
     // MARK: Finding matches
 
-    /// Compiled search for the words and built-in patterns.
-    struct Matcher {
-        var expressions: [NSRegularExpression] = []
-        var cardExpression: NSRegularExpression?
-        var phoneDetector: NSDataDetector?
-        /// Plain terms for PDFKit's own search, used as a second check (not with whole words).
-        var plainTerms: [String] = []
-        var findOptions: NSString.CompareOptions = []
-
-        init(_ opts: Options) throws {
-            let terms = opts.terms
-                .split(whereSeparator: { $0 == "," || $0 == "\n" || $0 == "\r" || $0 == ";" })
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-            let caseOption: NSRegularExpression.Options = opts.matchCase ? [] : [.caseInsensitive]
-            for term in terms {
-                // Any run of spaces in a phrase also matches a line break in the PDF's text.
-                var pattern = term.split(whereSeparator: { $0.isWhitespace })
-                    .map { NSRegularExpression.escapedPattern(for: String($0)) }
-                    .joined(separator: "\\s+")
-                if opts.wholeWords { pattern = "(?<![\\p{L}\\p{N}_])" + pattern + "(?![\\p{L}\\p{N}_])" }
-                expressions.append(try NSRegularExpression(pattern: pattern, options: caseOption))
-            }
-            if !opts.wholeWords { plainTerms = terms }
-            findOptions = opts.matchCase ? [] : [.caseInsensitive]
-            if opts.emails {
-                expressions.append(try NSRegularExpression(pattern: "[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\\.[A-Z0-9-]+)*\\.[A-Z]{2,}",
-                                                           options: [.caseInsensitive]))
-            }
-            if opts.cardNumbers {
-                cardExpression = try NSRegularExpression(pattern: "(?<!\\d)\\d(?:[ -]?\\d){12,18}(?!\\d)")
-            }
-            if opts.phoneNumbers {
-                phoneDetector = try NSDataDetector(types: NSTextCheckingResult.CheckingType.phoneNumber.rawValue)
-            }
-            guard !expressions.isEmpty || cardExpression != nil || phoneDetector != nil else {
-                throw ToolFailure("Nothing to look for.", suggestion: "Type words to redact, or turn on emails, phone numbers or card numbers.")
-            }
-        }
-
-        func ranges(in text: String) -> [NSRange] {
-            let ns = text as NSString
-            let all = NSRange(location: 0, length: ns.length)
-            var result: [NSRange] = []
-            for expression in expressions {
-                result += expression.matches(in: text, range: all).map(\.range)
-            }
-            if let cardExpression {
-                for m in cardExpression.matches(in: text, range: all) {
-                    let digits = ns.substring(with: m.range).filter(\.isNumber).compactMap { $0.wholeNumberValue }
-                    if (13...19).contains(digits.count) && Self.luhn(digits) { result.append(m.range) }
-                }
-            }
-            if let phoneDetector {
-                for m in phoneDetector.matches(in: text, range: all) {
-                    let digits = ns.substring(with: m.range).filter(\.isNumber).count
-                    if digits >= 7 { result.append(m.range) }
-                }
-            }
-            return result.filter { $0.length > 0 }
-        }
-
-        static func luhn(_ digits: [Int]) -> Bool {
-            var sum = 0
-            for (i, d) in digits.reversed().enumerated() {
-                if i % 2 == 1 {
-                    let x = d * 2
-                    sum += x > 9 ? x - 9 : x
-                } else {
-                    sum += d
-                }
-            }
-            return sum % 10 == 0
-        }
-    }
+    typealias Matcher = RedactionMatcher
 
     enum Redaction {
         case wholePage

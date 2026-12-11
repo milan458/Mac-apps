@@ -6,39 +6,121 @@
     "h1": "Discord Video Compressor",
     "metaTitle": "Discord Video Compressor: Free, No Upload · FileCaddy",
     "metaDescription": "Compress any video to fit Discord's 20 MB free limit (or 50 MB with Nitro Basic) right in your browser. Free, no sign-up, and the video never leaves your device.",
-    "searchTerms": ["video compressor for discord", "discord video compressor", "discord compressor", "compress video for discord", "8mb video"],
+    "searchTerms": [
+      "video compressor for discord",
+      "discord video compressor",
+      "discord compressor",
+      "compress video for discord",
+      "8mb video"
+    ],
     "intro": "Shrink any clip under Discord's 20 MB upload limit, right in your browser. Free, no sign-up, and your video never leaves your device.",
-    "badges": ["No upload", "No watermark", "Free", "MP4, MOV, WebM, MKV"],
+    "badges": [
+      "No upload",
+      "No watermark",
+      "Free",
+      "MP4, MOV, WebM, MKV"
+    ],
     "suffix": "discord",
     "targets": [
-      { "id": "free", "label": "Discord", "detail": "Free · 20 MB", "bytes": 20000000, "default": true },
-      { "id": "basic", "label": "Nitro Basic", "detail": "50 MB", "bytes": 50000000 },
-      { "id": "small", "label": "Small", "detail": "10 MB", "bytes": 10000000 }
+      {
+        "id": "free",
+        "label": "Discord",
+        "detail": "Free · 20 MB",
+        "bytes": 20000000,
+        "default": true
+      },
+      {
+        "id": "basic",
+        "label": "Nitro Basic",
+        "detail": "50 MB",
+        "bytes": 50000000
+      },
+      {
+        "id": "small",
+        "label": "Small",
+        "detail": "10 MB",
+        "bytes": 10000000
+      }
     ],
     "steps": [
-      ["Choose your video.", "Drop it on the box above. It opens on your device; nothing is uploaded."],
-      ["Pick the limit.", "20 MB for a free account, 50 MB with Nitro Basic, or any size you like."],
-      ["Download and send.", "You get an MP4 that's guaranteed to fit, ready to drop into Discord."]
+      [
+        "Choose your video.",
+        "Drop it on the box above. It opens on your device; nothing is uploaded."
+      ],
+      [
+        "Pick the limit.",
+        "20 MB for a free account, 50 MB with Nitro Basic, or any size you like."
+      ],
+      [
+        "Download and send.",
+        "You get an MP4 that's guaranteed to fit, ready to drop into Discord."
+      ]
     ],
     "table": {
       "h2": "Discord's file size limits",
-      "head": ["Account", "Upload limit"],
-      "rows": [["Free", "20 MB"], ["Nitro Basic", "50 MB"], ["Nitro", "500 MB"]],
+      "head": [
+        "Account",
+        "Upload limit"
+      ],
+      "rows": [
+        [
+          "Free",
+          "20 MB"
+        ],
+        [
+          "Nitro Basic",
+          "50 MB"
+        ],
+        [
+          "Nitro",
+          "500 MB"
+        ]
+      ],
       "note": "Discord raised the free limit from 10 MB to 20 MB in August 2026. Server boosts can raise the limit inside a boosted server."
     },
     "faq": [
-      { "q": "Is my video uploaded anywhere?", "a": "No. The compressor runs entirely in your browser using your device's own video encoder, the same way the FileCaddy Mac app works. Your video never leaves your device, so there's no queue and no file size cap on our side." },
-      { "q": "How long can a video be and still fit under 20 MB?", "a": "About a minute and a half at sharp 720p, or around three minutes at 480p. Longer clips still fit at a lower resolution. Past roughly 15 minutes there isn't enough room for a watchable picture, so trim the clip or pick a bigger limit. With Nitro Basic's 50 MB you get about two and a half times as long." },
-      { "q": "How does it make sure the file fits?", "a": "It works out the bitrate your clip can afford from its length, picks the sharpest resolution that bitrate supports, and caps 60 fps gameplay at 30 fps when that buys a clearer picture. If the encoder overshoots, it squeezes a little more and tries again, so the download is always under the limit you chose." },
-      { "q": "Will the video still play in Discord?", "a": "Yes. You get a standard MP4 (H.264 video, AAC audio where the browser supports it), which plays inline on Discord desktop, web and mobile." },
-      { "q": "Which formats work?", "a": "MP4, MOV, WebM and MKV. iPhone videos (HEVC) work in Safari, and in Chrome or Edge on Mac and Windows. Compression is fastest in Chrome, Edge and Safari on a computer." }
+      {
+        "q": "Is my video uploaded anywhere?",
+        "a": "No. The compressor runs entirely in your browser using your device's own video encoder, the same way the FileCaddy Mac app works. Your video never leaves your device, so there's no queue and no file size cap on our side."
+      },
+      {
+        "q": "How long can a video be and still fit under 20 MB?",
+        "a": "About a minute and a half at sharp 720p, or around three minutes at 480p. Longer clips still fit at a lower resolution. Past roughly 15 minutes there isn't enough room for a watchable picture, so trim the clip or pick a bigger limit. With Nitro Basic's 50 MB you get about two and a half times as long."
+      },
+      {
+        "q": "How does it make sure the file fits?",
+        "a": "It works out the bitrate your clip can afford from its length, picks the sharpest resolution that bitrate supports, and caps 60 fps gameplay at 30 fps when that buys a clearer picture. If the encoder overshoots, it squeezes a little more and tries again, so the download is always under the limit you chose."
+      },
+      {
+        "q": "Will the video still play in Discord?",
+        "a": "Yes. You get a standard MP4 (H.264 video, AAC audio where the browser supports it), which plays inline on Discord desktop, web and mobile."
+      },
+      {
+        "q": "Which formats work?",
+        "a": "MP4, MOV, WebM and MKV. iPhone videos (HEVC) work in Safari, and in Chrome or Edge on Mac and Windows. Compression is fastest in Chrome, Edge and Safari on a computer."
+      }
     ],
-    "tools": ["compress-video-mac", "video-to-gif-mac", "trim-video-mac"],
-    "guides": ["send-large-video-discord"],
+    "tools": [
+      "compress-video-mac",
+      "video-to-gif-mac",
+      "trim-video-mac"
+    ],
+    "guides": [
+      "send-large-video-discord"
+    ],
     "sources": [
-      { "title": "Discord Support: File Attachments FAQ", "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ" },
-      { "title": "Dexerto: Discord raises free upload limit to 20MB", "url": "https://www.dexerto.com/entertainment/discord-raises-free-upload-limit-to-20mb-after-lowering-it-two-years-ago-3398251/" },
-      { "title": "MDN: WebCodecs API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API" }
+      {
+        "title": "Discord Support: File Attachments FAQ",
+        "url": "https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ"
+      },
+      {
+        "title": "Dexerto: Discord raises free upload limit to 20MB",
+        "url": "https://www.dexerto.com/entertainment/discord-raises-free-upload-limit-to-20mb-after-lowering-it-two-years-ago-3398251/"
+      },
+      {
+        "title": "MDN: WebCodecs API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API"
+      }
     ],
     "published": "2026-12-01",
     "updated": "2026-12-01",
@@ -47,6 +129,1085 @@
       "automated": "Headless Chromium, December 2026: 45 s 1080p60 (69 MB) to 18.9 MB at 1080p30; 20 s vertical MOV (38 MB) to 9.5 MB at 10 MB; 8 min 720p (188 MB) to 19.1 MB at 240p. Every output under its limit on the first pass, plays back, AAC audio kept.",
       "result": null
     },
-    "review": { "reviewed": true, "tested": true }
+    "review": {
+      "reviewed": true,
+      "tested": true
+    },
+    "short": "Discord video compressor",
+    "blurb": "Shrink any video under Discord's 20 MB limit, without uploading it.",
+    "group": "video"
+  },
+  {
+    "slug": "text-compare",
+    "engine": "diff",
+    "group": "dev",
+    "name": "Text Compare",
+    "short": "Text compare (diff)",
+    "blurb": "Compare two texts or files and see every added, removed and changed line.",
+    "h1": "Text Compare: Find the Difference Between Two Texts",
+    "metaTitle": "Text Compare: Free Diff Checker, No Upload · FileCaddy",
+    "metaDescription": "Compare two texts or files side by side and see every added, removed and changed word. Free, instant, and nothing you paste leaves your browser.",
+    "searchTerms": [
+      "text compare",
+      "compare text",
+      "diff checker",
+      "text diff",
+      "compare two texts",
+      "diff online",
+      "compare two files"
+    ],
+    "intro": "Paste two versions of anything, from code and config files to contracts and essays, and see exactly what changed, down to the word. It runs in your browser, so private text stays private.",
+    "badges": [
+      "No upload",
+      "Word-level highlights",
+      "Free",
+      "Copy as patch"
+    ],
+    "steps": [
+      [
+        "Paste or drop both versions.",
+        "The original on the left, the changed one on the right. You can also open text files from your device."
+      ],
+      [
+        "Read the differences.",
+        "Removed lines are red, added lines are green, and the exact words that changed are highlighted inside each line."
+      ],
+      [
+        "Copy or save the result.",
+        "Switch to one column for a compact view, or copy the changes as a standard patch for Git and code review."
+      ]
+    ],
+    "table": {
+      "h2": "Comparing files on a Mac without a browser",
+      "head": [
+        "Tool",
+        "How to use it"
+      ],
+      "rows": [
+        [
+          "Terminal",
+          "diff -u old.txt new.txt"
+        ],
+        [
+          "Git (any two files)",
+          "git diff --no-index old.txt new.txt"
+        ],
+        [
+          "FileMerge (comes with Xcode)",
+          "opendiff old.txt new.txt"
+        ],
+        [
+          "Visual Studio Code",
+          "code --diff old.txt new.txt"
+        ]
+      ],
+      "note": "This page uses the same approach as diff and Git: Myers' shortest-edit algorithm on lines, then a second pass on the words inside each changed line."
+    },
+    "faq": [
+      {
+        "q": "Is the text I paste uploaded?",
+        "a": "No. The comparison runs in this browser tab with JavaScript. Nothing you paste or open is sent to FileCaddy or anyone else, so it's safe for code, contracts and other private text."
+      },
+      {
+        "q": "How does it decide what changed?",
+        "a": "It finds the smallest set of added and removed lines that turns the first text into the second (Myers' algorithm, the same idea behind diff and Git). When a line was edited rather than replaced, it compares that line word by word and highlights only the words that changed."
+      },
+      {
+        "q": "Can I ignore spaces or capital letters?",
+        "a": "Yes. Tick Ignore whitespace to treat runs of spaces and tabs as equal and skip leading and trailing spaces, which helps with reformatted code. Ignore case treats Hello and hello as the same."
+      },
+      {
+        "q": "What does Copy as patch give me?",
+        "a": "A unified diff, the format git diff and diff -u print, with three lines of context around each change. You can paste it into a code review, an email or a .diff file, and apply it with git apply or patch."
+      },
+      {
+        "q": "How big can the texts be?",
+        "a": "Tens of thousands of lines work well. If two very long texts have almost nothing in common, the changed part is shown as one replaced block instead of being matched line by line, so the page stays quick."
+      },
+      {
+        "q": "Can I compare Word or PDF files?",
+        "a": "Not directly: this compares plain text. Copy the text out of the document and paste it in. For files, it opens anything saved as text, such as .txt, .md, .csv, .json, .xml, .yaml and source code."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Eugene W. Myers: An O(ND) Difference Algorithm and Its Variations (1986)",
+        "url": "http://www.xmailserver.org/diff2.pdf"
+      },
+      {
+        "title": "GNU diffutils manual: Unified Format",
+        "url": "https://www.gnu.org/software/diffutils/manual/html_node/Unified-Format.html"
+      },
+      {
+        "title": "Git documentation: git diff",
+        "url": "https://git-scm.com/docs/git-diff"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: word-level highlights on edited lines, folding of long unchanged runs, side-by-side and one-column views, ignore whitespace and case. A 20,000-line pair with 400 changed lines compares in 0.6 s. The copied patch applies cleanly with git apply.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "unix-timestamp-converter",
+    "engine": "timestamp",
+    "group": "dev",
+    "name": "Unix Timestamp Converter",
+    "short": "Unix timestamp converter",
+    "blurb": "Turn epoch seconds or milliseconds into dates, and dates back into timestamps.",
+    "h1": "Unix Timestamp Converter",
+    "metaTitle": "Unix Timestamp Converter: Epoch to Date and Back · FileCaddy",
+    "metaDescription": "Convert a Unix timestamp to a date and a date to a timestamp, in seconds, milliseconds or nanoseconds, in UTC and your time zone. Free and instant.",
+    "searchTerms": [
+      "unix timestamp converter",
+      "epoch converter",
+      "unix time",
+      "timestamp to date",
+      "epoch to date",
+      "current unix timestamp",
+      "date to timestamp"
+    ],
+    "intro": "See the current Unix time, turn any epoch timestamp into a readable date, or a date into a timestamp. It spots seconds, milliseconds, microseconds and nanoseconds on its own.",
+    "badges": [
+      "Seconds, ms, µs and ns",
+      "UTC and your time zone",
+      "Free",
+      "No sign-up"
+    ],
+    "steps": [
+      [
+        "Paste a timestamp.",
+        "Or a date such as 2026-12-04 14:30. The unit is picked from the number of digits, and you can set it yourself."
+      ],
+      [
+        "Read it every way.",
+        "UTC, your local time, ISO 8601, both kinds of Unix time, and how long ago or from now it is."
+      ],
+      [
+        "Or go the other way.",
+        "Pick a date and time, choose your time zone or UTC, and copy the timestamp."
+      ]
+    ],
+    "table": {
+      "h2": "Get the current Unix timestamp in code",
+      "head": [
+        "Language",
+        "Seconds since 1970"
+      ],
+      "rows": [
+        [
+          "Terminal (macOS and Linux)",
+          "date +%s"
+        ],
+        [
+          "JavaScript",
+          "Math.floor(Date.now() / 1000)"
+        ],
+        [
+          "Python",
+          "int(time.time())"
+        ],
+        [
+          "Swift",
+          "Int(Date().timeIntervalSince1970)"
+        ],
+        [
+          "Go",
+          "time.Now().Unix()"
+        ],
+        [
+          "Java",
+          "Instant.now().getEpochSecond()"
+        ],
+        [
+          "PHP",
+          "time()"
+        ],
+        [
+          "PostgreSQL",
+          "extract(epoch from now())"
+        ]
+      ],
+      "note": "To read a timestamp in the Mac Terminal, use date -r 1767225600. On Linux it's date -d @1767225600."
+    },
+    "faq": [
+      {
+        "q": "What is a Unix timestamp?",
+        "a": "The number of seconds since 00:00:00 UTC on 1 January 1970, called the Unix epoch. It's the same number everywhere in the world at the same moment, which is why servers, databases and logs use it. For example, 1767225600 is midnight UTC on 1 January 2026."
+      },
+      {
+        "q": "Is my timestamp in seconds or milliseconds?",
+        "a": "Count the digits. Today's time is 10 digits in seconds and 13 in milliseconds (JavaScript's Date.now() and Java use milliseconds). 16 digits is microseconds and 19 is nanoseconds. Auto mode reads the digits for you."
+      },
+      {
+        "q": "Does Unix time include time zones or daylight saving?",
+        "a": "No. A timestamp is always UTC, so it never jumps for daylight saving. The time zone only matters when you show it as a date, which is why this page shows both UTC and your local time."
+      },
+      {
+        "q": "What is the year 2038 problem?",
+        "a": "Systems that store Unix time in a signed 32-bit number run out at 2147483647, which is 03:14:07 UTC on 19 January 2038. After that the number wraps negative. Modern systems use 64-bit time and aren't affected, but old embedded devices and file formats can be."
+      },
+      {
+        "q": "Does Unix time count leap seconds?",
+        "a": "No. Every Unix day is exactly 86,400 seconds, so a leap second is not counted separately. For everyday dates this makes no difference."
+      },
+      {
+        "q": "Which date formats can I type in?",
+        "a": "ISO 8601 such as 2026-12-04T14:30:00Z works everywhere, and so do 2026-12-04 14:30 and most written dates. A date and time with no zone is read as your local time; a date on its own is read as midnight UTC."
+      }
+    ],
+    "sources": [
+      {
+        "title": "The Open Group: POSIX definition of Seconds Since the Epoch",
+        "url": "https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html"
+      },
+      {
+        "title": "MDN: JavaScript Date",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date"
+      },
+      {
+        "title": "RFC 3339: Date and Time on the Internet: Timestamps",
+        "url": "https://www.rfc-editor.org/rfc/rfc3339"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium in London, New York and Kolkata time zones, December 2026: 1767225600 reads as 1 January 2026 00:00 UTC; 13-, 16- and 19-digit values are detected as ms, µs and ns (19 digits keeps millisecond precision); local dates and UTC dates convert back to the same timestamps.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "jwt-decoder",
+    "engine": "jwt",
+    "group": "dev",
+    "name": "JWT Decoder",
+    "short": "JWT decoder",
+    "blurb": "Decode a JSON Web Token, see when it expires, and check its signature.",
+    "h1": "JWT Decoder: Decode and Check JSON Web Tokens",
+    "metaTitle": "JWT Decoder: Decode Tokens Safely, No Upload · FileCaddy",
+    "metaDescription": "Decode a JWT to read its header and claims, see when it expires, and verify the signature with a secret or public key. The token never leaves your browser.",
+    "searchTerms": [
+      "jwt decode",
+      "jwt decoder",
+      "decode jwt",
+      "jwt parser",
+      "jwt verify",
+      "json web token decoder",
+      "jwt expiry"
+    ],
+    "intro": "Paste a JSON Web Token to read its header and payload, see what each claim means and whether it has expired, and check the signature. Tokens are decoded in this tab and never sent anywhere.",
+    "badges": [
+      "Never leaves your browser",
+      "Expiry shown as a date",
+      "Signature check",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Paste the token.",
+        "The whole thing, with its two dots. A leading Bearer is removed for you."
+      ],
+      [
+        "Read the claims.",
+        "The header and payload appear as formatted JSON, with exp, iat and nbf turned into dates and a clear expired or valid status."
+      ],
+      [
+        "Check the signature if you need to.",
+        "Paste the shared secret for HS256 tokens, or the public key (PEM or JWK) for RS256, ES256 and the rest."
+      ]
+    ],
+    "table": {
+      "h2": "The standard JWT claims",
+      "head": [
+        "Claim",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "iss",
+          "Issuer: who created and signed the token"
+        ],
+        [
+          "sub",
+          "Subject: the user or thing the token is about"
+        ],
+        [
+          "aud",
+          "Audience: the service the token is meant for"
+        ],
+        [
+          "exp",
+          "Expiration time, in Unix seconds"
+        ],
+        [
+          "nbf",
+          "Not before: the token isn't valid until this time"
+        ],
+        [
+          "iat",
+          "Issued at: when the token was created"
+        ],
+        [
+          "jti",
+          "JWT ID: a unique ID, often used to stop replays"
+        ]
+      ],
+      "note": "These seven are registered in RFC 7519. Anything else in the payload, such as name, email or scope, is a custom claim set by whoever issued the token."
+    },
+    "faq": [
+      {
+        "q": "Is it safe to paste a real token here?",
+        "a": "The token is decoded with JavaScript in this tab and is never uploaded, logged or stored. Still, a live token is like a password until it expires, so treat it with care everywhere and prefer expired or test tokens when you can."
+      },
+      {
+        "q": "Can anyone read a JWT?",
+        "a": "Yes. A normal JWT is signed, not encrypted: the header and payload are just base64url-encoded JSON that anyone can decode, as this page shows. Never put secrets in a JWT payload. Encrypted tokens (JWE, five parts) are different; only their header can be read."
+      },
+      {
+        "q": "Does decoding a token prove it's genuine?",
+        "a": "No. Decoding only reads it. To trust a token, check the signature with the right key, and check exp, nbf, iss and aud, as your server should. Use Check the signature to try a key."
+      },
+      {
+        "q": "Which algorithms can it verify?",
+        "a": "HS256, HS384 and HS512 with a shared secret; RS256 to RS512 and PS256 to PS512 with an RSA public key; ES256, ES384 and ES512 with an elliptic-curve key; and EdDSA (Ed25519) in browsers that support it. Keys can be PEM (BEGIN PUBLIC KEY), a JWK, or a whole JWKS, where the key is picked by kid."
+      },
+      {
+        "q": "Why does it say alg: none is unsafe?",
+        "a": "A token with alg none has no signature, so anyone can write one. Servers must reject them. This is one of the classic JWT attacks covered in RFC 8725, the JWT best-practice guide."
+      },
+      {
+        "q": "Why does my token show as expired?",
+        "a": "exp is compared with your device's clock. If the time shown is in the past, the token has expired and your app needs a fresh one, usually via a refresh token. If your clock is wrong, the status will be too."
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 7519: JSON Web Token (JWT)",
+        "url": "https://www.rfc-editor.org/rfc/rfc7519"
+      },
+      {
+        "title": "RFC 7515: JSON Web Signature (JWS)",
+        "url": "https://www.rfc-editor.org/rfc/rfc7515"
+      },
+      {
+        "title": "RFC 7518: JSON Web Algorithms (JWA)",
+        "url": "https://www.rfc-editor.org/rfc/rfc7518"
+      },
+      {
+        "title": "RFC 8725: JSON Web Token Best Current Practices",
+        "url": "https://www.rfc-editor.org/rfc/rfc8725"
+      },
+      {
+        "title": "MDN: SubtleCrypto.verify()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/verify"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: decoded and verified HS256 (shared secret), RS256 (PEM and a JWKS picked by kid) and ES256 tokens signed with Node.js crypto; a wrong secret is reported as an invalid signature; expired, alg none, JWE and two-part tokens get the right message.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "uuid-generator",
+    "engine": "uuid",
+    "group": "dev",
+    "name": "UUID Generator",
+    "short": "UUID / GUID generator",
+    "blurb": "Make random v4 or time-ordered v7 UUIDs and GUIDs, one or thousands at once.",
+    "h1": "UUID Generator (GUID Generator)",
+    "metaTitle": "UUID Generator: v4 and v7 UUIDs and GUIDs, in Bulk · FileCaddy",
+    "metaDescription": "Generate random v4 or time-ordered v7 UUIDs, one or up to 10,000 at a time, as GUIDs with braces or uppercase if you like. Check any UUID's version. Free.",
+    "searchTerms": [
+      "uuid generator",
+      "guid generator",
+      "generate uuid",
+      "uuid v4",
+      "uuid v7",
+      "random uuid",
+      "bulk uuid generator"
+    ],
+    "intro": "Make one UUID or ten thousand, in version 4 (random) or version 7 (sorted by time), formatted the way your code wants. They're made by your browser's secure random generator.",
+    "badges": [
+      "v4 and v7",
+      "Up to 10,000 at once",
+      "GUID format",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Pick a version.",
+        "Version 4 is fully random. Version 7 starts with the time, so new IDs sort after old ones, which databases like."
+      ],
+      [
+        "Choose a format and how many.",
+        "Uppercase, no hyphens, or {braces} for Windows and .NET GUIDs."
+      ],
+      [
+        "Copy or download.",
+        "Copy them all, or download a text file with one per line."
+      ]
+    ],
+    "table": {
+      "h2": "UUID versions",
+      "head": [
+        "Version",
+        "What's inside",
+        "Use it for"
+      ],
+      "rows": [
+        [
+          "v1",
+          "Time plus the machine's MAC address",
+          "Old systems; it reveals the machine"
+        ],
+        [
+          "v3 / v5",
+          "A hash of a name (MD5 / SHA-1)",
+          "The same ID every time for the same name"
+        ],
+        [
+          "v4",
+          "122 random bits",
+          "General IDs, tokens, file names"
+        ],
+        [
+          "v6",
+          "v1 reordered to sort by time",
+          "Upgrading from v1"
+        ],
+        [
+          "v7",
+          "Unix time in ms, then random bits",
+          "Database keys that sort by creation time"
+        ],
+        [
+          "v8",
+          "Your own layout",
+          "Custom schemes"
+        ]
+      ],
+      "note": "RFC 9562 (2024) defines versions 1 to 8 and replaced RFC 4122. A GUID is Microsoft's name for the same 128-bit format."
+    },
+    "faq": [
+      {
+        "q": "What is the difference between a UUID and a GUID?",
+        "a": "None in practice. GUID (globally unique identifier) is Microsoft's name for a UUID. Windows and .NET often write them in uppercase inside braces, like {3F2504E0-4F89-41D3-9A0C-0305E82C3301}; tick those options to match."
+      },
+      {
+        "q": "Should I use version 4 or version 7?",
+        "a": "Use v7 for database primary keys: because it starts with a timestamp, new rows land at the end of the index instead of all over it, which keeps inserts fast. Use v4 when the ID shouldn't reveal when it was made."
+      },
+      {
+        "q": "Can two UUIDs ever be the same?",
+        "a": "In theory, yes; in practice, no. A v4 UUID has 122 random bits. You would need to make about a billion UUIDs a second for 85 years to have a 50% chance of one duplicate."
+      },
+      {
+        "q": "Are these UUIDs secure and random?",
+        "a": "Yes. They come from the browser's crypto.randomUUID() and crypto.getRandomValues(), the same secure random source used for encryption keys, not Math.random(). They are made on your device and never sent anywhere."
+      },
+      {
+        "q": "How do I make a UUID on a Mac?",
+        "a": "Open Terminal and type uuidgen. It prints an uppercase v4 UUID. In Swift, use UUID().uuidString."
+      },
+      {
+        "q": "Can it tell me when a UUID was made?",
+        "a": "For time-based versions, yes. Paste a v7, v1 or v6 UUID into Check a UUID to see its version, variant and the date and time inside it. v4 UUIDs are random and contain no time."
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9562"
+      },
+      {
+        "title": "MDN: Crypto.randomUUID()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID"
+      },
+      {
+        "title": "Microsoft Learn: Guid struct",
+        "url": "https://learn.microsoft.com/en-us/dotnet/api/system.guid"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: 500 v7 UUIDs made in one batch are unique, valid RFC 9562 and sort in the order they were made; the checker reads the RFC 9562 v1 example (C232AB00-9414-11EC-B3C8-9E6BDECED846) as 22 February 2022 14:22:22 EST, matching the RFC.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "hex-to-rgb",
+    "engine": "color",
+    "group": "dev",
+    "name": "Hex to RGB Converter",
+    "short": "Hex to RGB",
+    "blurb": "Convert hex colours to RGB, HSL, CMYK and SwiftUI code, with a contrast check.",
+    "h1": "Hex to RGB Color Converter",
+    "metaTitle": "Hex to RGB Converter: Plus HSL, CMYK and SwiftUI · FileCaddy",
+    "metaDescription": "Convert a hex colour code to RGB, and to HSL, HSB, CMYK, SwiftUI, UIKit and NSColor values. Pick any colour and check its text contrast. Free and instant.",
+    "searchTerms": [
+      "hex to rgb",
+      "hex to rgb converter",
+      "rgb to hex",
+      "color converter",
+      "hex color code",
+      "hex to swiftui color",
+      "hex to hsl"
+    ],
+    "intro": "Type a hex code like #15803D and get its RGB values, plus HSL, HSB, CMYK and ready-to-paste SwiftUI, UIKit and AppKit code. It works the other way too: paste RGB or HSL to get the hex.",
+    "badges": [
+      "Hex, RGB, HSL, CMYK",
+      "SwiftUI and UIKit code",
+      "Contrast check",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Enter a colour.",
+        "A hex code (#RGB, #RRGGBB or with alpha), rgb(), hsl(), a CSS colour name, or pick one with the swatch."
+      ],
+      [
+        "Copy the format you need.",
+        "Every format updates as you type. Each row has its own Copy button."
+      ],
+      [
+        "Check it's readable.",
+        "See the contrast ratio of white and black text on your colour, graded against WCAG."
+      ]
+    ],
+    "table": {
+      "h2": "Common colours in hex and RGB",
+      "head": [
+        "Colour",
+        "Hex",
+        "RGB"
+      ],
+      "rows": [
+        [
+          "White",
+          "#FFFFFF",
+          "255, 255, 255"
+        ],
+        [
+          "Black",
+          "#000000",
+          "0, 0, 0"
+        ],
+        [
+          "Red",
+          "#FF0000",
+          "255, 0, 0"
+        ],
+        [
+          "Green (lime)",
+          "#00FF00",
+          "0, 255, 0"
+        ],
+        [
+          "Blue",
+          "#0000FF",
+          "0, 0, 255"
+        ],
+        [
+          "Yellow",
+          "#FFFF00",
+          "255, 255, 0"
+        ],
+        [
+          "Orange",
+          "#FFA500",
+          "255, 165, 0"
+        ],
+        [
+          "Purple",
+          "#800080",
+          "128, 0, 128"
+        ],
+        [
+          "Grey",
+          "#808080",
+          "128, 128, 128"
+        ],
+        [
+          "Navy",
+          "#000080",
+          "0, 0, 128"
+        ]
+      ],
+      "note": "These are the CSS named colours. In CSS, green is #008000; the pure #00FF00 is called lime."
+    },
+    "faq": [
+      {
+        "q": "How do you convert hex to RGB by hand?",
+        "a": "Split the six digits into three pairs and read each pair as a base-16 number. For #15803D: 15 is 1×16+5 = 21, 80 is 8×16+0 = 128, and 3D is 3×16+13 = 61, so the colour is rgb(21, 128, 61)."
+      },
+      {
+        "q": "What does a 3-digit or 8-digit hex code mean?",
+        "a": "#RGB is shorthand where each digit is doubled, so #F80 is #FF8800. #RRGGBBAA adds two digits of opacity: #15803D80 is the same green at about 50% opacity. Both work in every current browser."
+      },
+      {
+        "q": "How do I use a hex colour in SwiftUI?",
+        "a": "SwiftUI has no hex initialiser, so divide each RGB value by 255. This page does it for you: copy the SwiftUI row, for example Color(red: 0.082, green: 0.502, blue: 0.239). For UIKit and AppKit, copy the UIColor or NSColor row."
+      },
+      {
+        "q": "What contrast ratio do I need?",
+        "a": "WCAG asks for at least 4.5:1 between normal text and its background (AA), 3:1 for large text, and 7:1 for the stricter AAA level. The contrast boxes show which levels white and black text pass on your colour."
+      },
+      {
+        "q": "Why is the CMYK value only approximate?",
+        "a": "Screens mix red, green and blue light, while printers mix inks, and the real result depends on the paper and the printer's colour profile. The CMYK here is the standard simple formula, good for a starting point; ask your printer for exact values."
+      }
+    ],
+    "sources": [
+      {
+        "title": "W3C: CSS Color Module Level 4",
+        "url": "https://www.w3.org/TR/css-color-4/"
+      },
+      {
+        "title": "W3C: Understanding WCAG 2.2 Contrast (Minimum)",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+      },
+      {
+        "title": "Apple Developer: SwiftUI Color",
+        "url": "https://developer.apple.com/documentation/swiftui/color"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: #15803D gives rgb(21, 128, 61), hsl(142, 72%, 29%) and white-text contrast 5.02:1 (AA); #F80, rgb(255 136 0 / 50%), hsl(32, 100%, 50%), '255, 136, 0' and the name teal all read correctly; invalid input shows a message.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "yaml-to-json",
+    "engine": "yaml",
+    "group": "dev",
+    "name": "YAML to JSON Converter",
+    "short": "YAML ⇄ JSON",
+    "blurb": "Convert YAML to JSON and JSON to YAML, with clear error messages.",
+    "h1": "YAML to JSON Converter (and JSON to YAML)",
+    "metaTitle": "YAML to JSON Converter, and JSON to YAML · FileCaddy",
+    "metaDescription": "Convert YAML to JSON or JSON to YAML instantly, with the exact line of any error. Handles multi-document files. Free, and your data stays in your browser.",
+    "searchTerms": [
+      "yaml to json",
+      "json to yaml",
+      "yaml to json converter",
+      "convert yaml to json",
+      "json to yaml converter",
+      "yaml validator"
+    ],
+    "intro": "Paste YAML to get JSON, or switch direction to turn JSON into YAML. If something's wrong, you get the line and column of the mistake. Config files and secrets never leave your browser.",
+    "badges": [
+      "Both directions",
+      "Points to errors",
+      "No upload",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Paste or open a file.",
+        "YAML on the left; drop a .yaml, .yml or .json file to load it. The direction switches to match the file."
+      ],
+      [
+        "Pick the indent.",
+        "2 or 4 spaces, or minified JSON for APIs and environment variables."
+      ],
+      [
+        "Copy or download.",
+        "Use Swap to send the result back the other way and check it round-trips."
+      ]
+    ],
+    "table": {
+      "h2": "The same data in YAML and JSON",
+      "head": [
+        "What",
+        "YAML",
+        "JSON"
+      ],
+      "rows": [
+        [
+          "Key and value",
+          "name: Ada",
+          "\"name\": \"Ada\""
+        ],
+        [
+          "List",
+          "- read\n- write",
+          "[\"read\", \"write\"]"
+        ],
+        [
+          "Nested object",
+          "db:\n  port: 5432",
+          "\"db\": {\"port\": 5432}"
+        ],
+        [
+          "Empty value",
+          "~ or null",
+          "null"
+        ],
+        [
+          "Comment",
+          "# note",
+          "Not allowed"
+        ],
+        [
+          "Multi-line text",
+          "notes: |",
+          "\"line one\\nline two\""
+        ]
+      ],
+      "note": "JSON is a subset of YAML 1.2, so any JSON file is already valid YAML. Comments and anchors in YAML have no JSON equivalent and are dropped."
+    },
+    "faq": [
+      {
+        "q": "Is my YAML uploaded?",
+        "a": "No. The conversion uses the open-source js-yaml library inside this page. Config files often hold passwords and API keys, so nothing you paste or open is sent anywhere."
+      },
+      {
+        "q": "Why did my comments disappear?",
+        "a": "JSON has no comments, so they can't be carried over. Converting JSON back to YAML won't bring them back either. Keep your YAML file as the original if the comments matter."
+      },
+      {
+        "q": "Why does no or yes stay as text?",
+        "a": "This converter follows YAML 1.2, where only true and false are booleans. Older YAML 1.1 parsers turned yes, no, on and off into booleans, which is how the country code NO for Norway famously became false. Quote values if you need other tools to agree."
+      },
+      {
+        "q": "What happens to a file with several documents?",
+        "a": "YAML files can hold several documents separated by ---, as Kubernetes manifests often do. They are converted to a JSON array with one item per document."
+      },
+      {
+        "q": "What happens to dates?",
+        "a": "Unquoted dates like 2026-12-04 are read as timestamps and written to JSON as ISO 8601 text, such as 2026-12-04T00:00:00.000Z. Put the date in quotes if you want it kept exactly as written."
+      },
+      {
+        "q": "Are large numbers safe?",
+        "a": "Numbers beyond about 9 quadrillion (2^53) lose precision in JavaScript, so very long IDs can change. Quote long IDs in your YAML or JSON to keep them as text."
+      }
+    ],
+    "sources": [
+      {
+        "title": "YAML Ain't Markup Language, version 1.2.2",
+        "url": "https://yaml.org/spec/1.2.2/"
+      },
+      {
+        "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259"
+      },
+      {
+        "title": "js-yaml on GitHub",
+        "url": "https://github.com/nodeca/js-yaml"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: a config file with nested maps, lists and a block string converts both ways and round-trips; errors point to the right line and column; a two-document file becomes a JSON array; NO stays a string (YAML 1.2).",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "json-to-csv",
+    "engine": "csv",
+    "group": "dev",
+    "name": "JSON to CSV Converter",
+    "short": "JSON ⇄ CSV",
+    "blurb": "Turn a JSON array into a CSV for Excel or Numbers, or a CSV into JSON.",
+    "h1": "JSON to CSV Converter (and CSV to JSON)",
+    "metaTitle": "JSON to CSV Converter, and CSV to JSON · FileCaddy",
+    "metaDescription": "Convert JSON to CSV for Excel, Numbers or Google Sheets, with nested objects flattened into columns. Or turn a CSV into JSON. Free, and nothing is uploaded.",
+    "searchTerms": [
+      "json to csv",
+      "convert json to csv",
+      "csv to json",
+      "json to excel",
+      "json to csv converter",
+      "csv to json converter"
+    ],
+    "intro": "Paste a JSON array and get a spreadsheet-ready CSV, with nested objects turned into columns like address.city. Or switch direction to turn a CSV into JSON. It all happens in your browser.",
+    "badges": [
+      "Nested objects flattened",
+      "Comma, semicolon or tab",
+      "Table preview",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Paste or open your data.",
+        "A JSON array of objects, or an object that contains one, such as an API response. Drop a .json or .csv file to load it."
+      ],
+      [
+        "Check the preview.",
+        "A table shows the first rows so you can see the columns before you download."
+      ],
+      [
+        "Download the CSV.",
+        "It opens straight in Excel, Numbers and Google Sheets, accents and emoji included. Pick semicolons if your Excel uses commas for decimals."
+      ]
+    ],
+    "table": {
+      "h2": "How JSON values become CSV cells",
+      "head": [
+        "JSON",
+        "CSV"
+      ],
+      "rows": [
+        [
+          "Text, numbers, true and false",
+          "The value as it is"
+        ],
+        [
+          "null or a missing key",
+          "An empty cell"
+        ],
+        [
+          "Nested object {\"address\": {\"city\": \"London\"}}",
+          "A column called address.city"
+        ],
+        [
+          "Array [\"admin\", \"beta\"]",
+          "The array as JSON text in one cell"
+        ],
+        [
+          "Text with a comma, quote or line break",
+          "Wrapped in double quotes, as RFC 4180 says"
+        ]
+      ],
+      "note": "Columns appear in the order keys are first seen. Rows that are missing a key get an empty cell in that column."
+    },
+    "faq": [
+      {
+        "q": "Is my data uploaded?",
+        "a": "No. The conversion runs in this browser tab. Exports from your database, CRM or API stay on your device."
+      },
+      {
+        "q": "How are nested objects handled?",
+        "a": "With Nested objects as dot columns ticked, {\"address\": {\"city\": \"London\"}} becomes a column named address.city. Going from CSV to JSON, the same option turns dot columns back into nested objects. Untick it to keep nested objects as JSON text in one cell."
+      },
+      {
+        "q": "My JSON is an object, not an array. Will it work?",
+        "a": "Yes. If the object contains an array of records, like {\"data\": [...]} from many APIs, that array is used, and the page tells you which key it used. A single object becomes one row."
+      },
+      {
+        "q": "Why do accents look wrong when I open the CSV in Excel?",
+        "a": "Excel needs a hint that a CSV is UTF-8. The Download button adds that hint (a byte-order mark), so accents and emoji open correctly. If you copy and paste instead, use Excel's Data › From Text/CSV and choose UTF-8."
+      },
+      {
+        "q": "Which separator should I use?",
+        "a": "Comma is the standard. In countries where the decimal mark is a comma, such as Germany, France and Brazil, Excel expects semicolons, so pick Semicolon. Tab works well for pasting into any spreadsheet."
+      },
+      {
+        "q": "Does CSV to JSON keep numbers as numbers?",
+        "a": "With Read numbers and true/false ticked, 42 becomes a number and true a boolean, and empty cells become null. Values with leading zeros, like 007 or ZIP codes, stay as text so nothing is lost. Untick it to keep every value as text."
+      }
+    ],
+    "sources": [
+      {
+        "title": "RFC 4180: Common Format and MIME Type for CSV Files",
+        "url": "https://www.rfc-editor.org/rfc/rfc4180"
+      },
+      {
+        "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+        "url": "https://www.rfc-editor.org/rfc/rfc8259"
+      },
+      {
+        "title": "Microsoft Support: Import or export text (.txt or .csv) files",
+        "url": "https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium, December 2026: nested objects become dot columns, arrays and quotes are escaped per RFC 4180, and the CSV converts back to the same JSON; semicolon files are detected, '3,50' and '007' stay text; an API-style {\"data\": [...]} object is unwrapped.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
+  },
+  {
+    "slug": "cron-expression-generator",
+    "engine": "cron",
+    "group": "dev",
+    "name": "Cron Expression Generator",
+    "short": "Cron expression generator",
+    "blurb": "Build and explain cron schedules in plain English, with the next run times.",
+    "h1": "Cron Expression Generator and Explainer",
+    "metaTitle": "Cron Expression Generator: Plain English, Next Runs · FileCaddy",
+    "metaDescription": "Build a cron expression from presets or fields, read it in plain English, and see the next run times in your time zone or UTC. For crontab, GitHub Actions and Kubernetes.",
+    "searchTerms": [
+      "cron expression generator",
+      "cron generator",
+      "crontab generator",
+      "cron expression",
+      "cron schedule",
+      "crontab",
+      "cron explainer"
+    ],
+    "intro": "Type a cron expression to read it in plain English and see exactly when it will run next, or build one from presets and fields. Works for crontab, GitHub Actions, Kubernetes CronJobs and most schedulers.",
+    "badges": [
+      "Plain English",
+      "Next 8 runs",
+      "Local time or UTC",
+      "Free"
+    ],
+    "steps": [
+      [
+        "Start from a preset or type an expression.",
+        "Every 5 minutes, weekdays at 9:00, the first of the month, and more."
+      ],
+      [
+        "Adjust the fields.",
+        "Minute, hour, day of month, month and day of week. The description and run times update as you type."
+      ],
+      [
+        "Check the next runs.",
+        "Switch between your time and UTC: most servers and GitHub Actions run cron in UTC."
+      ]
+    ],
+    "table": {
+      "h2": "Cron syntax",
+      "head": [
+        "Symbol",
+        "Meaning",
+        "Example"
+      ],
+      "rows": [
+        [
+          "*",
+          "Every value",
+          "* * * * * runs every minute"
+        ],
+        [
+          ",",
+          "A list",
+          "0 9,17 * * * runs at 09:00 and 17:00"
+        ],
+        [
+          "-",
+          "A range",
+          "0 9 * * 1-5 runs on weekdays"
+        ],
+        [
+          "/",
+          "A step",
+          "*/15 * * * * runs every 15 minutes"
+        ],
+        [
+          "@daily",
+          "Shortcut for 0 0 * * *",
+          "Also @hourly, @weekly, @monthly, @yearly"
+        ]
+      ],
+      "note": "The five fields are minute (0–59), hour (0–23), day of month (1–31), month (1–12 or JAN–DEC) and day of week (0–6 or SUN–SAT; 7 is also Sunday)."
+    },
+    "faq": [
+      {
+        "q": "What do the five fields of a cron expression mean?",
+        "a": "In order: minute, hour, day of the month, month, and day of the week. 30 2 * * 1 means minute 30, hour 2, any day of the month, any month, on Mondays: every Monday at 02:30."
+      },
+      {
+        "q": "What time zone does cron use?",
+        "a": "The server's own time zone, which on most servers is UTC. GitHub Actions schedules always run in UTC. Kubernetes CronJobs use the controller's zone unless you set timeZone. Use the UTC switch to see the times your server will see."
+      },
+      {
+        "q": "What happens if I set both day of month and day of week?",
+        "a": "Standard cron runs when either one matches, not both. 0 0 1 * 1 runs on the 1st of every month and on every Monday. This surprises a lot of people, so the page warns you when both are set."
+      },
+      {
+        "q": "Can cron run every 30 seconds?",
+        "a": "Not with standard 5-field cron; the smallest step is one minute. Some tools, like Spring and node-cron, accept a sixth field for seconds at the start, which this page also reads. GitHub Actions won't run more often than every 5 minutes."
+      },
+      {
+        "q": "Why isn't my cron job running?",
+        "a": "The usual causes: the server is in a different time zone than you think, the expression uses both day fields, the command fails because cron runs with a minimal PATH and environment, or the file is missing its final newline. Check the next runs here first, then the system log."
+      },
+      {
+        "q": "Does it support Quartz or AWS cron?",
+        "a": "Partly. Quartz (Java) and AWS EventBridge add a seconds or year field and symbols like ?, L, W and #. This page reads 5-field cron and an optional seconds field, treats ? like *, and tells you if it meets L, W or #."
+      }
+    ],
+    "sources": [
+      {
+        "title": "crontab(5): Linux manual page",
+        "url": "https://man7.org/linux/man-pages/man5/crontab.5.html"
+      },
+      {
+        "title": "The Open Group: POSIX crontab",
+        "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/crontab.html"
+      },
+      {
+        "title": "GitHub Docs: Events that trigger workflows, schedule",
+        "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule"
+      },
+      {
+        "title": "Kubernetes documentation: CronJob",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+      }
+    ],
+    "tools": [],
+    "guides": [],
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "test": {
+      "plan": "Inertia Projects will try it in Chrome and Safari on a Mac and on an iPhone, with real inputs from their own work, and check the results against known good results from command-line tools.",
+      "automated": "Headless Chromium in the Kolkata time zone, December 2026: 22 expressions checked, including weekday ranges, steps, names, @daily, @reboot and a seconds field; next runs match Vixie cron's day-of-month and day-of-week rule; 30 February is reported as never running; Quartz L and out-of-range values get a clear error.",
+      "result": null
+    },
+    "review": {
+      "reviewed": true,
+      "tested": true
+    }
   }
 ]

@@ -24,8 +24,8 @@ Opening `public/index.html` directly also works for a quick look (links to folde
 
 ## Publishing rules built into the generator
 
-- Tool, guide and glossary pages are `noindex` and left out of `sitemap.xml` and `llms*.txt` until their
-  `review.reviewed` and `review.tested` are both `true` in `content/`.
+- Every content page is indexable and in `sitemap.xml` and `llms*.txt`; only `/thanks/`, `/404.html` and the
+  share-image page are `noindex`. `review.reviewed` and `review.tested` only change a page's "How it was made" line.
 - Every download button goes to `/go/download?ct=<token>`; `_redirects` sends it to `/download/` (the waitlist
   before launch), which stores the token with the sign-up. `/go/` is disallowed in `robots.txt`.
 - Set `downloadUrl` in `content/site.json` at launch and the buttons switch from "Get it" to "Download".
@@ -53,7 +53,7 @@ Cloudflare's build expects the Worker name `filecaddy` (the dashboard card is la
 Waitlist: Workers & Pages › KV › Create namespace `WAITLIST`, put its ID in the `[[kv_namespaces]]` block in
 `wrangler.toml`, push. Until then the form answers "The launch list isn't set up yet".
 
-Domain: the Worker › Settings › Domains & Routes › Add › Custom domain › `filecaddy.app` (and `www.filecaddy.app`).
+Domain: the Worker › Settings › Domains & Routes › Add › Custom domain › `filecaddy.app` (and `www.filecaddy.app`). Keep both: worker.js answers every www request with a 301 to the same path on `filecaddy.app`.
 
 ## Netlify (also supported)
 

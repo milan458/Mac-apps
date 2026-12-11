@@ -32,8 +32,9 @@ the appcast (default `milan458/filecaddy-releases`; change it with the `RELEASES
 3. Copy each product's **payment link** (`https://checkout.dodopayments.com/buy/pdt_…`) into
    `site/content/site.json` › `plans[].checkout`. The site adds `quantity=1` and
    `redirect_url=https://filecaddy.app/thanks/`, and `/buy/<plan>/` starts redirecting there.
-4. Optional launch discount: **Discounts › +** (e.g. `LAUNCH`, $4 off the 1-Mac product until
-   22 December) to match `launchOffer` in `site.json`.
+4. Launch discount: **Discounts › +**, code `LAUNCH`, 20% off, all three products, expires at the end
+   of 31 December 2026. It must match `launchOffer` in `site.json`, which shows the code and the
+   discounted prices on the pricing card until that date.
 5. Test end to end in test mode: buy with a test card, land on /thanks/ with the key, then in Terminal
    `defaults write app.filecaddy.mac LicenseServer test`, reopen FileCaddy and click *Activate in
    FileCaddy*. Afterwards `defaults delete app.filecaddy.mac LicenseServer`. Then copy the products to
@@ -48,9 +49,16 @@ the appcast (default `milan458/filecaddy-releases`; change it with the `RELEASES
 | 3 Macs, $29 | `pdt_0NtCK9ADXyjdjZrqNdoOD` | `ent_0NtCK95EWqr6WZvo510re`, 3 activations |
 | 5 Macs, $39 | `pdt_0NtCK9L6BAcGtsVI9AfDv` | `ent_0NtCK9G1u3TKFqAhp7MJs`, 5 activations |
 
-Live mode has its own IDs: copy each product to live mode in the dashboard (or rerun the same
-requests against live.dodopayments.com) and put the live payment links in `site.json`. Test links never
-go on the public site.
+**Live-mode catalog** (created 5 December 2026 in the dashboard, same settings as test; these
+payment links are in `site.json`):
+
+| Plan | Product |
+|---|---|
+| 1 Mac, $19 | `pdt_0NtQJW7hlqoQLnfBoGckU` |
+| 3 Macs, $29 | `pdt_0NtQJW46s4JBb4J084Ys5` |
+| 5 Macs, $39 | `pdt_0NtQJVzuEtMPOMMIZLNJf` |
+
+Test links never go on the public site.
 
 The app talks to Dodo's public licence endpoints (`POST /licenses/activate`, `/validate`,
 `/deactivate` on live.dodopayments.com); no API key is in the app.
@@ -117,7 +125,10 @@ run is about 10–15 macOS minutes and a release 15–45, mostly waiting for not
 |---|---|---|
 | Licence activate / monthly check / deactivate | live.dodopayments.com | licence key, Mac name, activation id |
 | Update check (daily, can be turned off) | filecaddy.app → github.com | app and macOS version (Sparkle) |
-| Web Page to PDF | the page you give it | a normal page load, only when you run it |
+| Web Page to PDF, Web Clipper | the page you give it (and its pictures) | a normal page load, only when you run it |
+| Download Video | the link you give it (via yt-dlp) | what the site needs to play that video; no accounts or cookies |
+| Download Video, first use, then weekly while used | github.com (yt-dlp releases) | a plain download of `yt-dlp_macos` and `SHA2-256SUMS` |
+| Download Video, first YouTube link on a Mac without Deno or Node.js, then weekly while used | github.com (Deno releases) | a plain download of `deno-<arch>-apple-darwin.zip` and its `.sha256sum` |
 
 ## Apple secrets
 

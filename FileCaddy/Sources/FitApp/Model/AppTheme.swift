@@ -211,6 +211,7 @@ enum KindStyle {
 
     static func category(forTool id: String) -> ToolCategory {
         if id == "heic-to-jpg" { return .images }
+        if id == "word-to-pdf" { return .pdf }
         return ToolRegistry.tool(id: id)?.descriptor.categories.first ?? .files
     }
 }

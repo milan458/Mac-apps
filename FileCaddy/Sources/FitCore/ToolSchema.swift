@@ -69,14 +69,14 @@ public enum ToolSchema {
     /// The input schema of a tool as an MCP tool: files, optional preset and output folder,
     /// plus every option at the top level ("fitUnder", "quality", "resize": {…}).
     public static func inputSchema(fields: [OptionField], defaults: JSONValue, presets: [PresetInfo],
-                                   accepts: [FileKind], combines: Bool) -> JSONValue {
+                                   accepts: [FileKind], combines: Bool, links: Bool = false) -> JSONValue {
         var props = optionsSchema(fields: fields, defaults: defaults)["properties"]?.objectValue ?? [:]
         let kinds = accepts.map(\.title).sorted().joined(separator: ", ")
-        props["files"] = [
-            "type": "array", "minItems": 1, "items": ["type": "string"],
-            "description": .string("Absolute paths of the input files or folders (\(kinds)). Folders are searched recursively."
-                + (combines ? " All files go into one result, in the order given." : " Each file gets its own result.")),
-        ]
+        let files = links
+            ? "Web addresses (https://…), or absolute paths of .webloc or .url link files. Each gets its own result."
+            : "Absolute paths of the input files or folders (\(kinds)). Folders are searched recursively."
+                + (combines ? " All files go into one result, in the order given." : " Each file gets its own result.")
+        props["files"] = ["type": "array", "minItems": 1, "items": ["type": "string"], "description": .string(files)]
         if !presets.isEmpty {
             props["preset"] = [
                 "type": "string", "enum": .array(presets.map { .string($0.name) }),
@@ -86,7 +86,9 @@ public enum ToolSchema {
         }
         props["outputFolder"] = [
             "type": "string",
-            "description": "Absolute path of a folder for the results. Default: next to each original. Originals are never changed or overwritten.",
+            "description": .string(links
+                ? "Absolute path of a folder for the results. Default: the Downloads folder. Nothing is ever overwritten."
+                : "Absolute path of a folder for the results. Default: next to each original. Originals are never changed or overwritten."),
         ]
         return ["type": "object", "properties": .object(props), "required": ["files"]]
     }

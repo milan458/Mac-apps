@@ -42,7 +42,16 @@ struct ToolScreen: View {
                 stage
                     .frame(minHeight: 240, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.paneRadius, style: .continuous))
-                if descriptor.id == "web-to-pdf" { WebAddressField(workspace: workspace) }
+                if descriptor.acceptsLinks { WebAddressField(workspace: workspace, copy: .init(descriptor)) }
+                if descriptor.id == "scan-document" { ContinuityCameraField(workspace: workspace) }
+                if workspace.id == "qr-code-maker" { QRCodeEntryField(workspace: workspace) }
+                if workspace.id == "colour-picker" { ColourEntryField(workspace: workspace) }
+                if workspace.id == "placeholder-maker" { PlaceholderEntryField(workspace: workspace) }
+                if workspace.id == "timestamp-converter" { TimestampEntryField(workspace: workspace) }
+                if workspace.id == "find-large-files" { LargeFilesFolderField(workspace: workspace) }
+                if workspace.id == "jwt-decoder" { JWTEntryField(workspace: workspace) }
+                if workspace.id == "url-encode" || workspace.id == "regex-tester" { TypedTextEntryField(workspace: workspace) }
+                if let copy = TypedEntryField.copy(for: workspace.id) { TypedEntryField(workspace: workspace, copy: copy) }
                 lists
             }
         } side: {
@@ -51,7 +60,11 @@ struct ToolScreen: View {
         .navigationTitle(descriptor.name)
         .dropDestination(for: URL.self) { urls, _ in
             guard !urls.isEmpty else { return false }
-            workspace.add(FileIntake.expand(urls))
+            // A link dragged from a browser arrives as a web address: make it a link file.
+            let links = descriptor.acceptsLinks
+                ? urls.filter { !$0.isFileURL }.compactMap { try? WebLinks.makeLinkFile(for: $0.absoluteString) } : []
+            // Find Large Files looks at the folders themselves.
+            workspace.add(descriptor.id == "find-large-files" ? urls.filter(\.isFileURL) : FileIntake.expand(urls) + links)
             return true
         } isTargeted: { targeted = $0 }
     }
@@ -76,6 +89,10 @@ struct ToolScreen: View {
                 switch workspace.id {
                 case "trim", "video-to-gif":
                     TimeRangeEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
+                        .background(Color.black.opacity(0.34))
+                        .environment(\.colorScheme, .dark)
+                case "make-clips":
+                    ClipsEditor(workspace: workspace).padding(.top, 60).padding([.horizontal, .bottom], 16)
                         .background(Color.black.opacity(0.34))
                         .environment(\.colorScheme, .dark)
                 case "resize-crop-video":
@@ -126,7 +143,39 @@ struct ToolScreen: View {
     }
 
     private var acceptedText: String {
-        if descriptor.id == "web-to-pdf" { return "links or web pages" }
+        if descriptor.acceptsLinks { return descriptor.categories.contains(.video) ? "video links" : "links or web pages" }
+        if descriptor.id == "text-to-speech" { return "documents" }
+        if descriptor.id == "make-audiobook" { return "audio or documents" }
+        switch descriptor.id {
+        case "qr-code-maker": return "a list of links or text"
+        case "convert-fonts": return "fonts"
+        case "add-subtitle-track": return "a video and its subtitles"
+        case "live-photo-to-video": return "Live Photos (photo and movie)"
+        case "find-large-files": return "a folder"
+        case "jwt-decoder": return "text files with tokens"
+        case "compress-gif": return "GIFs"
+        case "placeholder-maker": return "a list of image sizes"
+        case "timestamp-converter": return "a text list or a CSV"
+        case "edit-gif": return "GIFs or animated WebPs"
+        case "compare-documents": return "two versions of a document"
+        case "clean-up-text": return "text files"
+        case "icon-maker": return "an image or an .ico"
+        case "email-to-pdf": return "emails (.eml or .msg)"
+        case "translate-documents": return "Word files, PDFs or text"
+        case "merge-word-documents": return "Word documents"
+        case "open-winmail-dat": return "winmail.dat files"
+        case "open-sqlite": return "SQLite databases"
+        case "url-encode": return "text files or links"
+        case "regex-tester": return "text files"
+        case "photos-to-video": return "photos and a song"
+        case "barcode-maker": return "a list of codes"
+        case "uuid-generator": return "a list to give UUIDs"
+        case "base64": return "any file, or Base64 text"
+        case "word-counter": return "documents or PDFs"
+        case "powerpoint-to-pdf": return "PowerPoint files"
+        case "excel-to-pdf": return "spreadsheets or CSVs"
+        default: break
+        }
         let words = descriptor.accepts.filter { $0 != .other }.map { kind -> String in
             switch kind {
             case .video: return "videos"
@@ -189,7 +238,7 @@ struct ToolScreen: View {
     private func addFiles() {
         let urls = OpenPanel.chooseFiles()
         guard !urls.isEmpty else { return }
-        workspace.add(FileIntake.expand(urls))
+        workspace.add(workspace.id == "find-large-files" ? urls : FileIntake.expand(urls))
     }
 
     // MARK: Settings
@@ -220,7 +269,11 @@ struct ToolScreen: View {
                 } else if session?.isRunning == true {
                     Text("Changes apply to the next batch.").foregroundStyle(.quiet)
                 }
-                Button(runTitle) { model.run(workspace) }
+                Button(runTitle) {
+                    // Batch Print asks for the printer and its settings once, before the run.
+                    if descriptor.id == "batch-print", model.canRun(workspace), !PrintSetup.ask(workspace) { return }
+                    model.run(workspace)
+                }
                     .buttonStyle(PrimaryButtonStyle(large: true))
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(workspace.files.isEmpty)
@@ -232,7 +285,18 @@ struct ToolScreen: View {
 
     /// With no files there's nothing to run, so the button says what's missing.
     private var runTitle: String {
-        workspace.files.isEmpty ? "Add files to start" : RunLabel.text(for: descriptor, files: workspace.files)
+        guard !workspace.files.isEmpty else {
+            if workspace.id == "qr-code-maker" { return "Add a code to start" }
+            if workspace.id == "colour-picker" { return "Add a picture or colour to start" }
+            if workspace.id == "placeholder-maker" { return "Add placeholders to start" }
+            if workspace.id == "timestamp-converter" { return "Add a timestamp to start" }
+            if workspace.id == "jwt-decoder" { return "Paste a token to start" }
+            if workspace.id == "url-encode" || workspace.id == "regex-tester" { return "Add text to start" }
+            if workspace.id == "qr-code-maker" || workspace.id == "barcode-maker" { return "Add a code to start" }
+            if workspace.id == "uuid-generator" { return "Click Make UUIDs to start" }
+            return descriptor.acceptsLinks ? "Add a link to start" : "Add files to start"
+        }
+        return RunLabel.text(for: descriptor, files: workspace.files)
     }
 }
 
@@ -292,10 +356,30 @@ private struct AddMoreStrip: View {
     }
 }
 
-/// Web Page to PDF: type or paste an address. It becomes a link file in a temporary folder and
-/// joins the list like a dropped .webloc; its PDF is saved to Downloads.
+/// Tools that take links (`ToolDescriptor.acceptsLinks`): type or paste an address. It becomes a
+/// link file in a temporary folder and joins the list like a dropped .webloc; results go to Downloads.
 private struct WebAddressField: View {
+    /// The words around the field, per kind of tool.
+    struct Copy {
+        let placeholder: String
+        let button: String
+        let caption: String
+
+        init(_ tool: ToolDescriptor) {
+            if tool.categories.contains(.video) {
+                placeholder = "Paste a video link, like https://www.youtube.com/watch?v=…"
+                button = "Add Video"
+                caption = "Or drop links from your browser. Videos are saved to Downloads. Only download videos you have the right to save."
+            } else {
+                placeholder = "Paste a web address, like https://example.com/page"
+                button = "Add Page"
+                caption = "Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads."
+            }
+        }
+    }
+
     let workspace: ToolWorkspace
+    let copy: Copy
     @State private var text = ""
     @State private var error: String?
     @FocusState private var focused: Bool
@@ -304,18 +388,18 @@ private struct WebAddressField: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "link").foregroundStyle(.quiet).accessibilityHidden(true)
-                TextField("Web address", text: $text, prompt: Text("Paste a web address, like https://example.com/page"))
+                TextField("Web address", text: $text, prompt: Text(copy.placeholder))
                     .textFieldStyle(.roundedBorder)
                     .focused($focused)
                     .onSubmit(add)
                     .onChange(of: text) { error = nil }
-                Button("Add Page", action: add)
+                Button(copy.button, action: add)
                     .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if let error {
                 Text(error).font(.caption).foregroundStyle(.red)
             } else {
-                Text("Or drop links dragged from Safari's address bar, or saved .html pages. PDFs of typed addresses are saved to Downloads.")
+                Text(copy.caption)
                     .font(.caption).foregroundStyle(.quiet)
             }
         }
@@ -397,6 +481,103 @@ enum RunLabel {
         case "split-join-files": return "Split or Join \(n) \(FileSummary.noun(files))"
         case "fix-file-dates": return "Fix Dates of \(n) \(FileSummary.noun(files))"
         case "merge-csv": return "Merge \(n) CSV File\(n == 1 ? "" : "s")"
+        case "clean-up-csv": return "Clean Up \(n) CSV File\(n == 1 ? "" : "s")"
+        case "split-csv": return "Split \(n) CSV File\(n == 1 ? "" : "s")"
+        case "json-formatter": return "Format \(n) JSON File\(n == 1 ? "" : "s")"
+        case "convert-contacts": return "Convert \(n) Contact File\(n == 1 ? "" : "s")"
+        case "web-clipper": return "Clip \(n) Page\(n == 1 ? "" : "s")"
+        case "download-video": return "Download \(n) Video\(n == 1 ? "" : "s")"
+        case "burn-subtitles", "replace-audio":
+            let videos = files.filter { FileKind.of($0) == .video }.count
+            let action = tool.id == "burn-subtitles" ? "Add Subtitles to" : "Change the Sound of"
+            return videos == 0 ? "Add a Video" : "\(action) \(videos) Video\(videos == 1 ? "" : "s")"
+        case "change-speed": return "Change Speed of \(n) \(FileSummary.noun(files))"
+        case "edit-audio-tags": return "Tag \(n) \(FileSummary.noun(files))"
+        case "ringtone-maker": return "Make \(n == 1 ? "Ringtone" : "\(n) Ringtones")"
+        case "text-to-speech": return "Read \(n) Document\(n == 1 ? "" : "s") Aloud"
+        case "make-audiobook": return "Make Audiobook from \(n) File\(n == 1 ? "" : "s")"
+        case "scan-document": return "Scan \(n) \(FileSummary.noun(files))"
+        case "clean-up-scans": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "combine-odd-even": return "Combine Fronts and Backs"
+        case "change-page-size": return "Resize \(n) \(FileSummary.noun(files))"
+        case "pdf-booklet": return "Lay Out \(n) \(FileSummary.noun(files))"
+        case "batch-print": return "Print \(n) \(FileSummary.noun(files))"
+        case "blur-faces": return "Blur Faces in \(n) \(FileSummary.noun(files))"
+        case "redact-image": return "Redact \(n) Image\(n == 1 ? "" : "s")"
+        case "upscale-image": return "Upscale \(n) Image\(n == 1 ? "" : "s")"
+        case "compress-gif": return "Compress \(n) GIF\(n == 1 ? "" : "s")"
+        case "qr-code-maker":
+            // A dropped list can hold many codes; typed ones are one each.
+            guard files.allSatisfy(WebLinks.isTyped) else { return "Make QR Codes" }
+            return n == 1 ? "Make QR Code" : "Make \(n) QR Codes"
+        case "scan-codes": return "Scan \(n) \(FileSummary.noun(files))"
+        case "edit-pdf": return "Edit \(n) PDF\(n == 1 ? "" : "s")"
+        case "vocal-remover": return "Remove Vocals from \(n) \(FileSummary.noun(files))"
+        case "bpm-key-finder": return "Find BPM and Key of \(n) \(FileSummary.noun(files))"
+        case "signature-maker": return "Make \(n) Signature\(n == 1 ? "" : "s")"
+        case "colour-picker":
+            let pictures = files.filter { FileKind.of($0) == .image }.count
+            if pictures == 0 { return n == 1 ? "Convert Colour" : "Convert \(n) Colours" }
+            return "Get Colours from \(pictures) Picture\(pictures == 1 ? "" : "s")"
+        case "placeholder-maker": return "Make Placeholders"
+        case "timestamp-converter": return "Convert Timestamps"
+        case "remove-object": return "Remove from \(n) Image\(n == 1 ? "" : "s")"
+        case "convert-fonts": return "Convert \(n) Font\(n == 1 ? "" : "s")"
+        case "add-subtitle-track":
+            let videos = files.filter { FileKind.of($0) == .video }.count
+            return videos == 0 ? "Add a Video" : "Add Subtitles to \(videos) Video\(videos == 1 ? "" : "s")"
+        case "watermark-video": return "Watermark \(n) Video\(n == 1 ? "" : "s")"
+        case "beautify-images": return "Frame \(n) Image\(n == 1 ? "" : "s")"
+        case "side-by-side-video": return n < 2 ? "Add Another Video" : "Combine \(n) Videos"
+        case "live-photo-to-video":
+            let movies = files.filter { FileKind.of($0) == .video }.count
+            return movies == 0 ? "Add the Live Photo's Movie" : "Convert \(movies) Live Photo\(movies == 1 ? "" : "s")"
+        case "find-large-files": return "Find Large Files"
+        case "passport-photo": return n == 1 ? "Make Passport Photo" : "Make \(n) Passport Photos"
+        case "enhance-photos": return "Enhance \(n) Photo\(n == 1 ? "" : "s")"
+        case "split-image": return "Split \(n) Image\(n == 1 ? "" : "s")"
+        case "pdf-to-excel": return "Convert \(n) PDF\(n == 1 ? "" : "s") to Excel"
+        case "pdf-to-powerpoint": return "Convert \(n) PDF\(n == 1 ? "" : "s") to PowerPoint"
+        case "pdf-to-epub": return "Convert \(n) PDF\(n == 1 ? "" : "s") to EPUB"
+        case "jwt-decoder": return n == 1 ? "Decode Token" : "Decode \(n) Tokens"
+        case "barcode-maker":
+            guard files.allSatisfy(WebLinks.isTyped) else { return "Make Barcodes" }
+            return n == 1 ? "Make Barcode" : "Make \(n) Barcodes"
+        case "uuid-generator": return "Make UUIDs"
+        case "word-counter": return "Count Words in \(n) \(FileSummary.noun(files))"
+        case "base64": return "Encode or Decode \(n) \(FileSummary.noun(files))"
+        case "pdf-to-word": return "Convert \(n) PDF\(n == 1 ? "" : "s") to Word"
+        case "powerpoint-to-pdf": return "Make PDF from \(n) Presentation\(n == 1 ? "" : "s")"
+        case "excel-to-pdf": return "Make PDF from \(n) Spreadsheet\(n == 1 ? "" : "s")"
+        case "markdown-to-pdf": return "Make PDF from \(n) \(FileSummary.noun(files))"
+        case "epub-to-pdf": return "Make PDF from \(n) Book\(n == 1 ? "" : "s")"
+        case "clean-up-audio": return "Clean Up \(n) \(FileSummary.noun(files))"
+        case "normalise-loudness": return "Normalise \(n) \(FileSummary.noun(files))"
+        case "remove-silences": return "Remove Pauses from \(n) \(FileSummary.noun(files))"
+        // Next 50: week 3
+        case "remove-video-background": return "Remove Background from \(n) Video\(n == 1 ? "" : "s")"
+        case "image-to-svg": return "Make \(n == 1 ? "an SVG" : "\(n) SVGs")"
+        case "edit-gif": return "Edit \(n) GIF\(n == 1 ? "" : "s")"
+        case "icon-maker": return "Make Icons from \(n) \(FileSummary.noun(files))"
+        case "compare-documents": return n == 2 ? "Compare the 2 Versions" : "Add 2 Files to Compare"
+        case "clean-up-text": return "Clean Up \(n) Text File\(n == 1 ? "" : "s")"
+        case "blur-background": return "Blur \(n) Background\(n == 1 ? "" : "s")"
+        case "make-pdf-fillable": return "Make \(n) \(FileSummary.noun(files)) Fillable"
+        case "email-to-pdf": return "Save \(n) Email\(n == 1 ? "" : "s") as PDF"
+        case "translate-documents": return "Translate \(n) Document\(n == 1 ? "" : "s")"
+        case "merge-word-documents": return "Merge \(n) Document\(n == 1 ? "" : "s")"
+        case "open-winmail-dat": return "Open \(n) Winmail File\(n == 1 ? "" : "s")"
+        case "open-sqlite": return "Export \(n) Database\(n == 1 ? "" : "s")"
+        // Next 50: week 5
+        case "reverse-media": return "Reverse \(n) \(FileSummary.noun(files))"
+        case "audiogram": return "Make \(n == 1 ? "Audiogram" : "\(n) Audiograms")"
+        case "photos-to-video":
+            let photos = files.filter { FileKind.of($0) == .image }.count
+            return photos == 0 ? "Add Photos" : "Make Video from \(photos) Photo\(photos == 1 ? "" : "s")"
+        case "audio-eq": return "Apply EQ to \(n) \(FileSummary.noun(files))"
+        case "change-pitch": return "Change Pitch of \(n) \(FileSummary.noun(files))"
+        case "url-encode": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Convert Text" : "Convert \(n) \(FileSummary.noun(files))"
+        case "regex-tester": return files.allSatisfy(WebLinks.isTyped) && n == 1 ? "Test Pattern" : "Test Pattern on \(n) \(FileSummary.noun(files))"
         default:
             guard let verb = verb(for: tool) else { return "Run on \(n) \(FileSummary.noun(files))" }
             return "\(verb) \(n) \(FileSummary.noun(files))"

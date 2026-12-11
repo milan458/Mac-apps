@@ -1,7 +1,9 @@
+import AppKit
+import CoreGraphics
 import FitCore
 import SwiftUI
 
-/// The Settings window (⌘,): General, Themes, Files, Licence, Privacy, AI apps.
+/// The Settings window (⌘,): General, Themes, Snip, Automatic, Files, Licence, Privacy, AI apps.
 public struct SettingsView: View {
     let model: AppModel
 
@@ -10,19 +12,32 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        TabView {
+        @Bindable var model = model
+        TabView(selection: $model.settingsTab) {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsTab.general)
             ThemeSettings()
                 .tabItem { Label("Themes", systemImage: "paintpalette") }
+                .tag(SettingsTab.themes)
+            SnipSettings()
+                .tabItem { Label("Snip", systemImage: "scissors") }
+                .tag(SettingsTab.snip)
+            AutomaticSettings()
+                .tabItem { Label("Automatic", systemImage: "bolt") }
+                .tag(SettingsTab.automatic)
             FilesListSettings()
                 .tabItem { Label("Files", systemImage: "clock") }
+                .tag(SettingsTab.files)
             LicenseSettings()
                 .tabItem { Label("Licence", systemImage: "key") }
+                .tag(SettingsTab.licence)
             PrivacySettings()
                 .tabItem { Label("Privacy", systemImage: "hand.raised") }
+                .tag(SettingsTab.privacy)
             AIAppsSettings()
                 .tabItem { Label("AI apps", systemImage: "sparkles") }
+                .tag(SettingsTab.aiApps)
         }
         .environment(model)
         .tint(Theme.accent)
@@ -155,7 +170,7 @@ private struct LicenseSettings: View {
                     Text("Frees this Mac's activation so you can use your key on another Mac.")
                         .font(.caption)
                         .foregroundStyle(.quiet)
-                case .unlicensed:
+                case .unlicensed, .unreadable:
                     LabeledContent("Status", value: "Not activated")
                     Text("Every tool needs a licence. Enter the key from your receipt email below.")
                         .font(.caption)
@@ -208,6 +223,135 @@ private struct LicenseSettings: View {
     }
 }
 
+// MARK: - Snip Screen
+
+private struct SnipSettings: View {
+    @Environment(AppModel.self) private var model
+    @State private var recording = false
+    @State private var monitor: Any?
+    @State private var problem: String?
+    @State private var hasPermission = true
+
+    var body: some View {
+        @Bindable var prefs = model.preferences
+        Form {
+            Section("Shortcut") {
+                HStack {
+                    Text("Snip from any app with")
+                    Spacer()
+                    Button(recording ? "Type the shortcut…" : (prefs.snipShortcut?.display ?? "Record Shortcut")) { toggleRecording() }
+                        .frame(minWidth: 150)
+                    if prefs.snipShortcut != nil && !recording {
+                        Button("Turn Off") { prefs.snipShortcut = nil }
+                            .buttonStyle(LinkButtonStyle())
+                    }
+                }
+                Group {
+                    if let problem {
+                        Text(problem).foregroundStyle(.red)
+                    } else if recording {
+                        Text("Press the keys together, for example ⌃⇧S. Esc cancels.").foregroundStyle(.quiet)
+                    } else if prefs.snipShortcutTaken {
+                        Text("Another app already uses \(prefs.snipShortcut?.display ?? "this shortcut"). Record a different one.").foregroundStyle(.quiet)
+                    } else if prefs.snipShortcut == nil {
+                        Text("Off. Record one, such as ⌃⇧S, to snip from any app. macOS's own ⇧⌘3, ⇧⌘4 and ⇧⌘5 are left alone.").foregroundStyle(.quiet)
+                    } else {
+                        Text("Drag to snip a region, or press Space to pick a window. Esc cancels.").foregroundStyle(.quiet)
+                    }
+                }
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+                Text("You can also snip from the Tools menu, the Dock icon's menu, the Snip Screen card on the Tools screen, or ⌃⌥Space search.")
+                    .font(.caption)
+                    .foregroundStyle(.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section("Saving") {
+                HStack {
+                    Image(systemName: "folder")
+                    Text(prefs.snipSaveFolder.path).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    if prefs.snipFolder != nil {
+                        Button("Use Desktop") { prefs.snipFolder = nil }
+                            .buttonStyle(LinkButtonStyle())
+                    }
+                    Button("Change…") {
+                        if let url = OpenPanel.chooseFolder(message: "Choose where Save puts your snips") { prefs.snipFolder = url }
+                    }
+                }
+                Picker("Save as", selection: $prefs.snipFormat) {
+                    ForEach(SnipFormat.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("Save (⌘S) in a snip's window puts it here, named like “Snip 2026-12-05 at 14.03.22.png”. Save As… asks each time.")
+                    .font(.caption)
+                    .foregroundStyle(.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section("Permission") {
+                HStack {
+                    Label(hasPermission ? "FileCaddy can capture other apps' windows." : "Screen Recording is off for FileCaddy, so snips show only the desktop.",
+                          systemImage: hasPermission ? "checkmark.circle" : "exclamationmark.triangle")
+                    Spacer()
+                    if !hasPermission {
+                        Button("Open System Settings") {
+                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                    }
+                }
+                Text("Snips stay on this Mac. They're only saved, copied or dragged where you choose.")
+                    .font(.caption)
+                    .foregroundStyle(.quiet)
+            }
+        }
+        .settingsForm()
+        .onAppear { hasPermission = CGPreflightScreenCaptureAccess() }
+        .onDisappear {
+            if recording {
+                stopRecording()
+                model.snips.syncHotKey()
+            }
+        }
+    }
+
+    private func toggleRecording() {
+        if recording {
+            stopRecording()
+            model.snips.syncHotKey()
+            return
+        }
+        problem = nil
+        recording = true
+        // The old shortcut mustn't fire while the new one is being typed.
+        model.snips.pauseHotKey()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            if SnipShortcut.isPlainEscape(event) {
+                stopRecording()
+                model.snips.syncHotKey()
+                return nil
+            }
+            let shortcut = SnipShortcut(event: event)
+            if let issue = shortcut.problem {
+                problem = issue
+                return nil
+            }
+            problem = nil
+            stopRecording()
+            model.preferences.snipShortcut = shortcut
+            model.snips.syncHotKey()
+            return nil
+        }
+    }
+
+    private func stopRecording() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        recording = false
+    }
+}
+
 // MARK: - Privacy
 
 private struct PrivacySettings: View {
@@ -229,6 +373,12 @@ private struct PrivacySettings: View {
                            detail: "When you activate, then about once a month. Sends your licence key and a random ID for this Mac. Keeps working offline for 30 days.")
                 NetworkRow(symbol: "arrow.clockwise", title: "Update check",
                            detail: "Once a day. Sends the app version and macOS version, nothing else.")
+                NetworkRow(symbol: "link", title: "Links you paste",
+                           detail: "Only in Download Video, Web Page to PDF and Web Clipper. FileCaddy opens the link you give it (for a web page, also its pictures, like a private browser window), and nothing else. No account is used.")
+                NetworkRow(symbol: "arrow.down.circle", title: "Video downloader",
+                           detail: "The first time you use Download Video, FileCaddy gets yt-dlp (about 35 MB) from its page on GitHub and checks it. After that it looks for a newer one about once a week while you use the tool.")
+                NetworkRow(symbol: "play.rectangle", title: "YouTube support",
+                           detail: "Only if this Mac has neither Deno nor Node.js: the first time you download from YouTube, FileCaddy gets Deno (about 40 MB) from its page on GitHub and checks it. After that it looks for a newer one about once a week while you use it.")
                 NetworkRow(symbol: "sparkles", title: "AI apps you connect",
                            detail: "Only if you connect one in Settings › AI apps. FileCaddy still runs on your Mac and uploads nothing, but the AI app sees what its tools return (file names, sizes, extracted text) and may send that to its AI service.")
                 NetworkRow(symbol: "nosign", title: "Everything else",

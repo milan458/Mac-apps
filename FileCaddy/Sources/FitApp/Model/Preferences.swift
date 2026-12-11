@@ -24,8 +24,48 @@ public final class Preferences {
     public var launcherShortcutTaken = false
     public var hasSeenWelcome: Bool { didSet { defaults.set(hasSeenWelcome, forKey: Keys.welcome) } }
 
+    // MARK: Snip Screen
+
+    /// The system-wide Snip Screen shortcut. Off (nil) until the person sets one in Settings.
+    public var snipShortcut: SnipShortcut? {
+        didSet {
+            if let snipShortcut, let data = try? JSONEncoder().encode(snipShortcut) {
+                defaults.set(data, forKey: Keys.snipShortcut)
+            } else {
+                defaults.removeObject(forKey: Keys.snipShortcut)
+            }
+        }
+    }
+    /// Set when another app already owns the chosen Snip Screen shortcut.
+    public var snipShortcutTaken = false
+    /// Where Save puts snips; nil means the Desktop, as macOS does with screenshots.
+    public var snipFolder: URL? { didSet { defaults.set(snipFolder?.path, forKey: Keys.snipFolder) } }
+    public var snipFormat: SnipFormat { didSet { defaults.set(snipFormat.rawValue, forKey: Keys.snipFormat) } }
+
+    // MARK: Automatic
+
+    /// Folders whose new files run through a tool (Settings › Automatic).
+    public var watchedFolders: [WatchedFolder] {
+        didSet {
+            if let data = try? JSONEncoder().encode(watchedFolders) { defaults.set(data, forKey: Keys.watchedFolders) }
+        }
+    }
+    /// Optimise Copied Images: off until turned on in Settings › Automatic.
+    public var optimiseCopiedImages: Bool { didSet { defaults.set(optimiseCopiedImages, forKey: Keys.optimiseCopied) } }
+    /// "light", "balanced" or "strong", as in Compress Images.
+    public var copiedImageStrength: String { didSet { defaults.set(copiedImageStrength, forKey: Keys.copiedStrength) } }
+    /// Longest side in pixels; 0 keeps the size.
+    public var copiedImageMaxSide: Int { didSet { defaults.set(copiedImageMaxSide, forKey: Keys.copiedMaxSide) } }
+
     /// Option keys never written to disk.
     static let secretKeys: Set<String> = ["password"]
+
+    /// Settings JSON with the secret keys taken out.
+    static func withoutSecrets(_ data: Data) -> Data {
+        guard var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+        for key in secretKeys { object.removeValue(forKey: key) }
+        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? data
+    }
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -40,6 +80,19 @@ public final class Preferences {
         revealWhenDone = defaults.object(forKey: Keys.reveal) as? Bool ?? false
         launcherEnabled = defaults.object(forKey: Keys.launcher) as? Bool ?? true
         hasSeenWelcome = defaults.bool(forKey: Keys.welcome)
+        snipShortcut = defaults.data(forKey: Keys.snipShortcut).flatMap { try? JSONDecoder().decode(SnipShortcut.self, from: $0) }
+        snipFolder = defaults.string(forKey: Keys.snipFolder).map { URL(fileURLWithPath: $0, isDirectory: true) }
+        snipFormat = defaults.string(forKey: Keys.snipFormat).flatMap(SnipFormat.init(rawValue:)) ?? .png
+        watchedFolders = defaults.data(forKey: Keys.watchedFolders).flatMap { try? JSONDecoder().decode([WatchedFolder].self, from: $0) } ?? []
+        optimiseCopiedImages = defaults.bool(forKey: Keys.optimiseCopied)
+        copiedImageStrength = defaults.string(forKey: Keys.copiedStrength) ?? "balanced"
+        copiedImageMaxSide = defaults.object(forKey: Keys.copiedMaxSide) as? Int ?? 0
+    }
+
+    /// The folder Save uses for snips.
+    public var snipSaveFolder: URL {
+        snipFolder ?? FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop", isDirectory: true)
     }
 
     public func isFavourite(_ id: String) -> Bool { favourites.contains(id) }
@@ -82,6 +135,13 @@ public final class Preferences {
         static let reveal = "revealWhenDone"
         static let launcher = "launcherEnabled"
         static let welcome = "hasSeenWelcome"
+        static let snipShortcut = "snipShortcut"
+        static let snipFolder = "snipFolder"
+        static let snipFormat = "snipFormat"
+        static let watchedFolders = "watchedFolders"
+        static let optimiseCopied = "optimiseCopiedImages"
+        static let copiedStrength = "copiedImageStrength"
+        static let copiedMaxSide = "copiedImageMaxSide"
         static func options(_ id: String) -> String { "options.\(id)" }
     }
 }

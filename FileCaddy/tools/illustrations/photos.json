@@ -69,6 +69,9 @@
     "watermark": [
       "1519741497674-611481863552"
     ],
+    "snip-screen": [
+      "1506905925346-21bda4d32df4"
+    ],
     "crop-images": [
       "1438761681033-6461ffad8d80"
     ],
@@ -87,6 +90,9 @@
     "web-to-pdf": [
       "1509042239860-f550ce710b93"
     ],
+    "web-clipper": [
+      "1509042239860-f550ce710b93"
+    ],
     "extract-pdf-images": [
       "1540189549336-e6e99c3679fe",
       "1546069901-ba9599a7e63c",
@@ -103,6 +109,17 @@
     ],
     "compress-audio": [
       "1501386761578-eac5c94b800a"
+    ],
+    "edit-audio-tags": [
+      "1470229722913-7c0e2dbbafd3",
+      "1470229722913-7c0e2dbbafd3"
+    ],
+    "text-to-speech": [
+      "1544005313-94ddf0286df2"
+    ],
+    "make-audiobook": [
+      "1564564321837-a57b7070ac4f",
+      "1531746020798-e6953c6e8e04"
     ],
     "merge-audio": [
       "1544005313-94ddf0286df2",
@@ -155,6 +172,9 @@
     "shift-subtitles": [
       "1511632765486-a01980e01a18"
     ],
+    "download-video": [
+      "1501386761578-eac5c94b800a"
+    ],
     "redact-pdf": [
       "1507003211169-0a1dd7228f2d"
     ],
@@ -187,6 +207,177 @@
       "1555041469-a586c61ea9bc",
       "1517694712202-14dd9538aa97",
       "1495474472287-4d71bcdd2085"
+    ],
+    "make-clips": [
+      "1494790108377-be9c29b29330"
+    ],
+    "burn-subtitles": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "merge-videos": [
+      "1470071459604-3b5ec3a7fe05",
+      "1519681393784-d120267933ba",
+      "1500530855697-b586d89ba3ee"
+    ],
+    "change-speed": [
+      "1558981806-ec527fa84c39"
+    ],
+    "replace-audio": [
+      "1469474968028-56623f02e42e",
+      "1531746020798-e6953c6e8e04"
+    ],
+    "gif-to-video": [
+      "1543466835-00a7907e9de1"
+    ],
+    "fix-audio-sync": [
+      "1501386761578-eac5c94b800a"
+    ],
+    "loop-video": [
+      "1507525428034-b723cf961d3e"
+    ],
+    "extract-subtitles": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "batch-print": [
+      "1476514525535-07fb3b4ae5f1",
+      "1565299624946-b28f40a0ae38"
+    ],
+    "pdf-booklet": [
+      "1490750967868-88aa4486c946",
+      "1512621776951-a57141f2eefd",
+      "1495474472287-4d71bcdd2085"
+    ],
+    "change-page-size": [
+      "1502602898657-3e91760cbb34",
+      "1502602898657-3e91760cbb34"
+    ],
+    "blur-faces": [
+      "1507003211169-0a1dd7228f2d"
+    ],
+    "upscale-image": [
+      "1543466835-00a7907e9de1"
+    ],
+    "compress-gif": [
+      "1501386761578-eac5c94b800a",
+      "1469474968028-56623f02e42e",
+      "1500530855697-b586d89ba3ee",
+      "1519681393784-d120267933ba"
+    ],
+    "scan-codes": [
+      "1542291026-7eec264c27ff"
+    ],
+    "compress-office": [
+      "1506905925346-21bda4d32df4",
+      "1501785888041-af3ef285b470",
+      "1469474968028-56623f02e42e"
+    ],
+    "epub-to-pdf": [
+      "1441974231531-c6227db76b6e"
+    ],
+    "convert-documents": [
+      "1498050108023-c5249f4df085"
+    ],
+    "markdown-to-pdf": [
+      "1476514525535-07fb3b4ae5f1"
+    ],
+    "convert-contacts": [
+      "1438761681033-6461ffad8d80",
+      "1507003211169-0a1dd7228f2d",
+      "1544005313-94ddf0286df2"
+    ],
+    "clean-up-audio": [
+      "1500648767791-00dcc994a43e",
+      "1500648767791-00dcc994a43e"
+    ],
+    "split-audio": [
+      "1501386761578-eac5c94b800a"
+    ],
+    "zip-unzip": [
+      "1490750967868-88aa4486c946"
+    ],
+    "find-duplicate-files": [
+      "1543466835-00a7907e9de1"
+    ],
+    "watched-folders": [
+      "1504674900247-0877df9cc836"
+    ],
+    "optimise-copied-images": [
+      "1507525428034-b723cf961d3e"
+    ],
+    "record-screen": [
+      "1498050108023-c5249f4df085"
+    ],
+    "edit-gif": [
+      "1501386761578-eac5c94b800a",
+      "1469474968028-56623f02e42e",
+      "1500530855697-b586d89ba3ee",
+      "1519681393784-d120267933ba"
+    ],
+    "icon-maker": [
+      "1490750967868-88aa4486c946"
+    ],
+    "enhance-photos": [
+      "1490750967868-88aa4486c946"
+    ],
+    "split-image": [
+      "1543466835-00a7907e9de1"
+    ],
+    "pdf-to-powerpoint": [
+      "1506905925346-21bda4d32df4"
+    ],
+    "pdf-to-epub": [
+      "1441974231531-c6227db76b6e"
+    ],
+    "passport-photo": [
+      "1507003211169-0a1dd7228f2d"
+    ],
+    "pdf-to-word": [
+      "1476514525535-07fb3b4ae5f1"
+    ],
+    "word-to-pdf": [
+      "1501785888041-af3ef285b470"
+    ],
+    "base64": [
+      "1490750967868-88aa4486c946"
+    ],
+    "powerpoint-to-pdf": [
+      "1506905925346-21bda4d32df4",
+      "1502602898657-3e91760cbb34",
+      "1469474968028-56623f02e42e"
+    ],
+    "reverse-media": [
+      "1502680390469-be75c86b636f"
+    ],
+    "audio-eq": [
+      "1505740420928-5e560c06d30e"
+    ],
+    "change-pitch": [
+      "1470229722913-7c0e2dbbafd3"
+    ],
+    "audiogram": [
+      "1500648767791-00dcc994a43e",
+      "1505740420928-5e560c06d30e"
+    ],
+    "photos-to-video": [
+      "1476514525535-07fb3b4ae5f1",
+      "1511632765486-a01980e01a18",
+      "1502602898657-3e91760cbb34",
+      "1501785888041-af3ef285b470"
+    ],
+    "open-winmail-dat": [
+      "1495474472287-4d71bcdd2085"
+    ],
+    "add-subtitle-track": [
+      "1529156069898-49953e39b3ac"
+    ],
+    "watermark-video": [
+      "1520045892732-304bc3ac5d8e"
+    ],
+    "side-by-side-video": [
+      "1502680390469-be75c86b636f",
+      "1558981806-ec527fa84c39",
+      "1502680390469-be75c86b636f",
+      "1558981806-ec527fa84c39"
     ]
   },
   "cutouts": {
@@ -201,6 +392,13 @@
     "pdf-password",
     "make-searchable",
     "add-page-numbers",
-    "crop-pdf"
+    "crop-pdf",
+    "web-clipper",
+    "pdf-booklet",
+    "change-page-size",
+    "convert-documents",
+    "markdown-to-pdf",
+    "pdf-to-word",
+    "word-to-pdf"
   ]
 }

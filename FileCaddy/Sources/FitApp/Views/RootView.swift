@@ -5,6 +5,7 @@ import SwiftUI
 /// on the window go to the model, which sends them to the open tool or to the smart picker.
 public struct RootView: View {
     let model: AppModel
+    @Environment(\.openSettings) private var openSettings
 
     public init(model: AppModel) {
         self.model = model
@@ -25,6 +26,8 @@ public struct RootView: View {
                 }
             NavRail()
         }
+            // Cards for Watched Folders and Optimise Copied Images open Settings › Automatic.
+            .onChange(of: model.settingsRequests) { openSettings() }
             .onChange(of: model.searchRequests) {
                 guard model.route != .home, model.route != .tools else { return }
                 model.wantsSearch = true
@@ -33,6 +36,7 @@ public struct RootView: View {
             .onGlass()
             .background(GlassBackdrop(clear: true))
             .background(WindowButtons())
+            .background(TranslationHostView())
             .ignoresSafeArea(edges: .top)
             .font(.system(size: 13))
             .tint(Theme.accent)

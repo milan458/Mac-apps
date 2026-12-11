@@ -1,5 +1,5 @@
-// Cloudflare Worker for filecaddy.app: serves the built site from public/ (static assets,
-// including _headers and _redirects), handles the waitlist form at POST /api/waitlist and
+// Cloudflare Worker for filecaddy.app: redirects www.filecaddy.app to filecaddy.app, serves the built
+// site from public/ (static assets, including _headers and _redirects), handles the waitlist form at POST /api/waitlist and
 // "email me the link" (phones) at POST /api/send-link.
 import { onRequestPost } from "./functions/api/waitlist.js";
 import { onRequestPost as sendLink } from "./functions/api/send-link.js";
@@ -7,6 +7,11 @@ import { onRequestPost as sendLink } from "./functions/api/send-link.js";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One address for the site: www.filecaddy.app → filecaddy.app, same path and query, permanently.
+    if (url.hostname === "www.filecaddy.app") {
+      url.hostname = "filecaddy.app";
+      return Response.redirect(url.toString(), 301);
+    }
     // Search Console verification files (google<id>.html) must answer at the exact .html URL with
     // a 200; static assets would redirect them to the extension-less path.
     if (/^\/google[0-9a-f]+\.html$/.test(url.pathname)) {
@@ -24,7 +29,7 @@ export default {
         headers: { "content-type": "application/json", allow: "POST" },
       });
     }
-    // Anything that isn't a file in public/ (assets are served before this runs).
+    // Everything else is a file in public/ (with _headers and _redirects applied), or the 404 page.
     return env.ASSETS.fetch(request);
   },
 };
