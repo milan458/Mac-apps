@@ -10,6 +10,7 @@ import {GameClip, GAME_FRAMES} from './clips/GameClip';
 import {Explainer, EXPLAINER_FRAMES} from './explainer/Explainer';
 import {Thumbnail} from './explainer/Thumbnail';
 import {ToolsFilm, TOOLS_FILM_FRAMES} from './tools/ToolsFilm';
+import {CaddyFilm, CADDY_FRAMES} from './caddy/CaddyFilm';
 
 const post: Omit<PostProps, 'layout'> = {
   kicker: 'New in 1.0.4',
@@ -20,6 +21,7 @@ const post: Omit<PostProps, 'layout'> = {
 export const Root: React.FC = () => (
   <>
     <Folder name="Videos">
+      <Composition id="CaddyFilm" component={CaddyFilm} durationInFrames={CADDY_FRAMES} fps={30} width={1920} height={1080} defaultProps={{music: true}} />
       <Composition id="OneGesture" component={OneGesture} durationInFrames={ONE_GESTURE_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="ToolsFilm" component={ToolsFilm} durationInFrames={TOOLS_FILM_FRAMES} fps={30} width={1920} height={1080} defaultProps={{captions: true}} />
       <Still id="ThumbHook" component={Thumbnail} width={1280} height={720} defaultProps={{variant: 'hook' as const}} />
